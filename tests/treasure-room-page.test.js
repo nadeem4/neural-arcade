@@ -52,7 +52,7 @@ describe('treasure room page markup', () => {
     expect(html).toMatch(/class="moral"[\s\S]*href="#how"/);
   });
   it('has the brief, the how-it-works link and the arcade chrome', () => {
-    for (const t of ['The setup', 'The rule']) expect(html).toContain(`<dt>${t}</dt>`);
+    for (const t of ['The setup', 'The rule', 'Watch for']) expect(html).toContain(`<dt>${t}</dt>`);
     expect(html).toContain('<body data-game="treasure-room">');
     expect(html).toContain('<header data-site="games">');
     expect(html).toContain('href="treasure-room.css"');
