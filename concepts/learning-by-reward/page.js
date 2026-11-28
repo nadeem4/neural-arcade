@@ -51,7 +51,7 @@ const say = t => put(el.say, t);
 function ui() {
   const t = tries();
   put(el.go, t ? 'Let the AI play' : watched ? 'Try again' : 'Watch a try');
-  el.go.disabled = !art || busy === 'learn';
+  el.go.disabled = !art || !!busy;
   put(el.learn, busy === 'learn' ? 'Stop' : t >= TARGET ? 'Learned' : t ? 'Keep learning' : 'Let it learn');
   el.learn.disabled = !art || busy === 'try' || t >= TARGET;
   el.veil.hidden = busy !== 'learn';
@@ -79,7 +79,7 @@ function begin(next) { run = next; fx = render.createFx(); render.follow(fx, run
 
 function endTry() {
   const r = shown(run), t = tries();
-  if (t && log[0]?.n === label()) log.shift();
+  if (t && log[0]?.n.startsWith('After')) log.shift();
   log.unshift({ n: t ? label() : `Watch ${watched}`, what: r.what, score: r.score });
   busy = null;
   if (run.outcome === 'finished') say(`It reached the flag. Score ${r.score}.` + (t ? ' Nobody told it to. The flag pays the most, and points were enough.' : ' That was luck: try again.'));
