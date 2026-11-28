@@ -83,7 +83,6 @@ export function mount(ui) {
     timer = setInterval(() => {
       if (document.hidden) return; // paused with the tab
       agent = path[++i];
-      ui.flash();
       ui.readout(i, run.trace.slice(0, i).reduce((s, t) => s + t.reward, 0));
       if (i >= path.length - 1) finish(); else paint();
     }, BEAT);

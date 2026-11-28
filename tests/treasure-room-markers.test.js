@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ROOM, REWARD } from '../games/treasure-room/sim.js';
-import { cellToWorld } from '../games/treasure-room/room-math.js';
 import { MARKER_INFO } from '../games/treasure-room/words.js';
-import { projectPoint, MARKERS_FOR_LEVEL, markersFor, AGENT_HEAD_Y, cardReduce, markerAria } from '../games/treasure-room/room-markers.js';
+import { projectPoint, markersFor, cardReduce, markerAria } from '../games/treasure-room/room-markers.js';
 
 const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 // Perspective-like: clip w = -z, so points in front of a camera looking down -z have w > 0 when z < 0.
@@ -27,29 +26,11 @@ describe('projectPoint', () => {
   });
 });
 
-describe('level 1 markers', () => {
-  it('has the agent pill, the treasure dot and the pit dot, and no other level has any', () => {
-    expect(MARKERS_FOR_LEVEL.loop.map(m => [m.id, m.kind])).toEqual([['agent', 'pill'], ['treasure', 'dot'], ['pit', 'dot']]);
-    expect(MARKERS_FOR_LEVEL.loop[0].label).toBe('Agent');
+describe('level markers', () => {
+  it('no level has markers now', () => {
     for (const id of ['state', 'return', 'policy', 'value', 'mdp']) expect(markersFor(id, ROOM)).toEqual([]);
   });
-  it('anchors the dots above the treasure and pit cells and the pill to the agent', () => {
-    const list = markersFor('loop', ROOM), by = id => list.find(m => m.id === id);
-    for (const [id, ch] of [['treasure', 'T'], ['pit', 'X']]) {
-      let c; ROOM.cells.forEach((row, y) => { const x = [...row].indexOf(ch); if (x >= 0) c = { x, y }; });
-      const w = cellToWorld(ROOM, c.x, c.y);
-      expect(by(id).world[0]).toBeCloseTo(w.x);
-      expect(by(id).world[2]).toBeCloseTo(w.z);
-      expect(by(id).world[1]).toBeGreaterThan(0);
-    }
-    expect(by('agent').anchor).toBe('agent');
-    expect(AGENT_HEAD_Y).toBeGreaterThan(0);
-  });
-  it('every marker has a card with a title and text built from the rewards', () => {
-    for (const m of MARKERS_FOR_LEVEL.loop) {
-      expect(MARKER_INFO[m.id].title.length).toBeGreaterThan(0);
-      expect(MARKER_INFO[m.id].text.length).toBeGreaterThan(0);
-    }
+  it('the cards that remain are built from the rewards', () => {
     expect(MARKER_INFO.treasure.text).toContain(String(REWARD.treasure));
     expect(MARKER_INFO.pit.text).toContain(String(Math.abs(REWARD.pit)));
     expect(MARKER_INFO.pit.text).toContain('−');

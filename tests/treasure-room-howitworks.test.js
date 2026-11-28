@@ -9,7 +9,7 @@ const story = read('games/treasure-room/how-it-works/story.js');
 const css = read('games/treasure-room/how-it-works/story.css');
 const LEVELS = ALL;
 const URL_ = 'https://arcade.codewithnk.com/games/treasure-room/';
-const sections = html.split('<section class="step"').slice(1).slice(0, 6);
+const sections = html.split('<section class="step"').slice(1).slice(0, 5);
 
 describe('treasure room how it works page', () => {
   it('links the shared styles and its own', () => {
@@ -23,14 +23,14 @@ describe('treasure room how it works page', () => {
     expect(html.match(/<h1[ >]/g).length).toBe(1);
   });
 
-  it('has six figures fig1 to fig6 in order', () => {
+  it('has six figures fig1 to fig6 in order, the first two in step 1', () => {
     expect([...html.matchAll(/<figure[^>]*id="(fig\d)"/g)].map(m => m[1])).toEqual(['fig1', 'fig2', 'fig3', 'fig4', 'fig5', 'fig6']);
   });
 
   it('gives each level its own step, ending in that level\'s exact lesson', () => {
-    expect(sections.length).toBe(6);
+    expect(sections.length).toBe(5);
     sections.forEach((s, i) => {
-      expect(s, `step ${i + 1}`).toContain(`id="fig${i + 1}"`);
+      expect(s, `step ${i + 1}`).toContain(`id="fig${i + 2}"`);
       const lesson = s.match(/<p class="lesson"><small>The lesson<\/small>([^<]*)<\/p>/);
       expect(lesson?.[1], `step ${i + 1}`).toBe(LEVELS[i].lesson);
     });
@@ -52,7 +52,7 @@ describe('treasure room how it works page', () => {
 
   it('pins the finale lesson', () => {
     const finale = html.split('<section class="step finale">')[1];
-    expect(finale).toContain(`<p>${LEVELS[0].lesson}</p>`);
+    expect(finale).toContain('<p>The AI only knows what the room tells it.</p>');
   });
 
   it('carries its share tags', () => {

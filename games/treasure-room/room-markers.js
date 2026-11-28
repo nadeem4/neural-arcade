@@ -6,13 +6,7 @@ export const AGENT_HEAD_Y = 1.35; // above the rogue's feet: the pill's pointer 
 const DOT_Y = 0.9;                // above the chest and the pit
 
 // The one place a level gets labels. An entry is { id, kind: 'pill' | 'dot', label?, cell?: grid char, anchor?: 'agent' }.
-export const MARKERS_FOR_LEVEL = {
-  loop: [
-    { id: 'agent', kind: 'pill', label: 'Agent', anchor: 'agent' },
-    { id: 'treasure', kind: 'dot', cell: 'T' },
-    { id: 'pit', kind: 'dot', cell: 'X' },
-  ],
-};
+export const MARKERS_FOR_LEVEL = {};
 
 // The level's markers; a cell marker gets its world position from the grid, an agent marker is placed by the scene each frame.
 export function markersFor(id, room) {

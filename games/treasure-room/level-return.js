@@ -98,7 +98,7 @@ export function mount(ui) {
   function go(r) {
     stop();
     route = r; walk = frames(ui.room, r, g()); at = 0;
-    if (reduceMotion) { at = walk.length - 1; finish(); } else { ui.flash(); timer = setInterval(tick, BEAT); }
+    if (reduceMotion) { at = walk.length - 1; finish(); } else timer = setInterval(tick, BEAT);
     paint();
   }
 

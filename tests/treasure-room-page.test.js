@@ -16,7 +16,7 @@ const rules = sel => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[1]
 
 describe('treasure room deep links', () => {
   it('a level that is not built falls back to the first built one', () => {
-    expect(navModel(['loop', 'return'], 'bandit', String).find(n => n.current).id).toBe('loop');
+    expect(navModel(['state', 'return'], 'bandit', String).find(n => n.current).id).toBe('state');
   });
 });
 
@@ -52,7 +52,7 @@ describe('treasure room page markup', () => {
     expect(html).toMatch(/class="moral"[\s\S]*href="#how"/);
   });
   it('has the brief, the how-it-works link and the arcade chrome', () => {
-    for (const t of ['The setup', 'The rule', 'Watch for']) expect(html).toContain(`<dt>${t}</dt>`);
+    for (const t of ['The setup', 'The rule']) expect(html).toContain(`<dt>${t}</dt>`);
     expect(html).toContain('<body data-game="treasure-room">');
     expect(html).toContain('<header data-site="games">');
     expect(html).toContain('href="treasure-room.css"');
@@ -110,9 +110,9 @@ describe('treasure-room.css', () => {
 });
 
 describe('3D by default needs the import map and the docs say so', () => {
-  it('carries the import map on the game page and the six lesson pages', () => {
+  it('carries the import map on the game page and the five lesson pages', () => {
     expect(read('games/treasure-room/index.html')).toContain('importmap');
-    for (const id of ['loop', 'state', 'return', 'policy', 'value', 'mdp']) expect(read(`concepts/${id}/index.html`), id).toContain('importmap');
+    for (const id of ['state', 'return', 'policy', 'value', 'mdp']) expect(read(`concepts/${id}/index.html`), id).toContain('importmap');
   });
   it('documents the loader and the 3D-only host', () => {
     expect(read('README.md')).toMatch(/room-loader\.js/);

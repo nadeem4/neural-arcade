@@ -101,7 +101,6 @@ export function mount(ui) {
     timer = setInterval(() => {
       if (document.hidden) return; // paused with the tab
       show(++i);
-      ui.flash();
       if (i >= frames.length - 1) finish(); else paint();
     }, BEAT);
     paint();

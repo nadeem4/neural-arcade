@@ -1,12 +1,8 @@
 import { TRACKS } from '../../assets/tracks/index.js';
 import { lessonById, lessonLabel, lessonHref } from '../../assets/tracks/model.js';
 
-// The six Treasure Room levels: one idea each, keyed by the id of its lesson; `assumes` lists the lesson ids a level builds on. Level names live in the track config, not here.
+// The five Treasure Room levels: one idea each, keyed by the id of its lesson; `assumes` lists the lesson ids a level builds on. Level names live in the track config, not here.
 export const LEVELS = [
-  { id: 'loop', assumes: ['learning-by-reward'],
-    brief: "Drive the robot to the treasure. Then cut the room's answer and watch the robot get lost, and turn it back on to watch each turn.",
-    lesson: 'The AI only knows what the room tells it.',
-    info: 'The robot sends an action to the room, and the room sends back a position and a reward.' },
   { id: 'state', assumes: ['loop'],
     brief: 'Every move is written down as a state, an action and a reward. Play and watch the list grow.',
     lesson: 'The game is a list of these: state, action, reward.',
