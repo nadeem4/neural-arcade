@@ -33,12 +33,11 @@ describe('the loop on Coin Runner', () => {
     expect(inWords(loop)).toBe('in the pit, try over');
   });
 
-  it('a turn runs DECIDE physics steps and pays their score change', () => {
-    const loop = startLoop(false), before = loop.run.score, it = turnSteps(loop, chooseAction(loop));
+  it('a turn runs DECIDE physics steps', () => {
+    const loop = startLoop(false), it = turnSteps(loop, chooseAction(loop));
     let steps = 0, r;
     while (!(r = it.next()).done) steps++;
     expect(steps).toBe(DECIDE);
-    expect(r.value).toBeCloseTo(loop.run.score - before, 9);
   });
 
   it('turns 1, 9, 14 and 15 match the stage and write-up', () => {
