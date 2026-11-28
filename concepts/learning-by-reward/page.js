@@ -4,6 +4,7 @@ import { drawLine } from '../../engine/curve.js';
 import { readTheme } from '../../assets/theme.js';
 import { PRESETS, startTry, tick } from '../../games/runner/sim.js';
 import * as render from '../../games/runner/render.js';
+import { fit, levelView, put, putHtml } from '../../games/runner/stage-view.js';
 import { createSession, finish, shown, round1, meanScores, TARGET, CHART_EVERY } from './sim.js';
 
 const WATCH_STEPS = 2, FAST_STEPS = 8; // physics steps per 60 Hz tick: a watched try, and the fast forward while learning
@@ -19,15 +20,8 @@ const el = {
   level: $('.rs-level'), chart: $('.rs-chart'), say: $('[data-say]'), go: $('[data-go]'), learn: $('[data-learn]'),
   veil: $('[data-veil]'), reset: $('[data-reset]'), log: $('[data-log]'), tries: $('[data-try]'), score: $('[data-score]'),
 };
-const ctx = el.level.getContext('2d');
-const put = (node, text) => { if (node.textContent !== text) node.textContent = text; };
-const fit = (canvas, ratio) => {
-  const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = ratio ? w * ratio : canvas.clientHeight;
-  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-  return { dpr, w, h };
-};
 
-let art, session, run, fx, busy, watched, log, line, levelView, chartView;
+let session, run, fx, busy, watched, log, line, chartView;
 let theme = readTheme(), dirty = false, chartDirty = false, ticker, raf = 0;
 
 // Frames run only while a try or learning is going, or a redraw is waiting.
@@ -51,12 +45,12 @@ const say = t => put(el.say, t);
 function ui() {
   const t = tries();
   put(el.go, t ? 'Let the AI play' : watched ? 'Try again' : 'Watch a try');
-  el.go.disabled = !art || !!busy;
+  el.go.disabled = !view.art || !!busy;
   put(el.learn, busy === 'learn' ? 'Stop' : t >= TARGET ? 'Learned' : t ? 'Keep learning' : 'Let it learn');
-  el.learn.disabled = !art || busy === 'try' || t >= TARGET;
+  el.learn.disabled = !view.art || busy === 'try' || t >= TARGET;
   el.veil.hidden = busy !== 'learn';
   el.reset.hidden = !(watched || t) || !!busy;
-  el.log.innerHTML = log.slice(0, 4).map(r => `<li><span>${r.n}</span><span>${r.what}</span><b>${r.score}</b></li>`).join('');
+  putHtml(el.log, log.slice(0, 4).map(r => `<li><span>${r.n}</span><span>${r.what}</span><b>${r.score}</b></li>`).join(''));
   chips();
 }
 function chips() {
@@ -118,17 +112,12 @@ function loop(now) {
   }
   if (chartDirty && chartView) { drawChart(); chartDirty = false; }
   const animating = busy && !(reduce && busy === 'learn');
-  if (art && levelView && (dirty || animating)) {
-    render.follow(fx, run.g);
-    render.drawLevel(ctx, run.g, fx, art, { width: levelView.w, dpr: levelView.dpr, dark: theme.dark });
-    dirty = false;
-  }
+  if (dirty || animating) { view.draw(run.g, fx, theme.dark); dirty = false; }
   raf = busy ? requestAnimationFrame(loop) : 0;
 }
 
-new ResizeObserver(() => { levelView = fit(el.level, 5 / 8); redraw(); }).observe(el.level);
+const view = levelView(el.level, () => { ui(); redraw(); });
 new ResizeObserver(() => { chartView = fit(el.chart); chartDirty = true; redraw(); }).observe(el.chart);
 document.addEventListener('na-theme', () => { theme = readTheme(); chartDirty = true; redraw(); });
 
-render.loadArt(new URL('../../games/runner/art/', import.meta.url).href).then(a => { art = a; ui(); redraw(); });
 reset();

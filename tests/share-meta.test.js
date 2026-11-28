@@ -15,6 +15,7 @@ const PINNED = {
   'concepts/learning-from-examples/index.html': 'games/teach/share.png',
   'concepts/learning-by-selection/index.html': 'games/racer/share.png',
   'concepts/learning-by-reward/index.html': 'games/runner/share.png',
+  'concepts/loop/index.html': 'games/runner/share.png',
 };
 const lessonImages = f => [PINNED[f] ?? 'assets/share.png'];
 const GENERATED_PAGES = generated.map(f => [f, lessonImages(f)]);

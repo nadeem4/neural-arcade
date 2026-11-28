@@ -1,0 +1,37 @@
+<div class="runner-stage">
+  <div class="rs-setup">
+    <p>Lesson 1 ran 3,000 tries. Slow one try down and it is two parts taking turns:</p>
+    <div class="rs-who">
+      <div><b>Agent</b>The hero. It picks the next move.</div>
+      <div><b>Environment</b>The level. It answers every move.</div>
+    </div>
+    <p class="rs-so">Press Step. One press is one turn: the agent sends a move, the environment answers.</p>
+  </div>
+  <div class="rs-box">
+    <div class="rs-view">
+      <canvas class="rs-level" role="img" aria-label="The Coin Runner level with the hero"></canvas>
+      <span class="rs-chip rs-tl" data-turn>Turn 0</span>
+      <span class="rs-chip rs-tr" data-score>Score 0</span>
+    </div>
+    <div class="rs-ctl">
+      <div class="rs-acts">
+        <button class="btn primary" type="button" data-step disabled>Step</button>
+        <button class="btn" type="button" data-play disabled>Play</button>
+      </div>
+      <div class="rs-turn">
+        <div class="rs-half" data-agent>
+          <span>1. The agent sends an action</span>
+          <ul class="rs-moves" data-moves><li>Wait</li><li>Run</li><li>Leap</li><li>Jump</li></ul>
+        </div>
+        <div class="rs-half" data-env>
+          <span>2. The environment answers</span>
+          <p class="rs-ans" data-ans aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="rs-say" data-say>The hero stands at the start. It follows one rule: Run, and Leap when the answer shows danger close.</p>
+      <label class="rs-cut"><input type="checkbox" data-cut> Cut the answer: the agent gets nothing back</label>
+      <ol class="rs-log" data-log aria-label="The last turns"></ol>
+      <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
+    </div>
+  </div>
+</div>

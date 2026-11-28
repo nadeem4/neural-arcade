@@ -3,20 +3,17 @@
 import { createRoomHost } from './room-host.js';
 import { createLoader } from './room-loader.js';
 import { OVERLAYS_FOR_LEVEL } from './room-overlays.js';
-import { markersFor } from './room-markers.js';
-import { createMarkerLayer } from './room-markers-view.js';
 import { roomForLevel } from './sim.js';
 import { levelById, assumesHtml } from './levels.js';
-import { INFO, MARKER_INFO } from './words.js';
+import { INFO } from './words.js';
 import { lessonOfLevel, flatLessons } from '../../assets/tracks/model.js';
-import * as levelAgent from './level-agent.js';
 import * as levelTriples from './level-triples.js';
 import * as levelReturn from './level-return.js';
 import * as levelPolicy from './level-policy.js';
 import * as levelValue from './level-value.js';
 import * as levelMdp from './level-mdp.js';
 
-const views = { loop: levelAgent, state: levelTriples, return: levelReturn, policy: levelPolicy, value: levelValue, mdp: levelMdp };
+const views = { state: levelTriples, return: levelReturn, policy: levelPolicy, value: levelValue, mdp: levelMdp };
 // The built levels in track order: the game's level order is the lessons' order.
 export const BUILT_LEVELS = flatLessons().filter(l => l.game === 'treasure-room' && l.level in views).map(l => l.level);
 
@@ -44,12 +41,6 @@ export function levelPanelHtml({ showTitle = true } = {}) {
         <p id="levelBrief"></p>
         <div id="levelAssumes"></div>
         <p class="lesson-line" id="status"></p>
-      </section>
-      <section data-levels="loop" aria-labelledby="sh">
-        <h2><span id="sh">What the AI sees</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-sees" aria-label="Explain what the AI sees" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
-        <p class="info-text" id="info-sees" data-info="ai" hidden></p>
-        <output class="sees" id="sees">Nothing yet</output>
-        <div class="arrows" aria-hidden="true"><span id="arrowOut">action &rarr;</span><span id="arrowBack">&larr; position and reward</span></div>
       </section>
       <section data-levels="state" aria-labelledby="lh" hidden>
         <h2><span id="lh">Log</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-log" aria-label="Explain the log" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
@@ -136,11 +127,9 @@ export function levelPanelHtml({ showTitle = true } = {}) {
         <output class="sum" id="tripsOut"></output>
         <ul class="tags" id="tags"></ul>
       </section>
-      <section class="controls" data-levels="loop state" aria-labelledby="ph">
+      <section class="controls" data-levels="state" aria-labelledby="ph">
         <h2><span id="ph">Move</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-reward" aria-label="Explain the rewards" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
         <p class="info-text" id="info-reward" data-info="reward" hidden></p>
-        <nav class="steps" id="loopTabs" aria-label="Lesson steps" data-levels="loop">${levelAgent.tabsHtml}</nav>
-        <p id="stepHint" data-levels="loop"></p>
         <div class="pad" id="pad" role="group" aria-labelledby="ph">
           <button type="button" data-move="0" aria-label="Up">&uarr;</button>
           <button type="button" data-move="2" aria-label="Left">&larr;</button>
@@ -148,13 +137,11 @@ export function levelPanelHtml({ showTitle = true } = {}) {
           <button type="button" data-move="3" aria-label="Right">&rarr;</button>
         </div>
         <div class="row-btns">
-          <button class="btn primary" type="button" id="stepBtn" hidden>Step</button>
           <button class="btn primary" type="button" id="handover" data-levels="state">Let the AI play</button>
           <button class="btn" type="button" id="restart">Restart</button>
           <button class="info" type="button" aria-expanded="false" aria-controls="info-restart" aria-label="Explain restart" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button>
         </div>
         <p class="info-text" id="info-restart" data-info="restart" hidden></p>
-        <div class="turn" id="turn" hidden><p id="turnSends"></p><p id="turnAnswers"></p></div>
       </section>
     </aside>
 `;
@@ -188,25 +175,20 @@ export function mountLevelPlay(root, { id, title = '', showTitle = true } = {}) 
   root.innerHTML = levelPanelHtml({ showTitle });
   const $ = id => root.querySelector(`#${id}`);
   const box = $('roomBox'), tiles = $('tiles');
-  const arrows = [$('arrowOut'), $('arrowBack')];
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let view = null;
 
   id = BUILT_LEVELS.includes(id) ? id : BUILT_LEVELS[0];
   const room = roomForLevel(id);
   // The loader comes first: the host reports its first state synchronously inside createRoomHost.
-  let host, markers = null;
+  let host;
   const loader = createLoader(box, { title: title || levelName(id), onRetry: () => host.retry(), reduceMotion: reduceMotion.matches });
   host = createRoomHost({
     box, room, reduceMotion: reduceMotion.matches,
-    onState: (state, reason) => { markers?.setShown(state === '3d'); if (state === 'loading') loader.loading(); else if (state === '3d') loader.done(); else loader.fail(reason); },
+    onState: (state, reason) => { if (state === 'loading') loader.loading(); else if (state === '3d') loader.done(); else loader.fail(reason); },
     onProgress: loader.progress,
   });
   host.setOverlays(OVERLAYS_FOR_LEVEL[id]);
-  const list = markersFor(id, room);
-  markers = list.length ? createMarkerLayer({ box, markers: list, info: MARKER_INFO }) : null;
-  markers?.setShown(host.mode() === '3d');
-  host.setMarkers(markers);
 
   // ui.canvas is the room box, so a click on the 3D canvas reaches the level.
   const ui = {
@@ -215,13 +197,8 @@ export function mountLevelPlay(root, { id, title = '', showTitle = true } = {}) 
     cellAt: host.cellAt,
     say: t => { $('say').textContent = t; },
     readout(steps, score) { $('steps').textContent = steps; $('score').textContent = score; },
-    sees: t => { $('sees').textContent = t; },
     setLog(lines) {
       $('log').replaceChildren(...lines.map(l => Object.assign(document.createElement('li'), { textContent: l })));
-    },
-    flash() { // the two arrows light for a moment on every step; with reduced motion they stay dark
-      if (reduceMotion.matches) return;
-      for (const a of arrows) { a.classList.add('lit'); setTimeout(() => a.classList.remove('lit'), 300); }
     },
   };
 
@@ -256,7 +233,6 @@ export function mountLevelPlay(root, { id, title = '', showTitle = true } = {}) 
       view?.destroy();
       view = null;
       host.destroy();
-      markers?.destroy();
       loader.destroy();
       resize.disconnect();
       root.innerHTML = '';

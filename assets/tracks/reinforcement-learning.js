@@ -15,7 +15,7 @@ export default {
         { id: 'learning-by-reward', title: 'Learning by reward', game: 'runner', video: null, status: 'live',
           question: 'How can a hero learn a level nobody explained to it?',
           says: 'Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.' },
-        { id: 'loop', title: 'The loop', level: 'loop', video: null, status: 'live',
+        { id: 'loop', title: 'The loop', game: 'runner', video: null, status: 'live',
           question: 'Who decides, and who answers?',
           says: 'The agent picks an action. The environment answers with a reward and a new situation. Then it repeats.',
           wild: [

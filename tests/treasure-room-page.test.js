@@ -5,7 +5,7 @@ import { LESSON } from '../games/treasure-room/words.js';
 import { navModel } from '../games/treasure-room/levels.js';
 import { BUILT_LEVELS } from '../games/treasure-room/level-panel.js';
 import { lessonOfLevel } from '../assets/tracks/model.js';
-import { initial, reduce } from '../games/treasure-room/level-agent.js';
+import { initial, reduce } from '../games/treasure-room/level-triples.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = read('games/treasure-room/index.html');
@@ -16,7 +16,7 @@ const rules = sel => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[1]
 
 describe('treasure room deep links', () => {
   it('a level that is not built falls back to the first built one', () => {
-    expect(navModel(['loop', 'return'], 'bandit', String).find(n => n.current).id).toBe('loop');
+    expect(navModel(['state', 'return'], 'bandit', String).find(n => n.current).id).toBe('state');
   });
 });
 
@@ -80,16 +80,6 @@ describe('treasure-room.css', () => {
     expect(rules('.stage .say:empty')).toMatch(/min-height:\s*1\.5em/);
     expect(rules('.stage .say:empty')).not.toMatch(/display:\s*none/);
   });
-  it('styles the level labels from tokens, with 44px touch targets and a visible focus', () => {
-    expect(rules('.marker-layer')).toMatch(/pointer-events:\s*none/);
-    expect(rules('.marker')).toMatch(/pointer-events:\s*auto/);
-    expect(rules('.marker::before')).toMatch(/inset:\s*-/);
-    expect(rules('.marker-pill .marker::after')).toMatch(/border/);
-    expect(rules('.marker-wrap[data-open]')).toMatch(/z-index/);
-    expect(rules('.marker-card')).toMatch(/max-width:\s*240px/);
-    expect(rules('.marker:focus-visible')).toMatch(/var\(--signal\)/);
-    for (const m of css.matchAll(/([^{}]*marker[^{}]*)\{([^{}]*)\}/g)) expect(m[2], m[1]).not.toMatch(/#[0-9a-fA-F]{3,8}/);
-  });
   it('styles the loader from tokens only, with no 2D leftovers', () => {
     expect(rules('.room-loader')).toMatch(/background:\s*var\(--stage\)/);
     expect(rules('.room-loader')).toMatch(/aspect-ratio:\s*1|inset:\s*0/);
@@ -110,9 +100,9 @@ describe('treasure-room.css', () => {
 });
 
 describe('3D by default needs the import map and the docs say so', () => {
-  it('carries the import map on the game page and the six lesson pages', () => {
+  it('carries the import map on the game page and the five lesson pages', () => {
     expect(read('games/treasure-room/index.html')).toContain('importmap');
-    for (const id of ['loop', 'state', 'return', 'policy', 'value', 'mdp']) expect(read(`concepts/${id}/index.html`), id).toContain('importmap');
+    for (const id of ['state', 'return', 'policy', 'value', 'mdp']) expect(read(`concepts/${id}/index.html`), id).toContain('importmap');
   });
   it('documents the loader and the 3D-only host', () => {
     expect(read('README.md')).toMatch(/room-loader\.js/);

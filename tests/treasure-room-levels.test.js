@@ -4,7 +4,6 @@ import { TRACKS } from '../assets/tracks/index.js';
 import { LEVELS, levelFromUrl, levelById, navModel, assumesHtml } from '../games/treasure-room/levels.js';
 
 const LESSONS = [
-  'The AI only knows what the room tells it.',
   'The game is a list of these: state, action, reward.',
   'A low discount makes the robot near-sighted: it grabs what is close.',
   'A policy is: on this tile, do this.',
@@ -13,8 +12,8 @@ const LESSONS = [
 ];
 
 describe('treasure room levels', () => {
-  it('has six levels in order, each keyed by the id of its lesson', () => {
-    expect(LEVELS.map(l => l.id)).toEqual(['loop', 'state', 'return', 'policy', 'value', 'mdp']);
+  it('has five levels in order, each keyed by the id of its lesson', () => {
+    expect(LEVELS.map(l => l.id)).toEqual(['state', 'return', 'policy', 'value', 'mdp']);
     for (const l of LEVELS) expect(lessonById(l.id), l.id).toBeTruthy();
   });
   it('every level is filled in and found by id', () => {
@@ -31,10 +30,10 @@ const BUILT = LEVELS.map(l => l.id);
 
 describe('navModel', () => {
   it('takes each title from the caller and numbers the levels in the given order', () => {
-    const nav = navModel(['loop', 'return', 'mdp'], 'mdp', id => `T-${id}`);
-    expect(nav.map(x => x.title)).toEqual(['T-loop', 'T-return', 'T-mdp']);
+    const nav = navModel(['state', 'return', 'mdp'], 'mdp', id => `T-${id}`);
+    expect(nav.map(x => x.title)).toEqual(['T-state', 'T-return', 'T-mdp']);
     expect(nav.map(x => x.n)).toEqual([1, 2, 3]);
-    expect(nav.map(x => x.href)).toEqual(['?level=loop', '?level=return', '?level=mdp']);
+    expect(nav.map(x => x.href)).toEqual(['?level=state', '?level=return', '?level=mdp']);
     expect(nav.find(x => x.current).id).toBe('mdp');
   });
 });
@@ -50,7 +49,7 @@ describe('levelFromUrl', () => {
   });
   it('numbers, the old triples slug and anything unknown land on the first built level', () => {
     for (const [s, h] of [['?level=3', ''], ['?level=triples', ''], ['?level=abc', ''], ['', '#nonsense'], ['', ''], ['?level=', '']]) {
-      expect(levelFromUrl(s, h, BUILT), `${s}${h}`).toBe('loop');
+      expect(levelFromUrl(s, h, BUILT), `${s}${h}`).toBe('state');
     }
   });
   it('an invalid query falls back to a valid hash', () => {
@@ -79,8 +78,8 @@ describe('assumesHtml', () => {
     expect(h).toContain(lessonLabel(lessonById('loop')));
     expect(h).not.toContain('nope');
   });
-  it('each level builds on the lesson before it; the first builds on lesson 1, which lives on Coin Runner', () => {
-    expect(LEVELS.map(l => l.assumes)).toEqual([['learning-by-reward'], ['loop'], ['state'], ['return'], ['policy'], ['value']]);
+  it('each level builds on the lesson before it; the first builds on lesson 2, which lives on Coin Runner', () => {
+    expect(LEVELS.map(l => l.assumes)).toEqual([['loop'], ['state'], ['return'], ['policy'], ['value']]);
     for (const lv of LEVELS) for (const id of lv.assumes ?? []) expect(lessonById(id), id).toBeTruthy();
   });
 });

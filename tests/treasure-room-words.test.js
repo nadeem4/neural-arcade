@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { GAMES } from '../assets/games.js';
 import { LESSON, INFO, logLine, actionArrow, outcomeNote, gammaHint, slipHint } from '../games/treasure-room/words.js';
 
-const KEYS = ['room', 'reward', 'log', 'gamma', 'route', 'arrows', 'sweep', 'values', 'ice', 'tags', 'restart', 'ai'];
+const KEYS = ['room', 'reward', 'log', 'gamma', 'route', 'arrows', 'sweep', 'values', 'ice', 'tags', 'restart'];
 
 describe('treasure room words', () => {
   it('writes a step as state, action and reward', () => {
@@ -30,7 +30,7 @@ describe('treasure room words', () => {
     }
   });
   it('the page lesson matches the games config', () => {
-    expect(LESSON).toBe('Six small ideas, one room: the AI only ever knows what the room tells it.');
+    expect(LESSON).toBe('Five small ideas, one room: the AI only ever knows what the room tells it.');
     const g = GAMES.find(x => x.id === 'treasure-room');
     expect(g.lesson).toContain('the AI only ever knows what the room tells it');
   });

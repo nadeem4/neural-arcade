@@ -11,19 +11,16 @@
 <meta property="og:title" content="Lesson 2: The loop · Neural Arcade">
 <meta property="og:description" content="The agent picks an action. The environment answers with a reward and a new situation. Then it repeats.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/loop/">
-<meta property="og:image" content="https://arcade.codewithnk.com/assets/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Neural Arcade: small browser games where tiny neural networks learn in front of you">
+<meta property="og:image:alt" content="Lesson 2: The loop, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 2: The loop · Neural Arcade">
 <meta name="twitter:description" content="The agent picks an action. The environment answers with a reward and a new situation. Then it repeats.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/assets/share.png">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script>
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
-<link rel="stylesheet" href="../../assets/game.css">
-<link rel="stylesheet" href="../../games/treasure-room/treasure-room.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
@@ -32,40 +29,75 @@
 <header data-site="reinforcement-learning"></header>
 
 <main class="wrap concept-page lesson-page">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol></svg>
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / What is reinforcement learning? / Lesson 2 of 26</div>
   <h1>Lesson 2: The loop</h1>
   <p class="question">Who decides, and who answers?</p>
 </section>
 
-<section class="play" id="play" aria-label="Play this lesson">
-  <div id="levelRoot" data-level="loop"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="runner-stage">
+  <div class="rs-setup">
+    <p>Lesson 1 ran 3,000 tries. Slow one try down and it is two parts taking turns:</p>
+    <div class="rs-who">
+      <div><b>Agent</b>The hero. It picks the next move.</div>
+      <div><b>Environment</b>The level. It answers every move.</div>
+    </div>
+    <p class="rs-so">Press Step. One press is one turn: the agent sends a move, the environment answers.</p>
+  </div>
+  <div class="rs-box">
+    <div class="rs-view">
+      <canvas class="rs-level" role="img" aria-label="The Coin Runner level with the hero"></canvas>
+      <span class="rs-chip rs-tl" data-turn>Turn 0</span>
+      <span class="rs-chip rs-tr" data-score>Score 0</span>
+    </div>
+    <div class="rs-ctl">
+      <div class="rs-acts">
+        <button class="btn primary" type="button" data-step disabled>Step</button>
+        <button class="btn" type="button" data-play disabled>Play</button>
+      </div>
+      <div class="rs-turn">
+        <div class="rs-half" data-agent>
+          <span>1. The agent sends an action</span>
+          <ul class="rs-moves" data-moves><li>Wait</li><li>Run</li><li>Leap</li><li>Jump</li></ul>
+        </div>
+        <div class="rs-half" data-env>
+          <span>2. The environment answers</span>
+          <p class="rs-ans" data-ans aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="rs-say" data-say>The hero stands at the start. It follows one rule: Run, and Leap when the answer shows danger close.</p>
+      <label class="rs-cut"><input type="checkbox" data-cut> Cut the answer: the agent gets nothing back</label>
+      <ol class="rs-log" data-log aria-label="The last turns"></ol>
+      <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
+    </div>
+  </div>
+</div>
 </section>
-<p class="own">In this game: The robot is the agent. The room is the environment: its walls, pit and treasure.</p>
+<p class="own">In this game: The hero is the agent and the platformer level is its environment.</p>
 
 <section class="idea"><h2>The idea</h2><p>The agent picks an action. The environment answers with a reward and a new situation. Then it repeats.</p></section>
 
 <div id="read">
   <section id="writeup">
-    <div class="loop">
-      <svg viewBox="0 0 360 200" role="img" aria-label="The agent, the robot, sends an action to the environment, the room, which sends back a reward and a new position.">
-        <rect class="box" x="4" y="60" width="136" height="80" rx="14"/><text class="lab" x="72" y="96" text-anchor="middle">Agent</text><text class="sub" x="72" y="117" text-anchor="middle">the robot</text>
-        <rect class="box" x="220" y="60" width="136" height="80" rx="14"/><text class="lab" x="288" y="96" text-anchor="middle">Environment</text><text class="sub" x="288" y="117" text-anchor="middle">the room</text>
-        <path class="arr" d="M140 78 C 170 20, 190 20, 212 78"/><polygon class="head" points="220,84 206,80 214,70"/><text class="msg" x="180" y="30" text-anchor="middle">action</text>
-        <path class="arr" d="M220 122 C 190 180, 170 180, 148 122"/><polygon class="head" points="140,116 154,120 146,130"/><text class="msg" x="180" y="190" text-anchor="middle">reward, new position</text>
-      </svg>
+    <div class="rs-pair" role="img" aria-label="The agent, the hero, sends an action to the environment, the level, which sends back a reward and a new situation.">
+      <div class="rs-node"><b>Agent</b><span>The hero</span></div>
+      <div class="rs-wires">
+        <div class="rs-wire rs-out"><span>Action</span><i></i></div>
+        <div class="rs-wire rs-back"><i></i><span>Reward and new situation</span></div>
+      </div>
+      <div class="rs-node"><b>Environment</b><span>The level</span></div>
     </div>
     <h2>One worked number</h2>
-    <p>Turn 1: the agent sends Right. The room answers reward -1, now at x 1, y 1. Six turns like this reach the treasure: 5 x -1 + 10 = +5. Cut the answer and the same robot never learns where it is: it sends Right into the wall, 10 Steps, score -10.</p>
+    <p>Turn 9: the agent sends Run. The environment moves the hero 0.82 of a tile, past a coin. It answers: reward +1.26 (+0.82 for new ground, +0.5 for the coin, -0.06 for the time), and the new situation, clear ahead.</p>
+    <p>On turn 14 the answer says: pit 2 tiles ahead. The agent uses that answer and sends Leap on turn 15. A full try to the flag is 56 of these turns.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th><td>The robot.</td></tr>
-        <tr><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th><td>The room: its walls, pit and treasure.</td></tr>
-        <tr><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th><td>One of the four arrows.</td></tr>
+        <tr><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th><td>The hero.</td></tr>
+        <tr><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th><td>The level: its ground, pits, coins and flag.</td></tr>
+        <tr><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th><td>Wait, Run, Leap or Jump.</td></tr>
       </tbody>
     </table>
     <details class="incode">
@@ -76,15 +108,15 @@ done = <span class="tk">False</span>
     action = agent.<span class="tf">act</span>(state)
     state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
     done = terminated <span class="tk">or</span> truncated</code></pre>
-      <p><code>env</code> is the room and <code>agent</code> is the robot. Each pass through the loop is one turn.</p>
+      <p><code>env</code> is the level and <code>agent</code> is the hero. Each pass through the loop is one turn, the same as one press of Step.</p>
     </details>
     <p><b>The lesson:</b> Everything in reinforcement learning is this one loop.</p>
   </section>
 </div>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon</p></section>
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The explorer is the agent and the grid, with its treasure and pit, is the environment.</span></li><li><a href="../../games/runner/">Coin Runner</a><span>The hero is the agent and the platformer level is its environment.</span></li><li><a href="../../games/city/">Reward City</a><span>The taxi is the agent and the Chicago Loop, with its streets, lights and footpaths, is the environment. Cars and people react to the taxi, but they are not part of what it learns from.</span></li></ul></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 2: The loop"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 2: The loop</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The explorer is the agent and the grid, with its treasure and pit, is the environment.</span></li><li><a href="../../games/city/">Reward City</a><span>The taxi is the agent and the Chicago Loop, with its streets, lights and footpaths, is the environment. Cars and people react to the taxi, but they are not part of what it learns from.</span></li><li><a href="../../games/treasure-room/">Treasure Room</a><span>The robot is the agent. The room is the environment: its walls, pit and treasure.</span></li></ul></section>
 </div>
 
 <p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
@@ -94,5 +126,6 @@ done = <span class="tk">False</span>
 <footer data-site></footer>
 
 <script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
 </body>
 </html>

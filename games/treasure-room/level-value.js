@@ -112,7 +112,6 @@ export function mount(ui) {
     timer = setInterval(() => {
       if (document.hidden) return;
       agent = w.path[++i];
-      ui.flash();
       ui.readout(i, scoreAt(i, w.outcome === 'treasure' && i === w.path.length - 1));
       if (i >= w.path.length - 1) finish(); else paint();
     }, BEAT);
