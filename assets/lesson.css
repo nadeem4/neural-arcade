@@ -183,7 +183,7 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 }
 
 /* a sum in a write-up: each part on its own row, the total under a rule */
-.calc { display: inline-table; vertical-align: top; border-collapse: collapse; min-width: min(100%, 300px); margin: 0 24px 16px 0; font-variant-numeric: tabular-nums; }
+.calc { display: inline-table; vertical-align: top; border-collapse: collapse; min-width: min(100%, 300px); margin: 0 24px 16px 0; }
 .calc caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 .calc td, .calc th { padding: 4px 0; text-align: left; font-weight: 400; }
 .calc td:last-child { text-align: right; padding-left: 24px; font-family: var(--mono); white-space: nowrap; }
