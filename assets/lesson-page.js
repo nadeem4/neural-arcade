@@ -5,9 +5,11 @@ import { mountSite } from './site.js';
 import { lessonById } from './tracks/model.js';
 import { loadProgress, saveProgress, toggleDone } from './tracks/progress.js';
 import { markDoneLabel } from './tracks/lesson-view.js';
-import { mountLevelPlay } from '../games/treasure-room/level-panel.js';
 
-// Returns the mounted level (for the lamp to redraw), or null when there is nothing to mount.
+// A whole-game lesson never loads the Treasure Room module.
+const mountLevelPlay = (root, opts) => import('../games/treasure-room/level-panel.js').then(m => m.mountLevelPlay(root, opts));
+
+// Returns the mounted level (for the lamp to redraw; a promise of it by default), or null when there is nothing to mount.
 export function mountLessonPage({ id, doc = document, storage = globalThis.localStorage, mountLevel = mountLevelPlay }) {
   const lesson = lessonById(id);
   if (!lesson || lesson.status !== 'live') return null;
@@ -33,5 +35,5 @@ export function mountLessonPage({ id, doc = document, storage = globalThis.local
 if (typeof document !== 'undefined') {
   let level = null;
   mountSite('../../', () => level?.redraw?.());
-  level = mountLessonPage({ id: document.body.dataset.lesson });
+  Promise.resolve(mountLessonPage({ id: document.body.dataset.lesson })).then(l => { level = l; });
 }

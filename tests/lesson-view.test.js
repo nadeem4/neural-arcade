@@ -123,6 +123,12 @@ describe('whole-game lessons', () => {
     expect(wildListHtml(rd, GAMES, B)).toContain('Coin Runner');
     expect(ownLineHtml(rd)).toContain('The rate card is the reward design');
   });
+  it('a lesson with its own stage puts it inside #play in place of the banner', () => {
+    const html = lessonBodyHtml(pid, { ...args, stageHtml: '<div class="runner-stage">S</div>' });
+    expect(html).toMatch(/<section class="play" id="play"[^>]*>\s*<div class="runner-stage">S<\/div>\s*<\/section>/);
+    expect(html).not.toContain('class="banner"');
+    expect(html).not.toContain('banner-stage');
+  });
   it('level lessons keep the level stage', () => {
     expect(lessonBodyHtml(l, args)).not.toContain('class="banner"');
   });
