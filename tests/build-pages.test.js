@@ -48,8 +48,8 @@ describe('buildPages', () => {
   const disk = p => new URL('../' + p, import.meta.url);
   const files = { read: p => (existsSync(disk(p)) ? readFileSync(disk(p), 'utf8') : null), exists: p => existsSync(disk(p)) };
   const out = buildPages({ files });
-  const LESSONS = ['loop', 'state', 'return', 'policy', 'value', 'mdp'];
-  const NO_GRID = ['loop', 'state', 'return', 'policy', 'value'];
+  const LESSONS = ['state', 'return', 'policy', 'value', 'mdp'];
+  const NO_GRID = ['state', 'return', 'policy', 'value'];
   it('emits the three track pages and a page for every live lesson', () => {
     const live = flatLessons().filter(l => l.status === 'live').map(l => l.id);
     expect(Object.keys(out).filter(p => p.startsWith('concepts/')).map(p => p.split('/')[1]).sort()).toEqual([...live].sort());
