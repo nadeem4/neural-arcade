@@ -133,7 +133,7 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 .runner-stage .btn:disabled { opacity: .55; cursor: default; }
 .runner-stage .rs-setup { display: grid; gap: 10px; }
 .runner-stage .rs-so { font-weight: 600; }
-.runner-stage .rs-pts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.runner-stage .rs-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .runner-stage .rs-pts li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
 .runner-stage .rs-pts b { font: 700 14px/1 var(--mono); color: var(--ink); }
 .runner-stage .rs-pts b.rs-neg { color: var(--red); }
@@ -156,6 +156,7 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 .runner-stage .rs-log li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; padding: 7px 8px; border-radius: 6px; background: var(--track); }
 .runner-stage .rs-log li span + span { font-family: var(--sans); color: var(--ink-2); }
 .runner-stage .rs-quiet { justify-self: start; min-height: 44px; font-size: 14px; }
+.runner-stage .rs-acts .rs-quiet { flex: 0 0 auto; }
 .runner-stage .rs-chartbox { min-width: 0; }
 .runner-stage .rs-chartbox h2 { margin: 0 0 8px; font: 600 13px/1.2 var(--sans); color: var(--ink-2); }
 .runner-stage .rs-chart { display: block; width: 100%; height: 130px; }
@@ -178,7 +179,15 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 @container (min-width: 700px) {
   .runner-stage .rs-box { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); padding: 16px; gap: 16px 20px; }
   .runner-stage .rs-chartbox { grid-column: 1 / -1; }
+  .runner-stage .rs-box.rs-stack { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* a sum in a write-up: each part on its own row, the total under a rule */
+.calc { display: inline-table; vertical-align: top; border-collapse: collapse; min-width: min(100%, 300px); margin: 0 24px 16px 0; }
+.calc caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+.calc td, .calc th { padding: 4px 0; text-align: left; font-weight: 400; }
+.calc td:last-child { text-align: right; padding-left: 24px; font-family: var(--mono); white-space: nowrap; }
+.calc tfoot th, .calc tfoot td { border-top: 2px solid var(--ink); font-weight: 700; }
 
 /* write-up of a Coin Runner lesson: the picture and the link to the game */
 .rs-flow { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 28px; }

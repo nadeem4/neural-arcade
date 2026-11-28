@@ -17,7 +17,7 @@ const START_SAY = 'The hero has never seen this level. Nobody tells it what a pi
 const LEARNED_SAY = `It has learned from ${num(TARGET)} tries. Let it play to see what it learned.`;
 
 const el = {
-  level: $('.rs-level'), chart: $('.rs-chart'), say: $('[data-say]'), go: $('[data-go]'), learn: $('[data-learn]'),
+  level: $('.rs-level'), chart: $('.rs-chart'), chartbox: $('[data-chartbox]'), say: $('[data-say]'), go: $('[data-go]'), learn: $('[data-learn]'),
   veil: $('[data-veil]'), reset: $('[data-reset]'), log: $('[data-log]'), tries: $('[data-try]'), score: $('[data-score]'),
 };
 
@@ -33,7 +33,7 @@ function wake() {
 function redraw() { dirty = true; wake(); }
 
 function reset() {
-  session = createSession(); busy = null; watched = 0; log = []; line = []; chartDirty = true;
+  session = createSession(); busy = null; watched = 0; log = []; line = []; el.chartbox.hidden = true;
   begin(startTry(null, PRESETS.balanced.rules, null));
   say(START_SAY); ui(); redraw();
 }
@@ -62,7 +62,7 @@ function drawChart() {
   const c = el.chart.getContext('2d');
   c.setTransform(chartView.dpr, 0, 0, chartView.dpr, 0, 0);
   drawLine(c, line, { width: chartView.w, height: chartView.h, theme, max: 80, format: String,
-    empty: 'Press Let it learn to fill this line.', first: 'Nothing learned', last: i => `${num((i + 1) * CHART_EVERY)} tries learned` });
+    first: 'Nothing learned', last: i => `${num((i + 1) * CHART_EVERY)} tries learned` });
 }
 
 function advance() {
@@ -106,7 +106,7 @@ function loop(now) {
   } else if (busy === 'learn') {
     for (let b = 0; b < (reduce ? BATCHES_PER_FRAME : 1) && tries() < TARGET; b++) session.learnBatch();
     const grown = meanScores(session.trainer.history, line.length);
-    if (grown.length) { line.push(...grown); chartDirty = true; }
+    if (grown.length) { line.push(...grown); chartDirty = true; el.chartbox.hidden = false; }
     if (!reduce) for (let k = 0; k < n * FAST_STEPS; k++) { advance(); if (run.outcome) begin(session.show()); }
     if (tries() >= TARGET) stopLearning(LEARNED_SAY); else chips();
   }
