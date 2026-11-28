@@ -133,6 +133,8 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 .runner-stage .btn:disabled { opacity: .55; cursor: default; }
 .runner-stage .rs-setup { display: grid; gap: 10px; }
 .runner-stage .rs-so { font-weight: 600; }
+.runner-stage .rs-pay { display: grid; gap: 10px; }
+.runner-stage .rs-grp { margin: 0 0 6px; font: 600 13px/1.2 var(--sans); color: var(--ink-2); }
 .runner-stage .rs-pts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .runner-stage .rs-pts li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
 .runner-stage .rs-pts b { font: 700 14px/1 var(--mono); color: var(--ink); }
@@ -180,7 +182,7 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
   .runner-stage .rs-box { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); padding: 16px; gap: 16px 20px; }
   .runner-stage .rs-chartbox { grid-column: 1 / -1; }
   .runner-stage .rs-box.rs-stack { grid-template-columns: minmax(0, 1fr); }
-  .runner-stage .rs-pts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .runner-stage .rs-pay { grid-template-columns: 3fr 2fr; gap: 16px; }
 }
 
 /* write-up of a Coin Runner lesson: the picture and the link to the game */

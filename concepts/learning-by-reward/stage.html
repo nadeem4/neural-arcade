@@ -1,13 +1,23 @@
 <div class="runner-stage">
   <div class="rs-setup">
-    <p>Nobody tells the hero what to do. All it ever gets is points:</p>
-    <ul class="rs-pts">
-      <li class="rs-top"><span>Reach the flag</span><b>+30</b></li>
-      <li><span>Each new tile</span><b>+1</b></li>
-      <li><span>Coin</span><b>+0.5</b></li>
-      <li><span>Each second</span><b class="rs-neg">-0.5</b></li>
-      <li><span>Dying</span><b class="rs-neg">-5</b></li>
-    </ul>
+    <p>Nobody tells the hero what to do. All it ever gets is points, and they add up to the <b>Score</b> in the corner of the level.</p>
+    <div class="rs-pay">
+      <div>
+        <p class="rs-grp">Adds to the score</p>
+        <ul class="rs-pts">
+          <li class="rs-top"><span>Reach the flag</span><b>+30</b></li>
+          <li><span>Each new tile</span><b>+1</b></li>
+          <li><span>Each coin</span><b>+0.5</b></li>
+        </ul>
+      </div>
+      <div>
+        <p class="rs-grp">Takes from the score</p>
+        <ul class="rs-pts">
+          <li><span>Each second</span><b class="rs-neg">-0.5</b></li>
+          <li><span>Dying</span><b class="rs-neg">-5</b></li>
+        </ul>
+      </div>
+    </div>
     <p class="rs-so">The flag pays the most. If points alone can teach, the hero should end up reaching the flag. Watch.</p>
   </div>
   <div class="rs-box rs-stack">
