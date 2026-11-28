@@ -161,7 +161,7 @@ describe('tap bridge guards and focus wiring', () => {
 // Button audit: a button that cannot act at the start is disabled and shows why, on every level.
 describe('button audit: disabled at start says why', () => {
   const buttonIds = [...html.matchAll(/<button\b[^>]*\bid="(\w+)"/g)].map(m => m[1]);
-  const whyIdOf = { walkUp: 'walkUpWhy', resetSweeps: 'walkUpWhy',  };
+  const whyIdOf = { walkUp: 'walkUpWhy', resetSweeps: 'walkUpWhy' };
   const views = {
     loop: () => import('../games/treasure-room/level-agent.js'), 'state': () => import('../games/treasure-room/level-triples.js'),
     return: () => import('../games/treasure-room/level-return.js'), policy: () => import('../games/treasure-room/level-policy.js'),

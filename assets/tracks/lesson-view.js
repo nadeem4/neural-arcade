@@ -60,17 +60,12 @@ ${writeupHtml}
 // The inside of <main> for one lesson: everything from config baked in, the level mounted by lesson-page.js.
 export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stageHtml }) {
   const wild = wildListHtml(lesson, games, base);
-  const stage = stageHtml
-    ? `<section class="play" id="play" aria-label="Play this lesson">
-${stageHtml}
-</section>`
-    : lesson.whole
-    ? `<section class="play banner-stage" id="play" aria-label="Play this lesson">
-  ${bannerStageHtml(lesson, games, base)}
-</section>`
-    : `<section class="play" id="play" aria-label="Play this lesson">
-  <div id="levelRoot" data-level="${lesson.level}"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>
+  const [cls, inner] = stageHtml ? ['play own-stage', stageHtml]
+    : lesson.whole ? ['play banner-stage', bannerStageHtml(lesson, games, base)]
+    : ['play', `<div id="levelRoot" data-level="${lesson.level}"></div>
+  <noscript><p>Turn on JavaScript to play this level.</p></noscript>`];
+  const stage = `<section class="${cls}" id="play" aria-label="Play this lesson">
+  ${inner}
 </section>`;
   const lead = lesson.question ? `<p class="question">${esc(lesson.question)}</p>` : `<p class="lead">${esc(lesson.says)}</p>`;
   const idea = lesson.question ? `

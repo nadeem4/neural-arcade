@@ -48,6 +48,7 @@ describe('learning by reward on Coin Runner', () => {
     expect(line[0]).toBeLessThan(15);
     expect(line.at(-1)).toBeGreaterThan(68);
     expect(Math.max(...line)).toBeLessThan(80);
+    expect(meanScores(s.trainer.history, 100)).toEqual(line.slice(100));
   });
 
   it('the points on the page are the Balanced points', () => {

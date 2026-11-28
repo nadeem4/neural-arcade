@@ -7,7 +7,7 @@ import { flatLessons } from '../assets/tracks/model.js';
 const SITE = 'https://arcade.codewithnk.com/';
 const root = new URL('../', import.meta.url);
 // the generated pages: every live lesson and the three track pages
-const generated = Object.keys(buildPages({ files: { read: f => (existsSync(new URL(f, root)) ? readFileSync(new URL(f, root), 'utf8') : null), exists: f => existsSync(new URL(f, root)) } }));
+const generated = Object.keys(buildPages({ files: { read: f => (existsSync(new URL(f, root)) ? readFileSync(new URL(f, root), 'utf8').replace(/\r\n/g, '\n') : null), exists: f => existsSync(new URL(f, root)) } }));
 // the one share image each generated page must use
 const PINNED = {
   'concepts/pid/index.html': 'concepts/pid/share.png',

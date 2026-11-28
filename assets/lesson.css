@@ -134,7 +134,7 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 }
 
 /* Coin Runner lesson stage (concepts/<id>/stage.html): setup, the level, controls, chart. Own class names, all under .runner-stage; the write-up picture and link block have their own parents. */
-.lesson-page > section.play:has(.runner-stage) { grid-template-columns: minmax(0, 1fr); }
+.lesson-page > section.own-stage { grid-template-columns: minmax(0, 1fr); }
 .runner-stage { container-type: inline-size; display: grid; gap: 16px; min-width: 0; }
 .runner-stage p { margin: 0; }
 .runner-stage .btn { min-height: 48px; height: auto; padding-block: 12px; justify-content: center; }

@@ -1,8 +1,9 @@
 // Lesson 1 on Coin Runner: the game's own trainer, plus the two watch streams. No DOM, so tests run it as the page does.
 import { mulberry32 } from '../../engine/rng.js';
 import { createTrainer, startTry, tick, PRESETS, BATCH, PITS, GROUND } from '../../games/runner/sim.js';
+import { STORY_SEED } from '../../games/runner/story-data.js';
 
-export const TARGET = 3000, TRAIN_SEED = 1000, WATCH_SEED = 7, CHART_EVERY = 20;
+export const TARGET = 3000, TRAIN_SEED = STORY_SEED, WATCH_SEED = 7, CHART_EVERY = 20;
 
 export function createSession() {
   const trainer = createTrainer(PRESETS.balanced.rules, TRAIN_SEED);
@@ -15,7 +16,6 @@ export function createSession() {
     show: () => start(showRng),
     learnBatch() {
       for (let i = 0; i < BATCH && trainer.tries < TARGET; i++) trainer.runTry();
-      return trainer.tries;
     },
   };
 }
@@ -25,9 +25,10 @@ export function finish(run) {
   return run;
 }
 
-export const meanScores = history => {
+// Means of each full block of CHART_EVERY tries, skipping the first `done` blocks.
+export const meanScores = (history, done = 0) => {
   const out = [];
-  for (let i = 0; i + CHART_EVERY <= history.length; i += CHART_EVERY) {
+  for (let i = done * CHART_EVERY; i + CHART_EVERY <= history.length; i += CHART_EVERY) {
     out.push(history.slice(i, i + CHART_EVERY).reduce((s, h) => s + h.score, 0) / CHART_EVERY);
   }
   return out;
