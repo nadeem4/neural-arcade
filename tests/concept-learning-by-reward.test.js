@@ -53,7 +53,7 @@ describe('learning by reward on Coin Runner', () => {
 
   it('the points on the page are the Balanced points', () => {
     const html = readFileSync(new URL('../concepts/learning-by-reward/stage.html', import.meta.url), 'utf8');
-    const shownPoints = [...html.matchAll(/<b[^>]*>([+-]?[\d.]+)<\/b>/g)].map(m => Number(m[1]));
+    const shownPoints = [...html.matchAll(/<b( class="rs-neg")?>\+?([\d.]+) points?<\/b>/g)].map(m => (m[1] ? -1 : 1) * Number(m[2]));
     const r = PRESETS.balanced.rules;
     expect(shownPoints).toEqual([r.flag, r.progress, r.coin, r.second, -r.death]);
   });
