@@ -48,14 +48,13 @@ export function reduce(s, ev) {
   return s;
 }
 
-// The play loop both levels share: opts.handover is the button label, opts.onStep(state, tags) lets level 2 add its log and floating tags.
-function mountPlay(ui, { handover, onStep, onRestart } = {}) {
+// opts.onStep(state, tags) adds the log and floating tags.
+function mountPlay(ui, { onStep, onRestart } = {}) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ac = new AbortController(), on = (t, ev, fn) => t.addEventListener(ev, fn, { signal: ac.signal });
   const pads = [...ui.panel.querySelectorAll('[data-move]')];
   const handBtn = ui.panel.querySelector('#handover'), restartBtn = ui.panel.querySelector('#restart');
   let s = initial(), timer = null;
-  handBtn.textContent = handover;
 
   const stop = () => { clearInterval(timer); timer = null; };
   function paint() {
@@ -103,7 +102,6 @@ export const tagsFor = entry => entry
 export function mount(ui) {
   let log = [];
   return mountPlay(ui, {
-    handover: 'Let the AI play',
     onStep: {
       record(s) {
         log = appendLog(log, s.lastStep);

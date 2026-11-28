@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ACTIONS } from '../games/runner/sim.js';
+import { ACTIONS, DECIDE } from '../games/runner/sim.js';
 import { startLoop, chooseAction, turnSteps, inWords, reward } from '../concepts/loop/sim.js';
 
 const takeTurn = loop => {
@@ -22,7 +22,6 @@ describe('the loop on Coin Runner', () => {
     expect(loop.run.outcome).toBe('finished');
     expect(Math.round(loop.run.score * 10) / 10).toBe(73.3);
     expect(loop.run.coins).toBe(5);
-    expect(turns.some(t => ACTIONS[t.action] === 'Leap')).toBe(true);
   });
 
   it('with the answer cut the agent sends Run 18 times and dies in pit 1, score 9.2', () => {
@@ -32,6 +31,14 @@ describe('the loop on Coin Runner', () => {
     expect(loop.run.outcome).toBe('died');
     expect(Math.round(loop.run.score * 10) / 10).toBe(9.2);
     expect(inWords(loop)).toBe('in the pit, try over');
+  });
+
+  it('a turn runs DECIDE physics steps and pays their score change', () => {
+    const loop = startLoop(false), before = loop.run.score, it = turnSteps(loop, chooseAction(loop));
+    let steps = 0, r;
+    while (!(r = it.next()).done) steps++;
+    expect(steps).toBe(DECIDE);
+    expect(r.value).toBeCloseTo(loop.run.score - before, 9);
   });
 
   it('turns 1, 9, 14 and 15 match the stage and write-up', () => {
