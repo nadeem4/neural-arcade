@@ -48,25 +48,23 @@
     </ul>
     <p class="rs-so">The flag pays the most. If points alone can teach, the hero should end up reaching the flag. Watch.</p>
   </div>
-  <div class="rs-box">
+  <div class="rs-box rs-stack">
     <div class="rs-view">
       <canvas class="rs-level" role="img" aria-label="The Coin Runner level with the hero"></canvas>
       <span class="rs-chip rs-tl" data-try>Try 1</span>
       <span class="rs-chip rs-tr" data-score>Score 0</span>
       <span class="rs-chip rs-ff" data-veil hidden>Fast forward</span>
     </div>
-    <div class="rs-ctl">
-      <p class="rs-say" data-say aria-live="polite">The hero has never seen this level. Nobody tells it what a pit or a coin is.</p>
-      <div class="rs-acts">
-        <button class="btn primary" type="button" data-go disabled>Watch a try</button>
-        <button class="btn" type="button" data-learn disabled>Let it learn</button>
-      </div>
-      <ol class="rs-log" data-log aria-label="Scores of the tries you watched"></ol>
-      <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
-    </div>
-    <div class="rs-chartbox">
+    <p class="rs-say" data-say aria-live="polite">The hero has never seen this level. Nobody tells it what a pit or a coin is.</p>
+    <div class="rs-chartbox" data-chartbox hidden>
       <h2>Score while it learns</h2>
       <canvas class="rs-chart" role="img" aria-label="Mean score of each 20 tries while the hero learns, rising from about 7 to about 72"></canvas>
+    </div>
+    <ol class="rs-log" data-log aria-label="Scores of the tries you watched"></ol>
+    <div class="rs-acts">
+      <button class="btn primary" type="button" data-go disabled>Watch a try</button>
+      <button class="btn" type="button" data-learn disabled>Let it learn</button>
+      <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
     </div>
   </div>
 </div>
