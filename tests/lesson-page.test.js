@@ -43,11 +43,11 @@ describe('mountLessonPage', () => {
     markDone.click();
     expect(storage.get()).toBe('["pid"]');
   });
-  it('does nothing and does not throw for an unknown or soon lesson', () => {
+  it('does nothing and does not throw for an unknown or soon lesson', async () => {
     const { doc } = fakeDoc();
     const mountLevel = vi.fn();
     for (const id of ['sarsa', 'nope', undefined]) {
-      expect(() => mountLessonPage({ id, base: '../../', doc, storage: store(null), mountLevel })).not.toThrow();
+      await expect(mountLessonPage({ id, base: '../../', doc, storage: store(null), mountLevel })).resolves.toBeNull();
     }
     expect(mountLevel).not.toHaveBeenCalled();
   });
@@ -66,10 +66,10 @@ describe('mountLessonPage', () => {
     mountLessonPage({ id: 'return', base: '../../', doc, storage: store('{"x"'), mountLevel: () => ({}) });
     expect(markDone.getAttribute('aria-pressed')).toBe('false');
   });
-  it('returns the mounted level so the lamp can redraw it, or null when nothing mounted', () => {
+  it('resolves to the mounted level so the lamp can redraw it, or null when nothing mounted', async () => {
     const { doc } = fakeDoc();
     const handle = { redraw() {} };
-    expect(mountLessonPage({ id: 'return', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBe(handle);
-    expect(mountLessonPage({ id: 'sarsa', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBeNull();
+    expect(await mountLessonPage({ id: 'return', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBe(handle);
+    expect(await mountLessonPage({ id: 'sarsa', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBeNull();
   });
 });

@@ -132,3 +132,64 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
   .rsum > b { flex-basis: 100%; }
   .rtable th, .rtable td { padding: 10px 8px; }
 }
+
+/* Coin Runner lesson stage (concepts/<id>/stage.html): setup, the level, controls, chart. Own class names, all under .runner-stage; the write-up picture and link block have their own parents. */
+.lesson-page > section.own-stage { grid-template-columns: minmax(0, 1fr); }
+.runner-stage { container-type: inline-size; display: grid; gap: 16px; min-width: 0; }
+.runner-stage p { margin: 0; }
+.runner-stage .btn { min-height: 48px; height: auto; padding-block: 12px; justify-content: center; }
+.runner-stage .btn:disabled { opacity: .55; cursor: default; }
+.runner-stage .rs-setup { display: grid; gap: 10px; }
+.runner-stage .rs-so { font-weight: 600; }
+.runner-stage .rs-pts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.runner-stage .rs-pts li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.runner-stage .rs-pts b { font: 700 14px/1 var(--mono); color: var(--ink); }
+.runner-stage .rs-pts b.rs-neg { color: var(--red); }
+.runner-stage .rs-pts .rs-top { grid-column: 1 / -1; border: 2px solid var(--signal-fill); font-size: 16px; font-weight: 600; }
+.runner-stage .rs-pts .rs-top b { font-size: 18px; color: var(--signal-text); }
+.runner-stage .rs-box { display: grid; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.runner-stage .rs-view { position: relative; align-self: start; min-width: 0; border-radius: 10px; overflow: hidden; background: var(--stage); }
+.runner-stage .rs-level { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; image-rendering: pixelated; }
+.runner-stage .rs-chip { position: absolute; top: 8px; padding: 7px 9px; border-radius: 6px; background: var(--stage); color: var(--stage-ink); font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums; opacity: .9; }
+.runner-stage .rs-tl { left: 8px; }
+.runner-stage .rs-tr { right: 8px; }
+.runner-stage .rs-ff { top: auto; bottom: 8px; left: 8px; background: var(--signal-fill); color: var(--signal-ink); }
+.runner-stage .rs-ctl { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.runner-stage .rs-say { min-height: 3em; }
+.runner-stage .rs-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.runner-stage .rs-acts .btn { flex: 1 1 130px; }
+.runner-stage [data-go] { flex-basis: 200px; }
+.runner-stage .rs-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 13px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.runner-stage .rs-log:empty { display: none; }
+.runner-stage .rs-log li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; padding: 7px 8px; border-radius: 6px; background: var(--track); }
+.runner-stage .rs-log li span + span { font-family: var(--sans); color: var(--ink-2); }
+.runner-stage .rs-quiet { justify-self: start; min-height: 44px; font-size: 14px; }
+.runner-stage .rs-chartbox { min-width: 0; }
+.runner-stage .rs-chartbox h2 { margin: 0 0 8px; font: 600 13px/1.2 var(--sans); color: var(--ink-2); }
+.runner-stage .rs-chart { display: block; width: 100%; height: 130px; }
+@container (min-width: 700px) {
+  .runner-stage .rs-box { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); padding: 16px; gap: 16px 20px; }
+  .runner-stage .rs-chartbox { grid-column: 1 / -1; }
+}
+
+/* write-up of a Coin Runner lesson: the picture and the link to the game */
+.rs-flow { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 28px; }
+.rs-flow .rs-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.rs-flow .rs-steps li { position: relative; display: grid; gap: 4px; align-content: start; padding: 14px 6px; border-radius: 10px; background: var(--track); text-align: center; }
+.rs-flow .rs-steps b { font: 800 17px/1.2 var(--sans); }
+.rs-flow .rs-steps span { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.rs-flow .rs-steps li + li::before { content: ""; position: absolute; left: -24px; top: 50%; width: 14px; height: 2px; translate: 0 -1px; background: var(--ink); }
+.rs-flow .rs-steps li + li::after { content: ""; position: absolute; left: -11px; top: 50%; translate: 0 -5px; border-left: 8px solid var(--ink); border-block: 5px solid transparent; }
+.rs-flow .rs-again { position: relative; height: 28px; margin: 8px calc((100% - 56px) / 6) 0; border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 12px 12px; }
+.rs-flow .rs-again::before { content: ""; position: absolute; left: -6px; top: -7px; border-bottom: 8px solid var(--ink); border-inline: 5px solid transparent; }
+.rs-flow .rs-again span { position: absolute; left: 50%; bottom: 0; translate: -50% 55%; padding: 0 10px; background: var(--surface); font: 600 13px/1.2 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.rs-more { display: grid; gap: 10px; justify-items: start; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.rs-more b { font-size: 17px; }
+.rs-more p { margin: 0; }
+.rs-more .btn { min-height: 44px; height: auto; }
+@media (max-width: 480px) {
+  .rs-flow .rs-steps { gap: 20px; }
+  .rs-flow .rs-steps li + li::before { left: -18px; width: 10px; }
+  .rs-flow .rs-steps li + li::after { left: -9px; }
+  .rs-flow .rs-again { margin-inline: calc((100% - 40px) / 6); }
+}

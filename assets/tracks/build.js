@@ -30,7 +30,7 @@ export function trackPageHtml(track, games) {
 
 // A live lesson: the shell plus concepts/<id>/writeup.html, with page.js beside it when there is one.
 // A level lesson needs its write-up and mounts the Treasure Room level; a whole-game lesson shows the game's banner
-// instead, loads no game CSS, and may have no write-up (its Read link goes to the game's How it works).
+// (or its own concepts/<id>/stage.html) instead, loads no game CSS, and may have no write-up (its Read link goes to the game's How it works).
 export function lessonPageHtml(lesson, games, files) {
   const whole = lesson.whole;
   const writeup = files.read(`concepts/${lesson.id}/writeup.html`);
@@ -39,7 +39,8 @@ export function lessonPageHtml(lesson, games, files) {
     .replace(/(<pre class="code"><code>)([\s\S]*?)(<\/code><\/pre>)/g, (_, a, code, b) => a + highlightPython(code) + b);
   const own = files.exists(`concepts/${lesson.id}/share.png`);
   const image = own ? `concepts/${lesson.id}/share.png` : whole ? `games/${lesson.game}/share.png` : 'assets/share.png';
-  const body = lessonBodyHtml(lesson, { games, base: '../../', writeupHtml });
+  const stageHtml = files.read(`concepts/${lesson.id}/stage.html`)?.replace(/\s+$/, '');
+  const body = lessonBodyHtml(lesson, { games, base: '../../', writeupHtml, stageHtml });
   return pageHtml({
     title: `${lessonLabel(lesson)} · Neural Arcade`,
     description: lesson.says,

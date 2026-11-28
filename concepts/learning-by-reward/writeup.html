@@ -1,28 +1,27 @@
   <section id="writeup">
-    <div class="loop">
-      <svg viewBox="0 0 360 200" role="img" aria-label="The robot makes a try and gets a reward. It does more of the moves that paid, then makes the next try.">
-        <rect class="box" x="4" y="60" width="96" height="80" rx="14"/><text class="lab" x="52" y="96" text-anchor="middle">Try</text><text class="sub" x="52" y="117" text-anchor="middle">moves in the room</text>
-        <rect class="box" x="132" y="60" width="96" height="80" rx="14"/><text class="lab" x="180" y="96" text-anchor="middle">Reward</text><text class="sub" x="180" y="117" text-anchor="middle">what a move paid</text>
-        <rect class="box" x="260" y="60" width="96" height="80" rx="14"/><text class="lab" x="308" y="96" text-anchor="middle">Learn</text><text class="sub" x="308" y="117" text-anchor="middle">more of what paid</text>
-        <path class="arr" d="M100 100 H 124"/><polygon class="head" points="132,100 120,94 120,106"/>
-        <path class="arr" d="M228 100 H 252"/><polygon class="head" points="260,100 248,94 248,106"/>
-        <path class="arr" d="M308 140 C 308 190, 52 190, 52 148"/><polygon class="head" points="52,140 46,152 58,152"/><text class="msg" x="180" y="178" text-anchor="middle">next try</text>
-      </svg>
+    <div class="rs-flow" role="img" aria-label="The hero makes a try, gets points, and does more of the moves that paid. Then it makes the next try.">
+      <ol class="rs-steps">
+        <li><b>Try</b><span>The hero plays the level</span></li>
+        <li><b>Reward</b><span>Points come back</span></li>
+        <li><b>Learn</b><span>It does more of what paid</span></li>
+      </ol>
+      <div class="rs-again"><span>Then the next try</span></div>
     </div>
     <h2>One worked number</h2>
-    <p>Add the rewards you saw in step 2 by hand: that sum is one try's score. The pit ends a try, so a short try can be the worst one. The robot's try 1 scored -42 (32 steps at -1, then the pit at -10). After 200 tries it scores +5, the best this room allows: 5 steps at -1, then the treasure at +10.</p>
+    <p>A score is the points of one try added up. Watch 1 fell in pit 1: 13.9 tiles of new ground (+13.9), 3 coins (+1.5), 13.8 seconds (-6.9), dying (-5). Score 3.5.</p>
+    <p>After 3,000 tries: 44.1 new tiles (+44.1), 3 coins (+1.5), 6.3 seconds (-3.15), the flag (+30). Score 72.45.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Reward</b><span>The number the room sends back after a move.</span></th><td>-1 for a step, +10 for the treasure, -10 for the pit.</td></tr>
-        <tr><th scope="row"><b>Try (episode)</b><span>One run from the start until it ends.</span></th><td>The start tile to the treasure or the pit. Its score is the rewards added up.</td></tr>
+        <tr><th scope="row"><b>Reward</b><span>The number the level sends back after a move.</span></th><td>+30 for the flag, +1 for a new tile, -5 for dying.</td></tr>
+        <tr><th scope="row"><b>Try (episode)</b><span>One run from the start until it ends.</span></th><td>The start to the flag or a pit. Its score is the rewards added up.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>scores = []
-for try_number in range(200):
+for try_number in range(3000):
     state, info = env.reset()
     score, done = 0, False
     while not done:
@@ -32,7 +31,12 @@ for try_number in range(200):
         score += reward
         done = terminated or truncated
     scores.append(score)</code></pre>
-      <p>Each pass through the outer loop is one try, and <code>score</code> is its tally. <code>agent.learn</code> is where the robot keeps what paid; later lessons open it up.</p>
+      <p>Each pass through the outer loop is one try, and <code>score</code> is its tally. <code>agent.learn</code> is where the hero keeps what paid; later lessons open it up.</p>
     </details>
     <p><b>The lesson:</b> Reinforcement learning is learning from rewards when nobody gives the answers.</p>
+    <div class="rs-more">
+      <b>Change the points yourself</b>
+      <p>Here the flag paid the most, so the hero learned to reach it. In the full game you set the points. Make a coin pay more than the flag and the same hero learns something else.</p>
+      <a class="btn" href="../../games/runner/">Open Coin Runner</a>
+    </div>
   </section>

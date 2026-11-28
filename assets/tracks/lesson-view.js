@@ -40,7 +40,7 @@ export const markDoneLabel = done => (done ? 'Done<span class="sr"> (undo)</span
 export const markDoneHtml = done =>
   `<button class="btn" id="markDone" type="button" aria-pressed="${done}">${markDoneLabel(done)}</button>`;
 
-// A whole-game lesson's stage: the game's banner as a link, and the way into the game.
+// A whole-game lesson's default stage: the game's banner as a link, and the way into the game.
 export function bannerStageHtml(lesson, games = GAMES, base = '') {
   const title = games.find(g => g.id === lesson.game)?.title ?? lesson.game;
   const href = `${base}games/${esc(lesson.game)}/`;
@@ -58,15 +58,14 @@ ${writeupHtml}
 }
 
 // The inside of <main> for one lesson: everything from config baked in, the level mounted by lesson-page.js.
-export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml }) {
+export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stageHtml }) {
   const wild = wildListHtml(lesson, games, base);
-  const stage = lesson.whole
-    ? `<section class="play banner-stage" id="play" aria-label="Play this lesson">
-  ${bannerStageHtml(lesson, games, base)}
-</section>`
-    : `<section class="play" id="play" aria-label="Play this lesson">
-  <div id="levelRoot" data-level="${lesson.level}"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>
+  const [cls, inner] = stageHtml ? ['play own-stage', stageHtml]
+    : lesson.whole ? ['play banner-stage', bannerStageHtml(lesson, games, base)]
+    : ['play', `<div id="levelRoot" data-level="${lesson.level}"></div>
+  <noscript><p>Turn on JavaScript to play this level.</p></noscript>`];
+  const stage = `<section class="${cls}" id="play" aria-label="Play this lesson">
+  ${inner}
 </section>`;
   const lead = lesson.question ? `<p class="question">${esc(lesson.question)}</p>` : `<p class="lead">${esc(lesson.says)}</p>`;
   const idea = lesson.question ? `

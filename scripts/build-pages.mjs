@@ -7,14 +7,14 @@ import { buildPages } from '../assets/tracks/build.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const check = process.argv.includes('--check');
 const files = {
-  read: p => (existsSync(root + p) ? readFileSync(root + p, 'utf8') : null),
+  read: p => (existsSync(root + p) ? readFileSync(root + p, 'utf8').replace(/\r\n/g, '\n') : null),
   exists: p => existsSync(root + p),
 };
 
 const pages = buildPages({ files });
 const differs = [];
 for (const [path, html] of Object.entries(pages)) {
-  const current = files.read(path)?.replace(/\r\n/g, '\n') ?? null;
+  const current = files.read(path) ?? null;
   if (current === html) continue;
   differs.push(path);
   if (!check) {
