@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ROOM, START, REWARD } from '../games/treasure-room/sim.js';
-import { initial, reduce } from '../games/treasure-room/level-agent.js';
-import { appendLog, tagsFor } from '../games/treasure-room/level-triples.js';
+import { initial, reduce, appendLog, tagsFor } from '../games/treasure-room/level-triples.js';
 import { logLine } from '../games/treasure-room/words.js';
 
 const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;

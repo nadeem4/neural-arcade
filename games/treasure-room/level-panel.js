@@ -3,11 +3,9 @@
 import { createRoomHost } from './room-host.js';
 import { createLoader } from './room-loader.js';
 import { OVERLAYS_FOR_LEVEL } from './room-overlays.js';
-import { markersFor } from './room-markers.js';
-import { createMarkerLayer } from './room-markers-view.js';
 import { roomForLevel } from './sim.js';
 import { levelById, assumesHtml } from './levels.js';
-import { INFO, MARKER_INFO } from './words.js';
+import { INFO } from './words.js';
 import { lessonOfLevel, flatLessons } from '../../assets/tracks/model.js';
 import * as levelTriples from './level-triples.js';
 import * as levelReturn from './level-return.js';
@@ -183,18 +181,14 @@ export function mountLevelPlay(root, { id, title = '', showTitle = true } = {}) 
   id = BUILT_LEVELS.includes(id) ? id : BUILT_LEVELS[0];
   const room = roomForLevel(id);
   // The loader comes first: the host reports its first state synchronously inside createRoomHost.
-  let host, markers = null;
+  let host;
   const loader = createLoader(box, { title: title || levelName(id), onRetry: () => host.retry(), reduceMotion: reduceMotion.matches });
   host = createRoomHost({
     box, room, reduceMotion: reduceMotion.matches,
-    onState: (state, reason) => { markers?.setShown(state === '3d'); if (state === 'loading') loader.loading(); else if (state === '3d') loader.done(); else loader.fail(reason); },
+    onState: (state, reason) => { if (state === 'loading') loader.loading(); else if (state === '3d') loader.done(); else loader.fail(reason); },
     onProgress: loader.progress,
   });
   host.setOverlays(OVERLAYS_FOR_LEVEL[id]);
-  const list = markersFor(id, room);
-  markers = list.length ? createMarkerLayer({ box, markers: list, info: MARKER_INFO }) : null;
-  markers?.setShown(host.mode() === '3d');
-  host.setMarkers(markers);
 
   // ui.canvas is the room box, so a click on the 3D canvas reaches the level.
   const ui = {
@@ -239,7 +233,6 @@ export function mountLevelPlay(root, { id, title = '', showTitle = true } = {}) 
       view?.destroy();
       view = null;
       host.destroy();
-      markers?.destroy();
       loader.destroy();
       resize.disconnect();
       root.innerHTML = '';
