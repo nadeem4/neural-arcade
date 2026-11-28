@@ -33,7 +33,7 @@ export const meanScores = history => {
   return out;
 };
 
-const round1 = v => Math.round(v * 10) / 10;
+export const round1 = v => Math.round(v * 10) / 10;
 
 // What a finished try says about itself: the score to one decimal and what ended it.
 export function shown(run) {

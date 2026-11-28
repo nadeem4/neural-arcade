@@ -4,26 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 1: Learning by reward · Neural Arcade</title>
-<meta name="description" content="Nobody shows the robot the right move. It tries moves, gets rewards, and does more of what paid.">
+<meta name="description" content="Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/learning-by-reward/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 1: Learning by reward · Neural Arcade">
-<meta property="og:description" content="Nobody shows the robot the right move. It tries moves, gets rewards, and does more of what paid.">
+<meta property="og:description" content="Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/learning-by-reward/">
-<meta property="og:image" content="https://arcade.codewithnk.com/assets/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Neural Arcade: small browser games where tiny neural networks learn in front of you">
+<meta property="og:image:alt" content="Lesson 1: Learning by reward, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 1: Learning by reward · Neural Arcade">
-<meta name="twitter:description" content="Nobody shows the robot the right move. It tries moves, gets rewards, and does more of what paid.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/assets/share.png">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script>
+<meta name="twitter:description" content="Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
-<link rel="stylesheet" href="../../assets/game.css">
-<link rel="stylesheet" href="../../games/treasure-room/treasure-room.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
@@ -32,47 +29,77 @@
 <header data-site="reinforcement-learning"></header>
 
 <main class="wrap concept-page lesson-page">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol></svg>
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / What is reinforcement learning? / Lesson 1 of 26</div>
   <h1>Lesson 1: Learning by reward</h1>
-  <p class="question">How can a robot learn a room nobody explained to it?</p>
+  <p class="question">How can a hero learn a level nobody explained to it?</p>
 </section>
 
 <section class="play" id="play" aria-label="Play this lesson">
-  <div id="levelRoot" data-level="learning-by-reward"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>
+<div class="runner-stage">
+  <div class="rs-setup">
+    <p>Nobody tells the hero what to do. All it ever gets is points:</p>
+    <ul class="rs-pts">
+      <li class="rs-top"><span>Reach the flag</span><b>+30</b></li>
+      <li><span>Each new tile</span><b>+1</b></li>
+      <li><span>Coin</span><b>+0.5</b></li>
+      <li><span>Each second</span><b class="rs-neg">-0.5</b></li>
+      <li><span>Dying</span><b class="rs-neg">-5</b></li>
+    </ul>
+    <p class="rs-so">The flag pays the most. If points alone can teach, the hero should end up reaching the flag. Watch.</p>
+  </div>
+  <div class="rs-box">
+    <div class="rs-view">
+      <canvas class="rs-level" role="img" aria-label="The Coin Runner level with the hero"></canvas>
+      <span class="rs-chip rs-tl" data-try>Try 1</span>
+      <span class="rs-chip rs-tr" data-score>Score 0</span>
+      <span class="rs-chip rs-ff" data-veil hidden>Fast forward</span>
+    </div>
+    <div class="rs-ctl">
+      <p class="rs-say" data-say aria-live="polite">The hero has never seen this level. Nobody tells it what a pit or a coin is.</p>
+      <div class="rs-acts">
+        <button class="btn primary" type="button" data-go disabled>Watch a try</button>
+        <button class="btn" type="button" data-learn disabled>Let it learn</button>
+      </div>
+      <ol class="rs-log" data-log aria-label="Scores of the tries you watched"></ol>
+      <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
+    </div>
+    <div class="rs-chartbox">
+      <h3>Score while it learns</h3>
+      <canvas class="rs-chart" role="img" aria-label="Mean score of each 20 tries while the hero learns, rising from about 7 to about 72"></canvas>
+    </div>
+  </div>
+</div>
 </section>
 
 
-<section class="idea"><h2>The idea</h2><p>Nobody shows the robot the right move. It tries moves, gets rewards, and does more of what paid.</p></section>
+<section class="idea"><h2>The idea</h2><p>Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.</p></section>
 
 <div id="read">
   <section id="writeup">
-    <div class="loop">
-      <svg viewBox="0 0 360 200" role="img" aria-label="The robot makes a try and gets a reward. It does more of the moves that paid, then makes the next try.">
-        <rect class="box" x="4" y="60" width="96" height="80" rx="14"/><text class="lab" x="52" y="96" text-anchor="middle">Try</text><text class="sub" x="52" y="117" text-anchor="middle">moves in the room</text>
-        <rect class="box" x="132" y="60" width="96" height="80" rx="14"/><text class="lab" x="180" y="96" text-anchor="middle">Reward</text><text class="sub" x="180" y="117" text-anchor="middle">what a move paid</text>
-        <rect class="box" x="260" y="60" width="96" height="80" rx="14"/><text class="lab" x="308" y="96" text-anchor="middle">Learn</text><text class="sub" x="308" y="117" text-anchor="middle">more of what paid</text>
-        <path class="arr" d="M100 100 H 124"/><polygon class="head" points="132,100 120,94 120,106"/>
-        <path class="arr" d="M228 100 H 252"/><polygon class="head" points="260,100 248,94 248,106"/>
-        <path class="arr" d="M308 140 C 308 190, 52 190, 52 148"/><polygon class="head" points="52,140 46,152 58,152"/><text class="msg" x="180" y="178" text-anchor="middle">next try</text>
-      </svg>
+    <div class="rs-flow" role="img" aria-label="The hero makes a try, gets points, and does more of the moves that paid. Then it makes the next try.">
+      <ol class="rs-steps">
+        <li><b>Try</b><span>The hero plays the level</span></li>
+        <li><b>Reward</b><span>Points come back</span></li>
+        <li><b>Learn</b><span>It does more of what paid</span></li>
+      </ol>
+      <div class="rs-again"><span>Then the next try</span></div>
     </div>
     <h2>One worked number</h2>
-    <p>Add the rewards you saw in step 2 by hand: that sum is one try's score. The pit ends a try, so a short try can be the worst one. The robot's try 1 scored -42 (32 steps at -1, then the pit at -10). After 200 tries it scores +5, the best this room allows: 5 steps at -1, then the treasure at +10.</p>
+    <p>A score is the points of one try added up. Watch 1 fell in pit 1: 13.9 tiles of new ground (+13.9), 3 coins (+1.5), 13.8 seconds (-6.9), dying (-5). Score 3.5.</p>
+    <p>After 3,000 tries: 44.1 new tiles (+44.1), 3 coins (+1.5), 6.3 seconds (-3.15), the flag (+30). Score 72.45.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Reward</b><span>The number the room sends back after a move.</span></th><td>-1 for a step, +10 for the treasure, -10 for the pit.</td></tr>
-        <tr><th scope="row"><b>Try (episode)</b><span>One run from the start until it ends.</span></th><td>The start tile to the treasure or the pit. Its score is the rewards added up.</td></tr>
+        <tr><th scope="row"><b>Reward</b><span>The number the level sends back after a move.</span></th><td>+30 for the flag, +1 for a new tile, -5 for dying.</td></tr>
+        <tr><th scope="row"><b>Try (episode)</b><span>One run from the start until it ends.</span></th><td>The start to the flag or a pit. Its score is the rewards added up.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>scores = []
-<span class="tk">for</span> try_number <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">200</span>):
+<span class="tk">for</span> try_number <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">3000</span>):
     state, info = env.<span class="tf">reset</span>()
     score, done = <span class="tn">0</span>, <span class="tk">False</span>
     <span class="tk">while</span> <span class="tk">not</span> done:
@@ -82,14 +109,19 @@
         score += reward
         done = terminated <span class="tk">or</span> truncated
     scores.<span class="tf">append</span>(score)</code></pre>
-      <p>Each pass through the outer loop is one try, and <code>score</code> is its tally. <code>agent.learn</code> is where the robot keeps what paid; later lessons open it up.</p>
+      <p>Each pass through the outer loop is one try, and <code>score</code> is its tally. <code>agent.learn</code> is where the hero keeps what paid; later lessons open it up.</p>
     </details>
     <p><b>The lesson:</b> Reinforcement learning is learning from rewards when nobody gives the answers.</p>
+    <div class="rs-more">
+      <b>Change the points yourself</b>
+      <p>Here the flag paid the most, so the hero learned to reach it. In the full game you set the points. Make a coin pay more than the flag and the same hero learns something else.</p>
+      <a class="btn" href="../../games/runner/">Open Coin Runner</a>
+    </div>
   </section>
 </div>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon</p></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 1: Learning by reward"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 1: Learning by reward</span></button></div></section>
   
 </div>
 
@@ -100,5 +132,6 @@
 <footer data-site></footer>
 
 <script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
 </body>
 </html>

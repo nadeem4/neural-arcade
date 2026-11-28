@@ -58,7 +58,8 @@ describe('track body', () => {
   it('shows Watch only when a video exists', () => {
     const nnHtml = trackBodyHtml(nn, {});
     expect(nnHtml).toContain('#watch');
-    expect(html).not.toContain('#watch');
+    expect(lessonRowHtml(lessonById('return'), { state: '', base: '../' })).not.toContain('#watch');
+    expect(lessonRowHtml(lessonById('learning-by-reward'), { state: '', base: '../' })).toContain('#watch');
   });
 });
 
