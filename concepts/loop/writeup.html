@@ -7,8 +7,12 @@
       </div>
       <div class="rs-node"><b>Environment</b><span>The level</span></div>
     </div>
-    <h2>One worked number</h2>
-    <p>Turn 9: the agent sends Run. The environment moves the hero 0.82 of a tile, past a coin. It answers: reward +1.26 (+0.82 for new ground, +0.5 for the coin, -0.06 for the time), and the new situation, clear ahead.</p>
+    <h2>In numbers</h2>
+    <p>Turn 9: the agent sends Run. The environment moves the hero 0.82 of a tile, past a coin. It answers with the new situation, clear ahead, and this reward:</p>
+    <table class="calc"><caption>Turn 9: Run</caption>
+      <tbody><tr><td>0.82 of a tile of new ground</td><td>+0.82</td></tr><tr><td>1 coin</td><td>+0.5</td></tr><tr><td>Time of one turn</td><td>−0.06</td></tr></tbody>
+      <tfoot><tr><th scope="row">Reward</th><td>+1.26</td></tr></tfoot>
+    </table>
     <p>On turn 14 the answer says: pit 2 tiles ahead. The agent uses that answer and sends Leap on turn 15. A full try to the flag is 56 of these turns.</p>
     <h2>Key terms</h2>
     <table class="terms">
