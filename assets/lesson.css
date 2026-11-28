@@ -165,7 +165,7 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 .runner-stage .rs-log li span + span { font-family: var(--sans); color: var(--ink-2); }
 .runner-stage .rs-quiet { justify-self: start; min-height: 44px; font-size: 14px; }
 .runner-stage .rs-chartbox { min-width: 0; }
-.runner-stage .rs-chartbox h3 { margin: 0 0 8px; font: 600 13px/1.2 var(--sans); color: var(--ink-2); }
+.runner-stage .rs-chartbox h2 { margin: 0 0 8px; font: 600 13px/1.2 var(--sans); color: var(--ink-2); }
 .runner-stage .rs-chart { display: block; width: 100%; height: 130px; }
 @container (min-width: 700px) {
   .runner-stage .rs-box { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); padding: 16px; gap: 16px 20px; }
