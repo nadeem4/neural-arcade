@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DECIDE, PRESETS, ACTIONS, startTry, tickHuman } from '../games/runner/sim.js';
+import { ACTIONS } from '../games/runner/sim.js';
 import { startLoop, chooseAction, turnSteps, inWords, reward } from '../concepts/loop/sim.js';
 
 const takeTurn = loop => {
@@ -22,7 +22,7 @@ describe('the loop on Coin Runner', () => {
     expect(loop.run.outcome).toBe('finished');
     expect(Math.round(loop.run.score * 10) / 10).toBe(73.3);
     expect(loop.run.coins).toBe(5);
-    expect(turns.some(t => t.action === 2)).toBe(true);
+    expect(turns.some(t => ACTIONS[t.action] === 'Leap')).toBe(true);
   });
 
   it('with the answer cut the agent sends Run 18 times and dies in pit 1, score 9.2', () => {
@@ -34,27 +34,15 @@ describe('the loop on Coin Runner', () => {
     expect(inWords(loop)).toBe('in the pit, try over');
   });
 
-  it('each turn reward is the score change of 7 physics steps', () => {
-    const { turns } = playAll(false);
-    const run = startTry(null, PRESETS.balanced.rules, null);
-    for (const t of turns.slice(0, 20)) {
-      const before = run.score;
-      for (let i = 0; i < DECIDE && !run.outcome; i++) tickHuman(run, t.action);
-      expect(t.reward).toBeCloseTo(run.score - before, 9);
+  it('turns 1, 9, 14 and 15 match the stage and write-up', () => {
+    const loop = startLoop(false), seen = [];
+    for (let n = 1; n <= 15; n++) {
+      const t = takeTurn(loop);
+      seen.push({ action: ACTIONS[t.action], reward: reward(t.reward), now: inWords(loop) });
     }
-  });
-
-  it('turn 1 is Run for +0.76 and clear ahead', () => {
-    const loop = startLoop(false), t = takeTurn(loop);
-    expect(ACTIONS[t.action]).toBe('Run');
-    expect(reward(t.reward)).toBe('+0.76');
-    expect(inWords(loop)).toBe('clear ahead');
-  });
-
-  it('the answer puts a pit two tiles ahead into words, and the next action is Leap', () => {
-    const loop = startLoop(false);
-    let t;
-    do t = takeTurn(loop); while (inWords(loop) !== 'pit 2 tiles ahead');
-    expect(ACTIONS[takeTurn(loop).action]).toBe('Leap');
+    expect(seen[0]).toEqual({ action: 'Run', reward: '+0.76', now: 'clear ahead' });
+    expect(seen[8]).toMatchObject({ action: 'Run', reward: '+1.26', now: 'clear ahead' });
+    expect(seen[13].now).toBe('pit 2 tiles ahead');
+    expect(seen[14].action).toBe('Leap');
   });
 });

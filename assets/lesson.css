@@ -90,14 +90,6 @@
 .lesson-page pre.code .tf { color: var(--code-fn); }
 .lesson-page pre.code .tc { color: var(--code-cm); font-style: italic; }
 
-.loop svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
-.loop text { font-family: var(--sans); fill: var(--ink); }
-.loop .lab { font-size: 15px; font-weight: 700; }
-.loop .sub { font-size: 12px; fill: var(--ink-2); }
-.loop .msg { font: 600 13px var(--mono); fill: var(--signal-text); }
-.loop .box { fill: var(--surface); stroke: var(--line); }
-.loop .arr { stroke: var(--signal-text); stroke-width: 2; fill: none; }
-.loop .head { fill: var(--signal-text); }
 
 @media (max-width: 480px) {
   .saw { grid-template-columns: minmax(0, 1fr); }

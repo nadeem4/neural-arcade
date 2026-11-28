@@ -3,8 +3,8 @@ import { makeTicker } from '../../engine/ticker.js';
 import { readTheme } from '../../assets/theme.js';
 import { ACTIONS } from '../../games/runner/sim.js';
 import * as render from '../../games/runner/render.js';
-import { levelView } from '../../games/runner/stage-view.js';
-import { startLoop, chooseAction, turnSteps, inWords, reward } from './sim.js';
+import { levelView, put, putHtml } from '../../games/runner/stage-view.js';
+import { startLoop, chooseAction, turnSteps, inWords, reward, LEAP } from './sim.js';
 
 const SEND_WAIT = 14, PLAY_WAIT = 4; // 60 Hz ticks the chosen action stays lit before the level moves
 const root = document.querySelector('.runner-stage');
@@ -15,8 +15,7 @@ const el = {
   agent: $('[data-agent]'), env: $('[data-env]'), moves: [...$('[data-moves]').children], ans: $('[data-ans]'),
   say: $('[data-say]'), cut: $('[data-cut]'), log: $('[data-log]'), reset: $('[data-reset]'),
 };
-const put = (node, text) => { if (node.textContent !== text) node.textContent = text; };
-const putHtml = (node, html) => { if (node.innerHTML !== html) node.innerHTML = html; };
+const view = levelView(el.level, () => { ui(); redraw(); });
 
 let loop, fx, turn, playing, log, dark = readTheme().dark, dirty = false, ticker, raf = 0;
 const busy = () => !!turn || playing;
@@ -71,7 +70,7 @@ function endTurn(r) {
       : 'It ran into the pit. With no answer, the agent never knew the pit was there.');
   } else {
     put(el.say, cut ? `No answer came back, so the agent sent ${name} again. It cannot see the pit.`
-      : `The answer before this one said ${action === 2 ? 'something was close' : 'nothing was close'}, so the agent sent ${name}.`);
+      : `The answer before this one said ${action === LEAP ? 'something was close' : 'nothing was close'}, so the agent sent ${name}.`);
   }
   ui(); redraw();
 }
@@ -89,7 +88,7 @@ function tickOnce() {
 function frame(now) {
   const n = ticker(now);
   for (let k = 0; k < n; k++) tickOnce();
-  if (dirty || busy()) { view.draw(loop.run.g, fx, dark); dirty = false; }
+  if (dirty || (turn && turn.wait <= 0)) { view.draw(loop.run.g, fx, dark); dirty = false; }
   raf = busy() ? requestAnimationFrame(frame) : 0;
 }
 
@@ -99,5 +98,4 @@ el.cut.onchange = start;
 el.reset.onclick = start;
 document.addEventListener('na-theme', () => { dark = readTheme().dark; redraw(); });
 
-const view = levelView(el.level, () => { ui(); redraw(); });
 start();

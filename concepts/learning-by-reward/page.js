@@ -4,7 +4,7 @@ import { drawLine } from '../../engine/curve.js';
 import { readTheme } from '../../assets/theme.js';
 import { PRESETS, startTry, tick } from '../../games/runner/sim.js';
 import * as render from '../../games/runner/render.js';
-import { fit, levelView } from '../../games/runner/stage-view.js';
+import { fit, levelView, put, putHtml } from '../../games/runner/stage-view.js';
 import { createSession, finish, shown, round1, meanScores, TARGET, CHART_EVERY } from './sim.js';
 
 const WATCH_STEPS = 2, FAST_STEPS = 8; // physics steps per 60 Hz tick: a watched try, and the fast forward while learning
@@ -20,7 +20,6 @@ const el = {
   level: $('.rs-level'), chart: $('.rs-chart'), say: $('[data-say]'), go: $('[data-go]'), learn: $('[data-learn]'),
   veil: $('[data-veil]'), reset: $('[data-reset]'), log: $('[data-log]'), tries: $('[data-try]'), score: $('[data-score]'),
 };
-const put = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 
 let session, run, fx, busy, watched, log, line, chartView;
 let theme = readTheme(), dirty = false, chartDirty = false, ticker, raf = 0;
@@ -51,7 +50,7 @@ function ui() {
   el.learn.disabled = !view.art || busy === 'try' || t >= TARGET;
   el.veil.hidden = busy !== 'learn';
   el.reset.hidden = !(watched || t) || !!busy;
-  el.log.innerHTML = log.slice(0, 4).map(r => `<li><span>${r.n}</span><span>${r.what}</span><b>${r.score}</b></li>`).join('');
+  putHtml(el.log, log.slice(0, 4).map(r => `<li><span>${r.n}</span><span>${r.what}</span><b>${r.score}</b></li>`).join(''));
   chips();
 }
 function chips() {
