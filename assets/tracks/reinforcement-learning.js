@@ -32,8 +32,12 @@ export default {
         { id: 'bandit', title: 'Which block pays best', game: 'runner', video: null, status: 'live',
           question: 'Three blocks pay by chance. Which one pays best?',
           says: 'One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.' },
-        { id: 'exploration', title: 'Explore or exploit', level: 'exploration', video: null, status: 'soon',
-          says: 'Always taking the best so far locks in early luck. Take the best most of the time and a random one sometimes.' },
+        { id: 'exploration', title: 'Explore or exploit', game: 'runner', video: null, status: 'live',
+          question: 'When should you stop trying the other blocks?',
+          says: 'A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.',
+          wild: [
+            w('maze', 'The Exploration slider sets how often the explorer tries a random move instead of the best one it knows.'),
+          ] },
       ],
     },
     {

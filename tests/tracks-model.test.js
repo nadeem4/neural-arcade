@@ -35,14 +35,14 @@ describe('lesson model', () => {
     expect(neighbours('learning-by-selection').next).toBeNull();
   });
   it('counts lessons', () => {
-    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 9, soon: 17 });
+    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 10, soon: 16 });
   });
   it('builds chips from live lessons only', () => {
-    expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'state', 'return', 'policy', 'value']);
+    expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
-    expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'state', 'policy', 'reward-design']);
+    expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'policy', 'reward-design']);
     expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop', 'state', 'return', 'policy', 'value', 'mdp']);
-    expect(chipsForGame('maze')[2]).toEqual({
+    expect(chipsForGame('maze')[3]).toEqual({
       id: 'return', label: 'Lesson 6: Return', href: 'concepts/return/',
       says: 'The Discount slider sets how much far-off reward counts, which decides whether it walks to the small or the big treasure.',
     });
