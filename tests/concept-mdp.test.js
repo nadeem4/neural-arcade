@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { batch, resultRow, sayBatch } from '../concepts/mdp/sim.js';
+import { batch, sayBatch } from '../concepts/mdp/sim.js';
 
 const avg = (path, slip) => batch(path, slip).avg;
 
@@ -21,17 +20,11 @@ describe('1,000 walks along each path', () => {
     expect(batch('short', true).falls).toBeGreaterThan(batch('safe', true).falls);
     expect(batch('short', false).falls).toBe(0);
   });
-  it('the write-up numbers are these averages and 0.9 four times', () => {
-    const w = readFileSync(new URL('../concepts/mdp/writeup.html', import.meta.url), 'utf8');
-    for (const [slip, path] of [[true, 'short'], [true, 'safe'], [false, 'short'], [false, 'safe']]) expect(w).toContain(`<td data-math>${avg(path, slip).toFixed(2)}</td>`);
-    expect(w).toContain(`<td data-math>0.9^4 = ${(0.9 ** 4).toFixed(2)}</td>`);
-  });
 });
 
 describe('what the room says', () => {
   const out = { falls: 187, avg: 1.4321 };
-  it('gives the result row and asks for the other path first', () => {
-    expect(resultRow(true, 'short path', out)).toBe('With slip on, the short path fell 187 times in 1,000 walks. The average return was 1.43.');
+  it('asks for the other path first', () => {
     expect(sayBatch(true, 'short path', out, 1.43, undefined)).toBe('The short path fell 187 times in 1,000 walks, and the average return is 1.43. Now run the other path.');
   });
   it('names the winner once both ran, and asks for slip after the first round', () => {

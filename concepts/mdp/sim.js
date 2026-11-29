@@ -1,7 +1,6 @@
 // Lesson 9: two paths along a row of pits, run 1,000 times with and without slip, and the lines it says. Pure, no DOM.
 import { mulberry32 } from '../../engine/rng.js';
-import { makeRoom, run } from '../../games/maze/lesson-room.js';
-import { f2 } from '../value/sim.js';
+import { makeRoom, run, f2 } from '../../games/maze/lesson-room.js';
 
 export const ROOM = makeRoom(['......', '......', '......', '......', 'S....T', '.PPPP.']);
 

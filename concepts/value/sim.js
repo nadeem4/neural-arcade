@@ -1,10 +1,9 @@
 // Lesson 8: value spread back from the treasure on the 4 by 4 room, and the lines it says. Pure, no DOM.
 import { stepEnv } from '../../games/maze/sim.js';
-import { run, GAMMA } from '../../games/maze/lesson-room.js';
+import { run, GAMMA, f2 } from '../../games/maze/lesson-room.js';
 import { ROOM } from '../state/sim.js';
 
 export { ROOM };
-export const f2 = v => v.toFixed(2).replace('-', '−');
 
 const MOVES = [0, 1, 2, 3];
 const worth = (V, s, a) => { const e = stepEnv(ROOM, s, a); return e.r + (e.done ? 0 : GAMMA * V[e.s2]); };

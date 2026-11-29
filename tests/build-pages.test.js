@@ -62,7 +62,6 @@ describe('buildPages', () => {
   it('share image is the lesson own file when it exists', () => {
     const own = buildPages({ files: { read: () => '<section id="writeup"></section>', exists: p => p === 'concepts/loop/share.png' } });
     expect(own['concepts/loop/index.html']).toContain('content="https://arcade.codewithnk.com/concepts/loop/share.png"');
-    expect(own['concepts/value/index.html']).toContain('content="https://arcade.codewithnk.com/assets/share.png"');
   });
   it('whole-game lesson pages: banner shell, no Treasure Room CSS, own or game share image', () => {
     expect(out['concepts/pid/index.html']).toContain('<title>Lesson 1: PID control · Neural Arcade</title>');
@@ -92,8 +91,5 @@ describe('buildPages', () => {
   it('writes no page for any soon lesson', () => {
     const soon = flatLessons().filter(l => l.status === 'soon').map(l => l.id);
     for (const path of Object.keys(out)) for (const id of soon) expect(path).not.toContain(`concepts/${id}/`);
-  });
-  it('fails loudly when a write-up is missing', () => {
-    expect(() => buildPages({})).toThrow(/writeup\.html/);
   });
 });

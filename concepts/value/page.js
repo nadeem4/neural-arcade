@@ -1,8 +1,8 @@
 // Lesson 8 stage: a dark room that lights up as value spreads back from the treasure. The rules and the lines it says live in ./sim.js.
 import { lightOf } from '../../games/maze/render.js';
-import { GAMMA } from '../../games/maze/lesson-room.js';
+import { GAMMA, f2 } from '../../games/maze/lesson-room.js';
 import { mountStage } from '../../games/maze/stage-view.js';
-import { ROOM, f2, sweep, bestWalk, saySweep, sayBest } from './sim.js';
+import { ROOM, sweep, bestWalk, saySweep, sayBest } from './sim.js';
 
 const { $, st, say, chips, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
 let V, presses, sum, k;

@@ -53,14 +53,12 @@ describe('lesson model', () => {
     expect(tracksOfGame('treasure-room').map(t => t.id)).toEqual(['reinforcement-learning']);
     expect(tracksOfGame('maze').map(t => t.id)).toEqual(['reinforcement-learning']);
     expect(tracksOfGame('racer').map(t => t.id)).toEqual(['neural-networks']);
-    expect(lessonOfLevel('treasure-room', 'policy').id).toBe('policy');
     expect(lessonOfLevel('treasure-room', 'nope')).toBeUndefined();
   });
   it('takes a lesson video, else the game video for a whole-game lesson', () => {
     expect(lessonVideo(lessonById('learning-from-examples'))).toBe('qfzRiq3DoJo');
     expect(lessonVideo(lessonById('pid'))).toBe('drtqgVse4jo');
     expect(lessonVideo(lessonById('return'))).toBe('74Q8P1r7xeo');
-    expect(lessonVideo(lessonById('value'))).toBeNull();
     expect(lessonVideo(lessonById('reward-design'))).toBeNull(); // city has no video yet
   });
 });
@@ -88,8 +86,10 @@ describe('validateTracks', () => {
     expect(bad(t => { t[2].game = 'ghost'; }).join()).toMatch(/unknown game ghost/);
   });
   it('rejects a live level that is not built, or a game with no built levels', () => {
-    expect(bad(t => { t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'value').level = 'bandit'; }).join()).toMatch(/level bandit is not a built level/);
-    expect(validateTracks(TRACKS, GAMES, {}).join()).toMatch(/no built levels/);
+    expect(bad(t => { const v = t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'value'); Object.assign(v, { level: 'value', game: 'treasure-room' }); }).join()).toMatch(/level value is not a built level/);
+    const t = structuredClone(TRACKS);
+    Object.assign(t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'value'), { level: 'value', game: 'treasure-room' });
+    expect(validateTracks(t, GAMES, {}).join()).toMatch(/no built levels/);
   });
   it('rejects a level that is not the lesson\'s own id', () => {
     expect(bad(t => { rl(t)[0].level = 'loop'; }).join()).toMatch(/level loop must be its own id/);
