@@ -54,7 +54,7 @@ describe('the line under the controls and the result rows', () => {
   it('writes a result row for each mode', () => {
     const g = createRun(false), e = createRun(true);
     play(g); play(e);
-    expect(resultRow(g)).toBe('Greedy: 5.0 coins per bump');
-    expect(resultRow(e)).toBe('Exploring 1 in 10: 7.2 coins per bump');
+    expect(resultRow(g)).toBe('The greedy hero collected 5.0 coins per bump.');
+    expect(resultRow(e)).toBe('The hero that explores 1 bump in 10 collected 7.2 coins per bump.');
   });
 });

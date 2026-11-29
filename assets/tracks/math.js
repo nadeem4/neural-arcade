@@ -14,5 +14,4 @@ export function mathHtml(src) {
   return `<math><mrow>${nodes.join('')}</mrow></math>`;
 }
 
-// Replaces the text of every element marked `data-math` in a write-up with its MathML.
 export const typesetMath = html => html.replace(/(<(\w+)\b[^>]*\bdata-math\b[^>]*>)([^<]*)(<\/\2>)/g, (_, open, __, sum, close) => open + mathHtml(sum) + close);

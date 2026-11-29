@@ -46,5 +46,4 @@ describe('each lesson try names a control the level really has', () => {
     expect(triesOf('policy').join(' ')).not.toMatch(/fix it[^.]*then press Go/i);
     expect(triesOf('value')[2]).not.toMatch(/Discount/);
   });
-
 });

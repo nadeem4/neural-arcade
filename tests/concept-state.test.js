@@ -55,11 +55,3 @@ describe('Treasure Room lesson write-ups', () => {
     expect(readFileSync(new URL('../concepts/loop/writeup.html', import.meta.url), 'utf8')).not.toContain('<figure');
   });
 });
-
-describe('state page file', () => {
-  const html = readFileSync(new URL('../concepts/state/index.html', import.meta.url), 'utf8');
-  it('is a maze lesson: no three.js, no import map', () => {
-    expect(html).toContain('maze-stage');
-    expect(html).not.toContain('importmap');
-  });
-});

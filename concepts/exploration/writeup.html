@@ -1,16 +1,16 @@
   <section id="writeup">
     <h2>In numbers</h2>
     <table class="calc">
-      <tbody><tr><td>Greedy: 198 of 200 bumps on A, 1,001 coins, 5.0 per bump</td></tr><tr><td>Exploring 1 in 10: 158 of 200 bumps on B, 1,434 coins, 7.2 per bump</td></tr></tbody>
+      <tbody><tr><td>The greedy hero put 198 of its 200 bumps on block A and collected 1,001 coins, which is 5.0 per bump.</td></tr><tr><td>The hero that explores 1 bump in 10 put 158 of its 200 bumps on block B and collected 1,434 coins, which is 7.2 per bump.</td></tr></tbody>
     </table>
     <p>Once the hero knows B is best, 9 bumps in 10 go to B and 1 in 10 is random: <span data-math>0.9 x 8 + 0.1 x (5 + 8 + 3) / 3 = 7.7</span> coins per bump. The random bumps cost a little, and they are the price of finding B at all.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Exploit</b><span>Take the action with the highest value so far.</span></th><td>Bump the block with the highest value.</td></tr>
-        <tr><th scope="row"><b>Explore</b><span>Try another action to learn more about it.</span></th><td>Bump a random block.</td></tr>
-        <tr><th scope="row"><b>Epsilon</b><span>How often the agent explores.</span></th><td>0.1, which is 1 bump in 10.</td></tr>
+        <tr><th scope="row"><b>Exploit</b><span>Exploiting means taking the action with the highest value so far.</span></th><td>The hero bumps the block with the highest value.</td></tr>
+        <tr><th scope="row"><b>Explore</b><span>Exploring means trying another action to learn more about it.</span></th><td>The hero bumps a random block.</td></tr>
+        <tr><th scope="row"><b>Epsilon</b><span>Epsilon is how often the agent explores.</span></th><td>In this game epsilon is 0.1, which means 1 bump in 10 is a random one.</td></tr>
       </tbody>
     </table>
     <details class="incode">
