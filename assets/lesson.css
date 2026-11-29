@@ -187,7 +187,7 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 .calc caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 .calc td, .calc th { padding: 4px 0; text-align: left; font-weight: 400; }
 .calc td:last-child { text-align: right; padding-left: 24px; font-family: var(--mono); white-space: nowrap; }
-.calc tfoot th, .calc tfoot td { border-top: 2px solid var(--ink); font-weight: 700; }
+.calc tfoot th, .calc tfoot td { border-top: 2px solid var(--ink); padding-top: 8px; font-weight: 700; }
 
 /* write-up of a Coin Runner lesson: the picture and the link to the game */
 .rs-flow { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 28px; }
