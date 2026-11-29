@@ -1,7 +1,6 @@
 // Lesson 7 stage: three ready policies, a tap to turn an arrow, and Run. The rules and the lines it says live in ./sim.js.
-import { GAMMA } from '../../games/maze/lesson-room.js';
+import { GAMMA, f2 } from '../../games/maze/lesson-room.js';
 import { mountStage } from '../../games/maze/stage-view.js';
-import { f2 } from '../return/sim.js';
 import { ROOM, READY, runPolicy, turn, pickLine, turnLine, resultLine, sayRun } from './sim.js';
 
 const { $, $$, st, say, chips, result, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);

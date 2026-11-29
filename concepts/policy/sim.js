@@ -1,6 +1,5 @@
 // Lesson 7: three ready policies on the 4 by 4 room, turning an arrow, and the lines the explorer says. Pure, no DOM.
-import { makeRoom, run, NAMES, tile } from '../../games/maze/lesson-room.js';
-import { f2 } from '../return/sim.js';
+import { makeRoom, run, NAMES, tile, f2 } from '../../games/maze/lesson-room.js';
 
 export const ROOM = makeRoom(['...T', '....', '....', 'S..P']);
 

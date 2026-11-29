@@ -1,6 +1,7 @@
 // Lesson 6 stage: walk to either treasure at a discount of 1, 0.9 or 0.5. The rules and the lines it says live in ./sim.js.
+import { f2 } from '../../games/maze/lesson-room.js';
 import { mountStage } from '../../games/maze/stage-view.js';
-import { ROOM, f2, walkTo, resultLine, sayWalk } from './sim.js';
+import { ROOM, walkTo, resultLine, sayWalk } from './sim.js';
 
 const { $$, st, say, chips, result, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
 let g = 1, sum = 0, k = 1;

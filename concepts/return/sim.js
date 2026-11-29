@@ -1,8 +1,7 @@
 // Lesson 6: the two walks on the near-or-far room, and the lines the explorer says. Pure, no DOM.
 import { loadMap } from '../../games/maze/sim.js';
-import { run } from '../../games/maze/lesson-room.js';
+import { run, f2 } from '../../games/maze/lesson-room.js';
 
-export const f2 = v => v.toFixed(2).replace('-', '−');
 export const ROOM = loadMap('near-or-far');
 
 const MOVE = { near: 3, far: 0 };
