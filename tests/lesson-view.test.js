@@ -6,15 +6,15 @@ import { GAMES } from '../assets/games.js';
 import { crumbHtml, videoSlotHtml, wildListHtml, ownLineHtml, neighboursHtml, markDoneHtml, lessonBodyHtml, bannerStageHtml, readHtml } from '../assets/tracks/lesson-view.js';
 
 const B = '../../';
-const l = lessonById('return');
+const l = lessonById('value');
 const args = { games: GAMES, base: B, writeupHtml: '<section id="writeup">W</section>' };
 
 describe('lesson view builders', () => {
   it('body has the number in the h1 and the three anchors the track rows link to', () => {
     const html = lessonBodyHtml(l, args);
-    expect(html).toContain('<h1>Lesson 6: Return</h1>');
+    expect(html).toContain('<h1>Lesson 8: Value</h1>');
     for (const id of ['play', 'watch', 'read']) expect(html).toContain(`id="${id}"`);
-    expect(html).toContain('<div id="levelRoot" data-level="return"></div>');
+    expect(html).toContain('<div id="levelRoot" data-level="value"></div>');
     expect(html).toContain('<noscript>');
     expect(html).toContain('<section id="writeup">W</section>');
     expect(html).toContain(l.says);
@@ -26,7 +26,7 @@ describe('lesson view builders', () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
   it('crumb links the track and counts the lesson', () => {
-    expect(crumbHtml(l, B)).toContain('<a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 6 of 26');
+    expect(crumbHtml(l, B)).toContain('<a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 8 of 26');
     expect(lessonBodyHtml(lessonById('mdp'), args)).toContain('<h1>Lesson 9: When moves slip: the MDP</h1>');
   });
   it('video slot: own video, game video, or coming soon', () => {
@@ -54,8 +54,8 @@ describe('lesson view builders', () => {
     expect(neighboursHtml(lessonById('loop'), B)).toContain('Lesson 1: Learning by reward');
     expect(neighboursHtml(lessonById('loop'), B)).toContain('Lesson 3: Which block pays best');
     const mid = neighboursHtml(l, B);
-    expect(mid).toContain('href="../../concepts/state/"');
-    expect(mid).toContain('Lesson 7: Policy');
+    expect(mid).toContain('href="../../concepts/policy/"');
+    expect(mid).toContain('Lesson 9: When moves slip: the MDP');
     expect(neighboursHtml(lessonById('mdp'), B)).toContain('Lesson 25: Reward design');
   });
   it('mark done button carries its state', () => {
@@ -169,6 +169,6 @@ describe('lesson.css', () => {
     const own = classes('assets/lesson.css');
     const shared = new Set(['assets/studio.css', 'assets/game.css', 'games/treasure-room/treasure-room.css', 'assets/concept.css']
       .flatMap(f => [...classes(f)].filter(c => own.has(c))));
-    expect([...shared].sort()).toEqual(['btn', 'dial', 'panel', 'play', 'readouts', 'say', 'stage-head', 'sum', 'win']);
+    expect([...shared].sort()).toEqual(['btn', 'dial', 'panel', 'play', 'readouts', 'say', 'stage-head', 'sum']);
   });
 });

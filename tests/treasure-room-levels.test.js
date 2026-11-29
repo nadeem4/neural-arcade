@@ -4,15 +4,13 @@ import { TRACKS } from '../assets/tracks/index.js';
 import { LEVELS, levelFromUrl, levelById, navModel, assumesHtml } from '../games/treasure-room/levels.js';
 
 const LESSONS = [
-  'A low discount makes the robot near-sighted: it grabs what is close.',
-  'A policy is: on this tile, do this.',
   'Value is how good it is to stand here.',
   'The best plan changes once moves are uncertain.',
 ];
 
 describe('treasure room levels', () => {
-  it('has four levels in order, each keyed by the id of its lesson', () => {
-    expect(LEVELS.map(l => l.id)).toEqual(['return', 'policy', 'value', 'mdp']);
+  it('has two levels in order, each keyed by the id of its lesson', () => {
+    expect(LEVELS.map(l => l.id)).toEqual(['value', 'mdp']);
     for (const l of LEVELS) expect(lessonById(l.id), l.id).toBeTruthy();
   });
   it('every level is filled in and found by id', () => {
@@ -41,14 +39,14 @@ describe('levelFromUrl', () => {
   it('reads a lesson id from the query or the hash', () => {
     expect(levelFromUrl('?level=mdp', '', BUILT)).toBe('mdp');
     expect(levelFromUrl('?level=value', '', BUILT)).toBe('value');
-    expect(levelFromUrl('', '#policy', BUILT)).toBe('policy');
+    expect(levelFromUrl('', '#mdp', BUILT)).toBe('mdp');
   });
   it('the query beats the hash', () => {
-    expect(levelFromUrl('?level=return', '#mdp', BUILT)).toBe('return');
+    expect(levelFromUrl('?level=value', '#mdp', BUILT)).toBe('value');
   });
   it('numbers, the old triples slug and anything unknown land on the first built level', () => {
     for (const [s, h] of [['?level=3', ''], ['?level=state', ''], ['?level=abc', ''], ['', '#nonsense'], ['', ''], ['?level=', '']]) {
-      expect(levelFromUrl(s, h, BUILT), `${s}${h}`).toBe('return');
+      expect(levelFromUrl(s, h, BUILT), `${s}${h}`).toBe('value');
     }
   });
   it('an invalid query falls back to a valid hash', () => {
@@ -66,8 +64,8 @@ describe('assumesHtml', () => {
     expect(assumesHtml({ assumes: ['nope'] }, TRACKS)).toBe('');
   });
   it('links each lesson a level builds on, with its number', () => {
-    const l = lessonById('state');
-    const h = assumesHtml(levelById('return'), TRACKS);
+    const l = lessonById('policy');
+    const h = assumesHtml(levelById('value'), TRACKS);
     expect(h).toContain('<p class="assumes">Builds on ');
     expect(h).toContain(lessonLabel(l));
     expect(h).toContain(`href="${lessonHref(l, '../../')}"`);
@@ -77,8 +75,8 @@ describe('assumesHtml', () => {
     expect(h).toContain(lessonLabel(lessonById('loop')));
     expect(h).not.toContain('nope');
   });
-  it('each level builds on the lesson before it; the first builds on state, which lives on the maze', () => {
-    expect(LEVELS.map(l => l.assumes)).toEqual([['state'], ['return'], ['policy'], ['value']]);
+  it('each level builds on the lesson before it; the first builds on policy, which lives on the maze', () => {
+    expect(LEVELS.map(l => l.assumes)).toEqual([['policy'], ['value']]);
     for (const lv of LEVELS) for (const id of lv.assumes ?? []) expect(lessonById(id), id).toBeTruthy();
   });
 });

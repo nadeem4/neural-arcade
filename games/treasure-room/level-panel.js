@@ -7,12 +7,10 @@ import { roomForLevel } from './sim.js';
 import { levelById, assumesHtml } from './levels.js';
 import { INFO } from './words.js';
 import { lessonOfLevel, flatLessons } from '../../assets/tracks/model.js';
-import * as levelReturn from './level-return.js';
-import * as levelPolicy from './level-policy.js';
 import * as levelValue from './level-value.js';
 import * as levelMdp from './level-mdp.js';
 
-const views = { return: levelReturn, policy: levelPolicy, value: levelValue, mdp: levelMdp };
+const views = { value: levelValue, mdp: levelMdp };
 // The built levels in track order: the game's level order is the lessons' order.
 export const BUILT_LEVELS = flatLessons().filter(l => l.game === 'treasure-room' && l.level in views).map(l => l.level);
 
@@ -24,7 +22,7 @@ export function levelPanelHtml({ showTitle = true } = {}) {
       <p class="info-text" id="info-room" data-info="room" hidden></p>
       <div class="stage-body">
         <div class="room" id="roomBox" data-label="A five by five room. The robot starts on the left, the treasure is at the bottom right, there is a pit in the middle and two walls.">
-          <div class="tilegrid" id="tiles" data-levels="policy" hidden></div>
+          <div class="tilegrid" id="tiles" hidden></div>
         </div>
       </div>
       <p class="say" id="say" aria-live="off"></p>
@@ -40,50 +38,6 @@ export function levelPanelHtml({ showTitle = true } = {}) {
         <p id="levelBrief"></p>
         <div id="levelAssumes"></div>
         <p class="lesson-line" id="status"></p>
-      </section>
-      <section class="controls" data-levels="return" aria-labelledby="rh" hidden>
-        <h2><span id="rh">Coin or chest</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-route" aria-label="Explain routes" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
-        <p class="info-text" id="info-route" data-info="route" hidden></p>
-        <nav class="steps" id="stepTabs" aria-label="Lesson steps">${levelReturn.tabsHtml(1)}</nav>
-        <div data-step-view="1">
-          <p>Every move costs 1. The coin pays 2, the chest pays 10. Send the robot down each route and add up what it collects.</p>
-          <div class="routes" role="group" aria-label="Routes">
-            <button type="button" id="sendCoin">Coin route</button>
-            <button type="button" id="sendChest">Chest route</button>
-          </div>
-          <output class="tally" id="tally"></output>
-          <div class="vs">
-            <div id="boxcoin"><small>Coin route total</small><b id="vcoin">?</b></div>
-            <div id="boxchest"><small>Chest route total</small><b id="vchest">?</b></div>
-          </div>
-          <p id="hint1">That total is the return. Try both.</p>
-        </div>
-        <div data-step-view="2" hidden>
-          <p>A reward one step later counts as 90% of the same reward now. That 0.9 is the discount.</p>
-          <table class="disc"><thead><tr><th>10 points, steps later</th><th>counts as</th></tr></thead><tbody id="discRows"></tbody></table>
-          <p>The chest is the 6th reward on its route, so it counts 0.9&#8309; of 10 = 5.9. Look at it shrink in the room. The coin, 2nd on its route, counts 1.8.</p>
-        </div>
-        <div data-step-view="3" hidden>
-          <label class="gamma-row" for="gamma">Discount <output id="gammaOut">0.90</output>
-            <button class="info" type="button" aria-expanded="false" aria-controls="info-gamma" aria-label="Explain the discount" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></label>
-          <p class="info-text" id="info-gamma" data-info="gamma" hidden></p>
-          <input class="gamma" type="range" id="gamma" min="0.1" max="1" step="0.01" value="0.9">
-          <div class="vs">
-            <div id="box3coin"><small>Coin route return</small><b id="ret3coin"></b></div>
-            <div id="box3chest"><small>Chest route return</small><b id="ret3chest"></b></div>
-          </div>
-          <p class="pick" aria-live="polite">Robot picks: <em id="pick"></em></p>
-          <p id="hint3"></p>
-        </div>
-      </section>
-      <section class="controls" data-levels="policy" aria-labelledby="ah" hidden>
-        <h2><span id="ah">Arrows</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-arrows" aria-label="Explain the arrows" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
-        <p class="info-text" id="info-arrows" data-info="arrows" hidden></p>
-        <div class="row-btns">
-          <button class="btn primary" type="button" id="go">Go</button>
-          <button class="btn" type="button" id="fix">Let the AI fix it</button>
-          <button class="btn" type="button" id="resetArrows">Reset arrows</button>
-        </div>
       </section>
       <section class="controls" data-levels="value" aria-labelledby="vh" hidden>
         <h2><span id="vh">Sweep the values</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-sweep" aria-label="Explain sweeping" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>

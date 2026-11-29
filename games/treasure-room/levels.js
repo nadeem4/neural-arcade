@@ -1,16 +1,8 @@
 import { TRACKS } from '../../assets/tracks/index.js';
 import { lessonById, lessonLabel, lessonHref } from '../../assets/tracks/model.js';
 
-// The four Treasure Room levels: one idea each, keyed by the id of its lesson; `assumes` lists the lesson ids a level builds on. Level names live in the track config, not here.
+// The two Treasure Room levels: one idea each, keyed by the id of its lesson; `assumes` lists the lesson ids a level builds on. Level names live in the track config, not here.
 export const LEVELS = [
-  { id: 'return', assumes: ['state'],
-    brief: 'Coin or chest? Add up each route, then turn the discount and watch the robot change its mind.',
-    lesson: 'A low discount makes the robot near-sighted: it grabs what is close.',
-    info: 'The return is the sum of rewards on a route, with each later step counted for less by the discount.' },
-  { id: 'policy', assumes: ['return'],
-    brief: 'Put an arrow on every tile, then press Go. Let the AI fix the arrows that lead it wrong.',
-    lesson: 'A policy is: on this tile, do this.',
-    info: 'A policy is one arrow per tile: whatever tile the robot is on, it does what that arrow says.' },
   { id: 'value', assumes: ['policy'],
     brief: 'Sweep to spread worth outward from the treasure, then walk uphill to it.',
     lesson: 'Value is how good it is to stand here.',

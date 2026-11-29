@@ -44,7 +44,7 @@ describe('registry', () => {
   });
   it('has a list for each overlay, and a row for each level', () => {
     expect(OVERLAYS.values.list(ROOM, { values: v, heat })).toEqual(valuesList(ROOM, v, heat));
-    expect(Object.keys(OVERLAYS_FOR_LEVEL)).toEqual(['return', 'policy', 'value', 'mdp']);
+    expect(Object.keys(OVERLAYS_FOR_LEVEL)).toEqual(['value', 'mdp']);
   });
 });
 
@@ -120,18 +120,7 @@ describe('trailList', () => {
   });
 });
 
-describe('arrows and trail registry', () => {
-  it('level 4 draws arrows and the level passes gamma with its ghost', () => {
-    expect(overlayNames(OVERLAYS_FOR_LEVEL.policy)).toEqual(['arrows']);
-    expect(Object.keys(OVERLAYS)).toEqual(expect.arrayContaining(['arrows', 'trail']));
-    expect(read('level-return.js')).toMatch(/gamma/);
-  });
-});
-
-describe('level 3 trail', () => {
-  it('level 3 draws the trail', () => {
-    expect(overlayNames(OVERLAYS_FOR_LEVEL['return'])).toContain('trail');
-  });
+describe('focus ring', () => {
   it('the scene shows a focus ring on setFocus', () => {
     expect(read('room-scene.js')).toMatch(/setFocus\(.*focusRing/);
   });

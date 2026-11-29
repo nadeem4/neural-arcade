@@ -6,7 +6,7 @@ import {
 } from '../assets/tracks/model.js';
 import { GAMES, gameById } from '../assets/games.js';
 
-const built = { 'treasure-room': ['state', 'return', 'policy', 'value', 'mdp'] };
+const built = { 'treasure-room': ['value', 'mdp'] };
 const bad = edit => { const t = structuredClone(TRACKS); edit(t); return validateTracks(t, GAMES, built); };
 
 describe('lesson model', () => {
@@ -14,7 +14,7 @@ describe('lesson model', () => {
     const all = flatLessons();
     expect(all).toHaveLength(2 + 26 + 1);
     const ret = lessonById('return');
-    expect(ret).toMatchObject({ trackId: 'reinforcement-learning', partTitle: 'A chain of decisions', partIndex: 2, n: 6, total: 26, game: 'treasure-room', whole: false });
+    expect(ret).toMatchObject({ trackId: 'reinforcement-learning', partTitle: 'A chain of decisions', partIndex: 2, n: 6, total: 26, game: 'maze', whole: true });
     expect(lessonById('reward-design')).toMatchObject({ n: 25, game: 'city', whole: true });
     expect(lessonById('pid')).toMatchObject({ n: 1, total: 1, game: 'balance' });
     expect(lessonById('nope')).toBeUndefined();
@@ -41,10 +41,10 @@ describe('lesson model', () => {
     expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'policy', 'reward-design']);
-    expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop', 'state', 'return', 'policy', 'value', 'mdp']);
+    expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop', 'value', 'mdp']);
     expect(chipsForGame('maze')[3]).toEqual({
       id: 'return', label: 'Lesson 6: Return', href: 'concepts/return/',
-      says: 'The Discount slider sets how much far-off reward counts, which decides whether it walks to the small or the big treasure.',
+      says: null,
     });
     expect(chipsForGame('teach')).toEqual([{ id: 'learning-from-examples', label: 'Lesson 1: Learning from examples', href: 'concepts/learning-from-examples/', says: null }]);
     expect(chipsForGame('nothing')).toEqual([]);
@@ -59,7 +59,8 @@ describe('lesson model', () => {
   it('takes a lesson video, else the game video for a whole-game lesson', () => {
     expect(lessonVideo(lessonById('learning-from-examples'))).toBe('qfzRiq3DoJo');
     expect(lessonVideo(lessonById('pid'))).toBe('drtqgVse4jo');
-    expect(lessonVideo(lessonById('return'))).toBeNull();
+    expect(lessonVideo(lessonById('return'))).toBe('74Q8P1r7xeo');
+    expect(lessonVideo(lessonById('value'))).toBeNull();
     expect(lessonVideo(lessonById('reward-design'))).toBeNull(); // city has no video yet
   });
 });
@@ -87,7 +88,7 @@ describe('validateTracks', () => {
     expect(bad(t => { t[2].game = 'ghost'; }).join()).toMatch(/unknown game ghost/);
   });
   it('rejects a live level that is not built, or a game with no built levels', () => {
-    expect(bad(t => { t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'return').level = 'bandit'; }).join()).toMatch(/level bandit is not a built level/);
+    expect(bad(t => { t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'value').level = 'bandit'; }).join()).toMatch(/level bandit is not a built level/);
     expect(validateTracks(TRACKS, GAMES, {}).join()).toMatch(/no built levels/);
   });
   it('rejects a level that is not the lesson\'s own id', () => {
