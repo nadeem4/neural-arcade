@@ -39,12 +39,11 @@ describe('registry', () => {
   });
   it('rejects an unknown overlay name', () => {
     expect(() => overlayNames(['values', 'nope'])).toThrow(/nope/);
-    expect(overlayNames(OVERLAYS_FOR_LEVEL.value)).toEqual(['values']);
+    expect(overlayNames(['arrows'])).toEqual(['arrows']);
     expect(overlayNames(undefined)).toEqual([]);
   });
-  it('has a list for each overlay, and a row for each level', () => {
+  it('has a list for each overlay, ', () => {
     expect(OVERLAYS.values.list(ROOM, { values: v, heat })).toEqual(valuesList(ROOM, v, heat));
-    expect(Object.keys(OVERLAYS_FOR_LEVEL)).toEqual(['value', 'mdp']);
   });
 });
 
@@ -202,10 +201,9 @@ describe('tags and ice lists', () => {
     expect(tagStyle('step', false)).toEqual({ fill: 'step' });
     expect(tagStyle('odd', false)).toEqual({ fill: 'step' });
   });
-  it('is registered, and level 6 draws trail, tags and ice', () => {
+  it('is registered', () => {
     expect(OVERLAYS.tags.list(ROOM, { tags: [{ x: 1, y: 1, text: '-1', tone: 'step' }] })).toHaveLength(1);
     expect(OVERLAYS.ice.list(ROOM, { ice: false })).toEqual([]);
-    expect(overlayNames(OVERLAYS_FOR_LEVEL.mdp)).toEqual(['trail', 'tags', 'ice']);
   });
 });
 

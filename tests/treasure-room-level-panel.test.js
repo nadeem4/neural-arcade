@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { INFO } from '../games/treasure-room/words.js';
-import { levelPanelHtml, mountLevelPlay, BUILT_LEVELS, levelName, forwardTap, tileSelector, wireTileFocus } from '../games/treasure-room/level-panel.js';
+import { levelPanelHtml, mountLevelPlay, forwardTap, tileSelector, wireTileFocus } from '../games/treasure-room/level-panel.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = levelPanelHtml();
@@ -10,11 +10,6 @@ const panel = read('games/treasure-room/level-panel.js');
 describe('levelPanelHtml', () => {
   it('has every id the panel looks up', () => {
     for (const id of ['say', 'levelPanel', 'steps', 'score', 'levelTitle', 'levelBrief', 'status', 'tiles', 'roomBox']) {
-      expect(html, id).toContain(`id="${id}"`);
-    }
-  });
-  it('has the value and mdp controls', () => {
-    for (const id of ['sweep', 'sweep10', 'walkUp', 'resetSweeps', 'icy', 'dry', 'walkPlan', 'trips', 'showMdp', 'tags']) {
       expect(html, id).toContain(`id="${id}"`);
     }
   });
@@ -41,9 +36,6 @@ describe('levelPanelHtml', () => {
     expect(body.indexOf('createLoader(')).toBeGreaterThan(-1);
     expect(body.indexOf('createLoader(')).toBeLessThan(body.indexOf('createRoomHost('));
   });
-  it('has a line for why Walk uphill is disabled', () => {
-    expect(html).toContain('id="walkUpWhy"');
-  });
   it('has the room box with a label for the 3D canvas, and a live line that is not announced', () => {
     expect(html).toMatch(/id="roomBox"[^>]*data-label="[^"]+"/);
     expect(html).not.toContain('id="stage"');
@@ -51,26 +43,17 @@ describe('levelPanelHtml', () => {
   });
   it('has an (i) button on every control, each with its INFO sentence', () => {
     const controls = [...html.matchAll(/class="info"[^>]*aria-controls="([\w-]+)"/g)].map(m => m[1]);
-    expect(controls.length).toBeGreaterThanOrEqual(4);
+    expect(controls.length).toBeGreaterThanOrEqual(1);
     for (const id of controls) expect(html, id).toMatch(new RegExp(`class="info-text"[^>]*id="${id}"[^>]*hidden|id="${id}"[^>]*class="info-text"[^>]*hidden`));
     for (const k of [...html.matchAll(/data-info="(\w+)"/g)].map(m => m[1])) expect(INFO, k).toHaveProperty(k);
     expect(panel).toMatch(/INFO\[/);
-  });
-  it('marks each panel part with the levels that show it, and every level has a view', () => {
-    for (const id of BUILT_LEVELS) expect(html).toMatch(new RegExp(`data-levels="([^"]* )?${id}( [^"]*)?"`));
-    for (const m of html.matchAll(/data-levels="([\w -]+)"/g)) for (const id of m[1].split(' ')) expect(BUILT_LEVELS).toContain(id);
-  });
-  it('calls the level 5 section "The floor"', () => {
-    expect(html).toContain('<span id="mh">The floor</span>');
-    expect(html).not.toContain('The icy floor</span>');
   });
   it('leaves the title out when asked', () => {
     expect(html).toContain('id="levelTitle"');
     expect(levelPanelHtml({ showTitle: false })).not.toContain('id="levelTitle"');
     expect(levelPanelHtml({ showTitle: false })).toContain('id="levelBrief"');
   });
-  it('lists the two built levels in track order and exports a mount function', () => {
-    expect(BUILT_LEVELS).toEqual(['value', 'mdp']);
+  it('exports a mount function', () => {
     expect(typeof mountLevelPlay).toBe('function');
   });
 });
@@ -114,8 +97,7 @@ describe('tap bridge', () => {
   it('builds the tile selector', () => {
     expect(tileSelector(2, 3)).toBe('[data-x="2"][data-y="3"]');
   });
-  it('the panel has the Walk uphill reason line, wires tile focus to the ring, and hides the 3D tile grid', () => {
-    expect(levelPanelHtml()).toContain('id="walkUpWhy"');
+  it('the panel wires tile focus to the ring, and hides the 3D tile grid', () => {
     const src = readFileSync(new URL('../games/treasure-room/level-panel.js', import.meta.url), 'utf8');
     expect(src).toMatch(/focusin/);
     expect(src).toMatch(/host\.setFocus\(null\)/);
@@ -152,50 +134,5 @@ describe('tap bridge guards and focus wiring', () => {
     expect(host.setFocus).toHaveBeenCalledTimes(1);
     on.focusout();
     expect(host.setFocus).toHaveBeenLastCalledWith(null);
-  });
-});
-
-// Button audit: a button that cannot act at the start is disabled and shows why, on every level.
-describe('button audit: disabled at start says why', () => {
-  const buttonIds = [...html.matchAll(/<button\b[^>]*\bid="(\w+)"/g)].map(m => m[1]);
-  const whyIdOf = { walkUp: 'walkUpWhy', resetSweeps: 'walkUpWhy' };
-  const views = {
-    value: () => import('../games/treasure-room/level-value.js'), mdp: () => import('../games/treasure-room/level-mdp.js'),
-  };
-  it('every level has a view to audit', () => {
-    expect(Object.keys(views)).toEqual(BUILT_LEVELS);
-  });
-  for (const n of Object.keys(views)) {
-    it(`level ${n}: each button disabled at start has a non-empty reason`, async () => {
-      vi.stubGlobal('matchMedia', () => ({ matches: true }));
-      vi.stubGlobal('document', { addEventListener() {}, removeEventListener() {} });
-      let view;
-      try {
-        const { fakeUi } = await import('./treasure-room-fake-ui.js');
-        const ui = fakeUi();
-        view = (await views[n]()).mount(ui);
-        const disabled = buttonIds.filter(id => ui.panel.querySelector('#' + id).disabled);
-        for (const id of disabled) {
-          expect(whyIdOf[id], `${id} has a why element`).toBeTruthy();
-          const why = ui.panel.querySelector('#' + whyIdOf[id]);
-          expect(why.textContent, `${id} says why`).not.toBe('');
-        }
-      } finally {
-        view?.destroy?.();
-        vi.unstubAllGlobals();
-      }
-    });
-  }
-});
-
-describe('levelName', () => {
-  it('is the lesson name for every built level, never the generic fallback', () => {
-    for (const id of BUILT_LEVELS) {
-      expect(levelName(id)).toBeTruthy();
-      expect(levelName(id)).not.toBe('The treasure room');
-    }
-  });
-  it('an unbuilt level uses the first level (as the mount does)', () => {
-    expect(levelName('bandit')).toBe(levelName(BUILT_LEVELS[0]));
   });
 });

@@ -4,26 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 9: When moves slip: the MDP · Neural Arcade</title>
-<meta name="description" content="An action now has odds, so a value is an average over what might happen. States, actions, rewards and odds together are called an MDP.">
+<meta name="description" content="When moves can slip, the same action can lead to different states. So a value is an average over what might happen. The room with its states, actions, rewards and odds is called a Markov decision process, or MDP.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/mdp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 9: When moves slip: the MDP · Neural Arcade">
-<meta property="og:description" content="An action now has odds, so a value is an average over what might happen. States, actions, rewards and odds together are called an MDP.">
+<meta property="og:description" content="When moves can slip, the same action can lead to different states. So a value is an average over what might happen. The room with its states, actions, rewards and odds is called a Markov decision process, or MDP.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/mdp/">
-<meta property="og:image" content="https://arcade.codewithnk.com/assets/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Neural Arcade: small browser games where tiny neural networks learn in front of you">
+<meta property="og:image:alt" content="Lesson 9: When moves slip: the MDP, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 9: When moves slip: the MDP · Neural Arcade">
-<meta name="twitter:description" content="An action now has odds, so a value is an average over what might happen. States, actions, rewards and odds together are called an MDP.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/assets/share.png">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script>
+<meta name="twitter:description" content="When moves can slip, the same action can lead to different states. So a value is an average over what might happen. The room with its states, actions, rewards and odds is called a Markov decision process, or MDP.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
-<link rel="stylesheet" href="../../assets/game.css">
-<link rel="stylesheet" href="../../games/treasure-room/treasure-room.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
@@ -32,63 +29,101 @@
 <header data-site="reinforcement-learning"></header>
 
 <main class="wrap concept-page lesson-page">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol></svg>
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 9 of 26</div>
   <h1>Lesson 9: When moves slip: the MDP</h1>
-  <p class="lead">An action now has odds, so a value is an average over what might happen. States, actions, rewards and odds together are called an MDP.</p>
-  <p class="learn">You'll learn what changes when moves can slip, and what an MDP is.</p>
+  <p class="question">What if a move does not always go where you send it?</p>
+  <p class="learn">You'll learn what changes when moves can slip, and what a Markov decision process, or MDP, is.</p>
 </section>
 
-<section class="play" id="play" aria-label="Play this lesson">
-  <div id="levelRoot" data-level="mdp"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lessons 5 to 8 every move did what it was told. Now the floor is slippery, and 2 moves in 10 slide to the side.</p>
+    <ul class="ms-terms">
+      <li>A <b>policy</b> is one arrow for every tile.</li>
+      <li class="ms-new">The <b>odds</b> are 8 in 10 that a move works and 2 in 10 that it slips sideways.</li>
+      <li class="ms-new">An <b>MDP</b>, short for Markov decision process, is the states, actions, rewards and odds together.</li>
+    </ul>
+    <p class="ms-so">The short path runs straight along the pits. The safe path goes one row further from them. Run each one 1,000 times.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles. A row of four pits lies beside the straight path from the start to the treasure."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <div class="ms-modes">
+      <button class="btn" type="button" data-slip="0" aria-pressed="true">Slip off</button>
+      <button class="btn" type="button" data-slip="1" aria-pressed="false">Slip on: 2 moves in 10</button>
+    </div>
+    <div class="ms-pad">
+      <button class="btn" type="button" data-path="short">Short path, 1,000 times</button>
+      <button class="btn" type="button" data-path="safe">Safe path, 1,000 times</button>
+    </div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
+  </div>
+</div>
 </section>
-<p class="own">In this game: The icy floor makes moves slip: 8 in 10 go as meant.</p>
+
+
+<section class="idea"><h2>The idea</h2><p>When moves can slip, the same action can lead to different states. So a value is an average over what might happen. The room with its states, actions, rewards and odds is called a Markov decision process, or MDP.</p></section>
 
 <div id="read">
-  <section>
-    <div class="stage" id="playground"></div>
-    <ol class="tries" id="tries"></ol>
-  </section>
-
   <section id="writeup">
-    <h2>What you saw</h2>
-    <figure class="fig" id="figure"></figure>
-    <ul class="saw">
-      <li><b>Each day is a state.</b> Sunny, cloudy or rainy.</li>
-      <li><b>Tomorrow comes from odds.</b> They depend only on today, not on last week.</li>
-      <li><b>The odds out of a state add up to 100%.</b> The picture has states and odds only; the code below adds actions.</li>
-    </ul>
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody>
+        <tr><th scope="row">The chance to pass four tiles beside the pits without sliding in is</th><td data-math><math><mrow><msup><mn>0.9</mn><mn>4</mn></msup><mo>=</mo><mn>0.66</mn></mrow></math></td></tr>
+        <tr><th scope="row">With slip, the short path earns on average</th><td data-math><math><mrow><mn>1.43</mn></mrow></math></td></tr>
+        <tr><th scope="row">With slip, the safe path earns on average</th><td data-math><math><mrow><mn>3.40</mn></mrow></math></td></tr>
+        <tr><th scope="row">Without slip, the short path earns</th><td data-math><math><mrow><mn>6.15</mn></mrow></math></td></tr>
+        <tr><th scope="row">Without slip, the safe path earns</th><td data-math><math><mrow><mn>4.79</mn></mrow></math></td></tr>
+      </tbody>
+    </table>
+    <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p>
+    <p>Each average is the value of the start tile when the explorer follows that path.</p>
+    <p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Transition probability</b><span>The chance of each next state after an action.</span></th><td>On ice, 8 in 10 moves go as meant.</td></tr>
-        <tr><th scope="row"><b>Markov property</b><span>The next state depends only on the present one.</span></th><td>Only the tile you stand on matters.</td></tr>
-        <tr><th scope="row"><b>MDP</b><span>States, actions, rewards and transition probabilities, written down.</span></th><td>The whole room as four lists.</td></tr>
+        <tr><th scope="row"><b>Odds</b><span>The odds say how likely each next state is, for a state and an action.</span></th><td>Right works 8 times in 10, and it slips up or down once each.</td></tr>
+        <tr><th scope="row"><b>Markov</b><span>Markov means the next state depends only on the current state and the action.</span></th><td>The tile and the move decide the odds. The path behind the explorer does not.</td></tr>
+        <tr><th scope="row"><b>Markov decision process (MDP)</b><span>An MDP is the states, actions, rewards and odds: the whole problem.</span></th><td>Here it is this room, its four moves, its rewards and its slip odds.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tc"># P[state][action] = [(probability, next_state, reward, done), ...]</span>
-P = {
-    <span class="tn">18</span>: {
-        <span class="ts">"right"</span>: [(<span class="tn">0.8</span>, <span class="tn">19</span>, <span class="tn">10</span>, <span class="tk">True</span>), (<span class="tn">0.1</span>, <span class="tn">13</span>, -<span class="tn">1</span>, <span class="tk">False</span>), (<span class="tn">0.1</span>, <span class="tn">23</span>, -<span class="tn">1</span>, <span class="tk">False</span>)],
-        <span class="ts">"up"</span>:    [(<span class="tn">0.8</span>, <span class="tn">13</span>, -<span class="tn">1</span>, <span class="tk">False</span>), (<span class="tn">0.1</span>, <span class="tn">17</span>, -<span class="tn">1</span>, <span class="tk">False</span>), (<span class="tn">0.1</span>, <span class="tn">19</span>, <span class="tn">10</span>, <span class="tk">True</span>)],
-    },
-}
+      <pre class="code"><code><span class="tk">import</span> random
 
-<span class="tk">for</span> probability, next_state, reward, done <span class="tk">in</span> P[<span class="tn">18</span>][<span class="ts">"right"</span>]:
-    <span class="tf">print</span>(probability, next_state, reward, done)</code></pre>
-      <p>On ice a move goes where you meant 8 times in 10 and slips sideways otherwise. This table, for every state and action, is the whole game written down.</p>
+SIDES = {<span class="ts">"up"</span>: [<span class="ts">"left"</span>, <span class="ts">"right"</span>], <span class="ts">"down"</span>: [<span class="ts">"left"</span>, <span class="ts">"right"</span>],
+         <span class="ts">"left"</span>: [<span class="ts">"up"</span>, <span class="ts">"down"</span>], <span class="ts">"right"</span>: [<span class="ts">"up"</span>, <span class="ts">"down"</span>]}
+
+<span class="tk">def</span> <span class="tf">slippery_step</span>(state, action):
+    <span class="tk">if</span> random.<span class="tf">random</span>() &lt; <span class="tn">0.2</span>:             <span class="tc"># 2 moves in 10 slide to a side</span>
+        action = random.<span class="tf">choice</span>(SIDES[action])
+    <span class="tk">return</span> <span class="tf">step</span>(state, action)           <span class="tc"># the room of lesson 5</span>
+
+<span class="tk">def</span> <span class="tf">run_once</span>(policy):
+    state, total, discount = <span class="tn">24</span>, <span class="tn">0</span>, <span class="tn">1</span>
+    <span class="tk">while</span> <span class="tk">True</span>:
+        state, reward, done = <span class="tf">slippery_step</span>(state, policy[state])
+        total += discount * reward
+        discount *= <span class="tn">0.9</span>
+        <span class="tk">if</span> done:
+            <span class="tk">return</span> total
+
+average = <span class="tf">sum</span>(<span class="tf">run_once</span>(short_path) <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>)) / <span class="tn">1000</span></code></pre>
+      <p>Lesson 8 found a value by sweeping. Here the value of the start tile is found by averaging many walks, because each move now has odds. <code>short_path</code> is the arrow on every tile, as in lesson 7. The average lands near 1.43, and the last digits change with the random numbers.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> When moves can slip, a value is an average over what might happen. States, actions, rewards and odds together make an MDP.</p>
+<p class="takeaway"><b>The lesson:</b> When moves can slip, a value is an average over what might happen. States, actions, rewards and odds together make a Markov decision process, or MDP.</p>
 </div>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon</p></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 9: When moves slip: the MDP"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 9: When moves slip: the MDP</span></button></div></section>
   
 </div>
 

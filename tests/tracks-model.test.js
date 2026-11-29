@@ -6,7 +6,7 @@ import {
 } from '../assets/tracks/model.js';
 import { GAMES, gameById } from '../assets/games.js';
 
-const built = { 'treasure-room': ['value', 'mdp'] };
+const built = { 'treasure-room': [] };
 const bad = edit => { const t = structuredClone(TRACKS); edit(t); return validateTracks(t, GAMES, built); };
 
 describe('lesson model', () => {
@@ -38,10 +38,10 @@ describe('lesson model', () => {
     expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 10, soon: 16 });
   });
   it('builds chips from live lessons only', () => {
-    expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value']);
+    expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value', 'mdp']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'policy', 'reward-design']);
-    expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop', 'value', 'mdp']);
+    expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop']);
     expect(chipsForGame('maze')[3]).toEqual({
       id: 'return', label: 'Lesson 6: Return', href: 'concepts/return/',
       says: null,
@@ -53,7 +53,7 @@ describe('lesson model', () => {
     expect(tracksOfGame('treasure-room').map(t => t.id)).toEqual(['reinforcement-learning']);
     expect(tracksOfGame('maze').map(t => t.id)).toEqual(['reinforcement-learning']);
     expect(tracksOfGame('racer').map(t => t.id)).toEqual(['neural-networks']);
-    expect(lessonOfLevel('treasure-room', 'value').id).toBe('value');
+    expect(lessonOfLevel('treasure-room', 'policy').id).toBe('policy');
     expect(lessonOfLevel('treasure-room', 'nope')).toBeUndefined();
   });
   it('takes a lesson video, else the game video for a whole-game lesson', () => {

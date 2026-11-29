@@ -3,8 +3,6 @@ import { readFileSync } from 'node:fs';
 import { GAMES } from '../assets/games.js';
 import { LESSON } from '../games/treasure-room/words.js';
 import { navModel } from '../games/treasure-room/levels.js';
-import { BUILT_LEVELS } from '../games/treasure-room/level-panel.js';
-import { lessonOfLevel } from '../assets/tracks/model.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = read('games/treasure-room/index.html');
@@ -30,9 +28,6 @@ describe('treasure room page mounts the shared panel', () => {
     expect(main).not.toContain('getContext');
   });
   it('the nav reads its names from the track config', () => {
-    const titleOf = id => lessonOfLevel('treasure-room', id).title;
-    expect(navModel(BUILT_LEVELS, 'value', titleOf).find(x => x.id === 'value').title).toBe('Value');
-    expect(navModel(BUILT_LEVELS, 'value', titleOf).find(x => x.id === 'mdp').title).toBe('When moves slip: the MDP');
     expect(main).toContain('lessonOfLevel');
   });
 });
@@ -92,9 +87,8 @@ describe('treasure-room.css', () => {
 });
 
 describe('3D by default needs the import map and the docs say so', () => {
-  it('carries the import map on the game page and the four lesson pages', () => {
+  it('carries the import map on the game page', () => {
     expect(read('games/treasure-room/index.html')).toContain('importmap');
-    for (const id of ['value', 'mdp']) expect(read(`concepts/${id}/index.html`), id).toContain('importmap');
   });
   it('documents the loader and the 3D-only host', () => {
     expect(read('README.md')).toMatch(/room-loader\.js/);

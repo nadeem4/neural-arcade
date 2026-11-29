@@ -94,7 +94,7 @@ describe('pid lesson files', () => {
 describe('every concept page', () => {
   const read = (id, f) => readFileSync(new URL(`../concepts/${id}/${f}`, import.meta.url), 'utf8');
   const WITH_WRITEUP = ['bandit', 'exploration', 'loop', 'state', 'return', 'policy', 'value', 'mdp', 'pid', 'reward-design'];
-  const NO_GRID = ['bandit', 'exploration', 'loop', 'state', 'return', 'policy', 'value'];
+  const NO_GRID = ['bandit', 'exploration', 'loop', 'state', 'return', 'policy', 'value', 'mdp'];
   it('the ten concept pages are generated shells with the shared sections and the lesson says as lead', () => {
     for (const id of WITH_WRITEUP) {
       const html = read(id, 'index.html');

@@ -1,37 +1,48 @@
-  <section>
-    <div class="stage" id="playground"></div>
-    <ol class="tries" id="tries"></ol>
-  </section>
-
   <section id="writeup">
-    <h2>What you saw</h2>
-    <figure class="fig" id="figure"></figure>
-    <ul class="saw">
-      <li><b>Each day is a state.</b> Sunny, cloudy or rainy.</li>
-      <li><b>Tomorrow comes from odds.</b> They depend only on today, not on last week.</li>
-      <li><b>The odds out of a state add up to 100%.</b> The picture has states and odds only; the code below adds actions.</li>
-    </ul>
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody>
+        <tr><th scope="row">The chance to pass four tiles beside the pits without sliding in is</th><td data-math>0.9^4 = 0.66</td></tr>
+        <tr><th scope="row">With slip, the short path earns on average</th><td data-math>1.43</td></tr>
+        <tr><th scope="row">With slip, the safe path earns on average</th><td data-math>3.40</td></tr>
+        <tr><th scope="row">Without slip, the short path earns</th><td data-math>6.15</td></tr>
+        <tr><th scope="row">Without slip, the safe path earns</th><td data-math>4.79</td></tr>
+      </tbody>
+    </table>
+    <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p>
+    <p>Each average is the value of the start tile when the explorer follows that path.</p>
+    <p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Transition probability</b><span>The chance of each next state after an action.</span></th><td>On ice, 8 in 10 moves go as meant.</td></tr>
-        <tr><th scope="row"><b>Markov property</b><span>The next state depends only on the present one.</span></th><td>Only the tile you stand on matters.</td></tr>
-        <tr><th scope="row"><b>MDP</b><span>States, actions, rewards and transition probabilities, written down.</span></th><td>The whole room as four lists.</td></tr>
+        <tr><th scope="row"><b>Odds</b><span>The odds say how likely each next state is, for a state and an action.</span></th><td>Right works 8 times in 10, and it slips up or down once each.</td></tr>
+        <tr><th scope="row"><b>Markov</b><span>Markov means the next state depends only on the current state and the action.</span></th><td>The tile and the move decide the odds. The path behind the explorer does not.</td></tr>
+        <tr><th scope="row"><b>Markov decision process (MDP)</b><span>An MDP is the states, actions, rewards and odds: the whole problem.</span></th><td>Here it is this room, its four moves, its rewards and its slip odds.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code># P[state][action] = [(probability, next_state, reward, done), ...]
-P = {
-    18: {
-        "right": [(0.8, 19, 10, True), (0.1, 13, -1, False), (0.1, 23, -1, False)],
-        "up":    [(0.8, 13, -1, False), (0.1, 17, -1, False), (0.1, 19, 10, True)],
-    },
-}
+      <pre class="code"><code>import random
 
-for probability, next_state, reward, done in P[18]["right"]:
-    print(probability, next_state, reward, done)</code></pre>
-      <p>On ice a move goes where you meant 8 times in 10 and slips sideways otherwise. This table, for every state and action, is the whole game written down.</p>
+SIDES = {"up": ["left", "right"], "down": ["left", "right"],
+         "left": ["up", "down"], "right": ["up", "down"]}
+
+def slippery_step(state, action):
+    if random.random() &lt; 0.2:             # 2 moves in 10 slide to a side
+        action = random.choice(SIDES[action])
+    return step(state, action)           # the room of lesson 5
+
+def run_once(policy):
+    state, total, discount = 24, 0, 1
+    while True:
+        state, reward, done = slippery_step(state, policy[state])
+        total += discount * reward
+        discount *= 0.9
+        if done:
+            return total
+
+average = sum(run_once(short_path) for _ in range(1000)) / 1000</code></pre>
+      <p>Lesson 8 found a value by sweeping. Here the value of the start tile is found by averaging many walks, because each move now has odds. <code>short_path</code> is the arrow on every tile, as in lesson 7. The average lands near 1.43, and the last digits change with the random numbers.</p>
     </details>
   </section>

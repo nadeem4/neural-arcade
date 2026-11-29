@@ -1,13 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { LEVELS as ALL } from '../games/treasure-room/levels.js';
 import { GAMES } from '../assets/games.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = read('games/treasure-room/how-it-works/index.html');
 const story = read('games/treasure-room/how-it-works/story.js');
 const css = read('games/treasure-room/how-it-works/story.css');
-const LEVELS = ALL;
 const URL_ = 'https://arcade.codewithnk.com/games/treasure-room/';
 const sections = html.split('<section class="step"').slice(1).slice(0, 5);
 
@@ -27,21 +25,9 @@ describe('treasure room how it works page', () => {
     expect([...html.matchAll(/<figure[^>]*id="(fig\d)"/g)].map(m => m[1])).toEqual(['fig1', 'fig2', 'fig3', 'fig4', 'fig5', 'fig6']);
   });
 
-  it('gives each level its own step after the first, ending in that level\'s exact lesson', () => {
+  it('has five steps, each linking its concept page', () => {
     expect(sections.length).toBe(5);
-    sections.slice(3).forEach((s, i) => {
-      expect(s, `step ${i + 4}`).toContain(`id="fig${i + 5}"`);
-      const lesson = s.match(/<p class="lesson"><small>The lesson<\/small>([^<]*)<\/p>/);
-      expect(lesson?.[1], `step ${i + 4}`).toBe(LEVELS[i].lesson);
-    });
-  });
-
-  it('links each step to its concept page', () => {
-    ['return', 'policy', ...LEVELS.map(l => l.id)].forEach((id, i) => expect(sections[i + 1]).toContain(`../../../concepts/${id}/`));
-  });
-
-  it('links each step to play its level', () => {
-    sections.slice(3).forEach((s, i) => expect(s).toContain(`href="../?level=${LEVELS[i].id}"`));
+    ['return', 'policy', 'value', 'mdp'].forEach((id, i) => expect(sections[i + 1]).toContain(`../../../concepts/${id}/`));
   });
 
   it('has a Try it live link to the game and no status words', () => {
