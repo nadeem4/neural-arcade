@@ -7,16 +7,16 @@ const look = run => sense(run.g, new Float32Array(N_IN));
 
 // The situation the environment answers with, from the same twelve numbers the hero senses.
 function situation(s) {
-  if (s[0] > 0) return 'pit next tile';
-  if (s[1] > 0) return 'pit 2 tiles ahead';
-  if (s[5] > 0 && s[4] < 0.5) return 'enemy close';
-  if (s[3] > 0) return 'wall ahead';
-  if (s[6] < 0) return 'in the air';
-  return 'clear ahead';
+  if (s[0] > 0) return 'there is a pit on the very next tile';
+  if (s[1] > 0) return 'there is a pit two tiles ahead';
+  if (s[5] > 0 && s[4] < 0.5) return 'there is an enemy close by';
+  if (s[3] > 0) return 'there is a wall ahead';
+  if (s[6] < 0) return 'the hero is still in the air';
+  return 'the way ahead is clear';
 }
 
 // Leap when the last answer shows a pit within 2 tiles, an enemy within 3 tiles or a wall ahead; otherwise Run.
-const CALM = ['in the air', 'clear ahead'];
+const CALM = ['the hero is still in the air', 'the way ahead is clear'];
 export const chooseAction = loop => (CALM.includes(situation(loop.answer)) ? RUN : LEAP);
 
 export function startLoop(cut) {
@@ -37,7 +37,7 @@ export function* turnSteps(loop, action) {
 export const reward = r => (r < 0 ? '-' : '+') + Math.abs(r).toFixed(2);
 
 export function inWords({ run, answer }) {
-  if (run.outcome === 'finished') return 'at the flag, try over';
-  if (run.outcome === 'died') return 'in the pit, try over';
+  if (run.outcome === 'finished') return 'the hero reached the flag, so the try is over';
+  if (run.outcome === 'died') return 'the hero fell in the pit, so the try is over';
   return situation(answer);
 }

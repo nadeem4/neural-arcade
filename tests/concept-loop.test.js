@@ -30,7 +30,7 @@ describe('the loop on Coin Runner', () => {
     expect(turns.every(t => ACTIONS[t.action] === 'Run')).toBe(true);
     expect(loop.run.outcome).toBe('died');
     expect(Math.round(loop.run.score * 10) / 10).toBe(9.2);
-    expect(inWords(loop)).toBe('in the pit, try over');
+    expect(inWords(loop)).toBe('the hero fell in the pit, so the try is over');
   });
 
   it('a turn runs DECIDE physics steps', () => {
@@ -46,9 +46,9 @@ describe('the loop on Coin Runner', () => {
       const t = takeTurn(loop);
       seen.push({ action: ACTIONS[t.action], reward: reward(t.reward), now: inWords(loop) });
     }
-    expect(seen[0]).toEqual({ action: 'Run', reward: '+0.76', now: 'clear ahead' });
-    expect(seen[8]).toMatchObject({ action: 'Run', reward: '+1.26', now: 'clear ahead' });
-    expect(seen[13].now).toBe('pit 2 tiles ahead');
+    expect(seen[0]).toEqual({ action: 'Run', reward: '+0.76', now: 'the way ahead is clear' });
+    expect(seen[8]).toMatchObject({ action: 'Run', reward: '+1.26', now: 'the way ahead is clear' });
+    expect(seen[13].now).toBe('there is a pit two tiles ahead');
     expect(seen[14].action).toBe('Leap');
   });
 });
