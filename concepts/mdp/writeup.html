@@ -31,7 +31,7 @@ SIDES = {"up": ["left", "right"], "down": ["left", "right"],
 def slippery_step(state, action):
     if random.random() &lt; 0.2:             # 2 moves in 10 slide to a side
         action = random.choice(SIDES[action])
-    return step(state, action)           # the room of lesson 5
+    return step(state, action)           # the room above
 
 def run_once(policy):
     state, total, discount = 24, 0, 1

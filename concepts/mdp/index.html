@@ -104,7 +104,7 @@ SIDES = {<span class="ts">"up"</span>: [<span class="ts">"left"</span>, <span cl
 <span class="tk">def</span> <span class="tf">slippery_step</span>(state, action):
     <span class="tk">if</span> random.<span class="tf">random</span>() &lt; <span class="tn">0.2</span>:             <span class="tc"># 2 moves in 10 slide to a side</span>
         action = random.<span class="tf">choice</span>(SIDES[action])
-    <span class="tk">return</span> <span class="tf">step</span>(state, action)           <span class="tc"># the room of lesson 5</span>
+    <span class="tk">return</span> <span class="tf">step</span>(state, action)           <span class="tc"># the room above</span>
 
 <span class="tk">def</span> <span class="tf">run_once</span>(policy):
     state, total, discount = <span class="tn">24</span>, <span class="tn">0</span>, <span class="tn">1</span>

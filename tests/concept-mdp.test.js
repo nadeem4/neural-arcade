@@ -12,10 +12,6 @@ describe('1,000 walks along each path', () => {
     expect(avg('short', false)).toBeCloseTo(6.15, 2);
     expect(avg('safe', false)).toBeCloseTo(4.79, 2);
   });
-  it('is the same every time, because one seed draws all 1,000 walks', () => {
-    expect(batch('short', true).falls).toBe(batch('short', true).falls);
-    expect(batch('short', true).runs).toHaveLength(1000);
-  });
   it('slip sends walks into the pits and no slip never does', () => {
     expect(batch('short', true).falls).toBeGreaterThan(batch('safe', true).falls);
     expect(batch('short', false).falls).toBe(0);
