@@ -52,8 +52,7 @@ function beginTurn() {
   const action = chooseAction(loop);
   turn = { action, gen: turnSteps(loop, action), wait: reduce ? 0 : playing ? PLAY_WAIT : SEND_WAIT };
   el.moves.forEach((li, i) => li.classList.toggle('sent', i === action));
-  el.agent.setAttribute('aria-current', 'true'); el.env.removeAttribute('aria-current');
-  putHtml(el.ans, '');
+  if (!playing) { el.agent.setAttribute('aria-current', 'true'); el.env.removeAttribute('aria-current'); putHtml(el.ans, ''); }
   ui();
 }
 
@@ -61,14 +60,14 @@ function endTurn(r) {
   const { action } = turn, name = ACTIONS[action], cut = loop.cut;
   turn = null;
   log.unshift({ n: loop.turns, action: name, result: cut ? 'no answer' : reward(r) });
-  el.agent.removeAttribute('aria-current'); el.env.setAttribute('aria-current', 'true');
+  if (!playing) { el.agent.removeAttribute('aria-current'); el.env.setAttribute('aria-current', 'true'); }
   putHtml(el.ans, cut ? 'Nothing comes back.' : `Reward <b class="${r < 0 ? 'rs-neg' : ''}">${reward(r)}</b>. Now: ${inWords(loop)}.`);
   if (over()) {
     playing = false;
     put(el.say, loop.run.outcome === 'finished'
       ? `The try is over at the flag after ${loop.turns} turns. Every turn was the same two steps.`
       : 'It ran into the pit. With no answer, the agent never knew the pit was there.');
-  } else {
+  } else if (!playing) {
     put(el.say, cut ? `No answer came back, so the agent sent ${name} again. It cannot see the pit.`
       : `The answer before this one said ${action === LEAP ? 'something was close' : 'nothing was close'}, so the agent sent ${name}.`);
   }
@@ -93,7 +92,14 @@ function frame(now) {
 }
 
 el.step.onclick = () => { beginTurn(); wake(); };
-el.play.onclick = () => { playing = !playing; ui(); wake(); };
+el.play.onclick = () => {
+  playing = !playing;
+  if (playing) {
+    el.agent.removeAttribute('aria-current'); el.env.removeAttribute('aria-current');
+    put(el.say, 'Turn after turn, the agent sends a move and the environment answers. Pause to read one turn.');
+  }
+  ui(); wake();
+};
 el.cut.onchange = start;
 el.reset.onclick = start;
 document.addEventListener('na-theme', () => { dark = readTheme().dark; redraw(); });
