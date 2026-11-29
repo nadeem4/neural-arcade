@@ -13,7 +13,6 @@ export function makeRoom(rows) {
 export const tile = s => 'tile ' + (s + 1);
 const fixed = (v, d) => v.toFixed(d).replace('-', '\u2212');
 export const f1 = v => fixed(v, 1);
-export const f2 = v => fixed(v, 2);
 
 // Follows `pol` (state to action) from the start. Ends on treasure, pit, a state seen before ('loop'), or the cap.
 // With slip, a move turns to a side when `rng() < 0.2`, and then `rng() < 0.5` picks the side.
