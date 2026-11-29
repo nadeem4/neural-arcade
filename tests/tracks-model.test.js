@@ -41,7 +41,7 @@ describe('lesson model', () => {
     expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'policy', 'reward-design']);
-    expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop', 'state', 'return', 'policy', 'value', 'mdp']);
+    expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop', 'value', 'mdp']);
     expect(chipsForGame('maze')[3]).toEqual({
       id: 'return', label: 'Lesson 6: Return', href: 'concepts/return/',
       says: null,

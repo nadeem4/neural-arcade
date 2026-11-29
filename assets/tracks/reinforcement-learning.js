@@ -59,7 +59,6 @@ export default {
           wild: [
             w('runner', 'The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.'),
             w('city', 'Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.'),
-            w('treasure-room', 'The state is where the robot stands. The action is an arrow. The reward is the number the room hands back.'),
           ] },
         { id: 'return', title: 'Return', game: 'maze', video: null, status: 'live',
           question: 'Would you take a small treasure 2 steps away, or a big one 5 steps away?',
@@ -68,7 +67,6 @@ export default {
           says: 'The return is every reward still to come, added up. The discount makes rewards further away count a little less.',
           wild: [
             w('city', 'The fare comes only at the drop-off, so the taxi weighs the whole trip, clock and fines included, not just the next block.'),
-            w('treasure-room', 'From the start there are three routes: a coin 2 steps away, a chest 6 steps away, and a longer way round to the same chest, 8 steps. Every step costs 1.'),
           ] },
         { id: 'policy', title: 'Policy', game: 'maze', video: null, status: 'live',
           question: 'Which set of arrows is the better one?',
@@ -78,7 +76,6 @@ export default {
           wild: [
             w('runner', 'Its brain is the policy: it turns what the hero sees into a choice among the four moves, and the points reshape it.'),
             w('city', 'The route it drives is its policy: the move it has found best for each tile and light, which changes whenever you rewrite the rate card.'),
-            w('treasure-room', 'The policy is the arrow on each tile. The robot only follows the arrows.'),
           ] },
         { id: 'value', title: 'Value', level: 'value', video: null, status: 'live',
           learn: "You'll learn what the value of a state is, and how it spreads back from the treasure.",

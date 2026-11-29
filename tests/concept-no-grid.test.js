@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { levelPanelHtml } from '../games/treasure-room/level-panel.js';
 import { lessonById } from '../assets/tracks/model.js';
 
-// The Treasure Room level on each page is the only playground; these three lessons used to repeat it as a 2D grid.
+// The Treasure Room level on the page is the only playground; the lesson used to repeat it as a 2D grid.
 const IDS = ['value'];
 const read = (id, f) => readFileSync(new URL(`../concepts/${id}/${f}`, import.meta.url), 'utf8');
 const pageJs = id => (existsSync(new URL(`../concepts/${id}/page.js`, import.meta.url)) ? read(id, 'page.js') : '');

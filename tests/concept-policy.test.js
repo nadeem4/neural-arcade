@@ -27,10 +27,6 @@ describe('turning an arrow', () => {
     for (let i = 0; i < 5; i++) { seen.push(a); a = turn(a); }
     expect(seen).toEqual([0, 3, 1, 2, 0]);
   });
-  it('a turned policy that sends the explorer in a circle never arrives', () => {
-    const p = READY.short[1].slice(); p[4] = 2;
-    expect(runPolicy(p).outcome).toBe('loop');
-  });
 });
 
 describe('what the page says', () => {

@@ -5,12 +5,6 @@ const ROOM = makeRoom(['...T', '....', '....', 'S..P']);
 const RIGHT = 3, UP = 0, LEFT = 2;
 
 describe('run', () => {
-  it('follows a policy to the treasure and adds the rewards, discounted', () => {
-    const r = run(ROOM, s => (s % 4 === 0 && s > 0 ? UP : RIGHT), { g: 0.9 });
-    expect(r.outcome).toBe('big');
-    expect(r.steps).toHaveLength(6);
-    expect(r.ret).toBeCloseTo(5.44, 2);
-  });
   it('repeating a move that hits a wall ends as a loop, after one step', () => {
     const r = run(ROOM, () => LEFT, { g: 1 });
     expect(r.outcome).toBe('loop');

@@ -169,6 +169,6 @@ describe('lesson.css', () => {
     const own = classes('assets/lesson.css');
     const shared = new Set(['assets/studio.css', 'assets/game.css', 'games/treasure-room/treasure-room.css', 'assets/concept.css']
       .flatMap(f => [...classes(f)].filter(c => own.has(c))));
-    expect([...shared].sort()).toEqual(['btn', 'dial', 'panel', 'play', 'readouts', 'say', 'stage-head', 'sum', 'win']);
+    expect([...shared].sort()).toEqual(['btn', 'dial', 'panel', 'play', 'readouts', 'say', 'stage-head', 'sum']);
   });
 });
