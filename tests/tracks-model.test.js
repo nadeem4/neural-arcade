@@ -97,6 +97,10 @@ describe('validateTracks', () => {
     expect(bad(t => { rl(t)[1].wild[0].says = ''; }).join()).toMatch(/says/);
     expect(bad(t => { rl(t)[1].wild[0].show = 'yes'; }).join()).toMatch(/show/);
   });
+  it('rejects a live lesson without a learn line or a takeaway', () => {
+    expect(bad(t => { delete rl(t)[1].learn; }).join()).toMatch(/lesson loop: a live lesson needs learn/);
+    expect(bad(t => { rl(t)[1].takeaway = ' '; }).join()).toMatch(/lesson loop: a live lesson needs takeaway/);
+  });
   it('rejects a question that is not a string ending in a question mark', () => {
     expect(bad(t => { rl(t)[1].question = 'Who decides'; }).join()).toMatch(/lesson loop: question must end in "\?"/);
     expect(bad(t => { rl(t)[1].question = 7; }).join()).toMatch(/question/);

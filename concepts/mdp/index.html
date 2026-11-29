@@ -37,6 +37,7 @@
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 9 of 26</div>
   <h1>Lesson 9: When moves slip: the MDP</h1>
   <p class="lead">An action now has odds, so a value is an average over what might happen. States, actions, rewards and odds together are called an MDP.</p>
+  <p class="learn">You'll learn what changes when moves can slip, and what an MDP is.</p>
 </section>
 
 <section class="play" id="play" aria-label="Play this lesson">
@@ -82,8 +83,8 @@ P = {
     <span class="tf">print</span>(probability, next_state, reward, done)</code></pre>
       <p>On ice a move goes where you meant 8 times in 10 and slips sideways otherwise. This table, for every state and action, is the whole game written down.</p>
     </details>
-    <p><b>The lesson:</b> an MDP writes the game down as states, moves, rewards and odds, and the next state depends only on the present one, not on how you got there.</p>
   </section>
+<p class="takeaway"><b>The lesson:</b> When moves can slip, a value is an average over what might happen. States, actions, rewards and odds together make an MDP.</p>
 </div>
 
 <div class="side">

@@ -14,9 +14,13 @@ export default {
       lessons: [
         { id: 'learning-by-reward', title: 'Learning by reward', game: 'runner', video: null, status: 'live',
           question: 'How can a hero learn a level nobody explained to it?',
+          learn: "You'll learn what reinforcement learning is: learning from points, with nobody giving the answers.",
+          takeaway: 'Reinforcement learning is learning from rewards. Nobody gives the learner the answers, so it tries things and keeps doing more of what earned points.',
           says: 'Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.' },
         { id: 'loop', title: 'The loop', game: 'runner', video: null, status: 'live',
           question: 'Who decides, and who answers?',
+          learn: "You'll learn the loop that every reinforcement learning problem runs: the agent acts, and the environment answers with a reward and a new situation.",
+          takeaway: 'Everything in reinforcement learning is this one loop: the agent acts, the environment answers, and the next turn begins.',
           says: 'The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.',
           wild: [
             w('maze', 'The explorer is the agent and the grid, with its treasure and pit, is the environment.'),
@@ -31,9 +35,13 @@ export default {
       lessons: [
         { id: 'bandit', title: 'Which block pays best', game: 'runner', video: null, status: 'live',
           question: 'Three blocks pay by chance. Which one pays best?',
+          learn: "You'll learn what the value of an action is, and why one payout is not enough to judge it.",
+          takeaway: 'The value of an action is the average of what it has paid. One payout can be luck, so you update the value a little after every try.',
           says: 'One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.' },
         { id: 'exploration', title: 'Explore or exploit', game: 'runner', video: null, status: 'live',
           question: 'When should you stop trying the other blocks?',
+          learn: "You'll learn why a learner must sometimes try an action that looks worse, and one simple way to do it.",
+          takeaway: 'Always taking the best so far gets you stuck on early luck. Take the best most of the time, and a random action now and then.',
           says: 'A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.',
           wild: [
             w('maze', 'The Exploration slider sets how often the explorer tries a random move instead of the best one it knows.'),
@@ -44,6 +52,8 @@ export default {
       title: 'A chain of decisions',
       lessons: [
         { id: 'state', title: 'State', level: 'state', video: null, status: 'live',
+          learn: "You'll learn what a state is, and why the best action depends on it.",
+          takeaway: 'The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.',
           says: 'The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.',
           wild: [
             w('maze', 'Each tile is a state, each step is an action, and treasure and the pit hand back the reward.'),
@@ -52,6 +62,8 @@ export default {
             w('treasure-room', 'The state is where the robot stands. The action is an arrow. The reward is the number the room hands back.'),
           ] },
         { id: 'return', title: 'Return', level: 'return', video: null, status: 'live',
+          learn: "You'll learn what the return is, and how the discount changes what the robot chooses.",
+          takeaway: 'The return adds up what is still to come. The discount decides how far ahead the robot cares, and that can change what it chooses.',
           says: 'The return is every reward still to come, added up. The discount makes rewards further away count a little less.',
           wild: [
             w('maze', 'The Discount slider sets how much far-off reward counts, which decides whether it walks to the small or the big treasure.'),
@@ -59,6 +71,8 @@ export default {
             w('treasure-room', 'From the start there are three routes: a coin 2 steps away, a chest 6 steps away, and a longer way round to the same chest, 8 steps. Every step costs 1.'),
           ] },
         { id: 'policy', title: 'Policy', level: 'policy', video: null, status: 'live',
+          learn: "You'll learn what a policy is, and how to tell a better one from a worse one.",
+          takeaway: 'A policy says which action to take in each state. The better policy is the one that earns more return.',
           says: 'A policy is one action for every state: an arrow on every tile. A better policy earns more return.',
           wild: [
             w('maze', 'The arrows on the grid are its policy: the best move it has found for each tile.'),
@@ -67,6 +81,8 @@ export default {
             w('treasure-room', 'The policy is the arrow on each tile. The robot only follows the arrows.'),
           ] },
         { id: 'value', title: 'Value', level: 'value', video: null, status: 'live',
+          learn: "You'll learn what the value of a state is, and how it spreads back from the treasure.",
+          takeaway: "A state's value is the reward the agent can expect from there. It spreads back from the treasure, and the discount decides how far.",
           says: "A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.",
           wild: [
             w('maze', 'The lightness of each tile is its value, spreading back from the treasure as it learns.'),
@@ -74,6 +90,8 @@ export default {
             w('treasure-room', 'The value is the number that appears on each tile.'),
           ] },
         { id: 'mdp', title: 'When moves slip: the MDP', level: 'mdp', video: null, status: 'live',
+          learn: "You'll learn what changes when moves can slip, and what an MDP is.",
+          takeaway: 'When moves can slip, a value is an average over what might happen. States, actions, rewards and odds together make an MDP.',
           says: 'An action now has odds, so a value is an average over what might happen. States, actions, rewards and odds together are called an MDP.',
           wild: [
             w('treasure-room', 'The icy floor makes moves slip: 8 in 10 go as meant.'),
@@ -146,6 +164,8 @@ export default {
       lessons: [
         { id: 'reward-design', title: 'Reward design', game: 'city', video: null, status: 'live',
           shareAlt: 'Reward design: a taxi that learns to cut across the park',
+          learn: "You'll learn why an agent does what your reward numbers say, not what you meant.",
+          takeaway: 'The agent maximises the reward you wrote, not the goal you had in mind, so every loophole in the numbers becomes a behaviour.',
           says: 'The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.',
           wild: [
             w('runner', 'Pay more for coins than for the flag and the hero farms the coin block above the start for about 50 coins and never finishes: the best plan its points allow.'),

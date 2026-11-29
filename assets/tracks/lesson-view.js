@@ -50,11 +50,15 @@ export function bannerStageHtml(lesson, games = GAMES, base = '') {
 
 // Read: the lesson's write-up when it has one, else a link to the game's How it works.
 export function readHtml(lesson, games, base, writeupHtml) {
+  const takeaway = `<p class="takeaway"><b>The lesson:</b> ${esc(lesson.takeaway)}</p>`;
   if (writeupHtml) return `<div id="read">
 ${writeupHtml}
+${takeaway}
 </div>`;
   const g = games.find(x => x.id === lesson.game);
-  return `<div id="read"><p><a href="${base}${esc(g?.writeup ?? '')}">Read how ${esc(g?.title ?? lesson.game)} works</a></p></div>`;
+  return `<div id="read"><p><a href="${base}${esc(g?.writeup ?? '')}">Read how ${esc(g?.title ?? lesson.game)} works</a></p>
+${takeaway}
+</div>`;
 }
 
 // The inside of <main> for one lesson: everything from config baked in, the level mounted by lesson-page.js.
@@ -75,6 +79,7 @@ export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stage
   <div class="crumb">${crumbHtml(lesson, base)}</div>
   <h1>${esc(lessonLabel(lesson))}</h1>
   ${lead}
+  <p class="learn">${esc(lesson.learn)}</p>
 </section>
 
 ${stage}

@@ -33,6 +33,7 @@
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / One decision / Lesson 4 of 26</div>
   <h1>Lesson 4: Explore or exploit</h1>
   <p class="question">When should you stop trying the other blocks?</p>
+  <p class="learn">You'll learn why a learner must sometimes try an action that looks worse, and one simple way to do it.</p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -102,8 +103,8 @@ block = <span class="tf">choose</span>(values)
 <span class="tf">update</span>(block, <span class="tf">bump</span>(block))</code></pre>
       <p><code>update</code> and <code>values</code> are from lesson 3. <code>bump(block)</code> stands for the hero bumping that block and counting the coins.</p>
     </details>
-    <p><b>The lesson:</b> You cannot find better without sometimes trying worse.</p>
   </section>
+<p class="takeaway"><b>The lesson:</b> Always taking the best so far gets you stuck on early luck. Take the best most of the time, and a random action now and then.</p>
 </div>
 
 <div class="side">
