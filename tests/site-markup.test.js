@@ -6,7 +6,6 @@ import { headerHtml, footerHtml } from '../assets/site.js';
 import { GAMES, gameById } from '../assets/games.js';
 import { TRACKS } from '../assets/tracks/index.js';
 import { videoHtml, crumbHtml, lessonChipsHtml, moreFromHtml, writeupHref } from '../assets/game-page.js';
-import { levelPanelHtml } from '../games/treasure-room/level-panel.js';
 import { heroActionsHtml, stageHeadHtml } from '../assets/home-view.js';
 
 const css = readFileSync(new URL('../assets/studio.css', import.meta.url), 'utf8');
@@ -170,15 +169,13 @@ describe('signal-text contrast', () => {
   });
 });
 
-const PAGES = ['runner', 'racer', 'teach', 'balance', 'treasure-room'];
+const PAGES = ['runner', 'racer', 'teach', 'balance'];
 describe.each(PAGES)('game page contract (%s)', id => {
-  // Treasure Room's play section is mounted by level-panel.js, so the contract reads the page with the panel filled in.
-  const tr = id === 'treasure-room';
-  const html = tr ? read(`games/${id}/index.html`).replace('<div id="levelRoot"></div>', `<div id="levelRoot">${levelPanelHtml()}</div>`) : read(`games/${id}/index.html`);
+  const html = read(`games/${id}/index.html`);
   const entry = GAMES.find(g => g.id === id);
   const everywhere = html + headerHtml('../../', 'games') + footerHtml() + videoHtml(entry);
   it('has every id that main.js looks up', () => {
-    const js = read(`games/${id}/main.js`) + (tr ? read('games/treasure-room/level-panel.js') : '');
+    const js = read(`games/${id}/main.js`);
     const ids = [...js.matchAll(/(?:\$|getElementById)\('([\w-]+)'\)/g)].map(m => m[1]);
     expect(ids.length).toBeGreaterThan(10);
     for (const i of ids.filter(x => x !== 'shotBox')) expect(everywhere, i).toContain(`id="${i}"`);
@@ -312,7 +309,6 @@ describe('game page specifics', () => {
     const all = files.map(read).join('\n');
     const defined = new Set([...all.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
     defined.add('--row-gap'); // set inline on the family tree svg
-    defined.add('--p'); // set inline on the Treasure Room loader bar, with a 0 fallback
     const used = [...all.matchAll(/var\((--[\w-]+)/g)].map(m => m[1]);
     for (const u of used) expect(defined.has(u), u).toBe(true);
   });

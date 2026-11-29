@@ -61,13 +61,11 @@ ${takeaway}
 </div>`;
 }
 
-// The inside of <main> for one lesson: everything from config baked in, the level mounted by lesson-page.js.
+// The inside of <main> for one lesson: everything from config baked in.
 export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stageHtml }) {
   const wild = wildListHtml(lesson, games, base);
   const [cls, inner] = stageHtml ? ['play own-stage', stageHtml]
-    : lesson.whole ? ['play banner-stage', bannerStageHtml(lesson, games, base)]
-    : ['play', `<div id="levelRoot" data-level="${lesson.level}"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>`];
+    : ['play banner-stage', bannerStageHtml(lesson, games, base)];
   const stage = `<section class="${cls}" id="play" aria-label="Play this lesson">
   ${inner}
 </section>`;

@@ -1,9 +1,7 @@
-/* Lesson page: the level on a dark stage, then the write-up, video and Same idea in other games, then Mark as done. Tokens from studio.css only. */
+/* Lesson page: the stage, then the write-up, video and Same idea in other games, then Mark as done. Tokens from studio.css only. */
 .lesson-page { gap: 40px; }
 .lesson-page > section.lhead { gap: 12px; }
-.lesson-page > section.play { grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
-.lesson-page .play .stage-head { padding: 14px 18px; }
-.lesson-page .play .panel h2 { font-size: 18px; letter-spacing: -.01em; }
+.lesson-page > section.play { grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 
 .lesson-page .play p { max-width: none; }
 .question { margin: 0; max-width: 32ch; font-size: 22px; line-height: 1.35; font-weight: 600; color: var(--ink-2); }
@@ -34,22 +32,13 @@
 /* the write-up keeps the old concept page layout: each section is a grid */
 #read { display: grid; gap: 64px; min-width: 0; }
 #read > section { display: grid; gap: 20px; min-width: 0; }
-/* the shared game.css rules for the level must not reshape the concept playground */
-#playground .say { min-height: 0; padding: 0; border: 0; }
-#playground .readouts { display: block; margin: 0; border: 0; }
 #playground { border-radius: 20px; box-shadow: 0 30px 60px -30px rgba(13, 16, 21, .45); }
-#playground .dial { grid-template-columns: none; column-gap: normal; align-items: stretch; font-size: inherit; }
-#playground .dial input { margin: 2px; }
-#playground .sum { display: inline; white-space: normal; padding: 0; border-radius: 0; background: none; font: inherit; font-size: 16px; overflow-wrap: normal; }
 
 .neighbours { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 .neighbours a { display: grid; gap: 2px; min-height: 44px; padding: 10px 18px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font-weight: 700; text-decoration: none; }
 .neighbours a small { font-weight: 500; color: var(--ink-2); }
 .neighbours .next { margin-left: auto; text-align: right; }
 
-@media (max-width: 1000px) {
-  .lesson-page > section.play { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 480px) {
   .lesson-page { gap: 32px; }
   .neighbours a { width: 100%; }

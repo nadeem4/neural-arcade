@@ -47,13 +47,6 @@ export const GAMES = [
     goesWrongWhen: 'The reward has a loophole',
     added: '2026-11-16', shot: 'games/city/shot.jpg', path: 'games/city/', writeup: 'games/city/how-it-works/', youtube: null, demo: null,
   },
-  {
-    id: 'treasure-room', title: 'Treasure Room',
-    lesson: 'One small room, five ideas: state, return, policy, value and the MDP. Teaches that the AI only ever knows what the room tells it.',
-    learnsBy: 'Agent, reward, return, policy, value',
-    goesWrongWhen: 'The floor turns icy and the best plan changes',
-    added: '2026-11-18', shot: 'games/treasure-room/shot.jpg', path: 'games/treasure-room/', writeup: 'games/treasure-room/how-it-works/', youtube: null, demo: null,
-  },
 ];
 
 export const gameById = id => GAMES.find(g => g.id === id);

@@ -6,7 +6,7 @@ export default {
   id: 'reinforcement-learning',
   title: 'Reinforcement learning',
   blurb: 'Learning by reward, in one room that grows: from one choice to deep RL.',
-  game: 'treasure-room',
+  game: 'maze',
   needs: [{ track: 'neural-networks', before: 'function-approximation' }],
   parts: [
     {
@@ -26,7 +26,6 @@ export default {
             w('maze', 'The explorer is the agent and the grid, with its treasure and pit, is the environment.'),
             w('runner', 'The hero is the agent and the platformer level is its environment.'),
             w('city', 'The taxi is the agent and the Chicago Loop, with its streets, lights and footpaths, is the environment. Cars and people react to the taxi, but they are not part of what it learns from.'),
-            w('treasure-room', 'The robot is the agent. The room is the environment: its walls, pit and treasure.'),
           ] },
       ],
     },
@@ -114,12 +113,12 @@ export default {
         { id: 'action-values', title: 'The value of a move: Q', level: 'action-values', video: null, status: 'soon',
           says: 'Give every move on every tile its own value, called Q. To act, take the move with the biggest Q.' },
         { id: 'q-learning', title: 'Q-learning', level: 'q-learning', video: null, status: 'soon',
-          says: 'Update each move toward the reward plus the best move available next, whatever the robot does next.',
+          says: 'Update each move toward the reward plus the best move available next, whatever the explorer does next.',
           wild: [
             w('maze', 'The explorer learns the best move for each tile by trying them.', true),
           ] },
         { id: 'sarsa', title: 'SARSA: the safe path', level: 'sarsa', video: null, status: 'soon',
-          says: 'Update each move toward the move the robot really takes next. It learns the path that is best for a learner that still slips.' },
+          says: 'Update each move toward the move the explorer really takes next. It learns the path that is best for a learner that still slips.' },
       ],
     },
     {

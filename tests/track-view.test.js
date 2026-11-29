@@ -32,13 +32,13 @@ describe('track body', () => {
     expect(html).toContain('href="../concepts/loop/#play"');
   });
   it('names the game, the needs note and wild rows', () => {
-    expect(html).toContain('Played in Treasure Room');
+    expect(html).toContain('Played in Treasure Maze');
     expect(html).toContain('Before Lesson 18: Function approximation');
-    expect(html).toMatch(/class="wild"[\s\S]*Treasure Maze/);
+    expect(html).toMatch(/class="wild"[\s\S]*Coin Runner/);
     expect(html).toContain('Lesson 6: Return');
   });
   it('renders show:true wild rows of soon lessons, never own-game or hidden ones', () => {
-    expect(html.match(/class="wild"/g).length).toBe(2);   // lessons 16 and 20
+    expect(html.match(/class="wild"/g).length).toBe(1);   // lesson 20; lesson 16 is the track's own game
     expect(html).toContain('href="../games/runner/"');
     expect(trackBodyHtml(trackById('physical-ai'), {})).not.toContain('class="wild"');
   });

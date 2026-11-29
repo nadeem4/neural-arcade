@@ -68,9 +68,6 @@ export function moreGames(game, games, tracks = TRACKS, max = 3) {
   return [...sharing, ...others.filter(g => !sharing.includes(g))].slice(0, max);
 }
 
-export const lessonOfLevel = (gameId, id, tracks = TRACKS) =>
-  flatLessons(tracks).find(l => l.game === gameId && l.level === id);
-
 // The lesson's own video, else the game's video for a whole-game lesson.
 export function lessonVideo(lesson, games = GAMES) {
   if (lesson.video) return lesson.video;
@@ -78,7 +75,7 @@ export function lessonVideo(lesson, games = GAMES) {
 }
 
 // Every problem with the config as a message; empty when it is valid.
-export function validateTracks(tracks, games, builtLevels) {
+export function validateTracks(tracks, games) {
   const errs = [];
   const gameIds = new Set(games.map(g => g.id));
   const checkGame = (game, where) => { if (!gameIds.has(game)) errs.push(`${where}: unknown game ${game}`); };
@@ -94,15 +91,9 @@ export function validateTracks(tracks, games, builtLevels) {
       if (lessonIds.has(lesson.id)) errs.push(`duplicate lesson id ${lesson.id}`);
       lessonIds.add(lesson.id);
       if (lesson.status !== 'live' && lesson.status !== 'soon') errs.push(`${at}: bad status ${lesson.status}`);
-      const game = lesson.game ?? track.game;
       if (lesson.level == null && !lesson.game) errs.push(`${at}: needs a level or a game`);
       if (lesson.game) checkGame(lesson.game, at);
       if (lesson.level != null && lesson.level !== lesson.id) errs.push(`${at}: level ${lesson.level} must be its own id`);
-      if (lesson.status === 'live' && lesson.level != null && game) {
-        const built = builtLevels[game];
-        if (!built) errs.push(`${at}: no built levels for game ${game}`);
-        else if (!built.includes(lesson.level)) errs.push(`${at}: level ${lesson.level} is not a built level of ${game}`);
-      }
       if (lesson.status === 'live') for (const k of ['learn', 'takeaway']) if (typeof lesson[k] !== 'string' || !lesson[k].trim()) errs.push(`${at}: a live lesson needs ${k}`);
       if (lesson.question !== undefined && !(typeof lesson.question === 'string' && lesson.question.endsWith('?'))) errs.push(`${at}: question must end in "?"`);
       if (lesson.video !== null && !/^[\w-]{11}$/.test(lesson.video ?? '')) errs.push(`${at}: video must be null or an 11-character id`);

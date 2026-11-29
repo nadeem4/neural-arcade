@@ -8,8 +8,8 @@ import { crumbHtml, videoSlotHtml, wildListHtml, ownLineHtml, neighboursHtml, ma
 const B = '../../';
 const w = (game, says) => ({ game, says, show: false });
 const l = {
-  ...lessonById('value'), question: undefined, level: 'value', whole: false, game: 'treasure-room', video: null,
-  wild: [w('maze', 'The lightness of each tile is its value.'), w('city', 'The taxi expects pay from each tile onward.'), w('treasure-room', 'The value is the number on each tile.')],
+  ...lessonById('value'), question: undefined, game: 'city', video: null,
+  wild: [w('maze', 'The lightness of each tile is its value.'), w('runner', 'The hero expects pay from each block onward.'), w('city', 'The value is the number on each tile.')],
 };
 const args = { games: GAMES, base: B, writeupHtml: '<section id="writeup">W</section>' };
 
@@ -18,8 +18,6 @@ describe('lesson view builders', () => {
     const html = lessonBodyHtml(l, args);
     expect(html).toContain('<h1>Lesson 8: Value</h1>');
     for (const id of ['play', 'watch', 'read']) expect(html).toContain(`id="${id}"`);
-    expect(html).toContain('<div id="levelRoot" data-level="value"></div>');
-    expect(html).toContain('<noscript>');
     expect(html).toContain('<section id="writeup">W</section>');
     expect(html).toContain(l.says);
   });
@@ -36,7 +34,7 @@ describe('lesson view builders', () => {
   it('video slot: own video, game video, or coming soon', () => {
     expect(videoSlotHtml(l, GAMES, B)).toContain('Video coming soon');
     expect(videoSlotHtml(l, GAMES, B)).not.toContain('data-youtube=');
-    const whole = { ...l, whole: true, game: 'maze', video: null };
+    const whole = { ...l, game: 'maze' };
     expect(videoSlotHtml(whole, GAMES, B)).toContain(`data-youtube="${GAMES.find(g => g.id === 'maze').youtube}"`);
     expect(videoSlotHtml({ ...l, video: 'drtqgVse4jo' }, GAMES, B)).toContain('data-youtube="drtqgVse4jo"');
   });
@@ -44,8 +42,8 @@ describe('lesson view builders', () => {
     const w = wildListHtml(l, GAMES, B);
     expect(w).toContain('<h2>Same idea in other games</h2><p class="wild-lead">');
     expect(w).toContain('Treasure Maze');
-    expect(w).toContain('Reward City');
-    expect(w).not.toContain('Treasure Room');
+    expect(w).toContain('Coin Runner');
+    expect(w).not.toContain('Reward City');
     expect(wildListHtml({ ...l, wild: [] }, GAMES, B)).toBe('');
     expect(wildListHtml(lessonById('mdp'), GAMES, B)).toBe('');
   });
@@ -135,9 +133,6 @@ describe('whole-game lessons', () => {
     expect(html).not.toContain('class="banner"');
     expect(html).not.toContain('banner-stage');
   });
-  it('level lessons keep the level stage', () => {
-    expect(lessonBodyHtml(l, args)).not.toContain('class="banner"');
-  });
   it('lesson.css styles the banner with a 44px primary button', () => {
     const css = readFileSync(new URL('../assets/lesson.css', import.meta.url), 'utf8');
     expect(css).toContain('.banner');
@@ -153,8 +148,7 @@ describe('lesson.css', () => {
     expect(css).toMatch(/@media \(max-width: 480px\)/);
     expect(css).toContain('prefers-reduced-motion');
   });
-  it('guards the concept playground against game.css and treasure-room.css, and keeps the level text unclipped', () => {
-    for (const rule of ['#playground .sum', '#playground .dial ', '#playground .dial input', '#playground {']) expect(css).toContain(rule);
+  it('keeps the stage text unclipped', () => {
     expect(css).toContain('.lesson-page .play p { max-width: none; }');
   });
   it('the In code fold has a 44px summary and a focus ring', () => {
@@ -169,10 +163,10 @@ describe('lesson.css', () => {
 
 describe('lesson.css', () => {
   const classes = f => new Set([...readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m => m[1]));
-  it('shares class names with the other lesson-page sheets only for its guard overrides', () => {
+  it('shares class names with the other lesson-page sheets only for its overrides', () => {
     const own = classes('assets/lesson.css');
-    const shared = new Set(['assets/studio.css', 'assets/game.css', 'games/treasure-room/treasure-room.css', 'assets/concept.css']
+    const shared = new Set(['assets/studio.css', 'assets/concept.css']
       .flatMap(f => [...classes(f)].filter(c => own.has(c))));
-    expect([...shared].sort()).toEqual(['btn', 'dial', 'panel', 'play', 'readouts', 'say', 'stage-head', 'sum']);
+    expect([...shared].sort()).toEqual(['btn']);
   });
 });

@@ -4,7 +4,6 @@ import * as games from '../assets/games.js';
 import { GAMES, videoOf, newest, heroOf, browse, gameById } from '../assets/games.js';
 import { TRACKS } from '../assets/tracks/index.js';
 import { validateTracks } from '../assets/tracks/model.js';
-import { BUILT_LEVELS } from '../games/treasure-room/level-panel.js';
 
 const FIELDS = ['id', 'title', 'lesson', 'learnsBy', 'goesWrongWhen', 'added', 'shot', 'path', 'writeup'];
 const fake = (id, o = {}) => ({ id, title: id, lesson: '', added: '2026-01-01', ...o });
@@ -43,8 +42,8 @@ describe('games data', () => {
     expect(gameById('runner').title).toBe('Coin Runner');
     expect(gameById('nope')).toBeUndefined();
   });
-  it('the track configs are valid against the games and the Treasure Room levels', () => {
-    expect(validateTracks(TRACKS, GAMES, { 'treasure-room': BUILT_LEVELS })).toEqual([]);
+  it('the track configs are valid against the games', () => {
+    expect(validateTracks(TRACKS, GAMES)).toEqual([]);
   });
 });
 
@@ -65,7 +64,7 @@ describe('newest', () => {
 describe('browse', () => {
   it('filters by track, a game showing under every track that names it', () => {
     expect(browse(GAMES, TRACKS, { track: 'reinforcement-learning' }).items.map(g => g.id).sort())
-      .toEqual(['city', 'maze', 'runner', 'treasure-room']);
+      .toEqual(['city', 'maze', 'runner']);
     expect(browse(GAMES, TRACKS, { track: 'physical-ai' }).items.map(g => g.id)).toEqual(['balance']);
     expect(browse(GAMES, TRACKS, { track: 'neural-networks' }).items.map(g => g.id).sort()).toEqual(['racer', 'teach']);
   });
@@ -75,7 +74,7 @@ describe('browse', () => {
     expect(browse(GAMES, TRACKS, { q: 'overfitting' }).items.map(g => g.id)).toContain('racer');
   });
   it('searches the titles of the lessons a game appears in', () => {
-    expect(browse(GAMES, TRACKS, { q: 'return' }).items.map(g => g.id).sort()).toEqual(['city', 'maze', 'treasure-room']);
+    expect(browse(GAMES, TRACKS, { q: 'return' }).items.map(g => g.id).sort()).toEqual(['city', 'maze']);
     expect(browse(GAMES, TRACKS, { q: 'physical ai' }).items.map(g => g.id)).toEqual(['balance']);
   });
   it('sorts newest or a to z', () => {
@@ -134,11 +133,10 @@ describe('home demo config', () => {
 });
 
 describe('game entries', () => {
-  it('Balance, Treasure Maze and Treasure Room keep their paths and lesson lines', () => {
+  it('Balance and Treasure Maze keep their paths and lesson lines', () => {
     expect(gameById('balance')).toMatchObject({ title: 'Balance', youtube: 'ui3l3xSUZ4U', path: 'games/balance/', writeup: 'games/balance/how-it-works/', shot: 'games/balance/shot.jpg' });
     expect(gameById('balance').lesson).toMatch(/Teaches feedback control, PID, evolution and disturbances\.$/);
     expect(gameById('maze')).toMatchObject({ title: 'Treasure Maze', path: 'games/maze/', writeup: 'games/maze/how-it-works/', youtube: '74Q8P1r7xeo', demo: null });
     expect(gameById('maze').lesson).toMatch(/Teaches reward, value, the discount and exploring\.$/);
-    expect(gameById('treasure-room')).toMatchObject({ title: 'Treasure Room', path: 'games/treasure-room/', writeup: 'games/treasure-room/how-it-works/', youtube: null, demo: null });
   });
 });
