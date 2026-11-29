@@ -63,7 +63,7 @@ describe('buildPages', () => {
     const own = buildPages({ files: { read: () => '<section id="writeup"></section>', exists: p => p === 'concepts/loop/share.png' } });
     expect(own['concepts/loop/index.html']).toContain('content="https://arcade.codewithnk.com/concepts/loop/share.png"');
   });
-  it('whole-game lesson pages: banner shell, no Treasure Room CSS, own or game share image', () => {
+  it('whole-game lesson pages: banner shell, no game CSS, own or game share image', () => {
     expect(out['concepts/pid/index.html']).toContain('<title>Lesson 1: PID control · Neural Arcade</title>');
     expect(out['concepts/pid/index.html']).toContain('concepts/pid/share.png');
     expect(out['concepts/pid/index.html']).toContain('src="./page.js"');
@@ -74,7 +74,6 @@ describe('buildPages', () => {
       expect(html, id).toContain('src="../../assets/lesson-page.js"');
       expect(html, id).toContain('href="../../assets/lesson.css"');
       expect(html, id).not.toContain('game.css');
-      expect(html, id).not.toContain('treasure-room');
       expect(html, id).not.toContain('id="levelRoot"');
     }
     expect(out['concepts/learning-by-selection/index.html']).not.toContain('src="./page.js"');

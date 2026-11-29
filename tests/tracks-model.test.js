@@ -2,12 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { TRACKS, trackById } from '../assets/tracks/index.js';
 import {
   flatLessons, lessonById, lessonLabel, lessonHref, trackHref, neighbours, trackCounts,
-  chipsForGame, tracksOfGame, moreGames, lessonOfLevel, lessonVideo, validateTracks,
+  chipsForGame, tracksOfGame, moreGames, lessonVideo, validateTracks,
 } from '../assets/tracks/model.js';
 import { GAMES, gameById } from '../assets/games.js';
 
-const built = { 'treasure-room': [] };
-const bad = edit => { const t = structuredClone(TRACKS); edit(t); return validateTracks(t, GAMES, built); };
+const bad = edit => { const t = structuredClone(TRACKS); edit(t); return validateTracks(t, GAMES); };
 
 describe('lesson model', () => {
   it('numbers lessons within their track and resolves the game', () => {
@@ -41,7 +40,6 @@ describe('lesson model', () => {
     expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value', 'mdp']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'policy', 'reward-design']);
-    expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop']);
     expect(chipsForGame('maze')[3]).toEqual({
       id: 'return', label: 'Lesson 6: Return', href: 'concepts/return/',
       says: null,
@@ -50,10 +48,8 @@ describe('lesson model', () => {
     expect(chipsForGame('nothing')).toEqual([]);
   });
   it('finds tracks and lessons of a game', () => {
-    expect(tracksOfGame('treasure-room').map(t => t.id)).toEqual(['reinforcement-learning']);
     expect(tracksOfGame('maze').map(t => t.id)).toEqual(['reinforcement-learning']);
     expect(tracksOfGame('racer').map(t => t.id)).toEqual(['neural-networks']);
-    expect(lessonOfLevel('treasure-room', 'nope')).toBeUndefined();
   });
   it('takes a lesson video, else the game video for a whole-game lesson', () => {
     expect(lessonVideo(lessonById('learning-from-examples'))).toBe('qfzRiq3DoJo');
@@ -65,7 +61,7 @@ describe('lesson model', () => {
 
 describe('validateTracks', () => {
   it('accepts the real config', () => {
-    expect(validateTracks(TRACKS, GAMES, built)).toEqual([]);
+    expect(validateTracks(TRACKS, GAMES)).toEqual([]);
   });
   const rl = t => t[1].parts[0].lessons;
   it('rejects a duplicate lesson id', () => {
@@ -84,12 +80,6 @@ describe('validateTracks', () => {
     expect(bad(t => { rl(t)[1].wild[0].game = 'ghost'; }).join()).toMatch(/unknown game ghost/);
     expect(bad(t => { t[0].parts[0].lessons[0].game = 'ghost'; }).join()).toMatch(/unknown game ghost/);
     expect(bad(t => { t[2].game = 'ghost'; }).join()).toMatch(/unknown game ghost/);
-  });
-  it('rejects a live level that is not built, or a game with no built levels', () => {
-    expect(bad(t => { const v = t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'value'); Object.assign(v, { level: 'value', game: 'treasure-room' }); }).join()).toMatch(/level value is not a built level/);
-    const t = structuredClone(TRACKS);
-    Object.assign(t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'value'), { level: 'value', game: 'treasure-room' });
-    expect(validateTracks(t, GAMES, {}).join()).toMatch(/no built levels/);
   });
   it('rejects a level that is not the lesson\'s own id', () => {
     expect(bad(t => { rl(t)[0].level = 'loop'; }).join()).toMatch(/level loop must be its own id/);
@@ -119,7 +109,7 @@ describe('validateTracks', () => {
 describe('moreGames', () => {
   const ids = (g, max) => moreGames(gameById(g), GAMES, TRACKS, max).map(x => x.id);
   it('lists other games that share a track, newest first, at most 3', () => {
-    expect(ids('city')).toEqual(['treasure-room', 'maze', 'runner']);
+    expect(ids('city')).toEqual(['maze', 'runner', 'balance']);
     expect(ids('city')).not.toContain('city');
     expect(ids('city', 2)).toHaveLength(2);
   });
@@ -131,6 +121,6 @@ describe('moreGames', () => {
     expect(new Set(r).size).toBe(3);
   });
   it('falls back to the newest other games when none share a track', () => {
-    expect(ids('balance')).toEqual(['treasure-room', 'city', 'maze']);
+    expect(ids('balance')).toEqual(['city', 'maze', 'runner']);
   });
 });

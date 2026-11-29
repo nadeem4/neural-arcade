@@ -6,7 +6,7 @@ export default {
   id: 'reinforcement-learning',
   title: 'Reinforcement learning',
   blurb: 'Learning by reward, in one room that grows: from one choice to deep RL.',
-  game: 'treasure-room',
+  game: 'maze',
   needs: [{ track: 'neural-networks', before: 'function-approximation' }],
   parts: [
     {
@@ -26,7 +26,6 @@ export default {
             w('maze', 'The explorer is the agent and the grid, with its treasure and pit, is the environment.'),
             w('runner', 'The hero is the agent and the platformer level is its environment.'),
             w('city', 'The taxi is the agent and the Chicago Loop, with its streets, lights and footpaths, is the environment. Cars and people react to the taxi, but they are not part of what it learns from.'),
-            w('treasure-room', 'The robot is the agent. The room is the environment: its walls, pit and treasure.'),
           ] },
       ],
     },

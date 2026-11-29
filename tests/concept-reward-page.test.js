@@ -13,7 +13,6 @@ describe('reward design lesson page', () => {
     expect(html).toContain('../../assets/concept.css');
     expect(html).toContain('../../assets/lesson.css');
     expect(html).not.toContain('game.css');
-    expect(html).not.toContain('treasure-room');
   });
   it('carries canonical, og and twitter tags with its share image', () => {
     const url = 'https://arcade.codewithnk.com/concepts/reward-design/';

@@ -1,9 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { mountLessonPage } from '../assets/lesson-page.js';
 
 // A tiny stand-in for the document: just the elements the runtime touches.
 function fakeDoc() {
-  const levelRoot = { id: 'levelRoot' };
   const attrs = { 'aria-pressed': 'false' };
   const markDone = {
     textContent: 'Mark as done', handler: null,
@@ -12,8 +11,8 @@ function fakeDoc() {
     click() { this.handler(); },
   };
   const watch = { querySelectorAll: () => [] };
-  const els = { levelRoot, markDone, watch };
-  return { levelRoot, markDone, doc: { getElementById: id => els[id] ?? null } };
+  const els = { markDone, watch };
+  return { markDone, doc: { getElementById: id => els[id] ?? null } };
 }
 const store = initial => {
   let v = initial;
@@ -24,7 +23,7 @@ describe('mountLessonPage', () => {
   it('shows saved progress and toggles Mark as done', () => {
     const { doc, markDone } = fakeDoc();
     const storage = store('["value"]');
-    mountLessonPage({ id: 'value', base: '../../', doc, storage, mountLevel: vi.fn() });
+    mountLessonPage({ id: 'value', base: '../../', doc, storage });
     expect(markDone.getAttribute('aria-pressed')).toBe('true');
     markDone.click();
     expect(storage.get()).toBe('[]');
@@ -32,27 +31,17 @@ describe('mountLessonPage', () => {
     markDone.click();
     expect(storage.get()).toBe('["value"]');
   });
-  it('a whole-game lesson mounts no level and still wires Mark as done', () => {
+  it('does nothing and does not throw for an unknown or soon lesson', () => {
     const { doc, markDone } = fakeDoc();
-    const mountLevel = vi.fn();
-    const storage = store('[]');
-    mountLessonPage({ id: 'pid', base: '../../', doc, storage, mountLevel });
-    expect(mountLevel).not.toHaveBeenCalled();
-    markDone.click();
-    expect(storage.get()).toBe('["pid"]');
-  });
-  it('does nothing and does not throw for an unknown or soon lesson', async () => {
-    const { doc } = fakeDoc();
-    const mountLevel = vi.fn();
     for (const id of ['sarsa', 'nope', undefined]) {
-      await expect(mountLessonPage({ id, base: '../../', doc, storage: store(null), mountLevel })).resolves.toBeNull();
+      expect(() => mountLessonPage({ id, base: '../../', doc, storage: store(null) })).not.toThrow();
     }
-    expect(mountLevel).not.toHaveBeenCalled();
+    expect(markDone.handler).toBeNull();
   });
   it('still toggles for the visit when storage is blocked', () => {
     const { doc, markDone } = fakeDoc();
     const blocked = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
-    mountLessonPage({ id: 'value', base: '../../', doc, storage: blocked, mountLevel: () => ({}) });
+    mountLessonPage({ id: 'value', base: '../../', doc, storage: blocked });
     expect(markDone.getAttribute('aria-pressed')).toBe('false');
     expect(() => markDone.click()).not.toThrow();
     expect(markDone.getAttribute('aria-pressed')).toBe('true');
@@ -61,7 +50,7 @@ describe('mountLessonPage', () => {
   });
   it('ignores garbage saved progress', () => {
     const { doc, markDone } = fakeDoc();
-    mountLessonPage({ id: 'value', base: '../../', doc, storage: store('{"x"'), mountLevel: () => ({}) });
+    mountLessonPage({ id: 'value', base: '../../', doc, storage: store('{"x"') });
     expect(markDone.getAttribute('aria-pressed')).toBe('false');
   });
 });

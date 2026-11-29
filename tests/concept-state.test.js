@@ -43,15 +43,8 @@ describe('one move at a time', () => {
   });
 });
 
-describe('Treasure Room lesson write-ups', () => {
-  const lessons = flatLessons().filter((l) => l.status === 'live' && l.level);
-  it.each(lessons.map((l) => l.id))('%s shows its idea in one code block after the first h2', (id) => {
-    const w = readFileSync(new URL(`../concepts/${id}/writeup.html`, import.meta.url), 'utf8');
-    expect(w.match(/<pre class="code">/g)).toHaveLength(1);
-    expect(w.indexOf('<h2>')).toBeGreaterThan(-1);
-    expect(w.indexOf('<pre class="code">')).toBeGreaterThan(w.indexOf('<h2>'));
-  });
-  it('The loop has no figure', () => {
+describe('The loop write-up', () => {
+  it('has no figure', () => {
     expect(readFileSync(new URL('../concepts/loop/writeup.html', import.meta.url), 'utf8')).not.toContain('<figure');
   });
 });
