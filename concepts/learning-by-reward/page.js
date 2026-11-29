@@ -13,8 +13,8 @@ const root = document.querySelector('.runner-stage');
 const $ = s => root.querySelector(s);
 const num = v => v.toLocaleString('en-US');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const START_SAY = 'The hero has never seen this level. Nobody tells it what a pit or a coin is.';
-const LEARNED_SAY = `It has learned from ${num(TARGET)} tries. Let it play to see what it learned.`;
+const START_SAY = 'The hero has never seen this level before. Nobody has told it what a pit is, or what a coin is worth.';
+const LEARNED_SAY = `The hero has now learned from ${num(TARGET)} tries. Press Let the AI play to see what it learned.`;
 
 const el = {
   level: $('.rs-level'), chart: $('.rs-chart'), chartbox: $('[data-chartbox]'), say: $('[data-say]'), go: $('[data-go]'), learn: $('[data-learn]'),
@@ -76,9 +76,9 @@ function endTry() {
   if (t && log[0]?.n.startsWith('After')) log.shift();
   log.unshift({ n: t ? label() : `Watch ${watched}`, what: r.what, score: r.score });
   busy = null;
-  if (run.outcome === 'finished') say(`It reached the flag. Score ${r.score}.` + (t ? ' Nobody told it to. The flag pays the most, and points were enough.' : ' That was luck: try again.'));
-  else if (run.outcome === 'timeout') say(`It ran out of time. Score ${r.score}.` + (t ? ' It has learned part of the level, not all of it.' : ''));
-  else say(`It ${r.what}. Score ${r.score}.` + (t ? ' It has learned part of the level, not all of it.' : ` Nobody said ${r.thing} are bad: it only saw its score drop by 5.`));
+  if (run.outcome === 'finished') say(`The hero reached the flag and scored ${r.score}.` + (t ? ' Nobody told it to go there. The flag simply pays the most points, and the points alone were enough to teach it.' : ' That was just luck, because it still picks its moves at random. Try again and see.'));
+  else if (run.outcome === 'timeout') say(`The hero ran out of time and scored ${r.score}.` + (t ? ' It has learned part of the level, but not all of it yet.' : ''));
+  else say(`The hero ${r.what} and scored ${r.score}.` + (t ? ' It has learned part of the level, but not all of it yet.' : ` Nobody told the hero that ${r.thing} are bad. All it saw was its score drop by 5 points.`));
   ui(); redraw();
 }
 
@@ -87,13 +87,13 @@ function stopLearning(text) { busy = null; say(text); ui(); redraw(); }
 el.go.onclick = () => {
   begin(session.watch()); watched++; busy = 'try';
   const t = tries();
-  say(t >= TARGET ? `The hero after ${num(TARGET)} tries of learning.` : t ? 'The hero part-way through learning.' : 'The hero has learned nothing yet. It picks its moves at random.');
+  say(t >= TARGET ? `This is the hero after ${num(TARGET)} tries of learning.` : t ? 'This is the hero part-way through learning.' : 'The hero has not learned anything yet, so it picks its moves at random.');
   if (reduce) { finish(run); render.follow(fx, run.g, true); endTry(); } else { ui(); redraw(); }
 };
 el.learn.onclick = () => {
-  if (busy === 'learn') return stopLearning(`Stopped after ${num(tries())} tries. Press Let the AI play to see what it has learned so far.`);
+  if (busy === 'learn') return stopLearning(`Learning stopped after ${num(tries())} tries. Press Let the AI play to see what the hero has learned so far.`);
   busy = 'learn'; begin(session.show());
-  say('Fast forward. It plays try after try and does more of what paid.');
+  say('Fast forward: the hero now plays try after try on its own, and each time it does a little more of whatever earned points.');
   ui(); redraw();
 };
 el.reset.onclick = reset;

@@ -14,10 +14,10 @@ export default {
       lessons: [
         { id: 'learning-by-reward', title: 'Learning by reward', game: 'runner', video: null, status: 'live',
           question: 'How can a hero learn a level nobody explained to it?',
-          says: 'Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.' },
+          says: 'Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.' },
         { id: 'loop', title: 'The loop', game: 'runner', video: null, status: 'live',
           question: 'Who decides, and who answers?',
-          says: 'The agent picks an action. The environment answers with a reward and a new situation. Then it repeats.',
+          says: 'The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.',
           wild: [
             w('maze', 'The explorer is the agent and the grid, with its treasure and pit, is the environment.'),
             w('runner', 'The hero is the agent and the platformer level is its environment.'),

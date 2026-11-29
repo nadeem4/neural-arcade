@@ -1,14 +1,14 @@
   <section id="writeup">
     <div class="rs-flow" role="img" aria-label="The hero makes a try, gets points, and does more of the moves that paid. Then it makes the next try.">
       <ol class="rs-steps">
-        <li><b>Try</b><span>The hero plays the level</span></li>
-        <li><b>Reward</b><span>Points come back</span></li>
-        <li><b>Learn</b><span>It does more of what paid</span></li>
+        <li><b>Try</b><span>The hero plays the level once, from the start until the try ends</span></li>
+        <li><b>Reward</b><span>Points come back for what happened during the try</span></li>
+        <li><b>Learn</b><span>The hero does more of the moves that earned points</span></li>
       </ol>
-      <div class="rs-again"><span>Then the next try</span></div>
+      <div class="rs-again"><span>Then it starts the next try</span></div>
     </div>
     <h2>In numbers</h2>
-    <p>A score is the points of one try added up.</p>
+    <p>The score of a try is all the points it earned, added together. Here is how two real tries add up.</p>
     <table class="calc"><caption>Watch 1, before learning: fell in pit 1</caption>
       <tbody><tr><td>13.9 tiles of new ground</td><td>+13.9</td></tr><tr><td>3 coins</td><td>+1.5</td></tr><tr><td>13.8 seconds</td><td>−6.9</td></tr><tr><td>Dying</td><td>−5</td></tr></tbody>
       <tfoot><tr><th scope="row">Score</th><td>3.5</td></tr></tfoot>
@@ -22,8 +22,8 @@
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Reward</b><span>The number the level sends back after a move.</span></th><td>+30 for the flag, +1 for a new tile, -5 for dying.</td></tr>
-        <tr><th scope="row"><b>Try (episode)</b><span>One run from the start until it ends.</span></th><td>The start to the flag or a pit. Its score is the rewards added up.</td></tr>
+        <tr><th scope="row"><b>Reward</b><span>The number the level sends back after each move. Good things give plus points, bad things give minus points.</span></th><td>+30 points for reaching the flag, +1 for each new tile, and −5 for dying.</td></tr>
+        <tr><th scope="row"><b>Try (episode)</b><span>One run through the level, from the start until it ends.</span></th><td>From the start until the hero reaches the flag, falls into a pit or runs out of time. The score of the try is all its rewards added up.</td></tr>
       </tbody>
     </table>
     <details class="incode">
@@ -39,12 +39,12 @@ for try_number in range(3000):
         score += reward
         done = terminated or truncated
     scores.append(score)</code></pre>
-      <p>Each pass through the outer loop is one try, and <code>score</code> is its tally. <code>agent.learn</code> is where the hero keeps what paid; later lessons open it up.</p>
+      <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> is the step where the hero keeps more of whatever earned points. Later lessons open it up and show how it works.</p>
     </details>
-    <p><b>The lesson:</b> Reinforcement learning is learning from rewards when nobody gives the answers.</p>
+    <p><b>The lesson:</b> Reinforcement learning is learning from rewards. Nobody gives the learner the answers, so it tries things and keeps doing more of what earned points.</p>
     <div class="rs-more">
       <b>Change the points yourself</b>
-      <p>Here the flag paid the most, so the hero learned to reach it. In the full game you set the points. Make a coin pay more than the flag and the same hero learns something else.</p>
+      <p>Here the flag paid the most points, so the hero learned to reach it. In the full game you choose the points yourself. If you make a coin pay more than the flag, the same hero will learn to do something else.</p>
       <a class="btn" href="../../games/runner/">Open Coin Runner</a>
     </div>
   </section>

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 1: Learning by reward · Neural Arcade</title>
-<meta name="description" content="Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.">
+<meta name="description" content="Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/learning-by-reward/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 1: Learning by reward · Neural Arcade">
-<meta property="og:description" content="Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.">
+<meta property="og:description" content="Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/learning-by-reward/">
 <meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <meta property="og:image:width" content="1280">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Lesson 1: Learning by reward, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 1: Learning by reward · Neural Arcade">
-<meta name="twitter:description" content="Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.">
+<meta name="twitter:description" content="Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.">
 <meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
@@ -38,7 +38,7 @@
 <section class="play own-stage" id="play" aria-label="Play this lesson">
   <div class="runner-stage">
   <div class="rs-setup">
-    <p>Nobody tells the hero what to do. All it ever gets is points, and they add up to the <b>Score</b> in the corner of the level.</p>
+    <p>Nobody tells the hero what to do. The only thing it ever gets back is points, and they add up to the <b>Score</b> shown in the top corner of the level.</p>
     <ul class="rs-pts">
       <li class="rs-top"><span>Reaching the flag gives</span><b>+30 points</b></li>
       <li><span>Each new tile gives</span><b>+1 point</b></li>
@@ -46,7 +46,7 @@
       <li><span>Each second it takes costs</span><b class="rs-neg">0.5 points</b></li>
       <li><span>Dying costs</span><b class="rs-neg">5 points</b></li>
     </ul>
-    <p class="rs-so">The flag pays the most. If points alone can teach, the hero should end up reaching the flag. Watch.</p>
+    <p class="rs-so">Reaching the flag earns far more points than anything else. So if points alone are enough to teach the hero, it should end up learning to reach the flag. Press Watch a try to see where it starts.</p>
   </div>
   <div class="rs-box rs-stack">
     <div class="rs-view">
@@ -55,7 +55,7 @@
       <span class="rs-chip rs-tr" data-score>Score 0</span>
       <span class="rs-chip rs-ff" data-veil hidden>Fast forward</span>
     </div>
-    <p class="rs-say" data-say aria-live="polite">The hero has never seen this level. Nobody tells it what a pit or a coin is.</p>
+    <p class="rs-say" data-say aria-live="polite">The hero has never seen this level before. Nobody has told it what a pit is, or what a coin is worth.</p>
     <div class="rs-chartbox" data-chartbox hidden>
       <h2>Score while it learns</h2>
       <canvas class="rs-chart" role="img" aria-label="Mean score of each 20 tries while the hero learns, rising from about 7 to about 72"></canvas>
@@ -71,20 +71,20 @@
 </section>
 
 
-<section class="idea"><h2>The idea</h2><p>Nobody shows the hero the right move. It tries moves, gets points, and does more of what paid.</p></section>
+<section class="idea"><h2>The idea</h2><p>Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.</p></section>
 
 <div id="read">
   <section id="writeup">
     <div class="rs-flow" role="img" aria-label="The hero makes a try, gets points, and does more of the moves that paid. Then it makes the next try.">
       <ol class="rs-steps">
-        <li><b>Try</b><span>The hero plays the level</span></li>
-        <li><b>Reward</b><span>Points come back</span></li>
-        <li><b>Learn</b><span>It does more of what paid</span></li>
+        <li><b>Try</b><span>The hero plays the level once, from the start until the try ends</span></li>
+        <li><b>Reward</b><span>Points come back for what happened during the try</span></li>
+        <li><b>Learn</b><span>The hero does more of the moves that earned points</span></li>
       </ol>
-      <div class="rs-again"><span>Then the next try</span></div>
+      <div class="rs-again"><span>Then it starts the next try</span></div>
     </div>
     <h2>In numbers</h2>
-    <p>A score is the points of one try added up.</p>
+    <p>The score of a try is all the points it earned, added together. Here is how two real tries add up.</p>
     <table class="calc"><caption>Watch 1, before learning: fell in pit 1</caption>
       <tbody><tr><td>13.9 tiles of new ground</td><td>+13.9</td></tr><tr><td>3 coins</td><td>+1.5</td></tr><tr><td>13.8 seconds</td><td>−6.9</td></tr><tr><td>Dying</td><td>−5</td></tr></tbody>
       <tfoot><tr><th scope="row">Score</th><td>3.5</td></tr></tfoot>
@@ -98,8 +98,8 @@
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Reward</b><span>The number the level sends back after a move.</span></th><td>+30 for the flag, +1 for a new tile, -5 for dying.</td></tr>
-        <tr><th scope="row"><b>Try (episode)</b><span>One run from the start until it ends.</span></th><td>The start to the flag or a pit. Its score is the rewards added up.</td></tr>
+        <tr><th scope="row"><b>Reward</b><span>The number the level sends back after each move. Good things give plus points, bad things give minus points.</span></th><td>+30 points for reaching the flag, +1 for each new tile, and −5 for dying.</td></tr>
+        <tr><th scope="row"><b>Try (episode)</b><span>One run through the level, from the start until it ends.</span></th><td>From the start until the hero reaches the flag, falls into a pit or runs out of time. The score of the try is all its rewards added up.</td></tr>
       </tbody>
     </table>
     <details class="incode">
@@ -115,12 +115,12 @@
         score += reward
         done = terminated <span class="tk">or</span> truncated
     scores.<span class="tf">append</span>(score)</code></pre>
-      <p>Each pass through the outer loop is one try, and <code>score</code> is its tally. <code>agent.learn</code> is where the hero keeps what paid; later lessons open it up.</p>
+      <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> is the step where the hero keeps more of whatever earned points. Later lessons open it up and show how it works.</p>
     </details>
-    <p><b>The lesson:</b> Reinforcement learning is learning from rewards when nobody gives the answers.</p>
+    <p><b>The lesson:</b> Reinforcement learning is learning from rewards. Nobody gives the learner the answers, so it tries things and keeps doing more of what earned points.</p>
     <div class="rs-more">
       <b>Change the points yourself</b>
-      <p>Here the flag paid the most, so the hero learned to reach it. In the full game you set the points. Make a coin pay more than the flag and the same hero learns something else.</p>
+      <p>Here the flag paid the most points, so the hero learned to reach it. In the full game you choose the points yourself. If you make a coin pay more than the flag, the same hero will learn to do something else.</p>
       <a class="btn" href="../../games/runner/">Open Coin Runner</a>
     </div>
   </section>
