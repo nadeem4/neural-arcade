@@ -1,0 +1,32 @@
+<div class="runner-stage">
+  <div class="rs-setup">
+    <p>In lesson 3 you chose which block to bump. Now the hero chooses. It keeps a value for each block, as you did, and it always bumps the block with the highest value. Always taking the best so far is called being greedy.</p>
+    <ul class="rs-terms">
+      <li><b>Agent:</b> the hero</li>
+      <li><b>Environment:</b> three coin blocks</li>
+      <li><b>Action:</b> bump block A, B or C</li>
+      <li><b>Reward:</b> the coins that block pays</li>
+    </ul>
+    <p class="rs-so">Press Play and watch what a greedy hero does with 200 bumps.</p>
+  </div>
+  <div class="rs-box rs-stack">
+    <div class="rs-view">
+      <canvas class="rs-level" role="img" aria-label="Three coin blocks above the ground, with the hero standing below them"></canvas>
+      <span class="rs-chip rs-tl" data-bumps>Bump 0 of 200</span>
+      <span class="rs-chip rs-tr" data-cpb>Coins per bump 0.0</span>
+    </div>
+    <div class="rs-cols">
+      <div class="rs-col" data-col><span class="rs-tag" data-tag>best so far</span><h4>Block A</h4><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag" data-tag>best so far</span><h4>Block B</h4><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag" data-tag>best so far</span><h4>Block C</h4><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+    </div>
+    <div class="rs-acts">
+      <button class="btn" type="button" data-step disabled>Step</button>
+      <button class="btn primary" type="button" data-play disabled>Play</button>
+    </div>
+    <label class="rs-cut"><input type="checkbox" data-explore> Explore: 1 bump in 10 goes to a random block</label>
+    <p class="rs-say" data-say aria-live="polite">The hero has never bumped these blocks. It will try each one once, then be greedy.</p>
+    <ul class="rs-results" data-results aria-label="Finished runs"></ul>
+    <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
+  </div>
+</div>

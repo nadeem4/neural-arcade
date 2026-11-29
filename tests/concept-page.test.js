@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { lessonById } from '../assets/tracks/model.js';
 import * as cp from '../assets/concept-page.js';
 
-const CONCEPT_IDS = ['bandit', 'loop', 'state', 'return', 'policy', 'value', 'mdp', 'pid', 'reward-design'];
+const CONCEPT_IDS = ['bandit', 'exploration', 'loop', 'state', 'return', 'policy', 'value', 'mdp', 'pid', 'reward-design'];
 
 const { videoHtml, triesHtml, wireTries } = cp;
 const pid = { id: 'pid', title: 'PID control', youtube: 'abcdef12345', related: ['mdp'] };
@@ -93,9 +93,9 @@ describe('pid lesson files', () => {
 
 describe('every concept page', () => {
   const read = (id, f) => readFileSync(new URL(`../concepts/${id}/${f}`, import.meta.url), 'utf8');
-  const WITH_WRITEUP = ['bandit', 'loop', 'state', 'return', 'policy', 'value', 'mdp', 'pid', 'reward-design'];
-  const NO_GRID = ['bandit', 'loop', 'state', 'return', 'policy', 'value'];
-  it('the nine concept pages are generated shells with the shared sections and the lesson says as lead', () => {
+  const WITH_WRITEUP = ['bandit', 'exploration', 'loop', 'state', 'return', 'policy', 'value', 'mdp', 'pid', 'reward-design'];
+  const NO_GRID = ['bandit', 'exploration', 'loop', 'state', 'return', 'policy', 'value'];
+  it('the ten concept pages are generated shells with the shared sections and the lesson says as lead', () => {
     for (const id of WITH_WRITEUP) {
       const html = read(id, 'index.html');
       for (const s of [...(lessonById(id).question ? [] : ['tries']), 'writeup', 'play', 'watch', 'read', ...(NO_GRID.includes(id) ? [] : ['playground'])]) expect(html, `${id} #${s}`).toContain(`id="${s}"`);

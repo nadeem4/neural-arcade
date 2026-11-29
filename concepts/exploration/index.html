@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 4: Explore or exploit · Neural Arcade</title>
+<meta name="description" content="A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/exploration/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 4: Explore or exploit · Neural Arcade">
+<meta property="og:description" content="A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/exploration/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 4: Explore or exploit, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 4: Explore or exploit · Neural Arcade">
+<meta name="twitter:description" content="A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="exploration">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / One decision / Lesson 4 of 26</div>
+  <h1>Lesson 4: Explore or exploit</h1>
+  <p class="question">When should you stop trying the other blocks?</p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="runner-stage">
+  <div class="rs-setup">
+    <p>In lesson 3 you chose which block to bump. Now the hero chooses. It keeps a value for each block, as you did, and it always bumps the block with the highest value. Always taking the best so far is called being greedy.</p>
+    <ul class="rs-terms">
+      <li><b>Agent:</b> the hero</li>
+      <li><b>Environment:</b> three coin blocks</li>
+      <li><b>Action:</b> bump block A, B or C</li>
+      <li><b>Reward:</b> the coins that block pays</li>
+    </ul>
+    <p class="rs-so">Press Play and watch what a greedy hero does with 200 bumps.</p>
+  </div>
+  <div class="rs-box rs-stack">
+    <div class="rs-view">
+      <canvas class="rs-level" role="img" aria-label="Three coin blocks above the ground, with the hero standing below them"></canvas>
+      <span class="rs-chip rs-tl" data-bumps>Bump 0 of 200</span>
+      <span class="rs-chip rs-tr" data-cpb>Coins per bump 0.0</span>
+    </div>
+    <div class="rs-cols">
+      <div class="rs-col" data-col><span class="rs-tag" data-tag>best so far</span><h4>Block A</h4><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag" data-tag>best so far</span><h4>Block B</h4><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag" data-tag>best so far</span><h4>Block C</h4><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+    </div>
+    <div class="rs-acts">
+      <button class="btn" type="button" data-step disabled>Step</button>
+      <button class="btn primary" type="button" data-play disabled>Play</button>
+    </div>
+    <label class="rs-cut"><input type="checkbox" data-explore> Explore: 1 bump in 10 goes to a random block</label>
+    <p class="rs-say" data-say aria-live="polite">The hero has never bumped these blocks. It will try each one once, then be greedy.</p>
+    <ul class="rs-results" data-results aria-label="Finished runs"></ul>
+    <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
+  </div>
+</div>
+</section>
+
+
+<section class="idea"><h2>The idea</h2><p>A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.</p></section>
+
+<div id="read">
+  <section id="writeup">
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody><tr><td>Greedy: 198 of 200 bumps on A, 1,001 coins, 5.0 per bump</td></tr><tr><td>Exploring 1 in 10: 158 of 200 bumps on B, 1,434 coins, 7.2 per bump</td></tr></tbody>
+    </table>
+    <p>Once the hero knows B is best, 9 bumps in 10 go to B and 1 in 10 is random: 0.9 x 8 + 0.1 x (5 + 8 + 3) / 3 = 7.7 coins per bump. The random bumps cost a little, and they are the price of finding B at all.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Exploit</b><span>Take the action with the highest value so far.</span></th><td>Bump the block with the highest value.</td></tr>
+        <tr><th scope="row"><b>Explore</b><span>Try another action to learn more about it.</span></th><td>Bump a random block.</td></tr>
+        <tr><th scope="row"><b>Epsilon</b><span>How often the agent explores.</span></th><td>0.1, which is 1 bump in 10.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code><span class="tk">import</span> random
+
+<span class="tk">def</span> <span class="tf">choose</span>(values, epsilon=<span class="tn">0.1</span>):
+    <span class="tk">if</span> random.<span class="tf">random</span>() &lt; epsilon:
+        <span class="tk">return</span> random.<span class="tf">randrange</span>(<span class="tf">len</span>(values))   <span class="tc"># explore</span>
+    <span class="tk">return</span> values.<span class="tf">index</span>(<span class="tf">max</span>(values))           <span class="tc"># exploit</span>
+
+block = <span class="tf">choose</span>(values)
+<span class="tf">update</span>(block, <span class="tf">bump</span>(block))</code></pre>
+      <p><code>update</code> and <code>values</code> are from lesson 3. <code>bump(block)</code> stands for the hero bumping that block and counting the coins.</p>
+    </details>
+    <p><b>The lesson:</b> You cannot find better without sometimes trying worse.</p>
+  </section>
+</div>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 4: Explore or exploit"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 4: Explore or exploit</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The Exploration slider sets how often the explorer tries a random move instead of the best one it knows.</span></li></ul></section>
+</div>
+
+<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
+<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/bandit/"><small>Previous</small>Lesson 3: Which block pays best</a><a class="next" href="../../concepts/state/"><small>Next</small>Lesson 5: State</a></nav>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+  <section id="writeup">
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody><tr><td>Greedy: 198 of 200 bumps on A, 1,001 coins, 5.0 per bump</td></tr><tr><td>Exploring 1 in 10: 158 of 200 bumps on B, 1,434 coins, 7.2 per bump</td></tr></tbody>
+    </table>
+    <p>Once the hero knows B is best, 9 bumps in 10 go to B and 1 in 10 is random: 0.9 x 8 + 0.1 x (5 + 8 + 3) / 3 = 7.7 coins per bump. The random bumps cost a little, and they are the price of finding B at all.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Exploit</b><span>Take the action with the highest value so far.</span></th><td>Bump the block with the highest value.</td></tr>
+        <tr><th scope="row"><b>Explore</b><span>Try another action to learn more about it.</span></th><td>Bump a random block.</td></tr>
+        <tr><th scope="row"><b>Epsilon</b><span>How often the agent explores.</span></th><td>0.1, which is 1 bump in 10.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>import random
+
+def choose(values, epsilon=0.1):
+    if random.random() &lt; epsilon:
+        return random.randrange(len(values))   # explore
+    return values.index(max(values))           # exploit
+
+block = choose(values)
+update(block, bump(block))</code></pre>
+      <p><code>update</code> and <code>values</code> are from lesson 3. <code>bump(block)</code> stands for the hero bumping that block and counting the coins.</p>
+    </details>
+    <p><b>The lesson:</b> You cannot find better without sometimes trying worse.</p>
+  </section>

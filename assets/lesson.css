@@ -234,3 +234,9 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
   .rs-flow .rs-steps li + li::after { left: -9px; }
   .rs-flow .rs-again { margin-inline: calc((100% - 40px) / 6); }
 }
+.runner-stage .rs-col h4 { margin: 0; font: 800 17px/1.2 var(--sans); }
+.runner-stage .rs-cut { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 14px; cursor: pointer; }
+.runner-stage .rs-cut input { width: 20px; height: 20px; flex: none; accent-color: var(--signal-fill); }
+.runner-stage .rs-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 13px/1.3 var(--mono); }
+.runner-stage .rs-results:empty { display: none; }
+.runner-stage .rs-results li { padding: 7px 8px; border-radius: 6px; background: var(--track); }

@@ -1,4 +1,4 @@
-// The three coin blocks of lesson 3, drawn in Coin Runner's art. No camera, so it paints its own backdrop with the sprites `paint` uses.
+// The three coin blocks of lessons 3 and 4, drawn in Coin Runner's art. No camera, so it paints its own backdrop with the sprites `paint` uses.
 import { TILE, VIEW_W, VIEW_H, CH, BG, T, HERO, sprite, skyFor, loadArt } from './render.js';
 import { GROUND, BLOCK } from './sim.js';
 import { fit } from './stage-view.js';
