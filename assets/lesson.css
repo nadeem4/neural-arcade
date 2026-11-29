@@ -202,6 +202,7 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 .calc caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 .calc td, .calc th { padding: 4px 0; text-align: left; font-weight: 400; }
 .calc td:last-child:not(:first-child) { text-align: right; padding-left: 24px; font-family: var(--mono); white-space: nowrap; }
+.calc math { font-size: 1.15em; }
 .calc tfoot th, .calc tfoot td { border-top: 2px solid var(--ink); padding-top: 8px; font-weight: 700; }
 
 /* write-up of a Coin Runner lesson: the picture and the link to the game */
@@ -241,3 +242,29 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 .runner-stage .rs-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 13px/1.3 var(--mono); }
 .runner-stage .rs-results:empty { display: none; }
 .runner-stage .rs-results li { padding: 8px 10px; border-radius: 6px; background: var(--track); }
+
+/* Treasure Maze lesson stage (concepts/<id>/stage.html): setup, the room, controls, the line it says. Own class names, all under .maze-stage. */
+.maze-stage { display: grid; gap: 16px; min-width: 0; }
+.maze-stage p { margin: 0; }
+.maze-stage .btn { min-height: 48px; height: auto; padding: 12px 8px; justify-content: center; line-height: 1.2; }
+.maze-stage .btn:disabled { opacity: .55; cursor: default; }
+.maze-stage .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.maze-stage .ms-setup { display: grid; gap: 10px; }
+.maze-stage .ms-so, .maze-stage .ms-ask { font-weight: 600; }
+.maze-stage .ms-terms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.maze-stage .ms-terms li { padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.maze-stage .ms-terms li.ms-new { border-color: var(--signal-fill); }
+.maze-stage .ms-box { display: grid; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.maze-stage .ms-view { position: relative; min-width: 0; border-radius: 10px; overflow: hidden; background: var(--stage); }
+.maze-stage .ms-room { display: block; width: 100%; aspect-ratio: 4 / 3; }
+.maze-stage .ms-chip { position: absolute; top: 8px; padding: 7px 9px; border-radius: 6px; background: var(--stage); color: var(--stage-ink); font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums; opacity: .9; }
+.maze-stage .ms-chip:empty { display: none; }
+.maze-stage .ms-tl { left: 8px; }
+.maze-stage .ms-tr { right: 8px; }
+.maze-stage .ms-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.maze-stage .ms-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.maze-stage .ms-pad .btn { display: flex; align-items: center; gap: 8px; }
+.maze-stage .ms-say { min-height: 4.5em; }
+.maze-stage .ms-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 13px/1.3 var(--mono); }
+.maze-stage .ms-results:empty { display: none; }
+.maze-stage .ms-results li { padding: 8px 10px; border-radius: 6px; background: var(--track); }

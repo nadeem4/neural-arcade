@@ -41,10 +41,10 @@
   <div class="rs-setup">
     <p>Lessons 1 and 2 used a whole level. This lesson uses the smallest problem there is: one choice, made again and again.</p>
     <ul class="rs-terms">
-      <li><b>Agent:</b> the hero</li>
-      <li><b>Environment:</b> three coin blocks</li>
-      <li><b>Action:</b> bump block A, B or C</li>
-      <li><b>Reward:</b> the coins that block pays</li>
+      <li>The <b>agent</b> is the hero.</li>
+      <li>The <b>environment</b> is three coin blocks.</li>
+      <li>An <b>action</b> is a bump on block A, B or C.</li>
+      <li>The <b>reward</b> is the coins that block pays.</li>
     </ul>
     <p class="rs-so">Each block pays a different number of coins every time. One block pays more on average than the others. Bump them and find out which.</p>
   </div>
@@ -75,7 +75,7 @@
   <section id="writeup">
     <h2>In numbers</h2>
     <table class="calc"><caption>Block B: its value after each bump</caption>
-      <tbody><tr><td>First bump pays 2</td><td>2</td></tr><tr><td>Second bump pays 13</td><td>2 + (13 - 2) / 2 = 7.5</td></tr><tr><td>Third bump pays 12</td><td>7.5 + (12 - 7.5) / 3 = 9</td></tr></tbody>
+      <tbody><tr><td>First bump pays 2</td><td data-math><math><mrow><mn>2</mn></mrow></math></td></tr><tr><td>Second bump pays 13</td><td data-math><math><mrow><mn>2</mn><mo>+</mo><mo>(</mo><mn>13</mn><mo>−</mo><mn>2</mn><mo>)</mo><mo>/</mo><mn>2</mn><mo>=</mo><mn>7.5</mn></mrow></math></td></tr><tr><td>Third bump pays 12</td><td data-math><math><mrow><mn>7.5</mn><mo>+</mo><mo>(</mo><mn>12</mn><mo>−</mo><mn>7.5</mn><mo>)</mo><mo>/</mo><mn>3</mn><mo>=</mo><mn>9</mn></mrow></math></td></tr></tbody>
     </table>
     <p>Each new payout pulls the value towards itself, and it pulls less every time, because it is one payout among more.</p>
     <h2>Key terms</h2>

@@ -87,7 +87,7 @@ describe('validateTracks', () => {
     expect(bad(t => { t[2].game = 'ghost'; }).join()).toMatch(/unknown game ghost/);
   });
   it('rejects a live level that is not built, or a game with no built levels', () => {
-    expect(bad(t => { t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'state').level = 'bandit'; }).join()).toMatch(/level bandit is not a built level/);
+    expect(bad(t => { t[1].parts.flatMap(p => p.lessons).find(l => l.id === 'return').level = 'bandit'; }).join()).toMatch(/level bandit is not a built level/);
     expect(validateTracks(TRACKS, GAMES, {}).join()).toMatch(/no built levels/);
   });
   it('rejects a level that is not the lesson\'s own id', () => {

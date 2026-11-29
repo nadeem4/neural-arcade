@@ -51,7 +51,8 @@ export default {
     {
       title: 'A chain of decisions',
       lessons: [
-        { id: 'state', title: 'State', level: 'state', video: null, status: 'live',
+        { id: 'state', title: 'State', game: 'maze', video: null, status: 'live',
+          question: 'Why is Right not always the best move?',
           learn: "You'll learn what a state is, and why the best action depends on it.",
           takeaway: 'The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.',
           says: 'The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.',

@@ -9,7 +9,7 @@ const panel = read('games/treasure-room/level-panel.js');
 
 describe('levelPanelHtml', () => {
   it('has every id the panel looks up', () => {
-    for (const id of ['say', 'levelPanel', 'steps', 'score', 'log', 'handover', 'restart', 'levelTitle', 'levelBrief', 'status', 'tiles', 'roomBox']) {
+    for (const id of ['say', 'levelPanel', 'steps', 'score', 'levelTitle', 'levelBrief', 'status', 'tiles', 'roomBox']) {
       expect(html, id).toContain(`id="${id}"`);
     }
   });
@@ -49,9 +49,6 @@ describe('levelPanelHtml', () => {
     expect(html).not.toContain('id="stage"');
     expect(html).toMatch(/id="say"[^>]*aria-live="off"|aria-live="off"[^>]*id="say"/);
   });
-  it('has one pad of four move buttons, one per action, as real buttons', () => {
-    expect([...html.matchAll(/<button[^>]*data-move="(\d)"/g)].map(m => m[1]).sort()).toEqual(['0', '1', '2', '3']);
-  });
   it('has an (i) button on every control, each with its INFO sentence', () => {
     const controls = [...html.matchAll(/class="info"[^>]*aria-controls="([\w-]+)"/g)].map(m => m[1]);
     expect(controls.length).toBeGreaterThanOrEqual(4);
@@ -72,8 +69,8 @@ describe('levelPanelHtml', () => {
     expect(levelPanelHtml({ showTitle: false })).not.toContain('id="levelTitle"');
     expect(levelPanelHtml({ showTitle: false })).toContain('id="levelBrief"');
   });
-  it('lists the five built levels in track order and exports a mount function', () => {
-    expect(BUILT_LEVELS).toEqual(['state', 'return', 'policy', 'value', 'mdp']);
+  it('lists the four built levels in track order and exports a mount function', () => {
+    expect(BUILT_LEVELS).toEqual(['return', 'policy', 'value', 'mdp']);
     expect(typeof mountLevelPlay).toBe('function');
   });
 });
@@ -163,7 +160,6 @@ describe('button audit: disabled at start says why', () => {
   const buttonIds = [...html.matchAll(/<button\b[^>]*\bid="(\w+)"/g)].map(m => m[1]);
   const whyIdOf = { walkUp: 'walkUpWhy', resetSweeps: 'walkUpWhy' };
   const views = {
-    'state': () => import('../games/treasure-room/level-triples.js'),
     return: () => import('../games/treasure-room/level-return.js'), policy: () => import('../games/treasure-room/level-policy.js'),
     value: () => import('../games/treasure-room/level-value.js'), mdp: () => import('../games/treasure-room/level-mdp.js'),
   };

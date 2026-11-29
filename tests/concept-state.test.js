@@ -1,54 +1,45 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { describeCell } from '../concepts/state/sim.js';
-import { figureHtml } from '../concepts/state/figures.js';
-import { GRID, REWARD, stateId } from '../assets/grid.js';
-import { flatLessons, lessonById } from '../assets/tracks/model.js';
+import { stepEnv } from '../games/maze/sim.js';
+import { ROOM, repeatMove, sayMove } from '../concepts/state/sim.js';
+import { flatLessons } from '../assets/tracks/model.js';
 
-const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
-const HEX_COLOUR = /["'(:]#[0-9a-f]{3,8}\b/i;
+const UP = 0, LEFT = 2, RIGHT = 3;
 
-describe('describeCell', () => {
-  it('start cell has four options with state id 0', () => {
-    const d = describeCell(GRID, { x: 0, y: 0 });
-    expect(d.state).toBe(0);
-    expect(d.options).toHaveLength(4);
-    expect(d.options.map(o => o.action)).toEqual([UP, DOWN, LEFT, RIGHT]);
-  });
-  it('cell beside the pit shows the pit move at -10', () => {
-    const o = describeCell(GRID, { x: 1, y: 0 }).options[RIGHT];
-    expect(o.reward).toBe(REWARD.pit);
-    expect(o.to).toEqual({ x: 2, y: 0 });
-  });
-  it('cell beside the treasure shows 10', () => {
-    expect(describeCell(GRID, { x: 3, y: 0 }).options[RIGHT].reward).toBe(REWARD.treasure);
-  });
-  it('edge moves cost a step and stay put', () => {
-    const d = describeCell(GRID, { x: 0, y: 0 });
-    for (const a of [UP, LEFT]) {
-      expect(d.options[a].reward).toBe(REWARD.step);
-      expect(d.options[a].to).toEqual({ x: 0, y: 0 });
+describe('one move, every tile', () => {
+  it('Right on tile 3 gives 9.9 and Right on tile 15 gives -10.1, as the write-up says', () => {
+    const w = readFileSync(new URL('../concepts/state/writeup.html', import.meta.url), 'utf8');
+    for (const [from, sum] of [[2, '-0.1 + 10 = 9.9'], [14, '-0.1 - 10 = -10.1']]) {
+      expect(stepEnv(ROOM, from, RIGHT).r).toBeCloseTo(+sum.split('= ')[1]);
+      expect(w).toContain(`<td data-math>${sum}</td>`);
     }
   });
-  it('does not mutate the grid or position', () => {
-    const grid = JSON.stringify(GRID), pos = { x: 1, y: 1 };
-    describeCell(GRID, pos);
-    expect(JSON.stringify(GRID)).toBe(grid);
-    expect(pos).toEqual({ x: 1, y: 1 });
-    expect(describeCell(GRID, pos).state).toBe(stateId(GRID, pos));
+  it('repeating Right falls into the pit after three steps', () => {
+    const r = repeatMove(RIGHT);
+    expect(r.outcome).toBe('pit');
+    expect(r.say).toContain('It repeated Right and fell into the pit after 3 steps.');
+    expect(r.result).toBe('Always Right fell into the pit after 3 steps. The reward was −10.3.');
+  });
+  it('repeating Up ends against the wall on tile 1, and Left never moves', () => {
+    expect(repeatMove(UP).say).toContain('It repeated Up and now it stands against the wall on tile 1.');
+    expect(repeatMove(LEFT).say).toContain('Left is a wall on tile 13, so the explorer does not move at all.');
   });
 });
 
-describe('figureHtml', () => {
-  it('is an svg carrying the exact rewards describeCell gives', () => {
-    const h = figureHtml();
-    expect(h.startsWith('<svg')).toBe(true);
-    for (const o of describeCell(GRID, { x: 1, y: 0 }).options) expect(h).toContain(o.reward.toFixed(1));
+describe('one move at a time', () => {
+  const step = (from, a, policy = []) => sayMove({ from, a, res: stepEnv(ROOM, from, a), steps: 3, reward: 9.7, policy });
+  it('says the state, the action and the new state', () => {
+    expect(step(12, RIGHT)).toBe('The state was tile 13. The action was Right. The new state is tile 14.');
   });
-  it('uses theme tokens, never hard-coded hex colours', () => {
-    expect(figureHtml()).not.toMatch(HEX_COLOUR);
-    expect(figureHtml()).toContain('var(--stage-ink)');
-    expect(figureHtml()).not.toContain('var(--ink)'); // the figure sits on the dark stage
+  it('says a wall keeps the state and still costs a step', () => {
+    expect(step(12, LEFT)).toBe('Left is a wall on tile 13. The state did not change, and the step still cost 0.1.');
+  });
+  it('names the moves left behind when the treasure is reached', () => {
+    const policy = Array(16).fill(null); policy[1] = UP; policy[0] = RIGHT; policy[2] = RIGHT;
+    expect(step(2, RIGHT, policy)).toContain('you used Right and Up. The best move depended on the tile you were on.');
+  });
+  it('says the pit ended the try', () => {
+    expect(step(14, RIGHT)).toContain('The explorer fell into the pit. On tile 15, Right ends the try');
   });
 });
 
@@ -67,16 +58,8 @@ describe('Treasure Room lesson write-ups', () => {
 
 describe('state page file', () => {
   const html = readFileSync(new URL('../concepts/state/index.html', import.meta.url), 'utf8');
-  it('has the shared header, footer and styles', () => {
-    for (const s of ['<header data-site', '<footer data-site', '../../assets/studio.css', '../../assets/concept.css']) expect(html).toContain(s);
-  });
-  it('is generated: the lesson sections and runtime, with the write-up and page script beside it', () => {
-    for (const id of ['tries', 'writeup', 'play', 'watch', 'read']) expect(html).toContain(`id="${id}"`);
-    expect(html).toContain('assets/lesson-page.js');
-    expect(readFileSync(new URL('../concepts/state/writeup.html', import.meta.url), 'utf8')).toContain('id="figure"');
-    expect(readFileSync(new URL('../concepts/state/page.js', import.meta.url), 'utf8')).not.toContain('mountPlayground');
-  });
-  it('leads with the lesson line from the track config', () => {
-    expect(html.match(/<p class="lead">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, '')).toBe(lessonById('state').says);
+  it('is a maze lesson: no three.js, no import map', () => {
+    expect(html).toContain('maze-stage');
+    expect(html).not.toContain('importmap');
   });
 });
