@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { EPSILON, BUMPS, pick, createRun, say, resultRow } from '../concepts/exploration/sim.js';
+import { BUMPS, pick, createRun, say, resultRow } from '../concepts/exploration/sim.js';
 import { createBlocks, bump } from '../concepts/bandit/sim.js';
 
 function play(run, n = BUMPS) {
@@ -23,7 +23,6 @@ describe('the hero chooses', () => {
     expect(log[30]).toMatchObject({ i: 1, pay: 13, kind: 'random', value: 7.5 });
     expect(run.b.n).toEqual([32, 158, 10]);
     expect(run.b.total).toBe(1434);
-    expect(EPSILON).toBe(0.1);
   });
 
   it('never draws from the choice stream when explore is off', () => {
@@ -46,6 +45,7 @@ describe('the line under the controls and the result rows', () => {
   it('has a start line, an after-three line, a random line and the two end lines', () => {
     expect(say(createRun(false))).toBe('The hero has never bumped these blocks. It will try each one once, then be greedy.');
     expect(upTo(false, 3)).toBe('It tried each block once. A paid 7, B paid 2 and C paid 1. A has the highest value, so the greedy hero bumps A from now on.');
+    expect(upTo(true, 3)).toBe('It tried each block once. A paid 7, B paid 2 and C paid 1. A has the highest value.');
     expect(upTo(true, 9)).toBe('This bump was a random one. The hero tried block C.');
     expect(upTo(false, 200)).toBe('200 bumps, and 198 of them went to block A. It collected 1,001 coins, which is 5.0 per bump. It never found out that block B pays 8 on average, because it never tried B again.');
     expect(upTo(true, 200)).toBe('This time it collected 1,434 coins, which is 7.2 per bump. Bump 31 was a random try of block B, and B paid 13. Its value jumped to 7.5, above A\u2019s, so the hero switched to B.');

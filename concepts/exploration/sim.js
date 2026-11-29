@@ -29,7 +29,7 @@ export function say(run, c, pay) {
     const top = b.n.indexOf(Math.max(...b.n));
     return `${BUMPS} bumps, and ${b.n[top]} of them went to block ${BLOCKS[top].name}. It collected ${coins(b.total)} coins, which is ${perBump(b)} per bump. It never found out that block B pays 8 on average, because it never tried B again.`;
   }
-  if (b.bumps === 3) return `It tried each block once. A paid ${b.last[0]}, B paid ${b.last[1]} and C paid ${b.last[2]}. A has the highest value, so the greedy hero bumps A from now on.`;
+  if (b.bumps === 3) return `It tried each block once. A paid ${b.last[0]}, B paid ${b.last[1]} and C paid ${b.last[2]}. A has the highest value${run.explore ? '' : ', so the greedy hero bumps A from now on'}.`;
   if (c.kind === 'random') return `This bump was a random one. The hero tried block ${BLOCKS[c.i].name}.`;
   return `Block ${BLOCKS[c.i].name} paid ${pay} coins. Its value is now ${oneDecimal(b.value[c.i])}.`;
 }
