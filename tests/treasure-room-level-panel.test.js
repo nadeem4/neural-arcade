@@ -13,8 +13,8 @@ describe('levelPanelHtml', () => {
       expect(html, id).toContain(`id="${id}"`);
     }
   });
-  it('has the level 3 to 6 controls', () => {
-    for (const id of ['stepTabs', 'sendCoin', 'sendChest', 'gamma', 'go', 'fix', 'resetArrows', 'sweep', 'sweep10', 'walkUp', 'resetSweeps', 'icy', 'dry', 'walkPlan', 'trips', 'showMdp', 'tags']) {
+  it('has the value and mdp controls', () => {
+    for (const id of ['sweep', 'sweep10', 'walkUp', 'resetSweeps', 'icy', 'dry', 'walkPlan', 'trips', 'showMdp', 'tags']) {
       expect(html, id).toContain(`id="${id}"`);
     }
   });
@@ -69,8 +69,8 @@ describe('levelPanelHtml', () => {
     expect(levelPanelHtml({ showTitle: false })).not.toContain('id="levelTitle"');
     expect(levelPanelHtml({ showTitle: false })).toContain('id="levelBrief"');
   });
-  it('lists the four built levels in track order and exports a mount function', () => {
-    expect(BUILT_LEVELS).toEqual(['return', 'policy', 'value', 'mdp']);
+  it('lists the two built levels in track order and exports a mount function', () => {
+    expect(BUILT_LEVELS).toEqual(['value', 'mdp']);
     expect(typeof mountLevelPlay).toBe('function');
   });
 });
@@ -160,7 +160,6 @@ describe('button audit: disabled at start says why', () => {
   const buttonIds = [...html.matchAll(/<button\b[^>]*\bid="(\w+)"/g)].map(m => m[1]);
   const whyIdOf = { walkUp: 'walkUpWhy', resetSweeps: 'walkUpWhy' };
   const views = {
-    return: () => import('../games/treasure-room/level-return.js'), policy: () => import('../games/treasure-room/level-policy.js'),
     value: () => import('../games/treasure-room/level-value.js'), mdp: () => import('../games/treasure-room/level-mdp.js'),
   };
   it('every level has a view to audit', () => {

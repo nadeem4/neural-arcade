@@ -11,19 +11,16 @@
 <meta property="og:title" content="Lesson 7: Policy · Neural Arcade">
 <meta property="og:description" content="A policy is one action for every state: an arrow on every tile. A better policy earns more return.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/policy/">
-<meta property="og:image" content="https://arcade.codewithnk.com/assets/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Neural Arcade: small browser games where tiny neural networks learn in front of you">
+<meta property="og:image:alt" content="Lesson 7: Policy, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 7: Policy · Neural Arcade">
 <meta name="twitter:description" content="A policy is one action for every state: an arrow on every tile. A better policy earns more return.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/assets/share.png">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script>
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
-<link rel="stylesheet" href="../../assets/game.css">
-<link rel="stylesheet" href="../../games/treasure-room/treasure-room.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
@@ -32,64 +29,87 @@
 <header data-site="reinforcement-learning"></header>
 
 <main class="wrap concept-page lesson-page">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol></svg>
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 7 of 26</div>
   <h1>Lesson 7: Policy</h1>
-  <p class="lead">A policy is one action for every state: an arrow on every tile. A better policy earns more return.</p>
+  <p class="question">Which set of arrows is the better one?</p>
   <p class="learn">You'll learn what a policy is, and how to tell a better one from a worse one.</p>
 </section>
 
-<section class="play" id="play" aria-label="Play this lesson">
-  <div id="levelRoot" data-level="policy"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 5 you left an arrow on each tile you crossed. Put an arrow on every tile and the explorer needs no more help from you.</p>
+    <ul class="ms-terms">
+      <li>The <b>state</b> is the tile the explorer stands on.</li>
+      <li class="ms-new">A <b>policy</b> is one arrow for every tile.</li>
+      <li>The <b>return</b> is what one walk earns, with a discount of 0.9.</li>
+    </ul>
+    <p class="ms-so">Pick a policy and press Run. The explorer only follows the arrows.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="The stone room of 16 tiles with an arrow on every tile."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <div class="ms-modes">
+      <button class="btn" type="button" data-p="right" aria-pressed="true">Always Right</button>
+      <button class="btn" type="button" data-p="long" aria-pressed="false">The long way</button>
+      <button class="btn" type="button" data-p="short" aria-pressed="false">The short way</button>
+    </div>
+    <p class="ms-ask">Tap a tile to turn its arrow.</p>
+    <div class="ms-pad">
+      <button class="btn" type="button" data-run>Run</button>
+      <button class="btn" type="button" data-back>Back to the start</button>
+    </div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
+  </div>
+</div>
 </section>
-<p class="own">In this game: The policy is the arrow on each tile. The robot only follows the arrows.</p>
+
+
+<section class="idea"><h2>The idea</h2><p>A policy is one action for every state: an arrow on every tile. A better policy earns more return.</p></section>
 
 <div id="read">
-  <section>
-    <ol class="tries" id="tries">
-      <li>Press Go with the arrows as they are. They all point right, so see where the robot ends up.</li>
-      <li>Click a tile to turn its arrow, then press Go. Try to lead the robot round the pit to the treasure.</li>
-      <li>Press Let the AI fix it. It rewrites the arrows that led the robot wrong, then walks the robot.</li>
-    </ol>
-  </section>
-
   <section id="writeup">
-    <h2>What you saw</h2>
-    <figure class="fig" id="figure"></figure>
-    <ul class="saw">
-      <li><b>Each picture is one rulebook.</b> It is walked from the start, one arrow per tile.</li>
-      <li><b>A rulebook can go wrong.</b> It can circle, end in the pit, or reach the treasure.</li>
-      <li><b>The total is what it earned.</b> A better policy earns more.</li>
-    </ul>
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody>
+        <tr><th scope="row">Always Right falls into the pit after 3 steps and earns</th><td data-math><math><mrow><mn>−8.37</mn></mrow></math></td></tr>
+        <tr><th scope="row">The long way reaches the treasure in 8 steps and earns</th><td data-math><math><mrow><mn>4.21</mn></mrow></math></td></tr>
+        <tr><th scope="row">The short way reaches the treasure in 6 steps and earns</th><td data-math><math><mrow><mn>5.44</mn></mrow></math></td></tr>
+      </tbody>
+    </table>
+    <p>All three are complete policies, because each has an arrow on every tile. The return is how you rank them.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Policy</b><span>For every state, which action to take.</span></th><td>One arrow on every tile.</td></tr>
-        <tr><th scope="row"><b>Better policy</b><span>One that collects more return from the start.</span></th><td>Goes round the pit to the treasure.</td></tr>
+        <tr><th scope="row"><b>Policy</b><span>A policy says which action to take in each state.</span></th><td>Here it is the arrow on each of the 14 floor tiles.</td></tr>
+        <tr><th scope="row"><b>Better policy</b><span>The better policy is the one that earns more return.</span></th><td>The short way beats the long way.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>policy = {<span class="tn">5</span>: <span class="ts">"right"</span>, <span class="tn">6</span>: <span class="ts">"right"</span>, <span class="tn">7</span>: <span class="ts">"right"</span>, <span class="tn">8</span>: <span class="ts">"down"</span>, <span class="tn">13</span>: <span class="ts">"down"</span>, <span class="tn">18</span>: <span class="ts">"right"</span>}
+      <pre class="code"><code>short_way = {<span class="tn">12</span>: <span class="ts">"up"</span>, <span class="tn">8</span>: <span class="ts">"up"</span>, <span class="tn">4</span>: <span class="ts">"up"</span>, <span class="tn">0</span>: <span class="ts">"right"</span>, <span class="tn">1</span>: <span class="ts">"right"</span>, <span class="tn">2</span>: <span class="ts">"right"</span>}
 
-state, info = env.<span class="tf">reset</span>()
-done = <span class="tk">False</span>
-<span class="tk">while</span> <span class="tk">not</span> done:
-    action = policy[state]
-    state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
-    done = terminated <span class="tk">or</span> truncated</code></pre>
-      <p>The policy is a lookup: for the state the agent is in, which action to take. This one walks the shortest route to the treasure.</p>
+state, rewards = <span class="tn">12</span>, []
+<span class="tk">while</span> state != <span class="tn">3</span>:
+    state, reward = <span class="tf">step</span>(state, short_way[state])
+    rewards.<span class="tf">append</span>(reward)
+
+<span class="tf">round</span>(<span class="tf">walk_return</span>(rewards, <span class="tn">0.9</span>), <span class="tn">2</span>)    <span class="tc"># 5.44</span></code></pre>
+      <p>A policy is a table from each state to an action, so the code only looks the action up. <code>step</code> is the room from lesson 5 and <code>walk_return</code> is the sum from lesson 6. The code counts tiles from 0, so state 12 is tile 13.</p>
     </details>
   </section>
 <p class="takeaway"><b>The lesson:</b> A policy says which action to take in each state. The better policy is the one that earns more return.</p>
 </div>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon</p></section>
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The arrows on the grid are its policy: the best move it has found for each tile.</span></li><li><a href="../../games/runner/">Coin Runner</a><span>Its brain is the policy: it turns what the hero sees into a choice among the four moves, and the points reshape it.</span></li><li><a href="../../games/city/">Reward City</a><span>The route it drives is its policy: the move it has found best for each tile and light, which changes whenever you rewrite the rate card.</span></li></ul></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 7: Policy"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 7: Policy</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/runner/">Coin Runner</a><span>Its brain is the policy: it turns what the hero sees into a choice among the four moves, and the points reshape it.</span></li><li><a href="../../games/city/">Reward City</a><span>The route it drives is its policy: the move it has found best for each tile and light, which changes whenever you rewrite the rate card.</span></li><li><a href="../../games/treasure-room/">Treasure Room</a><span>The policy is the arrow on each tile. The robot only follows the arrows.</span></li></ul></section>
 </div>
 
 <p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>

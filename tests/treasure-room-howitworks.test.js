@@ -29,19 +29,19 @@ describe('treasure room how it works page', () => {
 
   it('gives each level its own step after the first, ending in that level\'s exact lesson', () => {
     expect(sections.length).toBe(5);
-    sections.slice(1).forEach((s, i) => {
-      expect(s, `step ${i + 2}`).toContain(`id="fig${i + 3}"`);
+    sections.slice(3).forEach((s, i) => {
+      expect(s, `step ${i + 4}`).toContain(`id="fig${i + 5}"`);
       const lesson = s.match(/<p class="lesson"><small>The lesson<\/small>([^<]*)<\/p>/);
-      expect(lesson?.[1], `step ${i + 2}`).toBe(LEVELS[i].lesson);
+      expect(lesson?.[1], `step ${i + 4}`).toBe(LEVELS[i].lesson);
     });
   });
 
   it('links each step to its concept page', () => {
-    sections.slice(1).forEach((s, i) => expect(s).toContain(`../../../concepts/${LEVELS[i].id}/`));
+    ['return', 'policy', ...LEVELS.map(l => l.id)].forEach((id, i) => expect(sections[i + 1]).toContain(`../../../concepts/${id}/`));
   });
 
   it('links each step to play its level', () => {
-    sections.slice(1).forEach((s, i) => expect(s).toContain(`href="../?level=${LEVELS[i].id}"`));
+    sections.slice(3).forEach((s, i) => expect(s).toContain(`href="../?level=${LEVELS[i].id}"`));
   });
 
   it('has a Try it live link to the game and no status words', () => {

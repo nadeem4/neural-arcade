@@ -4,7 +4,7 @@ import { levelPanelHtml } from '../games/treasure-room/level-panel.js';
 import { lessonById } from '../assets/tracks/model.js';
 
 // The Treasure Room level on each page is the only playground; these three lessons used to repeat it as a 2D grid.
-const IDS = ['policy', 'value'];
+const IDS = ['value'];
 const read = (id, f) => readFileSync(new URL(`../concepts/${id}/${f}`, import.meta.url), 'utf8');
 const pageJs = id => (existsSync(new URL(`../concepts/${id}/page.js`, import.meta.url)) ? read(id, 'page.js') : '');
 const triesOf = id => [...read(id, 'index.html').match(/<ol class="tries" id="tries">([\s\S]*?)<\/ol>/)[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1]);
@@ -30,7 +30,6 @@ describe('each lesson try names a control the level really has', () => {
   // A label is real when it is in the panel markup.
   const inPanel = l => new RegExp(`>${l}[\\s<]`).test(panel);
   const CONTROLS = {
-    policy: [['Go', () => inPanel('Go')], ['Let the AI fix it', () => inPanel('Let the AI fix it')]],
     value: [['Sweep', () => inPanel('Sweep')], ['Sweep x10', () => inPanel('Sweep x10')], ['Discount', () => inPanel('Discount')], ['Walk uphill', () => inPanel('Walk uphill')]],
   };
   for (const id of IDS.filter(i => !lessonById(i).question)) {
@@ -42,8 +41,7 @@ describe('each lesson try names a control the level really has', () => {
       }
     });
   }
-  it('no try adds a pointless Go after the fix, or moves Discount before Walk uphill', () => {
-    expect(triesOf('policy').join(' ')).not.toMatch(/fix it[^.]*then press Go/i);
+  it('no try moves Discount before Walk uphill', () => {
     expect(triesOf('value')[2]).not.toMatch(/Discount/);
   });
 });

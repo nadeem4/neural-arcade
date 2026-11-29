@@ -1,37 +1,31 @@
-  <section>
-    <ol class="tries" id="tries">
-      <li>Press Go with the arrows as they are. They all point right, so see where the robot ends up.</li>
-      <li>Click a tile to turn its arrow, then press Go. Try to lead the robot round the pit to the treasure.</li>
-      <li>Press Let the AI fix it. It rewrites the arrows that led the robot wrong, then walks the robot.</li>
-    </ol>
-  </section>
-
   <section id="writeup">
-    <h2>What you saw</h2>
-    <figure class="fig" id="figure"></figure>
-    <ul class="saw">
-      <li><b>Each picture is one rulebook.</b> It is walked from the start, one arrow per tile.</li>
-      <li><b>A rulebook can go wrong.</b> It can circle, end in the pit, or reach the treasure.</li>
-      <li><b>The total is what it earned.</b> A better policy earns more.</li>
-    </ul>
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody>
+        <tr><th scope="row">Always Right falls into the pit after 3 steps and earns</th><td data-math>-8.37</td></tr>
+        <tr><th scope="row">The long way reaches the treasure in 8 steps and earns</th><td data-math>4.21</td></tr>
+        <tr><th scope="row">The short way reaches the treasure in 6 steps and earns</th><td data-math>5.44</td></tr>
+      </tbody>
+    </table>
+    <p>All three are complete policies, because each has an arrow on every tile. The return is how you rank them.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Policy</b><span>For every state, which action to take.</span></th><td>One arrow on every tile.</td></tr>
-        <tr><th scope="row"><b>Better policy</b><span>One that collects more return from the start.</span></th><td>Goes round the pit to the treasure.</td></tr>
+        <tr><th scope="row"><b>Policy</b><span>A policy says which action to take in each state.</span></th><td>Here it is the arrow on each of the 14 floor tiles.</td></tr>
+        <tr><th scope="row"><b>Better policy</b><span>The better policy is the one that earns more return.</span></th><td>The short way beats the long way.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>policy = {5: "right", 6: "right", 7: "right", 8: "down", 13: "down", 18: "right"}
+      <pre class="code"><code>short_way = {12: "up", 8: "up", 4: "up", 0: "right", 1: "right", 2: "right"}
 
-state, info = env.reset()
-done = False
-while not done:
-    action = policy[state]
-    state, reward, terminated, truncated, info = env.step(action)
-    done = terminated or truncated</code></pre>
-      <p>The policy is a lookup: for the state the agent is in, which action to take. This one walks the shortest route to the treasure.</p>
+state, rewards = 12, []
+while state != 3:
+    state, reward = step(state, short_way[state])
+    rewards.append(reward)
+
+round(walk_return(rewards, 0.9), 2)    # 5.44</code></pre>
+      <p>A policy is a table from each state to an action, so the code only looks the action up. <code>step</code> is the room from lesson 5 and <code>walk_return</code> is the sum from lesson 6. The code counts tiles from 0, so state 12 is tile 13.</p>
     </details>
   </section>

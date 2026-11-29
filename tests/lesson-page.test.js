@@ -24,15 +24,15 @@ describe('mountLessonPage', () => {
   it('mounts the level, shows saved progress and toggles Mark as done', () => {
     const { doc, levelRoot, markDone } = fakeDoc();
     const mountLevel = vi.fn(() => ({ redraw() {} }));
-    const storage = store('["return"]');
-    mountLessonPage({ id: 'return', base: '../../', doc, storage, mountLevel });
-    expect(mountLevel).toHaveBeenCalledWith(levelRoot, expect.objectContaining({ id: 'return', showTitle: false }));
+    const storage = store('["value"]');
+    mountLessonPage({ id: 'value', base: '../../', doc, storage, mountLevel });
+    expect(mountLevel).toHaveBeenCalledWith(levelRoot, expect.objectContaining({ id: 'value', showTitle: false }));
     expect(markDone.getAttribute('aria-pressed')).toBe('true');
     markDone.click();
     expect(storage.get()).toBe('[]');
     expect(markDone.getAttribute('aria-pressed')).toBe('false');
     markDone.click();
-    expect(storage.get()).toBe('["return"]');
+    expect(storage.get()).toBe('["value"]');
   });
   it('a whole-game lesson mounts no level and still wires Mark as done', () => {
     const { doc, markDone } = fakeDoc();
@@ -54,7 +54,7 @@ describe('mountLessonPage', () => {
   it('still toggles for the visit when storage is blocked', () => {
     const { doc, markDone } = fakeDoc();
     const blocked = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
-    mountLessonPage({ id: 'return', base: '../../', doc, storage: blocked, mountLevel: () => ({}) });
+    mountLessonPage({ id: 'value', base: '../../', doc, storage: blocked, mountLevel: () => ({}) });
     expect(markDone.getAttribute('aria-pressed')).toBe('false');
     expect(() => markDone.click()).not.toThrow();
     expect(markDone.getAttribute('aria-pressed')).toBe('true');
@@ -63,13 +63,13 @@ describe('mountLessonPage', () => {
   });
   it('ignores garbage saved progress', () => {
     const { doc, markDone } = fakeDoc();
-    mountLessonPage({ id: 'return', base: '../../', doc, storage: store('{"x"'), mountLevel: () => ({}) });
+    mountLessonPage({ id: 'value', base: '../../', doc, storage: store('{"x"'), mountLevel: () => ({}) });
     expect(markDone.getAttribute('aria-pressed')).toBe('false');
   });
   it('resolves to the mounted level so the lamp can redraw it, or null when nothing mounted', async () => {
     const { doc } = fakeDoc();
     const handle = { redraw() {} };
-    expect(await mountLessonPage({ id: 'return', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBe(handle);
+    expect(await mountLessonPage({ id: 'value', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBe(handle);
     expect(await mountLessonPage({ id: 'sarsa', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBeNull();
   });
 });

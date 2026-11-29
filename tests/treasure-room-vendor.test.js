@@ -38,7 +38,7 @@ describe('import map', () => {
   });
   it('is on the level lesson pages and not on a whole-game one', () => {
     const out = buildPages({ files });
-    for (const id of ['return', 'policy', 'value', 'mdp']) expect(out[`concepts/${id}/index.html`], id).toContain(IMPORT_MAP_HTML);
+    for (const id of ['value', 'mdp']) expect(out[`concepts/${id}/index.html`], id).toContain(IMPORT_MAP_HTML);
     expect(out['concepts/pid/index.html']).not.toContain('importmap');
   });
 });
