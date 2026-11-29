@@ -37,6 +37,7 @@
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 6 of 26</div>
   <h1>Lesson 6: Return</h1>
   <p class="lead">The return is every reward still to come, added up. The discount makes rewards further away count a little less.</p>
+  <p class="learn">You'll learn what the return is, and how the discount changes what the robot chooses.</p>
 </section>
 
 <section class="play" id="play" aria-label="Play this lesson">
@@ -127,8 +128,8 @@ routes = {
     <span class="tf">print</span>(gamma, returns, <span class="ts">"best:"</span>, <span class="tf">max</span>(returns, key=returns.get))</code></pre>
       <p>The same three routes. At 1 and 0.9 the chest wins; at 0.5 the coin does.</p>
     </details>
-    <p><b>The lesson:</b> the return adds up what is still to come. The discount decides how far ahead the robot cares, and that can change what it chooses.</p>
   </section>
+<p class="takeaway"><b>The lesson:</b> The return adds up what is still to come. The discount decides how far ahead the robot cares, and that can change what it chooses.</p>
 </div>
 
 <div class="side">

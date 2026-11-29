@@ -87,7 +87,9 @@ describe('the lesson shape of every live lesson with a question', () => {
       const html = lessonBodyHtml(x, { games: GAMES, base: B, writeupHtml: w });
       expect(html.indexOf(esc(x.question))).toBeLessThan(html.indexOf('id="play"'));
       expect(html.indexOf('<h2>The idea</h2>')).toBeGreaterThan(html.indexOf('id="play"'));
-      const at = ['<h2>In numbers</h2>', '<table class="calc">', 'Key terms', '<details class="incode">', '<b>The lesson:</b>'].map(s => w.indexOf(s));
+      expect(html.indexOf('class="learn"')).toBeLessThan(html.indexOf('id="play"'));
+      expect(html.indexOf('class="takeaway"')).toBeGreaterThan(html.indexOf('<details class="incode">'));
+      const at = ['<h2>In numbers</h2>', '<table class="calc">', 'Key terms', '<details class="incode">'].map(s => w.indexOf(s));
       expect(at).not.toContain(-1);
       expect(at).toEqual([...at].sort((a, b) => a - b));
       expect(w.match(/<table class="terms">[\s\S]*?(<tbody>[\s\S]*?<\/tbody>)/)[1].match(/<tr>/g).length).toBeLessThanOrEqual(3);

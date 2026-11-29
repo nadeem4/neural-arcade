@@ -33,6 +33,7 @@
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / One decision / Lesson 3 of 26</div>
   <h1>Lesson 3: Which block pays best</h1>
   <p class="question">Three blocks pay by chance. Which one pays best?</p>
+  <p class="learn">You'll learn what the value of an action is, and why one payout is not enough to judge it.</p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -99,8 +100,8 @@ counts = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn"
 <span class="tf">update</span>(<span class="tn">1</span>, <span class="tn">12</span>)    <span class="tc"># values[1] is 9.0</span></code></pre>
       <p><code>values[block]</code> is the estimate. The last line of <code>update</code> is the same sum as in the table above.</p>
     </details>
-    <p><b>The lesson:</b> A value is an average you keep correcting.</p>
   </section>
+<p class="takeaway"><b>The lesson:</b> The value of an action is the average of what it has paid. One payout can be luck, so you update the value a little after every try.</p>
 </div>
 
 <div class="side">
