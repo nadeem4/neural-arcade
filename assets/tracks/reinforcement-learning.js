@@ -113,12 +113,12 @@ export default {
         { id: 'action-values', title: 'The value of a move: Q', level: 'action-values', video: null, status: 'soon',
           says: 'Give every move on every tile its own value, called Q. To act, take the move with the biggest Q.' },
         { id: 'q-learning', title: 'Q-learning', level: 'q-learning', video: null, status: 'soon',
-          says: 'Update each move toward the reward plus the best move available next, whatever the robot does next.',
+          says: 'Update each move toward the reward plus the best move available next, whatever the explorer does next.',
           wild: [
             w('maze', 'The explorer learns the best move for each tile by trying them.', true),
           ] },
         { id: 'sarsa', title: 'SARSA: the safe path', level: 'sarsa', video: null, status: 'soon',
-          says: 'Update each move toward the move the robot really takes next. It learns the path that is best for a learner that still slips.' },
+          says: 'Update each move toward the move the explorer really takes next. It learns the path that is best for a learner that still slips.' },
       ],
     },
     {
