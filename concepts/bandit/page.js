@@ -3,10 +3,10 @@ import { makeTicker } from '../../engine/ticker.js';
 import { readTheme } from '../../assets/theme.js';
 import { blocksView, BLOCK_X } from '../../games/runner/blocks-view.js';
 import { put } from '../../games/runner/stage-view.js';
-import { BLOCKS, createBlocks, bump, oneDecimal as f1 } from './sim.js';
+import { BLOCKS, EACH, createBlocks, bump, sayAfter, oneDecimal as f1 } from './sim.js';
 
 const WALK = 12, HOP = 24, TOP = 12, POP = 30; // 60 Hz ticks
-const BATCH = 4, EACH = 20, START_AT = 1;
+const BATCH = 4, START_AT = 1;
 const DASH = '–';
 const START_SAY = 'The hero has never bumped these blocks. It knows nothing about them yet.';
 const root = document.querySelector('.runner-stage');
@@ -51,20 +51,10 @@ function ui() {
   el.reset.hidden = !b.bumps;
 }
 
-function sayAfter(i, pay) {
-  if (everyEach()) {
-    const [a, bb, c] = b.value.map(f1);
-    return `After 20 bumps each, the values are ${a}, ${bb} and ${c}. Block B, which paid only 2 on its first bump, pays the most. The blocks really pay 5, 8 and 3 on average, so the values are close but not exact.`;
-  }
-  if (b.n.every(k => k === 1)) return 'After one bump each, block A looks best with 7 coins. Block B paid only 2, so it looks like a poor block. But one payout can be luck. Bump block B again.';
-  if (i === 1 && b.n[1] === 2) return 'Block B paid 13 this time. Its value is now the average of 2 and 13, which is 7.5. One bump was not enough to judge it.';
-  return `Block ${BLOCKS[i].name} paid ${pay} coins. Its value is the average of everything it has paid so far: ${f1(b.value[i])}.`;
-}
-
 function hit(i) {
   const pay = bump(b, i);
   scene.pop = reduce ? null : { i, t: 0 };
-  put(el.say, sayAfter(i, pay));
+  put(el.say, sayAfter(b, i, pay));
   ui();
 }
 

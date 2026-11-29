@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { BLOCKS, createBlocks, bump, oneDecimal } from '../concepts/bandit/sim.js';
+import { BLOCKS, createBlocks, bump, oneDecimal, sayAfter } from '../concepts/bandit/sim.js';
 
-const read = f => readFileSync(new URL(`../concepts/bandit/${f}`, import.meta.url), 'utf8');
 const bumps = (b, order) => order.map(i => bump(b, i));
 
 describe('the three coin blocks', () => {
@@ -36,10 +34,24 @@ describe('the three coin blocks', () => {
     expect(b.bumps).toBe(60);
   });
 
-  it('keep every payout inside the range the pages state', () => {
-    expect(BLOCKS.map(({ lo, hi, mean }) => [lo, hi, mean])).toEqual([[3, 7, 5], [2, 14, 8], [1, 5, 3]]);
-    const stage = read('stage.html'), writeup = read('writeup.html');
-    expect(writeup).toContain("Block B's value is 8 coins.");
-    expect(stage).toContain('three coin blocks');
+  it('pay only whole numbers inside each block’s range', () => {
+    const b = createBlocks();
+    BLOCKS.forEach(({ lo, hi }, i) => {
+      for (let k = 0; k < 20; k++) { const p = bump(b, i); expect(Number.isInteger(p) && p >= lo && p <= hi).toBe(true); }
+    });
+  });
+});
+
+describe('the line under the stage', () => {
+  it('tells the story of A, B, C, B again, then 20 each, and drops the 20-each line after one more bump', () => {
+    const b = createBlocks(), say = i => sayAfter(b, i, bump(b, i));
+    expect(say(0)).toBe('Block A paid 7 coins. Its value is the average of everything it has paid so far: 7.0.');
+    say(1);
+    expect(say(2)).toMatch(/^After one bump each, block A looks best with 7 coins\. Block B paid only 2/);
+    expect(say(1)).toMatch(/^Block B paid 13 this time\. Its value is now the average of 2 and 13, which is 7\.5\./);
+    let last;
+    while (!b.n.every(k => k >= 20)) last = say(b.n.indexOf(Math.min(...b.n)));
+    expect(last).toMatch(/^After 20 bumps each, the values are 5\.2, 8\.9 and 3\.0\./);
+    expect(say(0)).toMatch(/^Block A paid \d+ coins\./);
   });
 });
