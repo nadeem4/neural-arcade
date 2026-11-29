@@ -48,29 +48,12 @@ describe('buildPages', () => {
   const disk = p => new URL('../' + p, import.meta.url);
   const files = { read: p => (existsSync(disk(p)) ? readFileSync(disk(p), 'utf8') : null), exists: p => existsSync(disk(p)) };
   const out = buildPages({ files });
-  const LESSONS = ['value', 'mdp'];
-  const NO_GRID = ['value'];
   it('emits the three track pages and a page for every live lesson', () => {
     const live = flatLessons().filter(l => l.status === 'live').map(l => l.id);
     expect(Object.keys(out).filter(p => p.startsWith('concepts/')).map(p => p.split('/')[1]).sort()).toEqual([...live].sort());
     expect(Object.keys(out).filter(p => !p.startsWith('concepts/'))).toEqual(['neural-networks/index.html', 'reinforcement-learning/index.html', 'physical-ai/index.html']);
     expect(out['physical-ai/index.html']).toContain('<title>Physical AI · Neural Arcade</title>');
     expect(out['reinforcement-learning/index.html']).toContain('data-track="reinforcement-learning"');
-  });
-  it('lesson pages carry the shell, the write-up and the runtime', () => {
-    for (const id of LESSONS) {
-      const html = out[`concepts/${id}/index.html`];
-      expect(html, id).toContain(`<link rel="canonical" href="https://arcade.codewithnk.com/concepts/${id}/">`);
-      if (!NO_GRID.includes(id)) expect(html, id).toContain('id="playground"');
-      expect(html, id).toContain('id="writeup"');
-      expect(html, id).toContain(`<body data-lesson="${id}">`);
-      expect(html, id).toContain('src="../../assets/lesson-page.js"');
-      expect(html.includes('src="./page.js"'), id).toBe(existsSync(disk(`concepts/${id}/page.js`)));
-      for (const css of ['studio', 'game', 'concept', 'lesson']) expect(html, id).toContain(`href="../../assets/${css}.css"`);
-      expect(html, id).toContain('href="../../games/treasure-room/treasure-room.css"');
-      expect(html, id).toContain('<symbol id="i"');
-    }
-    expect(out['concepts/value/index.html']).toContain('<title>Lesson 8: Value · Neural Arcade</title>');
   });
   it('colours the Python in a write-up when the page is built', () => {
     const w = '<section id="writeup"><pre class="code"><code>for x in (1, 2): print(x)</code></pre></section>';
@@ -79,7 +62,6 @@ describe('buildPages', () => {
   it('share image is the lesson own file when it exists', () => {
     const own = buildPages({ files: { read: () => '<section id="writeup"></section>', exists: p => p === 'concepts/loop/share.png' } });
     expect(own['concepts/loop/index.html']).toContain('content="https://arcade.codewithnk.com/concepts/loop/share.png"');
-    expect(own['concepts/value/index.html']).toContain('content="https://arcade.codewithnk.com/assets/share.png"');
   });
   it('whole-game lesson pages: banner shell, no Treasure Room CSS, own or game share image', () => {
     expect(out['concepts/pid/index.html']).toContain('<title>Lesson 1: PID control · Neural Arcade</title>');
@@ -109,8 +91,5 @@ describe('buildPages', () => {
   it('writes no page for any soon lesson', () => {
     const soon = flatLessons().filter(l => l.status === 'soon').map(l => l.id);
     for (const path of Object.keys(out)) for (const id of soon) expect(path).not.toContain(`concepts/${id}/`);
-  });
-  it('fails loudly when a write-up is missing', () => {
-    expect(() => buildPages({})).toThrow(/writeup\.html/);
   });
 });

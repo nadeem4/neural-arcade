@@ -21,12 +21,10 @@ const store = initial => {
 };
 
 describe('mountLessonPage', () => {
-  it('mounts the level, shows saved progress and toggles Mark as done', () => {
-    const { doc, levelRoot, markDone } = fakeDoc();
-    const mountLevel = vi.fn(() => ({ redraw() {} }));
+  it('shows saved progress and toggles Mark as done', () => {
+    const { doc, markDone } = fakeDoc();
     const storage = store('["value"]');
-    mountLessonPage({ id: 'value', base: '../../', doc, storage, mountLevel });
-    expect(mountLevel).toHaveBeenCalledWith(levelRoot, expect.objectContaining({ id: 'value', showTitle: false }));
+    mountLessonPage({ id: 'value', base: '../../', doc, storage, mountLevel: vi.fn() });
     expect(markDone.getAttribute('aria-pressed')).toBe('true');
     markDone.click();
     expect(storage.get()).toBe('[]');
@@ -65,11 +63,5 @@ describe('mountLessonPage', () => {
     const { doc, markDone } = fakeDoc();
     mountLessonPage({ id: 'value', base: '../../', doc, storage: store('{"x"'), mountLevel: () => ({}) });
     expect(markDone.getAttribute('aria-pressed')).toBe('false');
-  });
-  it('resolves to the mounted level so the lamp can redraw it, or null when nothing mounted', async () => {
-    const { doc } = fakeDoc();
-    const handle = { redraw() {} };
-    expect(await mountLessonPage({ id: 'value', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBe(handle);
-    expect(await mountLessonPage({ id: 'sarsa', base: '../../', doc, storage: store(null), mountLevel: () => handle })).toBeNull();
   });
 });

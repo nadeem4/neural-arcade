@@ -6,7 +6,11 @@ import { GAMES } from '../assets/games.js';
 import { crumbHtml, videoSlotHtml, wildListHtml, ownLineHtml, neighboursHtml, markDoneHtml, lessonBodyHtml, bannerStageHtml, readHtml } from '../assets/tracks/lesson-view.js';
 
 const B = '../../';
-const l = lessonById('value');
+const w = (game, says) => ({ game, says, show: false });
+const l = {
+  ...lessonById('value'), question: undefined, level: 'value', whole: false, game: 'treasure-room', video: null,
+  wild: [w('maze', 'The lightness of each tile is its value.'), w('city', 'The taxi expects pay from each tile onward.'), w('treasure-room', 'The value is the number on each tile.')],
+};
 const args = { games: GAMES, base: B, writeupHtml: '<section id="writeup">W</section>' };
 
 describe('lesson view builders', () => {

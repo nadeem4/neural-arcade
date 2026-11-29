@@ -73,7 +73,7 @@ export const OVERLAYS = {
   ice: { list: (room, opts) => iceList(room, opts.ice) },
 };
 
-export const OVERLAYS_FOR_LEVEL = { value: ['values'], mdp: ['trail', 'tags', 'ice'] };
+export const OVERLAYS_FOR_LEVEL = {};
 
 export function overlayNames(names) {
   const list = names ?? [];

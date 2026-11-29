@@ -1,39 +1,28 @@
-// A tiny weather MDP: from each state, where the next day goes and the reward for landing there. Pure logic, no DOM.
-// The next state depends only on the current one, never on how the agent got there.
-export const MDP = {
-  states: ['Sunny', 'Cloudy', 'Rainy'],
-  moves: {
-    Sunny: [{ to: 'Sunny', p: 0.6, reward: 1 }, { to: 'Cloudy', p: 0.3, reward: 0 }, { to: 'Rainy', p: 0.1, reward: -1 }],
-    Cloudy: [{ to: 'Sunny', p: 0.3, reward: 1 }, { to: 'Cloudy', p: 0.4, reward: 0 }, { to: 'Rainy', p: 0.3, reward: -1 }],
-    Rainy: [{ to: 'Sunny', p: 0.2, reward: 1 }, { to: 'Cloudy', p: 0.4, reward: 0 }, { to: 'Rainy', p: 0.4, reward: -1 }],
-  },
+// Lesson 9: two paths along a row of pits, run 1,000 times with and without slip, and the lines it says. Pure, no DOM.
+import { mulberry32 } from '../../engine/rng.js';
+import { makeRoom, run, f2 } from '../../games/maze/lesson-room.js';
+
+export const ROOM = makeRoom(['......', '......', '......', '......', 'S....T', '.PPPP.']);
+
+const lastColumn = s => (s % 6 === 5 ? (s < 24 ? 1 : 0) : null);
+export const PATHS = {
+  short: { name: 'short path', arrow: s => lastColumn(s) ?? (s >= 30 ? 0 : 3) },
+  safe: { name: 'safe path', arrow: s => lastColumn(s) ?? (s >= 24 ? 0 : 3) },
 };
 
-// The odds out of a state. Takes the state alone, so the past cannot matter.
-export const oddsFrom = (mdp, state) => mdp.moves[state];
-
-// Draw the next state by its odds. No history argument: that is the Markov property.
-export function stepMdp(mdp, state, rng) {
-  const rows = oddsFrom(mdp, state);
-  let u = rng();
-  for (const r of rows) {
-    if (u < r.p) return { to: r.to, reward: r.reward };
-    u -= r.p;
-  }
-  const last = rows.at(-1);
-  return { to: last.to, reward: last.reward };
+export function batch(path, slip) {
+  const rng = mulberry32(7);
+  const runs = Array.from({ length: 1000 }, () => run(ROOM, PATHS[path].arrow, { slip, rng, cap: 60 }));
+  return { runs, falls: runs.filter(r => r.outcome === 'pit').length, avg: runs.reduce((t, r) => t + r.ret, 0) / runs.length };
 }
 
-// A walk of `steps` days: steps + 1 states, starting at `start`.
-export function walk(mdp, start, steps, rng) {
-  const out = [start];
-  for (let i = 0; i < steps; i++) out.push(stepMdp(mdp, out.at(-1), rng).to);
-  return out;
-}
+const word = slip => `slip ${slip ? 'on' : 'off'}`;
 
-// How many of `steps` days were spent in each state, starting from the first state.
-export function stationary(mdp, steps, rng) {
-  const counts = Object.fromEntries(mdp.states.map(s => [s, 0]));
-  for (const s of walk(mdp, mdp.states[0], steps - 1, rng)) counts[s]++;
-  return counts;
+export const resultRow = (slip, name, { falls, avg }) => `With ${word(slip)}, the ${name} fell ${falls} times in 1,000 walks. The average return was ${f2(avg)}.`;
+
+// `short` and `safe` are the averages of the two paths at this slip setting, undefined until that path has run.
+export function sayBatch(slip, name, { falls, avg }, short, safe) {
+  if (short == null || safe == null) return `The ${name} fell ${falls} times in 1,000 walks, and the average return is ${f2(avg)}. Now run the other path.`;
+  return `With ${word(slip)}, the ${short > safe ? 'short' : 'safe'} path earns more on average: ${f2(Math.max(short, safe))} against ${f2(Math.min(short, safe))}.`
+    + (slip ? ' The arrows did not change. The odds did, so the better policy changed.' : ' Now turn slip on and run both again.');
 }

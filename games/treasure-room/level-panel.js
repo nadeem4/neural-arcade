@@ -7,10 +7,8 @@ import { roomForLevel } from './sim.js';
 import { levelById, assumesHtml } from './levels.js';
 import { INFO } from './words.js';
 import { lessonOfLevel, flatLessons } from '../../assets/tracks/model.js';
-import * as levelValue from './level-value.js';
-import * as levelMdp from './level-mdp.js';
 
-const views = { value: levelValue, mdp: levelMdp };
+const views = {};
 // The built levels in track order: the game's level order is the lessons' order.
 export const BUILT_LEVELS = flatLessons().filter(l => l.game === 'treasure-room' && l.level in views).map(l => l.level);
 
@@ -39,41 +37,6 @@ export function levelPanelHtml({ showTitle = true } = {}) {
         <div id="levelAssumes"></div>
         <p class="lesson-line" id="status"></p>
       </section>
-      <section class="controls" data-levels="value" aria-labelledby="vh" hidden>
-        <h2><span id="vh">Sweep the values</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-sweep" aria-label="Explain sweeping" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
-        <p class="info-text" id="info-sweep" data-info="sweep" hidden></p>
-        <div class="row-btns">
-          <button class="btn primary" type="button" id="sweep">Sweep</button>
-          <button class="btn" type="button" id="sweep10">Sweep x10</button>
-          <button class="btn" type="button" id="walkUp">Walk uphill</button>
-          <button class="btn" type="button" id="resetSweeps">Reset</button>
-        </div>
-        <p class="why" id="walkUpWhy"></p>
-        <output class="sweep-info" id="sweepInfo">Sweep 0</output>
-        <label class="gamma-row" for="valueGamma">Discount <output id="valueGammaOut">0.90</output>
-          <button class="info" type="button" aria-expanded="false" aria-controls="info-vgamma" aria-label="Explain the discount" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></label>
-        <p class="info-text" id="info-vgamma" data-info="gamma" hidden></p>
-        <input class="gamma" type="range" id="valueGamma" min="0.1" max="1" step="0.05" value="0.9">
-        <p id="valueGammaHint"></p>
-        <p class="heat-legend"><i class="heat-bar" aria-hidden="true"></i> faint = worse, bright = better</p>
-      </section>
-      <section class="controls" data-levels="mdp" aria-labelledby="mh" hidden>
-        <h2><span id="mh">The floor</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-ice" aria-label="Explain the icy floor" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
-        <p class="info-text" id="info-ice" data-info="ice" hidden></p>
-        <div class="row-btns">
-          <button class="btn" type="button" id="dry" aria-pressed="true">Dry floor</button>
-          <button class="btn" type="button" id="icy" aria-pressed="false">Icy floor</button>
-          <button class="btn primary" type="button" id="walkPlan">Walk the plan</button>
-        </div>
-        <p id="floorNote"></p>
-        <div class="row-btns">
-          <button class="btn" type="button" id="trips">Run 20 trips</button>
-          <button class="btn" type="button" id="showMdp">Show the MDP</button>
-          <button class="info" type="button" aria-expanded="false" aria-controls="info-tags" aria-label="Explain the five parts" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button>
-        </div>
-        <p class="info-text" id="info-tags" data-info="tags" hidden></p>
-        <output class="sum" id="tripsOut"></output>
-        <ul class="tags" id="tags"></ul>
       </section>
     </aside>
 `;

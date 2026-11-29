@@ -1,38 +1,40 @@
-  <section>
-    <ol class="tries" id="tries">
-      <li>Press Sweep a few times. Watch the glow spread out from the treasure.</li>
-      <li>Lower the Discount and press Sweep x10. Only tiles near the treasure glow. Raise it and press Sweep x10 again: the glow reaches the start.</li>
-      <li>Press Walk uphill. The robot steps to the brightest neighbour each time and reaches the treasure.</li>
-    </ol>
-  </section>
-
   <section id="writeup">
-    <h2>What you saw</h2>
-    <figure class="fig" id="figure"></figure>
-    <ul class="saw">
-      <li><b>Value spreads back from the treasure.</b> The tile beside it is worth nearly the full prize, and each tile further back a little less.</li>
-      <li><b>The discount sets how far.</b> Low, and only tiles near the treasure look valuable. High, and it reaches the start.</li>
-      <li><b>A high discount makes the start worth more.</b> That is how the agent can tell which way to go from far away.</li>
-    </ul>
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody>
+        <tr><th scope="row">A tile one step from the treasure is worth</th><td data-math>-0.1 + 10 = 9.9</td></tr>
+        <tr><th scope="row">A tile two steps away is worth</th><td data-math>-0.1 + 0.9 x 9.9 = 8.81</td></tr>
+        <tr><th scope="row">A tile three steps away is worth</th><td data-math>-0.1 + 0.9 x 8.81 = 7.83</td></tr>
+        <tr><th scope="row">The start tile, six steps away, is worth</th><td data-math>5.44</td></tr>
+      </tbody>
+    </table>
+    <p>Each tile needs only the value of the tile next to it. That is why one press moves the numbers exactly one step further from the treasure.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Value</b><span>The return you can expect from a state, acting well.</span></th><td>10 beside the treasure, 1.81 at the start.</td></tr>
-        <tr><th scope="row"><b>Discount</b><span>How far the value spreads back. See <a href="../return/">Return</a>.</span></th><td>Higher reaches further back toward the start.</td></tr>
+        <tr><th scope="row"><b>Value</b><span>The value of a state is the return the agent can expect from it.</span></th><td>Here it is the number on a tile, such as 9.9 beside the treasure.</td></tr>
+        <tr><th scope="row"><b>Discount</b><span>The discount is a number from 0 to 1 that shrinks later rewards.</span></th><td>It is 0.9 here, so each step back is worth a little less.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>gamma = 0.9
-route = [5, 6, 7, 8, 13, 18]
-rewards = [-1, -1, -1, -1, -1, 10]
+V = {state: 0 for state in range(16)}    # no tile knows its value yet
 
-V, G = {}, 0
-for state, reward in zip(reversed(route), reversed(rewards)):
-    G = reward + gamma * G
-    V[state] = round(G, 2)
-print(V)</code></pre>
-      <p>The same sum as the return, kept for every state on the route. The tile next to the treasure is worth 10; the start is worth 1.81.</p>
+def sweep(V):
+    new_V = {}
+    for state in floor_tiles:            # every tile except the treasure and the pit
+        best = -99
+        for action in ["up", "down", "left", "right"]:
+            new_state, reward, done = step(state, action)
+            best = max(best, reward + (0 if done else gamma * V[new_state]))
+        new_V[state] = best
+    return new_V
+
+for press in range(6):
+    V = sweep(V)
+print(round(V[12], 2))    # 5.44</code></pre>
+      <p><code>step</code> is the room of lesson 5, and here it also says whether the walk is over. The code counts tiles from 0, so state 12 is tile 13, the start. Lesson 7 ran a whole walk to learn a return. This code finds the same number by sweeping, and no walk is needed.</p>
     </details>
   </section>

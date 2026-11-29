@@ -11,19 +11,16 @@
 <meta property="og:title" content="Lesson 8: Value · Neural Arcade">
 <meta property="og:description" content="A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/value/">
-<meta property="og:image" content="https://arcade.codewithnk.com/assets/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Neural Arcade: small browser games where tiny neural networks learn in front of you">
+<meta property="og:image:alt" content="Lesson 8: Value, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 8: Value · Neural Arcade">
 <meta name="twitter:description" content="A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/assets/share.png">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script>
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
-<link rel="stylesheet" href="../../assets/game.css">
-<link rel="stylesheet" href="../../games/treasure-room/treasure-room.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
@@ -32,65 +29,90 @@
 <header data-site="reinforcement-learning"></header>
 
 <main class="wrap concept-page lesson-page">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol></svg>
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 8 of 26</div>
   <h1>Lesson 8: Value</h1>
-  <p class="lead">A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.</p>
+  <p class="question">How good is it to stand on this tile?</p>
   <p class="learn">You'll learn what the value of a state is, and how it spreads back from the treasure.</p>
 </section>
 
-<section class="play" id="play" aria-label="Play this lesson">
-  <div id="levelRoot" data-level="value"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 7 you ran a whole walk to learn what a policy earns. A value stores that answer on the tile, so nobody has to walk again.</p>
+    <ul class="ms-terms">
+      <li>The <b>return</b> is what one walk earns, with a discount of 0.9.</li>
+      <li class="ms-new">The <b>value</b> of a tile is the return the explorer can expect from it.</li>
+    </ul>
+    <p class="ms-so">The room is dark: no tile knows its value yet. Spread the value back from the treasure, one step at a time.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="The stone room of 16 tiles, dark at first. Tiles light up and show a number as value reaches them."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <div class="ms-pad">
+      <button class="btn" type="button" data-sweep>Spread one step</button>
+      <button class="btn" type="button" data-best>Walk the best way</button>
+    </div>
+    <button class="btn" type="button" data-clear>Start over</button>
+    <p class="ms-say" data-say aria-live="polite"></p>
+    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
+  </div>
+</div>
 </section>
-<p class="own">In this game: The value is the number that appears on each tile.</p>
+
+
+<section class="idea"><h2>The idea</h2><p>A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.</p></section>
 
 <div id="read">
-  <section>
-    <ol class="tries" id="tries">
-      <li>Press Sweep a few times. Watch the glow spread out from the treasure.</li>
-      <li>Lower the Discount and press Sweep x10. Only tiles near the treasure glow. Raise it and press Sweep x10 again: the glow reaches the start.</li>
-      <li>Press Walk uphill. The robot steps to the brightest neighbour each time and reaches the treasure.</li>
-    </ol>
-  </section>
-
   <section id="writeup">
-    <h2>What you saw</h2>
-    <figure class="fig" id="figure"></figure>
-    <ul class="saw">
-      <li><b>Value spreads back from the treasure.</b> The tile beside it is worth nearly the full prize, and each tile further back a little less.</li>
-      <li><b>The discount sets how far.</b> Low, and only tiles near the treasure look valuable. High, and it reaches the start.</li>
-      <li><b>A high discount makes the start worth more.</b> That is how the agent can tell which way to go from far away.</li>
-    </ul>
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody>
+        <tr><th scope="row">A tile one step from the treasure is worth</th><td data-math><math><mrow><mn>−0.1</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>9.9</mn></mrow></math></td></tr>
+        <tr><th scope="row">A tile two steps away is worth</th><td data-math><math><mrow><mn>−0.1</mn><mo>+</mo><mn>0.9</mn><mo>×</mo><mn>9.9</mn><mo>=</mo><mn>8.81</mn></mrow></math></td></tr>
+        <tr><th scope="row">A tile three steps away is worth</th><td data-math><math><mrow><mn>−0.1</mn><mo>+</mo><mn>0.9</mn><mo>×</mo><mn>8.81</mn><mo>=</mo><mn>7.83</mn></mrow></math></td></tr>
+        <tr><th scope="row">The start tile, six steps away, is worth</th><td data-math><math><mrow><mn>5.44</mn></mrow></math></td></tr>
+      </tbody>
+    </table>
+    <p>Each tile needs only the value of the tile next to it. That is why one press moves the numbers exactly one step further from the treasure.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Value</b><span>The return you can expect from a state, acting well.</span></th><td>10 beside the treasure, 1.81 at the start.</td></tr>
-        <tr><th scope="row"><b>Discount</b><span>How far the value spreads back. See <a href="../return/">Return</a>.</span></th><td>Higher reaches further back toward the start.</td></tr>
+        <tr><th scope="row"><b>Value</b><span>The value of a state is the return the agent can expect from it.</span></th><td>Here it is the number on a tile, such as 9.9 beside the treasure.</td></tr>
+        <tr><th scope="row"><b>Discount</b><span>The discount is a number from 0 to 1 that shrinks later rewards.</span></th><td>It is 0.9 here, so each step back is worth a little less.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>gamma = <span class="tn">0.9</span>
-route = [<span class="tn">5</span>, <span class="tn">6</span>, <span class="tn">7</span>, <span class="tn">8</span>, <span class="tn">13</span>, <span class="tn">18</span>]
-rewards = [-<span class="tn">1</span>, -<span class="tn">1</span>, -<span class="tn">1</span>, -<span class="tn">1</span>, -<span class="tn">1</span>, <span class="tn">10</span>]
+V = {state: <span class="tn">0</span> <span class="tk">for</span> state <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">16</span>)}    <span class="tc"># no tile knows its value yet</span>
 
-V, G = {}, <span class="tn">0</span>
-<span class="tk">for</span> state, reward <span class="tk">in</span> <span class="tf">zip</span>(<span class="tf">reversed</span>(route), <span class="tf">reversed</span>(rewards)):
-    G = reward + gamma * G
-    V[state] = <span class="tf">round</span>(G, <span class="tn">2</span>)
-<span class="tf">print</span>(V)</code></pre>
-      <p>The same sum as the return, kept for every state on the route. The tile next to the treasure is worth 10; the start is worth 1.81.</p>
+<span class="tk">def</span> <span class="tf">sweep</span>(V):
+    new_V = {}
+    <span class="tk">for</span> state <span class="tk">in</span> floor_tiles:            <span class="tc"># every tile except the treasure and the pit</span>
+        best = -<span class="tn">99</span>
+        <span class="tk">for</span> action <span class="tk">in</span> [<span class="ts">"up"</span>, <span class="ts">"down"</span>, <span class="ts">"left"</span>, <span class="ts">"right"</span>]:
+            new_state, reward, done = <span class="tf">step</span>(state, action)
+            best = <span class="tf">max</span>(best, reward + (<span class="tn">0</span> <span class="tk">if</span> done <span class="tk">else</span> gamma * V[new_state]))
+        new_V[state] = best
+    <span class="tk">return</span> new_V
+
+<span class="tk">for</span> press <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">6</span>):
+    V = <span class="tf">sweep</span>(V)
+<span class="tf">print</span>(<span class="tf">round</span>(V[<span class="tn">12</span>], <span class="tn">2</span>))    <span class="tc"># 5.44</span></code></pre>
+      <p><code>step</code> is the room of lesson 5, and here it also says whether the walk is over. The code counts tiles from 0, so state 12 is tile 13, the start. Lesson 7 ran a whole walk to learn a return. This code finds the same number by sweeping, and no walk is needed.</p>
     </details>
   </section>
 <p class="takeaway"><b>The lesson:</b> A state's value is the reward the agent can expect from there. It spreads back from the treasure, and the discount decides how far.</p>
 </div>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon</p></section>
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The lightness of each tile is its value, spreading back from the treasure as it learns.</span></li><li><a href="../../games/city/">Reward City</a><span>Behind each choice is a value: how much pay the taxi expects from a tile and light onward, learned from the trips it has tried.</span></li></ul></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 8: Value"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 8: Value</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/city/">Reward City</a><span>Behind each choice is a value: how much pay the taxi expects from a tile and light onward, learned from the trips it has tried.</span></li></ul></section>
 </div>
 
 <p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>

@@ -36,9 +36,8 @@ describe('import map', () => {
     expect(html).toContain(IMPORT_MAP_HTML);
     expect(html.indexOf('importmap')).toBeLessThan(html.indexOf('type="module"'));
   });
-  it('is on the level lesson pages and not on a whole-game one', () => {
+  it('is not on a whole-game lesson page', () => {
     const out = buildPages({ files });
-    for (const id of ['value', 'mdp']) expect(out[`concepts/${id}/index.html`], id).toContain(IMPORT_MAP_HTML);
     expect(out['concepts/pid/index.html']).not.toContain('importmap');
   });
 });

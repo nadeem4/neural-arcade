@@ -1,17 +1,8 @@
 import { TRACKS } from '../../assets/tracks/index.js';
 import { lessonById, lessonLabel, lessonHref } from '../../assets/tracks/model.js';
 
-// The two Treasure Room levels: one idea each, keyed by the id of its lesson; `assumes` lists the lesson ids a level builds on. Level names live in the track config, not here.
-export const LEVELS = [
-  { id: 'value', assumes: ['policy'],
-    brief: 'Sweep to spread worth outward from the treasure, then walk uphill to it.',
-    lesson: 'Value is how good it is to stand here.',
-    info: 'The number on a tile is the return the robot can expect if it starts there and plays well.' },
-  { id: 'mdp', assumes: ['value'],
-    brief: 'Make the floor icy so moves sometimes slip, and watch the best plan change.',
-    lesson: 'The best plan changes once moves are uncertain.',
-    info: 'On ice a move works 80% of the time and slips to each side 10% of the time.' },
-];
+// Treasure Room levels, keyed by the id of their lesson; `assumes` lists the lesson ids a level builds on. No lesson plays here now.
+export const LEVELS = [];
 
 // The "Builds on" line under a level's brief: links to the live lessons it assumes. Pages sit two folders deep, so base is ../../.
 export function assumesHtml(level, tracks = TRACKS, base = '../../') {

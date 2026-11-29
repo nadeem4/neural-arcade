@@ -1,0 +1,28 @@
+<div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lessons 5 to 8 every move did what it was told. Now the floor is slippery, and 2 moves in 10 slide to the side.</p>
+    <ul class="ms-terms">
+      <li>A <b>policy</b> is one arrow for every tile.</li>
+      <li class="ms-new">The <b>odds</b> are 8 in 10 that a move works and 2 in 10 that it slips sideways.</li>
+      <li class="ms-new">An <b>MDP</b>, short for Markov decision process, is the states, actions, rewards and odds together.</li>
+    </ul>
+    <p class="ms-so">The short path runs straight along the pits. The safe path goes one row further from them. Run each one 1,000 times.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles. A row of four pits lies beside the straight path from the start to the treasure."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <div class="ms-modes">
+      <button class="btn" type="button" data-slip="0" aria-pressed="true">Slip off</button>
+      <button class="btn" type="button" data-slip="1" aria-pressed="false">Slip on: 2 moves in 10</button>
+    </div>
+    <div class="ms-pad">
+      <button class="btn" type="button" data-path="short">Short path, 1,000 times</button>
+      <button class="btn" type="button" data-path="safe">Safe path, 1,000 times</button>
+    </div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
+  </div>
+</div>
