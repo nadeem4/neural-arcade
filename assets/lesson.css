@@ -171,8 +171,8 @@ s.rchip { color: var(--ink-2); text-decoration: line-through; text-decoration-th
 .runner-stage .rs-moves { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .runner-stage .rs-moves li { font: 700 13px/1 var(--mono); padding: 7px 9px; border-radius: 6px; background: var(--track); color: var(--ink-2); }
 .runner-stage .rs-moves li.sent { background: var(--signal-fill); color: var(--signal-ink); }
-.runner-stage .rs-ans { font: 500 14px/1.4 var(--mono); min-height: 2.8em; }
-.runner-stage .rs-ans b { color: var(--signal-text); }
+.runner-stage .rs-ans { font-size: 15px; line-height: 1.45; min-height: 4.4em; }
+.runner-stage .rs-ans b { font-family: var(--mono); color: var(--signal-text); }
 .runner-stage .rs-ans b.rs-neg { color: var(--red); }
 .runner-stage .rs-cut { display: flex; gap: 10px; align-items: center; font-size: 14px; min-height: 44px; }
 .runner-stage .rs-cut input { width: 20px; height: 20px; accent-color: var(--signal-fill); flex: none; }
