@@ -1,0 +1,29 @@
+<div class="runner-stage">
+  <div class="rs-setup">
+    <p>Lessons 1 and 2 used a whole level. This lesson uses the smallest problem there is: one choice, made again and again.</p>
+    <ul class="rs-terms">
+      <li><b>Agent:</b> the hero</li>
+      <li><b>Environment:</b> three coin blocks</li>
+      <li><b>Action:</b> bump block A, B or C</li>
+      <li><b>Reward:</b> the coins that block pays</li>
+    </ul>
+    <p class="rs-so">Each block pays a different number of coins every time. One block pays more on average than the others. Bump them and find out which.</p>
+  </div>
+  <div class="rs-box rs-stack">
+    <div class="rs-view">
+      <canvas class="rs-level" role="img" aria-label="Three coin blocks above the ground, with the hero standing below them"></canvas>
+      <span class="rs-chip rs-tl" data-bumps>Bumps 0</span>
+      <span class="rs-chip rs-tr" data-coins>Coins 0</span>
+    </div>
+    <div class="rs-cols">
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="0" disabled>Bump A</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="1" disabled>Bump B</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="2" disabled>Bump C</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+    </div>
+    <div class="rs-acts">
+      <button class="btn primary" type="button" data-all disabled>Bump each block 20 times</button>
+    </div>
+    <p class="rs-say" data-say aria-live="polite">The hero has never bumped these blocks. It knows nothing about them yet.</p>
+    <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
+  </div>
+</div>

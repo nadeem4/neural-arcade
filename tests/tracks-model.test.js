@@ -35,12 +35,12 @@ describe('lesson model', () => {
     expect(neighbours('learning-by-selection').next).toBeNull();
   });
   it('counts lessons', () => {
-    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 8, soon: 18 });
+    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 9, soon: 17 });
   });
   it('builds chips from live lessons only', () => {
     expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'state', 'return', 'policy', 'value']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
-    expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'state', 'policy', 'reward-design']);
+    expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'state', 'policy', 'reward-design']);
     expect(chipsForGame('treasure-room').map(c => c.id)).toEqual(['loop', 'state', 'return', 'policy', 'value', 'mdp']);
     expect(chipsForGame('maze')[2]).toEqual({
       id: 'return', label: 'Lesson 6: Return', href: 'concepts/return/',

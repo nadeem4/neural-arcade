@@ -52,7 +52,7 @@ describe('lesson view builders', () => {
   it('neighbours are numbered labels and a missing side is omitted', () => {
     expect(neighboursHtml(lessonById('learning-by-reward'), B)).not.toContain('Previous');
     expect(neighboursHtml(lessonById('loop'), B)).toContain('Lesson 1: Learning by reward');
-    expect(neighboursHtml(lessonById('loop'), B)).toContain('Lesson 5: State');
+    expect(neighboursHtml(lessonById('loop'), B)).toContain('Lesson 3: Which block pays best');
     const mid = neighboursHtml(l, B);
     expect(mid).toContain('href="../../concepts/state/"');
     expect(mid).toContain('Lesson 7: Policy');
