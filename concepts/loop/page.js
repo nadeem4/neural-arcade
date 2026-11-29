@@ -34,7 +34,7 @@ function start() {
   el.moves.forEach(li => li.classList.remove('sent'));
   el.agent.removeAttribute('aria-current'); el.env.removeAttribute('aria-current');
   putHtml(el.ans, '');
-  put(el.say, 'The hero stands at the start. It follows one rule: Run, and Leap when the answer shows danger close.');
+  put(el.say, 'The hero is at the start of the level. It follows one simple rule: keep running, and leap when the level says a pit, a wall or an enemy is close.');
   ui(); redraw();
 }
 
@@ -52,8 +52,7 @@ function beginTurn() {
   const action = chooseAction(loop);
   turn = { action, gen: turnSteps(loop, action), wait: reduce ? 0 : playing ? PLAY_WAIT : SEND_WAIT };
   el.moves.forEach((li, i) => li.classList.toggle('sent', i === action));
-  el.agent.setAttribute('aria-current', 'true'); el.env.removeAttribute('aria-current');
-  putHtml(el.ans, '');
+  if (!playing) { el.agent.setAttribute('aria-current', 'true'); el.env.removeAttribute('aria-current'); putHtml(el.ans, ''); }
   ui();
 }
 
@@ -61,16 +60,16 @@ function endTurn(r) {
   const { action } = turn, name = ACTIONS[action], cut = loop.cut;
   turn = null;
   log.unshift({ n: loop.turns, action: name, result: cut ? 'no answer' : reward(r) });
-  el.agent.removeAttribute('aria-current'); el.env.setAttribute('aria-current', 'true');
-  putHtml(el.ans, cut ? 'Nothing comes back.' : `Reward <b class="${r < 0 ? 'rs-neg' : ''}">${reward(r)}</b>. Now: ${inWords(loop)}.`);
+  if (!playing) { el.agent.removeAttribute('aria-current'); el.env.setAttribute('aria-current', 'true'); }
+  putHtml(el.ans, cut ? 'The level says nothing back.' : `This move earned <b class="${r < 0 ? 'rs-neg' : ''}">${reward(r)}</b> points. The level also says that ${inWords(loop)}.`);
   if (over()) {
     playing = false;
     put(el.say, loop.run.outcome === 'finished'
-      ? `The try is over at the flag after ${loop.turns} turns. Every turn was the same two steps.`
-      : 'It ran into the pit. With no answer, the agent never knew the pit was there.');
-  } else {
-    put(el.say, cut ? `No answer came back, so the agent sent ${name} again. It cannot see the pit.`
-      : `The answer before this one said ${action === LEAP ? 'something was close' : 'nothing was close'}, so the agent sent ${name}.`);
+      ? `The hero reached the flag after ${loop.turns} turns. Every one of those turns was the same two steps: the hero picked a move, then the level answered.`
+      : 'The hero fell into a pit. The level was not answering, so the hero never found out the pit was there.');
+  } else if (!playing) {
+    put(el.say, cut ? `The level did not answer, so the hero learned nothing new and picked ${name} again. It has no way to see a pit coming.`
+      : `The level's last answer said ${action === LEAP ? 'something dangerous was close' : 'nothing dangerous was close'}, so the hero picked ${name}.`);
   }
   ui(); redraw();
 }
@@ -93,7 +92,14 @@ function frame(now) {
 }
 
 el.step.onclick = () => { beginTurn(); wake(); };
-el.play.onclick = () => { playing = !playing; ui(); wake(); };
+el.play.onclick = () => {
+  playing = !playing;
+  if (playing) {
+    el.agent.removeAttribute('aria-current'); el.env.removeAttribute('aria-current');
+    put(el.say, 'The turns now keep coming: the hero picks a move, the level answers, again and again. Press Pause to stop and read one turn slowly.');
+  }
+  ui(); wake();
+};
 el.cut.onchange = start;
 el.reset.onclick = start;
 document.addEventListener('na-theme', () => { dark = readTheme().dark; redraw(); });
