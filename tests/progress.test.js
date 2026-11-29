@@ -42,7 +42,7 @@ describe('toggleDone', () => {
 describe('trackProgress', () => {
   it('counts only live lessons that exist', () => {
     // 'ghost' was removed, 'sarsa' is soon: neither counts
-    expect(trackProgress(['loop', 'ghost', 'sarsa'], rl)).toEqual({ done: 1, live: 8, soon: 18, total: 26, complete: false });
+    expect(trackProgress(['loop', 'ghost', 'sarsa'], rl)).toEqual({ done: 1, live: 9, soon: 17, total: 26, complete: false });
   });
   it('is complete when every live lesson is done', () => {
     expect(trackProgress(ALL_LIVE_IDS, rl).complete).toBe(true);
@@ -53,8 +53,8 @@ describe('trackProgress', () => {
 describe('nextLesson and continueTarget', () => {
   it('nextLesson is the first live lesson not done, skipping soon ones', () => {
     expect(nextLesson([], rl).id).toBe('learning-by-reward');
-    expect(nextLesson(['learning-by-reward', 'loop', 'policy'], rl).id).toBe('state');
-    expect(nextLesson(['learning-by-reward', 'loop', 'state', 'return', 'policy', 'value', 'mdp'], rl).id).toBe('reward-design');
+    expect(nextLesson(['learning-by-reward', 'loop', 'policy'], rl).id).toBe('bandit');
+    expect(nextLesson(['learning-by-reward', 'loop', 'bandit', 'state', 'return', 'policy', 'value', 'mdp'], rl).id).toBe('reward-design');
     expect(nextLesson(ALL_LIVE_IDS, rl)).toBeNull();
   });
   it('a stale or soon id never moves Continue', () => {

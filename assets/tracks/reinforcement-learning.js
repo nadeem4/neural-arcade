@@ -29,8 +29,9 @@ export default {
     {
       title: 'One decision',
       lessons: [
-        { id: 'bandit', title: 'Which chest pays best', level: 'bandit', video: null, status: 'soon',
-          says: 'One payout is luck. The value of a chest is the average of what it has paid you, corrected after every open.' },
+        { id: 'bandit', title: 'Which block pays best', game: 'runner', video: null, status: 'live',
+          question: 'Three blocks pay by chance. Which one pays best?',
+          says: 'One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.' },
         { id: 'exploration', title: 'Explore or exploit', level: 'exploration', video: null, status: 'soon',
           says: 'Always taking the best so far locks in early luck. Take the best most of the time and a random one sometimes.' },
       ],

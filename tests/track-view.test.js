@@ -10,12 +10,12 @@ const nn = trackById('neural-networks');
 describe('track body', () => {
   const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
   it('shows progress and the continue button', () => {
-    expect(html).toContain('2 of 8 lessons done');
-    expect(html).toContain('Continue: Lesson 5, State');
+    expect(html).toContain('2 of 9 lessons done');
+    expect(html).toContain('Continue: Lesson 3, Which block pays best');
     expect(html).toContain('class="btn primary"');
   });
   it('done and next show an icon and keep the words for screen readers', () => {
-    for (const [lesson, word] of [['loop', 'Done'], ['state', 'Up next']]) {
+    for (const [lesson, word] of [['loop', 'Done'], ['bandit', 'Up next']]) {
       const row = html.slice(html.indexOf(`data-lesson="${lesson}"`)).split('</li>')[0];
       const st = row.slice(row.indexOf('<span class="st"'));
       expect(st).toContain('<svg');
@@ -24,7 +24,7 @@ describe('track body', () => {
   });
   it('marks each row with its state', () => {
     expect(html).toMatch(/<li[^>]*data-lesson="loop"[^>]*data-state="done"/);
-    expect(html).toMatch(/data-lesson="state"[^>]*data-state="next"/);
+    expect(html).toMatch(/data-lesson="bandit"[^>]*data-state="next"/);
     expect(html).toMatch(/data-lesson="sarsa"[^>]*data-state="soon"[\s\S]*?Coming soon/);
   });
   it('gives soon lessons no links', () => {
@@ -53,7 +53,7 @@ describe('track body', () => {
     expect(trackBodyHtml(nn, { done: ['gone', 'x'] })).toContain('0 of 2 lessons done');
   });
   it('has a progress bar with a text label', () => {
-    expect(html).toMatch(/role="img"[^>]*aria-label="2 of 8 lessons done"/);
+    expect(html).toMatch(/role="img"[^>]*aria-label="2 of 9 lessons done"/);
   });
   it('shows Watch only when a video exists', () => {
     const nnHtml = trackBodyHtml(nn, {});

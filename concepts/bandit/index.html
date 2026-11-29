@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 3: Which block pays best · Neural Arcade</title>
+<meta name="description" content="One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/bandit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 3: Which block pays best · Neural Arcade">
+<meta property="og:description" content="One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/bandit/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 3: Which block pays best, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 3: Which block pays best · Neural Arcade">
+<meta name="twitter:description" content="One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="bandit">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / One decision / Lesson 3 of 26</div>
+  <h1>Lesson 3: Which block pays best</h1>
+  <p class="question">Three blocks pay by chance. Which one pays best?</p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="runner-stage">
+  <div class="rs-setup">
+    <p>Lessons 1 and 2 used a whole level. This lesson uses the smallest problem there is: one choice, made again and again.</p>
+    <ul class="rs-terms">
+      <li><b>Agent:</b> the hero</li>
+      <li><b>Environment:</b> three coin blocks</li>
+      <li><b>Action:</b> bump block A, B or C</li>
+      <li><b>Reward:</b> the coins that block pays</li>
+    </ul>
+    <p class="rs-so">Each block pays a different number of coins every time. One block pays more on average than the others. Bump them and find out which.</p>
+  </div>
+  <div class="rs-box rs-stack">
+    <div class="rs-view">
+      <canvas class="rs-level" role="img" aria-label="Three coin blocks above the ground, with the hero standing below them"></canvas>
+      <span class="rs-chip rs-tl" data-bumps>Bumps 0</span>
+      <span class="rs-chip rs-tr" data-coins>Coins 0</span>
+    </div>
+    <div class="rs-cols">
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="0" disabled>Bump A</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="1" disabled>Bump B</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="2" disabled>Bump C</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+    </div>
+    <div class="rs-acts">
+      <button class="btn primary" type="button" data-all disabled>Bump each block 20 times</button>
+    </div>
+    <p class="rs-say" data-say aria-live="polite">The hero has never bumped these blocks. It knows nothing about them yet.</p>
+    <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
+  </div>
+</div>
+</section>
+
+
+<section class="idea"><h2>The idea</h2><p>One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.</p></section>
+
+<div id="read">
+  <section id="writeup">
+    <h2>In numbers</h2>
+    <table class="calc"><caption>Block B</caption>
+      <tbody><tr><td>First bump pays 2: value 2</td></tr><tr><td>Second bump pays 13: 2 + (13 - 2) / 2 = 7.5</td></tr><tr><td>Third bump pays 12: 7.5 + (12 - 7.5) / 3 = 9</td></tr></tbody>
+    </table>
+    <p>Each new payout pulls the value towards itself, and it pulls less every time, because it is one payout among more.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Value</b><span>What an action pays on average.</span></th><td>Block B's value is 8 coins.</td></tr>
+        <tr><th scope="row"><b>Estimate</b><span>Your current guess of a value, worked out from the payouts so far.</span></th><td>After three bumps your estimate for block B is 9.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>values = [<span class="tn">0.0</span>, <span class="tn">0.0</span>, <span class="tn">0.0</span>]
+counts = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn">0</span>]
+
+<span class="tk">def</span> <span class="tf">update</span>(block, payout):
+    counts[block] += <span class="tn">1</span>
+    values[block] += (payout - values[block]) / counts[block]
+
+<span class="tf">update</span>(<span class="tn">1</span>, <span class="tn">2</span>)     <span class="tc"># values[1] is 2.0</span>
+<span class="tf">update</span>(<span class="tn">1</span>, <span class="tn">13</span>)    <span class="tc"># values[1] is 7.5</span>
+<span class="tf">update</span>(<span class="tn">1</span>, <span class="tn">12</span>)    <span class="tc"># values[1] is 9.0</span></code></pre>
+      <p><code>values[block]</code> is the estimate. The last line of <code>update</code> is the same sum as in the table above.</p>
+    </details>
+    <p><b>The lesson:</b> A value is an average you keep correcting.</p>
+  </section>
+</div>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 3: Which block pays best"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 3: Which block pays best</span></button></div></section>
+  
+</div>
+
+<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
+<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/loop/"><small>Previous</small>Lesson 2: The loop</a><a class="next" href="../../concepts/state/"><small>Next</small>Lesson 5: State</a></nav>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

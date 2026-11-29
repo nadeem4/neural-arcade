@@ -1,0 +1,30 @@
+  <section id="writeup">
+    <h2>In numbers</h2>
+    <table class="calc"><caption>Block B</caption>
+      <tbody><tr><td>First bump pays 2: value 2</td></tr><tr><td>Second bump pays 13: 2 + (13 - 2) / 2 = 7.5</td></tr><tr><td>Third bump pays 12: 7.5 + (12 - 7.5) / 3 = 9</td></tr></tbody>
+    </table>
+    <p>Each new payout pulls the value towards itself, and it pulls less every time, because it is one payout among more.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Value</b><span>What an action pays on average.</span></th><td>Block B's value is 8 coins.</td></tr>
+        <tr><th scope="row"><b>Estimate</b><span>Your current guess of a value, worked out from the payouts so far.</span></th><td>After three bumps your estimate for block B is 9.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>values = [0.0, 0.0, 0.0]
+counts = [0, 0, 0]
+
+def update(block, payout):
+    counts[block] += 1
+    values[block] += (payout - values[block]) / counts[block]
+
+update(1, 2)     # values[1] is 2.0
+update(1, 13)    # values[1] is 7.5
+update(1, 12)    # values[1] is 9.0</code></pre>
+      <p><code>values[block]</code> is the estimate. The last line of <code>update</code> is the same sum as in the table above.</p>
+    </details>
+    <p><b>The lesson:</b> A value is an average you keep correcting.</p>
+  </section>
