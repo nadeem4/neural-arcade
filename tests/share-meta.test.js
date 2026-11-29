@@ -16,6 +16,7 @@ const PINNED = {
   'concepts/learning-by-selection/index.html': 'games/racer/share.png',
   'concepts/learning-by-reward/index.html': 'games/runner/share.png',
   'concepts/loop/index.html': 'games/runner/share.png',
+  'concepts/state/index.html': 'games/maze/share.png',
   'concepts/bandit/index.html': 'games/runner/share.png',
   'concepts/exploration/index.html': 'games/runner/share.png',
 };

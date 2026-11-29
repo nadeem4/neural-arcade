@@ -5,7 +5,6 @@ import { LESSON } from '../games/treasure-room/words.js';
 import { navModel } from '../games/treasure-room/levels.js';
 import { BUILT_LEVELS } from '../games/treasure-room/level-panel.js';
 import { lessonOfLevel } from '../assets/tracks/model.js';
-import { initial, reduce } from '../games/treasure-room/level-triples.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = read('games/treasure-room/index.html');
@@ -16,14 +15,7 @@ const rules = sel => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[1]
 
 describe('treasure room deep links', () => {
   it('a level that is not built falls back to the first built one', () => {
-    expect(navModel(['state', 'return'], 'bandit', String).find(n => n.current).id).toBe('state');
-  });
-});
-
-describe('treasure room input after the episode', () => {
-  it('ignores your moves once the AI has taken over', () => {
-    const ai = reduce(initial(), { type: 'handover' });
-    expect(reduce(ai, { type: 'move', action: 3 })).toEqual(ai);
+    expect(navModel(['return', 'policy'], 'bandit', String).find(n => n.current).id).toBe('return');
   });
 });
 
@@ -100,9 +92,9 @@ describe('treasure-room.css', () => {
 });
 
 describe('3D by default needs the import map and the docs say so', () => {
-  it('carries the import map on the game page and the five lesson pages', () => {
+  it('carries the import map on the game page and the four lesson pages', () => {
     expect(read('games/treasure-room/index.html')).toContain('importmap');
-    for (const id of ['state', 'return', 'policy', 'value', 'mdp']) expect(read(`concepts/${id}/index.html`), id).toContain('importmap');
+    for (const id of ['return', 'policy', 'value', 'mdp']) expect(read(`concepts/${id}/index.html`), id).toContain('importmap');
   });
   it('documents the loader and the 3D-only host', () => {
     expect(read('README.md')).toMatch(/room-loader\.js/);

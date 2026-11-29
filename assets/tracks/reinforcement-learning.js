@@ -51,12 +51,12 @@ export default {
     {
       title: 'A chain of decisions',
       lessons: [
-        { id: 'state', title: 'State', level: 'state', video: null, status: 'live',
+        { id: 'state', title: 'State', game: 'maze', video: null, status: 'live',
+          question: 'Why is Right not always the best move?',
           learn: "You'll learn what a state is, and why the best action depends on it.",
           takeaway: 'The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.',
           says: 'The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.',
           wild: [
-            w('maze', 'Each tile is a state, each step is an action, and treasure and the pit hand back the reward.'),
             w('runner', 'The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.'),
             w('city', 'Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.'),
             w('treasure-room', 'The state is where the robot stands. The action is an arrow. The reward is the number the room hands back.'),

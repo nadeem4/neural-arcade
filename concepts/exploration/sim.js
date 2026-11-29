@@ -34,4 +34,4 @@ export function say(run, c, pay) {
   return `Block ${BLOCKS[c.i].name} paid ${pay} coins. Its value is now ${oneDecimal(b.value[c.i])}.`;
 }
 
-export const resultRow = run => `${run.explore ? 'Exploring 1 in 10' : 'Greedy'}: ${perBump(run.b)} coins per bump`;
+export const resultRow = run => `${run.explore ? 'The hero that explores 1 bump in 10' : 'The greedy hero'} collected ${perBump(run.b)} coins per bump.`;

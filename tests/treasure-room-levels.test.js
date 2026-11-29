@@ -4,7 +4,6 @@ import { TRACKS } from '../assets/tracks/index.js';
 import { LEVELS, levelFromUrl, levelById, navModel, assumesHtml } from '../games/treasure-room/levels.js';
 
 const LESSONS = [
-  'The game is a list of these: state, action, reward.',
   'A low discount makes the robot near-sighted: it grabs what is close.',
   'A policy is: on this tile, do this.',
   'Value is how good it is to stand here.',
@@ -12,8 +11,8 @@ const LESSONS = [
 ];
 
 describe('treasure room levels', () => {
-  it('has five levels in order, each keyed by the id of its lesson', () => {
-    expect(LEVELS.map(l => l.id)).toEqual(['state', 'return', 'policy', 'value', 'mdp']);
+  it('has four levels in order, each keyed by the id of its lesson', () => {
+    expect(LEVELS.map(l => l.id)).toEqual(['return', 'policy', 'value', 'mdp']);
     for (const l of LEVELS) expect(lessonById(l.id), l.id).toBeTruthy();
   });
   it('every level is filled in and found by id', () => {
@@ -48,8 +47,8 @@ describe('levelFromUrl', () => {
     expect(levelFromUrl('?level=return', '#mdp', BUILT)).toBe('return');
   });
   it('numbers, the old triples slug and anything unknown land on the first built level', () => {
-    for (const [s, h] of [['?level=3', ''], ['?level=triples', ''], ['?level=abc', ''], ['', '#nonsense'], ['', ''], ['?level=', '']]) {
-      expect(levelFromUrl(s, h, BUILT), `${s}${h}`).toBe('state');
+    for (const [s, h] of [['?level=3', ''], ['?level=state', ''], ['?level=abc', ''], ['', '#nonsense'], ['', ''], ['?level=', '']]) {
+      expect(levelFromUrl(s, h, BUILT), `${s}${h}`).toBe('return');
     }
   });
   it('an invalid query falls back to a valid hash', () => {
@@ -78,8 +77,8 @@ describe('assumesHtml', () => {
     expect(h).toContain(lessonLabel(lessonById('loop')));
     expect(h).not.toContain('nope');
   });
-  it('each level builds on the lesson before it; the first builds on lesson 2, which lives on Coin Runner', () => {
-    expect(LEVELS.map(l => l.assumes)).toEqual([['loop'], ['state'], ['return'], ['policy'], ['value']]);
+  it('each level builds on the lesson before it; the first builds on state, which lives on the maze', () => {
+    expect(LEVELS.map(l => l.assumes)).toEqual([['state'], ['return'], ['policy'], ['value']]);
     for (const lv of LEVELS) for (const id of lv.assumes ?? []) expect(lessonById(id), id).toBeTruthy();
   });
 });

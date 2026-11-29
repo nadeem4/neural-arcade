@@ -11,19 +11,16 @@
 <meta property="og:title" content="Lesson 5: State · Neural Arcade">
 <meta property="og:description" content="The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/state/">
-<meta property="og:image" content="https://arcade.codewithnk.com/assets/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Neural Arcade: small browser games where tiny neural networks learn in front of you">
+<meta property="og:image:alt" content="Lesson 5: State, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 5: State · Neural Arcade">
 <meta name="twitter:description" content="The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/assets/share.png">
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script>
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
-<link rel="stylesheet" href="../../assets/game.css">
-<link rel="stylesheet" href="../../games/treasure-room/treasure-room.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
@@ -32,65 +29,87 @@
 <header data-site="reinforcement-learning"></header>
 
 <main class="wrap concept-page lesson-page">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol></svg>
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 5 of 26</div>
   <h1>Lesson 5: State</h1>
-  <p class="lead">The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.</p>
+  <p class="question">Why is Right not always the best move?</p>
   <p class="learn">You'll learn what a state is, and why the best action depends on it.</p>
 </section>
 
-<section class="play" id="play" aria-label="Play this lesson">
-  <div id="levelRoot" data-level="state"></div>
-  <noscript><p>Turn on JavaScript to play this level.</p></noscript>
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lessons 3 and 4 the hero stood in one place and chose a block. Now the hero is an explorer in a room, and every move puts it on a different tile.</p>
+    <ul class="ms-terms">
+      <li>The <b>agent</b> is the explorer.</li>
+      <li>The <b>environment</b> is a room of 16 tiles.</li>
+      <li class="ms-new">The <b>state</b> is the tile the explorer stands on.</li>
+      <li>An <b>action</b> is one move: up, down, left or right.</li>
+      <li>The <b>reward</b> is +10 for the treasure, -10 for the pit and -0.1 for each step.</li>
+    </ul>
+    <p class="ms-so">In lesson 4 the best block was always the same block. Try that here: give the explorer one move and let it repeat it.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 16 numbered tiles. The explorer stands on tile 13, the treasure is on tile 4 and a pit is on tile 16."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <div class="ms-modes">
+      <button class="btn" type="button" data-mode="one" aria-pressed="true">1. One move for every tile</button>
+      <button class="btn" type="button" data-mode="each" aria-pressed="false">2. A move for each tile</button>
+    </div>
+    <p class="ms-ask" data-ask></p>
+    <div class="ms-pad">
+      <button class="btn" type="button" data-a="0">Up</button>
+      <button class="btn" type="button" data-a="3">Right</button>
+      <button class="btn" type="button" data-a="2">Left</button>
+      <button class="btn" type="button" data-a="1">Down</button>
+    </div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
+  </div>
+</div>
 </section>
-<p class="own">In this game: The state is where the robot stands. The action is an arrow. The reward is the number the room hands back.</p>
+
+
+<section class="idea"><h2>The idea</h2><p>The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.</p></section>
 
 <div id="read">
-  <section>
-    <ol class="tries" id="tries">
-      <li>Press an arrow once and read the Log. Each line is a state, an action and a reward.</li>
-      <li>Walk next to the pit and try each move. Find the line where the reward is −10.</li>
-      <li>Walk to the treasure and find the reward it pays. Compare it with an ordinary step.</li>
-    </ol>
-  </section>
-
   <section id="writeup">
-    <h2>What you saw</h2>
-    <figure class="fig" id="figure"></figure>
-    <ul class="saw">
-      <li><b>The middle is the state.</b> Where the robot stands right now.</li>
-      <li><b>Each arrow is an action.</b> One of the moves open from that state, with its reward beside it.</li>
-      <li><b>Most steps cost a little.</b> The pit and the treasure are the big numbers.</li>
-    </ul>
+    <h2>In numbers</h2>
+    <table class="calc">
+      <tbody>
+        <tr><th scope="row">On tile 3, Right costs a step and reaches the treasure.</th><td data-math><math><mrow><mn>−0.1</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>9.9</mn></mrow></math></td></tr>
+        <tr><th scope="row">On tile 15, Right costs a step and falls into the pit.</th><td data-math><math><mrow><mn>−0.1</mn><mo>−</mo><mn>10</mn><mo>=</mo><mn>−10.1</mn></mrow></math></td></tr>
+      </tbody>
+    </table>
+    <p>The move is the same and the result is opposite, because the state is different.</p>
+    <p>The room has 16 tiles, so there are 16 states. On 14 of them the explorer must choose one of 4 moves, which makes <span data-math><math><mrow><mn>14</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>56</mn></mrow></math></span> choices. In lesson 4 there were 3.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>State</b><span>Where things stand right now.</span></th><td>The robot's position in the room.</td></tr>
-        <tr><th scope="row"><b>Action</b><span>One choice open from that state.</span></th><td>Up, down, left or right.</td></tr>
-        <tr><th scope="row"><b>Reward</b><span>A number for how that one step went.</span></th><td>−1 a step, −10 the pit, +10 the treasure.</td></tr>
+        <tr><th scope="row"><b>State</b><span>The state is what the agent knows about where it is.</span></th><td>Here the state is the tile the explorer stands on, such as tile 13.</td></tr>
+        <tr><th scope="row"><b>Step</b><span>A step is one action and the new state that follows it.</span></th><td>From tile 13, Right puts the explorer on tile 14.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>state, info = env.<span class="tf">reset</span>()
-done = <span class="tk">False</span>
-<span class="tk">while</span> <span class="tk">not</span> done:
-    action = agent.<span class="tf">act</span>(state)
-    next_state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
-    <span class="tf">print</span>(state, action, reward)
-    state = next_state
-    done = terminated <span class="tk">or</span> truncated</code></pre>
-      <p>One line is printed per turn: the state the agent was in, the action it took, and the reward that came back.</p>
+      <pre class="code"><code><span class="tk">def</span> <span class="tf">step</span>(state, action):
+    ...    <span class="tc"># the room: it gives back the new state and the reward</span>
+
+new_state, reward = <span class="tf">step</span>(<span class="tn">12</span>, <span class="ts">"right"</span>)    <span class="tc"># (13, -0.1)</span>
+new_state, reward = <span class="tf">step</span>(<span class="tn">14</span>, <span class="ts">"right"</span>)    <span class="tc"># (15, -10.1)</span></code></pre>
+      <p><code>step</code> stands for the room. The code counts tiles from 0, so state 12 is tile 13. In lesson 4 the choice was only a block. Now the same action gives a different result in a different state.</p>
     </details>
   </section>
 <p class="takeaway"><b>The lesson:</b> The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.</p>
 </div>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon</p></section>
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>Each tile is a state, each step is an action, and treasure and the pit hand back the reward.</span></li><li><a href="../../games/runner/">Coin Runner</a><span>The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.</span></li><li><a href="../../games/city/">Reward City</a><span>Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.</span></li></ul></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 5: State"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 5: State</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/runner/">Coin Runner</a><span>The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.</span></li><li><a href="../../games/city/">Reward City</a><span>Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.</span></li><li><a href="../../games/treasure-room/">Treasure Room</a><span>The state is where the robot stands. The action is an arrow. The reward is the number the room hands back.</span></li></ul></section>
 </div>
 
 <p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>

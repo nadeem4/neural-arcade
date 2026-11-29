@@ -7,13 +7,12 @@ import { roomForLevel } from './sim.js';
 import { levelById, assumesHtml } from './levels.js';
 import { INFO } from './words.js';
 import { lessonOfLevel, flatLessons } from '../../assets/tracks/model.js';
-import * as levelTriples from './level-triples.js';
 import * as levelReturn from './level-return.js';
 import * as levelPolicy from './level-policy.js';
 import * as levelValue from './level-value.js';
 import * as levelMdp from './level-mdp.js';
 
-const views = { state: levelTriples, return: levelReturn, policy: levelPolicy, value: levelValue, mdp: levelMdp };
+const views = { return: levelReturn, policy: levelPolicy, value: levelValue, mdp: levelMdp };
 // The built levels in track order: the game's level order is the lessons' order.
 export const BUILT_LEVELS = flatLessons().filter(l => l.game === 'treasure-room' && l.level in views).map(l => l.level);
 
@@ -41,11 +40,6 @@ export function levelPanelHtml({ showTitle = true } = {}) {
         <p id="levelBrief"></p>
         <div id="levelAssumes"></div>
         <p class="lesson-line" id="status"></p>
-      </section>
-      <section data-levels="state" aria-labelledby="lh" hidden>
-        <h2><span id="lh">Log</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-log" aria-label="Explain the log" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
-        <p class="info-text" id="info-log" data-info="log" hidden></p>
-        <ol class="log" id="log" aria-live="off"></ol>
       </section>
       <section class="controls" data-levels="return" aria-labelledby="rh" hidden>
         <h2><span id="rh">Coin or chest</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-route" aria-label="Explain routes" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
@@ -127,22 +121,6 @@ export function levelPanelHtml({ showTitle = true } = {}) {
         <output class="sum" id="tripsOut"></output>
         <ul class="tags" id="tags"></ul>
       </section>
-      <section class="controls" data-levels="state" aria-labelledby="ph">
-        <h2><span id="ph">Move</span> <button class="info" type="button" aria-expanded="false" aria-controls="info-reward" aria-label="Explain the rewards" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button></h2>
-        <p class="info-text" id="info-reward" data-info="reward" hidden></p>
-        <div class="pad" id="pad" role="group" aria-labelledby="ph">
-          <button type="button" data-move="0" aria-label="Up">&uarr;</button>
-          <button type="button" data-move="2" aria-label="Left">&larr;</button>
-          <button type="button" data-move="1" aria-label="Down">&darr;</button>
-          <button type="button" data-move="3" aria-label="Right">&rarr;</button>
-        </div>
-        <div class="row-btns">
-          <button class="btn primary" type="button" id="handover" data-levels="state">Let the AI play</button>
-          <button class="btn" type="button" id="restart">Restart</button>
-          <button class="info" type="button" aria-expanded="false" aria-controls="info-restart" aria-label="Explain restart" title="What is this?"><svg aria-hidden="true"><use href="#i"/></svg></button>
-        </div>
-        <p class="info-text" id="info-restart" data-info="restart" hidden></p>
-      </section>
     </aside>
 `;
 }
@@ -197,9 +175,6 @@ export function mountLevelPlay(root, { id, title = '', showTitle = true } = {}) 
     cellAt: host.cellAt,
     say: t => { $('say').textContent = t; },
     readout(steps, score) { $('steps').textContent = steps; $('score').textContent = score; },
-    setLog(lines) {
-      $('log').replaceChildren(...lines.map(l => Object.assign(document.createElement('li'), { textContent: l })));
-    },
   };
 
   const level = levelById(id);
