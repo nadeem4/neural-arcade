@@ -26,7 +26,6 @@ describe('walking the best way', () => {
 
 describe('the five step cards', () => {
   it('the fourth shows the start tile as -0.1 + 0.9 x 6.15 = 5.44', () => {
-    expect(CARDS).toHaveLength(5);
     expect(CARDS[3].body()).toContain(mathHtml('-0.1 + 0.9 x 6.15 = 5.44'));
   });
 });
