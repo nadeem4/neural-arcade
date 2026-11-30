@@ -8,7 +8,7 @@ import { VAL } from '../bellman-equation/sim.js';
 export { ROOM };
 
 const START = ROOM.start, WALKS = 1000, arrow = PATHS.safe.arrow;
-// The first seed whose first two walks both reach the treasure, the second taking more steps than the first.
+// The first seed whose walk 1 takes 9 steps or fewer and whose walk 2 is longer, both reaching the treasure.
 const SEED = 1;
 
 const rng = mulberry32(SEED), M = { sum: zeros(ROOM.nStates), cnt: zeros(ROOM.nStates) };

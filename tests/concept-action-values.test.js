@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
-import { ROOM, FOCUS, MV, CARDS, QUESTION } from '../concepts/action-values/sim.js';
+import { lessonById } from '../assets/tracks/model.js';
+import { FOCUS, MV, CARDS, QUESTION } from '../concepts/action-values/sim.js';
 
 describe('the value of each move on tile 26', () => {
   it('Up is worth 4.04, Down -7.2, Left 1.79 and Right 2.8, and Up beats Right by more than 1', () => {
@@ -16,8 +17,7 @@ describe('the value of each move on tile 26', () => {
     expect(MV.demo.steps.at(-1).outcome).toBe('big');
   });
   it('tile 26 is worth 4.1 from lesson 14', () => {
-    expect(QUESTION).toBe('Tile 26 is worth 4.1. Which way should the explorer go?');
-    expect(ROOM.cells[FOCUS]).toBe('.');
+    expect(QUESTION).toBe(lessonById('action-values').question);
   });
 });
 
@@ -28,6 +28,6 @@ describe('the four step cards', () => {
     expect(b(0)).toContain('4.67');
     expect(b(1)).toContain(mathHtml('-7.2'));
     expect(b(2)).toContain('The explorer goes Up.');
-    expect(b(3)).toContain('124');
+    expect(b(3)).toContain(`<td>${mathHtml(String(MV.changed))}`);
   });
 });

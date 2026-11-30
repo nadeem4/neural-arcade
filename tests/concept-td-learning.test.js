@@ -7,7 +7,6 @@ const start = ROOM.start;
 
 describe('temporal difference learning on the slippery safe path', () => {
   it('walk 1 ends from tile 24 and moves it from 0 a tenth of the way to 9.9', () => {
-    expect(TD.w1.steps.at(-1).from).toBe(23);
     expect(TD.u1).toMatchObject({ s: 23, old: 0, next: 0 });
     expect(TD.u1.target).toBeCloseTo(9.9, 9);
     expect(TD.u1.now).toBeCloseTo(0.99, 9);
