@@ -1,14 +1,15 @@
-// Lesson 7 stage: three ready policies, a tap to turn an arrow, and Run. The rules and the lines it says live in ./sim.js.
+// Lesson 7 stage: three ready policies, a tap to turn an arrow, Run, and one table of what each earned. The rules and the lines it says live in ./sim.js.
 import { GAMMA, f2 } from '../../games/maze/lesson-room.js';
 import { mountStage } from '../../games/maze/stage-view.js';
-import { ROOM, READY, runPolicy, turn, pickLine, turnLine, resultLine, sayRun } from './sim.js';
+import { ROOM, READY, runPolicy, turn, pickLine, turnLine, sayRun, policyTable } from './sim.js';
 
-const { $, $$, st, say, chips, result, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
+const { $, $$, st, say, chips, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
 let name, sum = 0, k = 1, walking = false;
+const seen = {};
 
 const show = () => chips('Policy: ' + name, 'Return ' + f2(sum));
+const draw = () => { $('[data-score]').innerHTML = policyTable(seen); };
 const rewind = () => { st.reset(); sum = 0; show(); };
-const unpress = () => $$('[data-p]').forEach(b => b.setAttribute('aria-pressed', false));
 st.onStep = c => { sum += k * c.r; k *= GAMMA; show(); };
 
 function pick(key) {
@@ -22,17 +23,17 @@ st.onTile = s => {
   if (walking || st.policy[s] == null) return;
   st.policy[s] = turn(st.policy[s]);
   name = 'Your own policy';
-  unpress(); rewind(); say(turnLine(s, st.policy[s]));
+  $$('[data-p]').forEach(b => b.setAttribute('aria-pressed', false));
+  rewind(); say(turnLine(s, st.policy[s]));
 };
 $$('[data-p]').forEach(b => { b.onclick = () => pick(b.dataset.p); });
-$('[data-back]').onclick = rewind;
 $('[data-run]').onclick = () => {
   const r = runPolicy(st.policy);
   rewind(); k = 1; walking = true; busy(true);
   st.walk(r.steps, () => {
     walking = false; busy(false);
-    result(resultLine(name, r));
-    say(sayRun(name, r));
+    seen[name] = r; draw();
+    say(sayRun(name, r, Object.values(READY).filter(([n]) => !seen[n]).length));
   });
 };
-pick('right');
+draw(); pick('right');

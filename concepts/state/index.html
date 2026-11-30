@@ -40,14 +40,12 @@
   <div class="maze-stage">
   <div class="ms-setup">
     <p>In lessons 3 and 4 the hero stood in one place and chose a block. Now the hero is an explorer in a room, and every move puts it on a different tile.</p>
-    <ul class="ms-terms">
-      <li>The <b>agent</b> is the explorer.</li>
-      <li>The <b>environment</b> is a room of 16 tiles.</li>
-      <li class="ms-new">The <b>state</b> is the tile the explorer stands on.</li>
-      <li>An <b>action</b> is one move: up, down, left or right.</li>
-      <li>The <b>reward</b> is +10 for the treasure, -10 for the pit and -0.1 for each step.</li>
-    </ul>
-    <p class="ms-so">In lesson 4 the best block was always the same block. Try that here: give the explorer one move and let it repeat it.</p>
+    <section class="ms-idea" aria-label="State">
+      <p class="ms-head">State</p>
+      <p class="ms-eqline">The state is the tile the explorer stands on.</p>
+      <p>The best move depends on the state. Try it in the room below.</p>
+    </section>
+    <p class="ms-so">Press Right three times. Watch what the same move does on each tile.</p>
   </div>
   <div class="ms-box">
     <div class="ms-view">
@@ -55,17 +53,14 @@
       <span class="ms-chip ms-tl" data-c1></span>
       <span class="ms-chip ms-tr" data-c2></span>
     </div>
-    <div class="ms-modes">
-      <button class="btn" type="button" data-mode="one" aria-pressed="true">1. One move for every tile</button>
-      <button class="btn" type="button" data-mode="each" aria-pressed="false">2. A move for each tile</button>
-    </div>
-    <p class="ms-ask" data-ask></p>
+    <p class="ms-ask">Pick the next move:</p>
     <div class="ms-pad">
       <button class="btn" type="button" data-a="0">Up</button>
       <button class="btn" type="button" data-a="3">Right</button>
       <button class="btn" type="button" data-a="2">Left</button>
       <button class="btn" type="button" data-a="1">Down</button>
     </div>
+    <button class="btn" type="button" data-back>Back to tile 13</button>
     <p class="ms-say" data-say aria-live="polite"></p>
     <ul class="ms-results" data-results aria-label="Finished tries"></ul>
   </div>
@@ -77,15 +72,7 @@
 
 <div id="read">
   <section id="writeup">
-    <h2>In numbers</h2>
-    <table class="calc">
-      <tbody>
-        <tr><th scope="row">On tile 3, Right costs a step and reaches the treasure.</th><td data-math><math><mrow><mn>−0.1</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>9.9</mn></mrow></math></td></tr>
-        <tr><th scope="row">On tile 15, Right costs a step and falls into the pit.</th><td data-math><math><mrow><mn>−0.1</mn><mo>−</mo><mn>10</mn><mo>=</mo><mn>−10.1</mn></mrow></math></td></tr>
-      </tbody>
-    </table>
-    <p>The move is the same and the result is opposite, because the state is different.</p>
-    <p>The room has 16 tiles, so there are 16 states. On 14 of them the explorer must choose one of 4 moves, which makes <span data-math><math><mrow><mn>14</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>56</mn></mrow></math></span> choices. In lesson 4 there were 3.</p>
+    <p>The move is the same and the result is opposite, because the state is different.</p><p>The room has 16 tiles, so there are 16 states. On 14 of them the explorer must choose one of 4 moves, which makes <span data-math><math><mrow><mn>14</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>56</mn></mrow></math></span> choices. In lesson 4 there were 3.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>

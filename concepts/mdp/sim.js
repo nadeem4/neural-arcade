@@ -1,6 +1,6 @@
 // Lesson 9: two paths along a row of pits, run 1,000 times with and without slip, and the lines it says. Pure, no DOM.
 import { mulberry32 } from '../../engine/rng.js';
-import { makeRoom, run, f2 } from '../../games/maze/lesson-room.js';
+import { makeRoom, run, f2, scoreTable } from '../../games/maze/lesson-room.js';
 
 export const ROOM = makeRoom(['......', '......', '......', '......', 'S....T', '.PPPP.']);
 
@@ -18,7 +18,14 @@ export function batch(path, slip) {
 
 const word = slip => `slip ${slip ? 'on' : 'off'}`;
 
-export const resultRow = (slip, name, { falls, avg }) => `With ${word(slip)}, the ${name} fell ${falls} times in 1,000 walks. The average return was ${f2(avg)}.`;
+// `seen` holds each finished batch, keyed by slip then path (such as 'truesafe').
+export function mdpTable(seen) {
+  const cell = (slip, path) => {
+    const v = seen[slip + path], other = seen[slip + (path === 'short' ? 'safe' : 'short')];
+    return v ? `${v.falls} falls, average return ${f2(v.avg)}${other && v.avg > other.avg ? ' (larger)' : ''}` : 'Not run yet';
+  };
+  return scoreTable(['In 1,000 walks', 'Short path', 'Safe path'], [false, true].map(slip => [`Slip ${slip ? 'on' : 'off'}`, cell(slip, 'short'), cell(slip, 'safe')]));
+}
 
 // `short` and `safe` are the averages of the two paths at this slip setting, undefined until that path has run.
 export function sayBatch(slip, name, { falls, avg }, short, safe) {

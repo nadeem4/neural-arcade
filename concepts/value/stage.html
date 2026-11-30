@@ -1,11 +1,12 @@
 <div class="maze-stage">
   <div class="ms-setup">
-    <p>In lesson 7 you ran a whole walk to learn what a policy earns. A value stores that answer on the tile, so nobody has to walk again.</p>
-    <ul class="ms-terms">
-      <li>The <b>return</b> is what one walk earns, with a discount of 0.9.</li>
-      <li class="ms-new">The <b>value</b> of a tile is the return the explorer can expect from it.</li>
-    </ul>
-    <p class="ms-so">The room is dark: no tile knows its value yet. Spread the value back from the treasure, one step at a time.</p>
+    <p>In lesson 7 you ran a whole walk to learn what a policy earns. A value stores that answer on the tile.</p>
+    <section class="ms-idea" aria-label="Value">
+      <p class="ms-head">Value</p>
+      <p class="ms-eqline">The value of a tile is the return the explorer can expect from it.</p>
+      <p>Store it on the tile and nobody has to walk again. The steps below spread it back from the treasure.</p>
+    </section>
+    <p class="ms-so">The room starts dark. A tile lights up when it knows its value.</p>
   </div>
   <div class="ms-box">
     <div class="ms-view">
@@ -13,12 +14,9 @@
       <span class="ms-chip ms-tl" data-c1></span>
       <span class="ms-chip ms-tr" data-c2></span>
     </div>
-    <div class="ms-pad">
-      <button class="btn" type="button" data-sweep>Spread one step</button>
-      <button class="btn" type="button" data-best>Walk the best way</button>
-    </div>
-    <button class="btn" type="button" data-clear>Start over</button>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
     <p class="ms-say" data-say aria-live="polite"></p>
-    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
   </div>
 </div>

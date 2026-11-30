@@ -40,11 +40,11 @@
   <div class="maze-stage">
   <div class="ms-setup">
     <p>In lesson 5 one move changed the state. A walk is many moves, and each one hands back a reward.</p>
-    <ul class="ms-terms">
-      <li>The <b>reward</b> is +10 for the big treasure, +3 for the small one and -0.1 for each step.</li>
-      <li class="ms-new">The <b>return</b> is every reward of the walk, added up.</li>
-      <li class="ms-new">The <b>discount</b> says how much a later reward counts.</li>
-    </ul>
+    <section class="ms-idea" aria-label="Return">
+      <p class="ms-head">Return</p>
+      <p class="ms-eqline">The return is every reward of the walk, added up.</p>
+      <p>The discount says how much a later reward counts.</p>
+    </section>
     <p class="ms-so">Walk to each treasure and watch the return add up. Then lower the discount.</p>
   </div>
   <div class="ms-box">
@@ -56,15 +56,15 @@
     <p class="ms-ask">Choose the discount:</p>
     <div class="ms-modes">
       <button class="btn" type="button" data-g="1" aria-pressed="true">1</button>
-      <button class="btn" type="button" data-g="0.9" aria-pressed="false">0.9</button>
       <button class="btn" type="button" data-g="0.5" aria-pressed="false">0.5</button>
     </div>
     <div class="ms-pad">
       <button class="btn" type="button" data-go="near">Walk to the near treasure</button>
       <button class="btn" type="button" data-go="far">Walk to the far treasure</button>
     </div>
+    <p data-sum></p>
+    <table class="ms-table" data-score></table>
     <p class="ms-say" data-say aria-live="polite"></p>
-    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
   </div>
 </div>
 </section>
@@ -74,16 +74,7 @@
 
 <div id="read">
   <section id="writeup">
-    <h2>In numbers</h2>
-    <table class="calc">
-      <tbody>
-        <tr><th scope="row">At discount 1, the near walk earns</th><td data-math><math><mrow><mn>−0.1</mn><mo>+</mo><mn>2.9</mn><mo>=</mo><mn>2.8</mn></mrow></math></td></tr>
-        <tr><th scope="row">At discount 1, the far walk earns</th><td data-math><math><mrow><mn>4</mn><mo>×</mo><mn>−0.1</mn><mo>+</mo><mn>9.9</mn><mo>=</mo><mn>9.5</mn></mrow></math></td></tr>
-        <tr><th scope="row">At discount 0.5, the near walk earns</th><td data-math><math><mrow><mn>−0.1</mn><mo>+</mo><mn>0.5</mn><mo>×</mo><mn>2.9</mn><mo>=</mo><mn>1.35</mn></mrow></math></td></tr>
-        <tr><th scope="row">At discount 0.5, the far walk earns</th><td data-math><math><mrow><mn>−0.19</mn><mo>+</mo><msup><mn>0.5</mn><mn>4</mn></msup><mo>×</mo><mn>9.9</mn><mo>=</mo><mn>0.43</mn></mrow></math></td></tr>
-      </tbody>
-    </table>
-    <p>The rewards in the room are the same in every row. Each step further away is multiplied by the discount once more, so at 0.5 the big treasure counts for only a sixteenth.</p>
+    <p>The rewards in the room are the same in every walk. Each step further away is multiplied by the discount once more, so at 0.5 the big treasure counts for only a sixteenth.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
