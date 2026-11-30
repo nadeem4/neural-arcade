@@ -19,11 +19,9 @@ describe('each try card shows the behaviour it promises (seed 1)', () => {
       expect(checkPromise(p.id, a, 0), JSON.stringify(a)).toBe(true);
     }, 60000);
   }
-
 });
 
 describe('robustness', () => {
-
   it('extreme rewards on the real map finish without NaN', () => {
     const max = (k) => RANGES[k].max;
     const extremes = [
