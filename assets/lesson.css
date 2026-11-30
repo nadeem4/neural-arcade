@@ -216,9 +216,10 @@
 .maze-stage .ms-idea { display: grid; gap: 8px; padding: 14px; border: 1.5px solid var(--signal-fill); border-radius: 10px; }
 .maze-stage .ms-head { font-weight: 700; }
 .maze-stage .ms-eqline { font: 700 17px/1.4 var(--mono); }
-.maze-stage .ms-table { justify-self: stretch; margin: 0; }
-.maze-stage .ms-table th { font-size: 14px; }
-.maze-stage .ms-table td, .maze-stage .ms-table td:last-child:not(:first-child) { padding: 4px 0 4px 12px; text-align: left; white-space: normal; font-family: inherit; }
+.maze-stage .ms-table { justify-self: stretch; margin: 0; border-collapse: collapse; }
+.maze-stage .ms-table th { font-size: 14px; font-weight: 400; text-align: left; padding: 4px 0; }
+.maze-stage .ms-table td { padding: 4px 0 4px 12px; text-align: left; }
+.maze-stage .ms-table math { font-size: 1.15em; }
 .maze-stage .ms-next { width: 100%; background: var(--signal-fill); border-color: var(--signal-fill); color: var(--signal-ink); }
 .maze-stage .ms-link { justify-self: start; padding: 6px 0; background: none; border: 0; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
 .maze-stage .ms-work { display: grid; gap: 12px; }

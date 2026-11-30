@@ -6,7 +6,7 @@ const card = (title, body, cls = '') => `<section class="ms-card${cls}"><p class
 export const res = text => `<p class="ms-sum">${text}</p>`;
 
 // Rows of [label, sum]; each sum is typeset.
-export const table = (...rows) => `<table class="calc ms-table"><tbody>${rows.map(([l, m]) => `<tr><th scope="row">${l}</th><td>${mathHtml(m)}</td></tr>`).join('')}</tbody></table>`;
+export const table = (...rows) => `<table class="ms-table"><tbody>${rows.map(([l, m]) => `<tr><th scope="row">${l}</th><td>${mathHtml(m)}</td></tr>`).join('')}</tbody></table>`;
 
 // steps: [{ title, body(), play?(done) }]. sync(phase) sets the room for the number of finished steps.
 export function stepper({ $, st, say, busy }, steps, sync) {
