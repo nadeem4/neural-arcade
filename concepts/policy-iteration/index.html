@@ -92,7 +92,7 @@ policy = short_path                      <span class="tc"># the arrows of lesson
         break
     policy = new_policy
 <span class="tf">print</span>(<span class="tf">round</span>(V[<span class="tn">24</span>], <span class="tn">2</span>))    <span class="tc"># 3.42</span></code></pre>
-      <p><code>expected</code> is the one-step rule of lesson 11. <code>evaluate</code> sweeps that rule with the policy's own action on every tile, many times, until the numbers settle. An arrow turns only when another move is worth more, so a tie leaves it alone.</p>
+      <p><code>expected</code> is the one-step rule of lesson 11. <code>evaluate</code> sweeps that rule with the policy's own action on every tile, many times, until the numbers settle. An arrow turns only when another move is worth more, so a tie leaves it alone. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
     </details>
   </section>
 <p class="takeaway"><b>The lesson:</b> Score the policy, fix the policy, and repeat. When no arrow turns, the policy is the best one.</p>

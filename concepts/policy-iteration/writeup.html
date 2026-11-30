@@ -25,6 +25,6 @@ while True:
         break
     policy = new_policy
 print(round(V[24], 2))    # 3.42</code></pre>
-      <p><code>expected</code> is the one-step rule of lesson 11. <code>evaluate</code> sweeps that rule with the policy's own action on every tile, many times, until the numbers settle. An arrow turns only when another move is worth more, so a tie leaves it alone.</p>
+      <p><code>expected</code> is the one-step rule of lesson 11. <code>evaluate</code> sweeps that rule with the policy's own action on every tile, many times, until the numbers settle. An arrow turns only when another move is worth more, so a tie leaves it alone. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
     </details>
   </section>

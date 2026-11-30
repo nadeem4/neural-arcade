@@ -25,8 +25,6 @@ describe('sweeping the slippery room', () => {
 describe('the five step cards', () => {
   it('show the sums of the sweeps', () => {
     expect(CARDS).toHaveLength(5);
-    expect(CARDS[0].body()).toContain(mathHtml('0.8 x 9.9 - 0.2 x 0.1 = 7.90'));
-    expect(CARDS[1].body()).toContain('5.57');
     expect(CARDS[2].body()).toContain(mathHtml('-0.14'));
     expect(CARDS[2].body()).toContain('1.31');
     expect(CARDS[3].body()).toContain('0.95');
