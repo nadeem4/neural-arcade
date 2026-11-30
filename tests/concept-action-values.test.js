@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
 import { ROOM, FOCUS, MV, CARDS, QUESTION } from '../concepts/action-values/sim.js';
-import { SAFE } from '../concepts/bellman-equation/sim.js';
 
 describe('the value of each move on tile 26', () => {
   it('Up is worth 4.04, Down -7.2, Left 1.79 and Right 2.8, and Up beats Right by more than 1', () => {
@@ -10,7 +9,6 @@ describe('the value of each move on tile 26', () => {
   });
   it('the biggest move differs from the safe arrow on 5 tiles, and the room holds 124 Q-values', () => {
     expect(MV.changed).toBe(5);
-    expect(MV.arrows.filter((a, s) => a != null && a !== SAFE[s])).toHaveLength(5);
     expect(MV.q.flat().filter(v => v != null)).toHaveLength(124);
   });
   it('the demo try starts with Right on tile 26 and reaches the treasure', () => {

@@ -1,6 +1,5 @@
 // What the explorer learns from walking the slippery room without the rulebook: first-visit returns, temporal difference updates, tries of one move. Pure, no DOM.
-import { stepEnv } from './sim.js';
-import { run, GAMMA, SIDE, SLIP } from './lesson-room.js';
+import { run, GAMMA } from './lesson-room.js';
 
 const ALPHA = 0.1;
 
@@ -34,14 +33,6 @@ export function tdWalk(map, pol, V, rng) {
 
 // Makes move `a` on tile `s` of the slippery floor, then follows `pol` to the end.
 export function tryMove(map, pol, s, a, rng) {
-  const steps = [];
-  let ret = 0, k = 1;
-  for (let i = 0; i < 60; i++) {
-    const m = rng() < SLIP ? SIDE[a][rng() < 0.5 ? 0 : 1] : a, e = stepEnv(map, s, m);
-    steps.push({ from: s, a: m, s2: e.s2, r: e.r, outcome: e.outcome });
-    ret += k * e.r; k *= GAMMA;
-    if (e.outcome) break;
-    s = e.s2; a = pol(s);
-  }
-  return { steps, ret };
+  let first = true;
+  return slipRun({ ...map, start: s }, x => (first ? ((first = false), a) : pol(x)), rng);
 }
