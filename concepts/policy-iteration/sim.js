@@ -1,14 +1,14 @@
 // Lesson 12: policy iteration from the short path on the slippery 6 by 6 room, and the five step cards. Pure, no DOM.
 import { NAMES, f2 } from '../../games/maze/lesson-room.js';
 import { res, table } from '../../games/maze/step-cards.js';
-import { worth, policyRounds } from '../../games/maze/planning.js';
+import { worth, policyRounds, floorOr } from '../../games/maze/planning.js';
 import { ROOM, PATHS } from '../mdp/sim.js';
 import { CONVERGED, ARROWS_FINAL } from '../value-iteration/sim.js';
 
 export { ROOM };
 
 const START = ROOM.start;
-export const SHORT = ROOM.cells.map((c, s) => (c === '.' ? PATHS.short.arrow(s) : null));
+export const SHORT = floorOr(ROOM, PATHS.short.arrow);
 export const ROUNDS = policyRounds(ROOM, SHORT);
 
 const [A, B, C] = ROUNDS;

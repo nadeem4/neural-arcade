@@ -1,26 +1,32 @@
 // The rulebook maths of lessons 10 to 12: what a move is worth on a slippery floor, a sweep, the best arrows, scoring a policy and policy rounds. Pure, no DOM.
 import { stepEnv } from './sim.js';
-import { GAMMA, SIDE } from './lesson-room.js';
+import { GAMMA, SIDE, SLIP } from './lesson-room.js';
 
 const MOVES = [0, 1, 2, 3];
 
 // Where a move can land: as told 8 times in 10, to each side 1 time in 10.
-export const landings = (map, s, a) => [[0.8, a], [0.1, SIDE[a][0]], [0.1, SIDE[a][1]]].map(([p, m]) => ({ p, m, ...stepEnv(map, s, m) }));
+export const landings = (map, s, a) => [[1 - SLIP, a], [SLIP / 2, SIDE[a][0]], [SLIP / 2, SIDE[a][1]]].map(([p, m]) => ({ p, m, ...stepEnv(map, s, m) }));
 
 export const worth = (map, V, s, a) => landings(map, s, a).reduce((t, o) => t + o.p * (o.r + (o.done ? 0 : GAMMA * V[o.s2])), 0);
 
 // Ties go to the lowest move, so the arrows are always the same.
-export const bestMove = (map, V, s) => MOVES.map(a => [worth(map, V, s, a), a]).sort((x, y) => y[0] - x[0] || x[1] - y[1])[0];
+const bestMove = (map, V, s) => MOVES.map(a => [worth(map, V, s, a), a]).sort((x, y) => y[0] - x[0] || x[1] - y[1])[0];
 
-const floorOr = (map, f) => map.cells.map((c, s) => (c === '.' ? f(s) : null));
+// Calls `f` on each floor tile; walls, pits and the treasure get null.
+export const floorOr = (map, f) => map.cells.map((c, s) => (c === '.' ? f(s) : null));
 
 export const sweep = (map, V) => floorOr(map, s => bestMove(map, V, s)[0]).map(v => v ?? 0);
 export const bestArrows = (map, V) => floorOr(map, s => bestMove(map, V, s)[1]);
 
-// shortcut: 500 sweeps stand in for solving the policy exactly, upgrade if a room needs a tighter score.
-export function scorePolicy(map, pol, passes = 500) {
+// shortcut: repeated sweeps (at most 500) stand in for solving the policy exactly, upgrade if a room needs a tighter score.
+export function scorePolicy(map, pol) {
   let W = Array(map.nStates).fill(0);
-  for (let i = 0; i < passes; i++) W = W.map((_, s) => (pol[s] == null ? 0 : worth(map, W, s, pol[s])));
+  for (let i = 0; i < 500; i++) {
+    const next = W.map((_, s) => (pol[s] == null ? 0 : worth(map, W, s, pol[s])));
+    const still = next.every((v, s) => Math.abs(v - W[s]) < 1e-9);
+    W = next;
+    if (still) break;
+  }
   return W;
 }
 

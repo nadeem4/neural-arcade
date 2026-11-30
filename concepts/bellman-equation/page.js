@@ -2,10 +2,11 @@
 import { f2 } from '../../games/maze/lesson-room.js';
 import { mountStage } from '../../games/maze/stage-view.js';
 import { stepper } from '../../games/maze/step-cards.js';
-import { ROOM, SAFE, START, NEXT, DRY, DRY_NEXT, VAL, LANDS, CARDS, longWay, thousandWalks } from './sim.js';
+import { ROOM, SAFE, START, NEXT, DRY, DRY_NEXT, VAL, LANDS, CARDS, BLANK, longWay, thousandWalks } from './sim.js';
 
 const ctx = mountStage(document.querySelector('.maze-stage'), ROOM);
 const { st, chips } = ctx;
+ctx.$('.ms-eqline').innerHTML = BLANK;
 let phase = 0;
 const slippery = () => phase >= 3;
 
@@ -18,8 +19,9 @@ st.label = s => {
 st.shade = s => (ROOM.cells[s] !== '.' || s === START || phase < 2 || (slippery() ? LANDS.some(o => o.s2 === s) : s === NEXT) ? 0 : 0.62);
 
 const walk = (steps, done, onStep = null) => { st.onStep = onStep; st.walk(steps, () => { st.onStep = null; done(); }); };
-const steps = CARDS.map((c, i) => (i === 0 ? { ...c, play: (done, live) => { let n = 0; walk(DRY.steps, done, () => live(longWay(++n))); } }
-  : i === 3 ? { ...c, play: done => walk(thousandWalks().first, done) } : c));
+const steps = [...CARDS];
+steps[0] = { ...CARDS[0], play: (done, live) => { let n = 0; walk(DRY.steps, done, () => live(longWay(++n))); } };
+steps[3] = { ...CARDS[3], play: done => walk(thousandWalks().runs[0].steps, done) };
 
 stepper(ctx, steps, p => {
   phase = p;

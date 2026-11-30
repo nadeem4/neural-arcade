@@ -10,9 +10,9 @@ export const PATHS = {
   safe: { name: 'safe path', arrow: s => lastColumn(s) ?? (s >= 24 ? 0 : 3) },
 };
 
-export function batch(path, slip) {
+export function batch(path, slip, room = ROOM) {
   const rng = mulberry32(7);
-  const runs = Array.from({ length: 1000 }, () => run(ROOM, PATHS[path].arrow, { slip, rng, cap: 60 }));
+  const runs = Array.from({ length: 1000 }, () => run(room, PATHS[path].arrow, { slip, rng, cap: 60 }));
   return { runs, falls: runs.filter(r => r.outcome === 'pit').length, avg: runs.reduce((t, r) => t + r.ret, 0) / runs.length };
 }
 

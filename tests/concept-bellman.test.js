@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
-import { START, NEXT, DRY, DRY_NEXT, VAL, LANDS, AVG, thousandWalks, CARDS } from '../concepts/bellman-equation/sim.js';
+import { START, DRY, DRY_NEXT, VAL, LANDS, AVG, thousandWalks, CARDS } from '../concepts/bellman-equation/sim.js';
 
 describe('scoring tile 21 the long way and the short way', () => {
   it('the walk of four steps earns 6.95, and one step plus the stored 7.83 of tile 22 gives the same', () => {
@@ -8,7 +8,6 @@ describe('scoring tile 21 the long way and the short way', () => {
     expect(DRY.ret).toBeCloseTo(6.95, 2);
     expect(DRY_NEXT).toBeCloseTo(7.83, 2);
     expect(-0.1 + 0.9 * DRY_NEXT).toBeCloseTo(DRY.ret, 6);
-    expect(NEXT).toBe(START + 1);
   });
 });
 

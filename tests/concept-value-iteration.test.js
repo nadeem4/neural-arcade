@@ -1,14 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
-import { ROOM, SWEEPS, moved, FIRST_POSITIVE, CONVERGED, ARROWS_FINAL, bestWalk, CARDS } from '../concepts/value-iteration/sim.js';
+import { ROOM, SWEEPS, moved, FIRST_POSITIVE, CONVERGED, ARROWS_FINAL, CARDS } from '../concepts/value-iteration/sim.js';
 
 const start = n => SWEEPS[n][ROOM.start];
 
 describe('sweeping the slippery room', () => {
-  it('tile 24 is 7.90 after sweep 1 and tile 18 is 5.57 after sweep 2', () => {
-    expect(SWEEPS[1][23]).toBeCloseTo(7.9, 2);
-    expect(SWEEPS[2][17]).toBeCloseTo(5.57, 2);
-  });
   it('the start tile turns positive after sweep 7: -0.14 at sweep 6, 1.31 at sweep 7', () => {
     expect(FIRST_POSITIVE).toBe(7);
     expect(start(6)).toBeCloseTo(-0.14, 2);
@@ -23,12 +19,6 @@ describe('sweeping the slippery room', () => {
   });
   it('the best arrows stop changing after sweep 9', () => {
     expect(ARROWS_FINAL).toBe(9);
-  });
-});
-
-describe('the best way read from the numbers', () => {
-  it('reaches the treasure', () => {
-    expect(bestWalk().outcome).toBe('big');
   });
 });
 

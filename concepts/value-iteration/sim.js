@@ -1,5 +1,5 @@
-import { mulberry32 } from '../../engine/rng.js';
 // Lesson 11: value iteration on the slippery 6 by 6 room, and the five step cards. Pure, no DOM.
+import { mulberry32 } from '../../engine/rng.js';
 import { run, f2 } from '../../games/maze/lesson-room.js';
 import { res, table } from '../../games/maze/step-cards.js';
 import { sweep, bestArrows } from '../../games/maze/planning.js';
@@ -9,13 +9,14 @@ export { ROOM };
 
 export const START = ROOM.start;
 export const SWEEPS = [Array(ROOM.nStates).fill(0)];
-while (SWEEPS.length < 60) SWEEPS.push(sweep(ROOM, SWEEPS.at(-1)));
-
 export const moved = n => Math.max(...SWEEPS[n].map((v, s) => Math.abs(v - SWEEPS[n - 1][s])));
+do SWEEPS.push(sweep(ROOM, SWEEPS.at(-1))); while (moved(SWEEPS.length - 1) >= 0.001);
+
 export const FIRST_POSITIVE = SWEEPS.findIndex(V => V[START] > 0);
-export const CONVERGED = SWEEPS.findIndex((_, n) => n > 0 && moved(n) < 0.001);
+export const CONVERGED = SWEEPS.length - 1;
 export const BEST = bestArrows(ROOM, SWEEPS[CONVERGED]);
-export const ARROWS_FINAL = SWEEPS.findIndex((_, n) => SWEEPS.slice(n, CONVERGED + 1).every(V => bestArrows(ROOM, V).join() === BEST.join()));
+const arrows = SWEEPS.map(V => bestArrows(ROOM, V).join());
+export const ARROWS_FINAL = arrows.findLastIndex(a => a !== arrows[CONVERGED]) + 1;
 
 // The first seeded slippery walk of the best arrows that reaches the treasure, so the picture is always the same.
 export function bestWalk() {
