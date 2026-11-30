@@ -1,45 +1,29 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { stepEnv } from '../games/maze/sim.js';
-import { ROOM, repeatMove, sayMove } from '../concepts/state/sim.js';
-import { flatLessons } from '../assets/tracks/model.js';
+import { ROOM, afterMove } from '../concepts/state/sim.js';
 
 const UP = 0, LEFT = 2, RIGHT = 3;
 
-describe('one move, every tile', () => {
-  it('Right on tile 3 gives 9.9 and Right on tile 15 gives -10.1, as the write-up says', () => {
-    const w = readFileSync(new URL('../concepts/state/writeup.html', import.meta.url), 'utf8');
-    for (const [from, sum] of [[2, '-0.1 + 10 = 9.9'], [14, '-0.1 - 10 = -10.1']]) {
-      expect(stepEnv(ROOM, from, RIGHT).r).toBeCloseTo(+sum.split('= ')[1]);
-      expect(w).toContain(`<td data-math>${sum}</td>`);
-    }
-  });
-  it('repeating Right falls into the pit after three steps', () => {
-    const r = repeatMove(RIGHT);
-    expect(r.outcome).toBe('pit');
-    expect(r.say).toContain('It repeated Right and fell into the pit after 3 steps.');
-    expect(r.result).toBe('Always Right fell into the pit after 3 steps. The reward was −10.3.');
-  });
-  it('repeating Up ends against the wall on tile 1, and Left never moves', () => {
-    expect(repeatMove(UP).say).toContain('It repeated Up and now it stands against the wall on tile 1.');
-    expect(repeatMove(LEFT).say).toContain('Left is a wall on tile 13, so the explorer does not move at all.');
-  });
-});
-
-describe('one move at a time', () => {
-  const step = (from, a, policy = []) => sayMove({ from, a, res: stepEnv(ROOM, from, a), steps: 3, reward: 9.7, policy });
+describe('what the explorer says after one move you chose', () => {
+  const move = (from, a, steps = 3, reward = 9.7) => afterMove({ from, a, res: stepEnv(ROOM, from, a), steps, reward });
   it('says the state, the action and the new state', () => {
-    expect(step(12, RIGHT)).toBe('The state was tile 13. The action was Right. The new state is tile 14.');
+    expect(move(12, RIGHT).say).toBe('The state was tile 13. The action was Right. The new state is tile 14.');
+    expect(move(12, RIGHT).result).toBeNull();
   });
   it('says a wall keeps the state and still costs a step', () => {
-    expect(step(12, LEFT)).toBe('Left is a wall on tile 13. The state did not change, and the step still cost 0.1.');
+    expect(move(12, LEFT).say).toBe('Left is a wall on tile 13. The state did not change, and the step still cost 0.1.');
   });
-  it('names the moves left behind when the treasure is reached', () => {
-    const policy = Array(16).fill(null); policy[1] = UP; policy[0] = RIGHT; policy[2] = RIGHT;
-    expect(step(2, RIGHT, policy)).toContain('you used Right and Up. The best move depended on the tile you were on.');
+  it('reaching the treasure on tile 3 is a finished try', () => {
+    expect(move(2, RIGHT, 6, 5.5)).toEqual({
+      result: 'You reached the treasure in 6 steps. The reward was 5.5.',
+      say: 'You reached the treasure in 6 steps, and the reward is 5.5. Look at the arrows you left behind. The best move depended on the tile you were on.',
+    });
   });
-  it('says the pit ended the try', () => {
-    expect(step(14, RIGHT)).toContain('The explorer fell into the pit. On tile 15, Right ends the try');
+  it('falling into the pit from tile 15 is a finished try and says the state made the difference', () => {
+    const r = move(14, RIGHT, 3, -10.3);
+    expect(r.result).toBe('On tile 15, Right fell into the pit. The reward was \u221210.3.');
+    expect(r.say).toContain('The move is the same and the result is different, because the state is different. Now walk to the treasure.');
   });
 });
 

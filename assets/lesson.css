@@ -213,9 +213,18 @@
 .maze-stage .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .maze-stage .ms-setup { display: grid; gap: 10px; }
 .maze-stage .ms-so, .maze-stage .ms-ask { font-weight: 600; }
-.maze-stage .ms-terms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
-.maze-stage .ms-terms li { padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
-.maze-stage .ms-terms li.ms-new { border-color: var(--signal-fill); }
+.maze-stage .ms-idea { display: grid; gap: 8px; padding: 14px; border: 1.5px solid var(--signal-fill); border-radius: 10px; }
+.maze-stage .ms-head { font-weight: 700; }
+.maze-stage .ms-eqline { font: 700 17px/1.4 var(--mono); }
+.maze-stage .ms-table { justify-self: stretch; margin: 0; }
+.maze-stage .ms-table th { font-size: 14px; }
+.maze-stage .ms-table td, .maze-stage .ms-table td:last-child:not(:first-child) { padding: 4px 0 4px 12px; text-align: left; white-space: normal; font-family: inherit; }
+.maze-stage .ms-next { width: 100%; background: var(--signal-fill); border-color: var(--signal-fill); color: var(--signal-ink); }
+.maze-stage .ms-link { justify-self: start; padding: 6px 0; background: none; border: 0; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
+.maze-stage .ms-work { display: grid; gap: 12px; }
+.maze-stage .ms-card { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--ink-2); border-radius: 10px; }
+.maze-stage .ms-card.ms-todo { border-style: dashed; color: var(--ink-2); }
+.maze-stage .ms-sum { font-weight: 700; padding-top: 8px; border-top: 1px solid var(--ink-2); }
 .maze-stage .ms-box { display: grid; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .maze-stage .ms-view { position: relative; min-width: 0; border-radius: 10px; overflow: hidden; background: var(--stage); }
 .maze-stage .ms-room { display: block; width: 100%; aspect-ratio: 4 / 3; }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { batch, sayBatch } from '../concepts/mdp/sim.js';
+import { batch, sayBatch, mdpTable } from '../concepts/mdp/sim.js';
 
 const avg = (path, slip) => batch(path, slip).avg;
 
@@ -13,7 +13,8 @@ describe('1,000 walks along each path', () => {
     expect(avg('safe', false)).toBeCloseTo(4.79, 2);
   });
   it('slip sends walks into the pits and no slip never does', () => {
-    expect(batch('short', true).falls).toBeGreaterThan(batch('safe', true).falls);
+    expect(batch('short', true).falls).toBe(275);
+    expect(batch('safe', true).falls).toBe(0);
     expect(batch('short', false).falls).toBe(0);
   });
 });
@@ -26,5 +27,14 @@ describe('what the room says', () => {
   it('names the winner once both ran, and asks for slip after the first round', () => {
     expect(sayBatch(false, 'safe path', out, 6.15, 4.79)).toBe('With slip off, the short path earns more on average: 6.15 against 4.79. Now turn slip on and run both again.');
     expect(sayBatch(true, 'safe path', out, 1.43, 3.4)).toBe('With slip on, the safe path earns more on average: 3.40 against 1.43. The arrows did not change. The odds did, so the better policy changed.');
+  });
+});
+
+describe('the table of 1,000 walks', () => {
+  it('shows falls and average return, and marks the larger average in a row', () => {
+    const t = mdpTable({ truesafe: { falls: 0, avg: 3.4 }, trueshort: { falls: 275, avg: 1.43 } });
+    expect(t).toContain('275 falls, average return 1.43');
+    expect(t).toContain('0 falls, average return 3.40 (larger)');
+    expect(mdpTable({})).toContain('Not run yet');
   });
 });

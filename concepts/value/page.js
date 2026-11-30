@@ -1,33 +1,19 @@
-// Lesson 8 stage: a dark room that lights up as value spreads back from the treasure. The rules and the lines it says live in ./sim.js.
+// Lesson 8 stage: a dark room that lights up as the five step cards spread value back from the treasure. The cards and numbers live in ./sim.js.
 import { lightOf } from '../../games/maze/render.js';
-import { GAMMA, f2 } from '../../games/maze/lesson-room.js';
+import { f2 } from '../../games/maze/lesson-room.js';
 import { mountStage } from '../../games/maze/stage-view.js';
-import { ROOM, sweep, bestWalk, saySweep, sayBest } from './sim.js';
+import { stepper } from '../../games/maze/step-cards.js';
+import { ROOM, valuesAfter, PRESSES, CARDS, BEST_STEPS } from './sim.js';
 
-const { $, st, say, chips, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
-let V, presses, sum, k;
-
-const known = () => V[ROOM.start] > 0;
-const show = () => {
-  chips('Presses: ' + presses, sum == null ? 'Start tile: ' + (known() ? f2(V[ROOM.start]) : '?') : 'Return ' + f2(sum));
-  $('[data-best]').disabled = !known();
-  $('[data-sweep]').disabled = known();
-};
-
-function clear() {
-  V = Array(ROOM.nStates).fill(0); presses = 0; sum = null;
-  st.reset(); show(); say('No tile has a value yet. Press Spread one step.');
-}
+const ctx = mountStage(document.querySelector('.maze-stage'), ROOM);
+const { st, chips } = ctx;
+let V = valuesAfter(0);
 
 st.label = s => (V[s] > 0 ? V[s].toFixed(1) : null);
 st.shade = s => (ROOM.cells[s] === '.' ? 0.66 * (1 - lightOf(V[s])) : 0);
-st.onStep = c => { sum += k * c.r; k *= GAMMA; show(); };
 
-$('[data-clear]').onclick = clear;
-$('[data-sweep]').onclick = () => { V = sweep(V); presses++; sum = null; show(); say(saySweep(V, presses)); };
-$('[data-best]').onclick = () => {
-  const r = bestWalk(V);
-  st.reset(); sum = 0; k = 1; busy(true);
-  st.walk(r.steps, () => { busy(false); show(); say(sayBest(r.ret)); });
-};
-clear();
+const steps = CARDS.map((c, i) => (i === 4 ? { ...c, play: done => st.walk(BEST_STEPS, done) } : c));
+stepper(ctx, steps, phase => {
+  V = valuesAfter(PRESSES[phase]);
+  chips('Start tile: ' + (V[ROOM.start] > 0 ? f2(V[ROOM.start]) : '?'), '');
+});

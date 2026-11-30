@@ -33,18 +33,18 @@
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 9 of 26</div>
   <h1>Lesson 9: When moves slip: the MDP</h1>
   <p class="question">What if a move does not always go where you send it?</p>
-  <p class="learn">You'll learn what changes when moves can slip, and what a Markov decision process, or MDP, is.</p>
+  <p class="learn">You'll learn what changes when moves can slip, and what an MDP is.</p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
   <div class="maze-stage">
   <div class="ms-setup">
     <p>In lessons 5 to 8 every move did what it was told. Now the floor is slippery, and 2 moves in 10 slide to the side.</p>
-    <ul class="ms-terms">
-      <li>A <b>policy</b> is one arrow for every tile.</li>
-      <li class="ms-new">The <b>odds</b> are 8 in 10 that a move works and 2 in 10 that it slips sideways.</li>
-      <li class="ms-new">An <b>MDP</b>, short for Markov decision process, is the states, actions, rewards and odds together.</li>
-    </ul>
+    <section class="ms-idea" aria-label="Markov decision process (MDP)">
+      <p class="ms-head">Markov decision process (MDP)</p>
+      <p class="ms-eqline">An MDP is the states, the actions, the rewards and the odds together.</p>
+      <p>When moves can slip, a value is an average over what might happen.</p>
+    </section>
     <p class="ms-so">The short path runs straight along the pits. The safe path goes one row further from them. Run each one 1,000 times.</p>
   </div>
   <div class="ms-box">
@@ -61,8 +61,8 @@
       <button class="btn" type="button" data-path="short">Short path, 1,000 times</button>
       <button class="btn" type="button" data-path="safe">Safe path, 1,000 times</button>
     </div>
+    <table class="calc ms-table" data-score></table>
     <p class="ms-say" data-say aria-live="polite"></p>
-    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
   </div>
 </div>
 </section>
@@ -72,19 +72,7 @@
 
 <div id="read">
   <section id="writeup">
-    <h2>In numbers</h2>
-    <table class="calc">
-      <tbody>
-        <tr><th scope="row">The chance to pass four tiles beside the pits without sliding in is</th><td data-math><math><mrow><msup><mn>0.9</mn><mn>4</mn></msup><mo>=</mo><mn>0.66</mn></mrow></math></td></tr>
-        <tr><th scope="row">With slip, the short path earns on average</th><td data-math><math><mrow><mn>1.43</mn></mrow></math></td></tr>
-        <tr><th scope="row">With slip, the safe path earns on average</th><td data-math><math><mrow><mn>3.40</mn></mrow></math></td></tr>
-        <tr><th scope="row">Without slip, the short path earns</th><td data-math><math><mrow><mn>6.15</mn></mrow></math></td></tr>
-        <tr><th scope="row">Without slip, the safe path earns</th><td data-math><math><mrow><mn>4.79</mn></mrow></math></td></tr>
-      </tbody>
-    </table>
-    <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p>
-    <p>Each average is the value of the start tile when the explorer follows that path.</p>
-    <p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
+    <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p><p>Each average is the value of the start tile when the explorer follows that path.</p><p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>

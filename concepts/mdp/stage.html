@@ -1,11 +1,11 @@
 <div class="maze-stage">
   <div class="ms-setup">
     <p>In lessons 5 to 8 every move did what it was told. Now the floor is slippery, and 2 moves in 10 slide to the side.</p>
-    <ul class="ms-terms">
-      <li>A <b>policy</b> is one arrow for every tile.</li>
-      <li class="ms-new">The <b>odds</b> are 8 in 10 that a move works and 2 in 10 that it slips sideways.</li>
-      <li class="ms-new">An <b>MDP</b>, short for Markov decision process, is the states, actions, rewards and odds together.</li>
-    </ul>
+    <section class="ms-idea" aria-label="Markov decision process (MDP)">
+      <p class="ms-head">Markov decision process (MDP)</p>
+      <p class="ms-eqline">An MDP is the states, the actions, the rewards and the odds together.</p>
+      <p>When moves can slip, a value is an average over what might happen.</p>
+    </section>
     <p class="ms-so">The short path runs straight along the pits. The safe path goes one row further from them. Run each one 1,000 times.</p>
   </div>
   <div class="ms-box">
@@ -22,7 +22,7 @@
       <button class="btn" type="button" data-path="short">Short path, 1,000 times</button>
       <button class="btn" type="button" data-path="safe">Safe path, 1,000 times</button>
     </div>
+    <table class="calc ms-table" data-score></table>
     <p class="ms-say" data-say aria-live="polite"></p>
-    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
   </div>
 </div>

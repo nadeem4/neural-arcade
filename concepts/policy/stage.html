@@ -1,11 +1,11 @@
 <div class="maze-stage">
   <div class="ms-setup">
     <p>In lesson 5 you left an arrow on each tile you crossed. Put an arrow on every tile and the explorer needs no more help from you.</p>
-    <ul class="ms-terms">
-      <li>The <b>state</b> is the tile the explorer stands on.</li>
-      <li class="ms-new">A <b>policy</b> is one arrow for every tile.</li>
-      <li>The <b>return</b> is what one walk earns, with a discount of 0.9.</li>
-    </ul>
+    <section class="ms-idea" aria-label="Policy">
+      <p class="ms-head">Policy</p>
+      <p class="ms-eqline">A policy is one arrow for every tile.</p>
+      <p>A better policy earns more return.</p>
+    </section>
     <p class="ms-so">Pick a policy and press Run. The explorer only follows the arrows.</p>
   </div>
   <div class="ms-box">
@@ -14,17 +14,15 @@
       <span class="ms-chip ms-tl" data-c1></span>
       <span class="ms-chip ms-tr" data-c2></span>
     </div>
+    <p class="ms-ask">Choose a policy:</p>
     <div class="ms-modes">
       <button class="btn" type="button" data-p="right" aria-pressed="true">Always Right</button>
       <button class="btn" type="button" data-p="long" aria-pressed="false">The long way</button>
       <button class="btn" type="button" data-p="short" aria-pressed="false">The short way</button>
     </div>
-    <p class="ms-ask">Tap a tile to turn its arrow.</p>
-    <div class="ms-pad">
-      <button class="btn" type="button" data-run>Run</button>
-      <button class="btn" type="button" data-back>Back to the start</button>
-    </div>
+    <button class="btn" type="button" data-run>Run this policy</button>
+    <p class="ms-ask">You can also tap a tile to turn its arrow.</p>
+    <table class="calc ms-table" data-score></table>
     <p class="ms-say" data-say aria-live="polite"></p>
-    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
   </div>
 </div>

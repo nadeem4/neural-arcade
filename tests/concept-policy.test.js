@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { READY, runPolicy, turn, sayRun } from '../concepts/policy/sim.js';
+import { READY, runPolicy, turn, sayRun, policyTable } from '../concepts/policy/sim.js';
 
 const ret = key => runPolicy(READY[key][1]);
 
@@ -31,7 +31,24 @@ describe('turning an arrow', () => {
 
 describe('what the page says', () => {
   it('says what each outcome teaches', () => {
-    expect(sayRun('The short way', ret('short'))).toContain('Fewer steps would earn more.');
-    expect(sayRun('Always Right', ret('right'))).toContain('A policy can be complete and still be bad.');
+    expect(sayRun('The short way', ret('short'), 0)).toContain('No policy in this room earns more.');
+    expect(sayRun('The long way', ret('long'), 0)).toContain('Fewer steps would earn more.');
+    expect(sayRun('Always Right', ret('right'), 0)).toContain('A policy can be complete and still be bad.');
+  });
+  it('asks for another ready policy while some are not run, then for your own', () => {
+    expect(sayRun('Always Right', ret('right'), 2)).toMatch(/ Now choose another policy and run it\.$/);
+    expect(sayRun('The short way', ret('short'), 0)).toMatch(/ Now tap a tile to turn its arrow, and run your own policy\.$/);
+  });
+});
+
+describe('the table of policies', () => {
+  it('lists the four rows, and marks the largest return once two have run', () => {
+    const one = policyTable({ 'Always Right': ret('right') });
+    expect(one).toContain('It fell into the pit after 3 steps.');
+    expect(one).not.toContain('(largest)');
+    const two = policyTable({ 'Always Right': ret('right'), 'The short way': ret('short') });
+    expect(two).toContain('5.44 (largest)');
+    expect(two).toContain('Your own policy');
+    expect(two).toContain('Not run yet');
   });
 });
