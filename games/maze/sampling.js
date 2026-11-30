@@ -78,7 +78,7 @@ export function greedySteps(map, Q) {
 
 const r2 = v => Number(v.toFixed(2));
 // A step whose printed sums come out the same when a learner redoes them from the rounded numbers on the card.
-export const tidy = u => [u.best, u.taken].every(x => num(u.r + GAMMA * r2(x)) === num(u.r + GAMMA * x)) && num(r2(u.old) + ALPHA * (r2(u.r + GAMMA * u.best) - r2(u.old))) === num(u.now);
+const tidy = u => [u.best, u.taken].every(x => num(u.r + GAMMA * r2(x)) === num(u.r + GAMMA * x)) && num(r2(u.old) + ALPHA * (r2(u.r + GAMMA * u.best) - r2(u.old))) === num(u.now);
 
 // 2,000 walks from seed. Counts the falls and the reward of the last 1,000, keeps the tables after walk 1 and walk 200, and for Q-learning keeps the first tidy random-move step after walk 200.
 export function learner(map, seed, sarsa) {

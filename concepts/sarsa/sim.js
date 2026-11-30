@@ -11,7 +11,7 @@ export const SA = learner(ROOM, SEED, true);
 
 // A step leaves a tile with a pit right below it.
 export const beside = steps => steps.some(c => ROOM.cells[c.from + ROOM.nCols] === 'P');
-export const where = L => (beside(L.path) ? 'right beside the pits' : 'one row away from the pits');
+const where = L => (beside(L.path) ? 'right beside the pits' : 'one row away from the pits');
 
 const odd = QL.odd;
 

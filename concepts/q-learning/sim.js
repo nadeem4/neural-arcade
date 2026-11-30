@@ -15,7 +15,7 @@ export const arrowsOf = Q => floorOr(ROOM, s => (Q[s].some(x => x !== 0) ? argma
 const SEED = 53;
 export const QL = learner(ROOM, SEED, false);
 
-// The best value of the start tile on the dry floor, as lesson 11 finds it.
+// The best value of the start tile on the dry floor, found with the rulebook by value iteration.
 const dryStart = () => {
   let V = Array(ROOM.nStates).fill(0);
   for (let i = 0; i < 200; i++) V = V.map((_, s) => (ROOM.cells[s] === '.' ? Math.max(...[0, 1, 2, 3].map(a => { const e = stepEnv(ROOM, s, a); return e.r + (e.done ? 0 : G * V[e.s2]); })) : 0));
