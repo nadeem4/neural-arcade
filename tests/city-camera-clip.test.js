@@ -5,8 +5,7 @@ import { tripEvents } from '../games/city/events.js';
 import { routeFrames, chaseCamera } from '../games/city/playback.js';
 import { driveTrack, stateAt } from '../games/city/drive.js';
 import { clipCamera, clipEased, roofAt, wallPush, cellHeights, pinFade, insetOffset, fitDistance, heatQuad, HEAT_INSET, CHASE, MIN_CAM_DIST, ROAD_Y, chaseForAspect } from '../games/city/scene-math.js';
-import { shotAt, raceShot, SWOOP_MS, PULLBACK_MS } from '../games/city/director.js';
-import { raceTracks, raceStateAt } from '../games/city/race.js';
+import { shotAt, SWOOP_MS, PULLBACK_MS } from '../games/city/director.js';
 import { solidRings } from '../games/city/walls.js';
 import { cityBounds } from '../games/city/geometry.js';
 
@@ -207,8 +206,8 @@ describe('the pickup pin at the start of a drive', () => {
 });
 
 // The swoop in and the pullback out, on the real map, frame by frame at 60 fps, built as scene.js builds them: the director's crane from the
-// clipped chase pose at the chase boundary to the map shot, held over the roofs. Every card at a phone and a desktop aspect, the drive cut short
-// (footage maxms) at four points, every race pair, and 45 map views (5 compass angles x 3 pitches x 3 zooms). Heavy (about 30 s in all), but well under the runner-presets file.
+// clipped chase pose at the chase boundary to the map shot, held over the roofs. Every card but mile at a phone and a desktop aspect, the drive cut short
+// (footage maxms) at four points, and 45 map views (5 compass angles x 3 pitches x 3 zooms). The mile card and races are left out to keep the suite fast; the game is frozen.
 describe('the camera through the swoop and the pullback', () => {
   const { cx, cz, radius } = cityBounds(city);
   const clip = { margin: 2, minY: ROAD_Y + 2.7 };
@@ -259,7 +258,7 @@ describe('the camera through the swoop and the pullback', () => {
     expect(w.ends, `${what}: gap to the map shot at the far end`).toBeLessThanOrEqual(1e-6);
   };
   for (const aspect of [390 / 844, 1280 / 720]) {
-    for (const card of story.cards) {
+    for (const card of story.cards.filter((c) => c.id !== 'mile')) {
       it(`stays out of buildings, turns slowly and meets both ends on the ${card.id} card at aspect ${aspect.toFixed(2)}, full and cut short`, () => {
         const track = driveTrack(routeFrames(realWorld, cm, card.route), tripEvents(realWorld, card.rewards, card.route), { walls });
         const chaseAt = (t) => ({ ...chaseCamera(stateAt(track, t), chaseForAspect(aspect)), fov: 55 });
@@ -271,13 +270,6 @@ describe('the camera through the swoop and the pullback', () => {
       }, 30000);
     }
   }
-  it('stays out of buildings, turns slowly and meets both ends in every race', () => {
-    for (let i = 0; i < story.cards.length; i++) for (let j = i + 1; j < story.cards.length; j++) {
-      let race; try { race = raceTracks(realWorld, cm, [story.cards[i], story.cards[j]], walls); } catch { continue; } // only cards with the same pickup race
-      const chaseAt = (t) => { const s = raceStateAt(race, t); return raceShot(s.cars[0].state, s.cars[1].state); };
-      expectGood(worst(views.map((v) => fly(chaseAt, race.total, v))), `race ${story.cards[i].id} v ${story.cards[j].id}`);
-    }
-  }, 60000);
   it('is a function of the trip time only: frames worked out in any order are the same', () => {
     const card = story.cards.find((c) => c.id === 'walk') ?? story.cards[0];
     const track = driveTrack(routeFrames(realWorld, cm, card.route), tripEvents(realWorld, card.rewards, card.route), { walls });

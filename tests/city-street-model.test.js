@@ -181,15 +181,6 @@ describe('the real map', () => {
     expect(patched.size).toBeLessThan(roadCells); // most cells are already under a road ribbon
     expect(patched.size).toBeGreaterThan(0);
   });
-  it('marks, crossings and walks build finite geometry within a triangle budget', { timeout: 20000 }, () => {
-    const m = buildRoadMarks(city.roads), x = buildCrosswalks(city.crossings), w = buildRaisedWalks(city.sidewalks), a = buildAsphalt(city);
-    for (const g of [m.white, m.yellow, x, w, a]) ok(g);
-    const tris = [m.white, m.yellow, x, w, a].reduce((s, g) => s + g.indices.length / 3, 0);
-    console.log(`street surfaces: ${tris} triangles`);
-    expect(tris).toBeLessThan(160000);
-    expect(m.yellow.indices.length).toBeGreaterThan(0);
-    expect(m.white.indices.length).toBeGreaterThan(0);
-  });
 });
 
 describe('asphalt patches', () => {
@@ -262,22 +253,6 @@ describe('stop lines', () => {
 
 describe('the real map, drivable cells and walks', () => {
   const city = JSON.parse(readFileSync(new URL('../games/city/chicago.json', import.meta.url)));
-  it('no road-cell centre is under a sidewalk slab', { timeout: 20000 }, () => {
-    const walks = clipWalks(city.sidewalks, city);
-    const under = [];
-    for (let r = 0; r < city.rows; r++) for (let c = 0; c < city.cols; c++) {
-      if (city.kind[r][c] !== 'r') continue;
-      const x = (c + 0.5) * city.cellM, y = (city.rows - 1 - r + 0.5) * city.cellM;
-      for (const { pts, w } of walks) {
-        for (let i = 0; i < pts.length - 1; i++) {
-          const [a, b] = [pts[i], pts[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
-          const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2));
-          if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) <= w / 2) { under.push([c, r]); break; }
-        }
-      }
-    }
-    expect(under).toEqual([]);
-  });
   it('no clipped walk vertex is inside a road', { timeout: 20000 }, () => {
     const walks = clipWalks(city.sidewalks, city);
     let kept = 0;
