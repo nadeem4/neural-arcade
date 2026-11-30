@@ -2,7 +2,8 @@
 import { mountStage, walk, valueRoom } from '../../games/maze/stage-view.js';
 import { stepper } from '../../games/maze/step-cards.js';
 import { QL, bestOf, arrowsOf } from '../q-learning/sim.js';
-import { ROOM, SA, CARDS } from './sim.js';
+import { ROOM } from '../mdp/sim.js';
+import { SA, CARDS } from './sim.js';
 
 const ctx = mountStage(document.querySelector('.maze-stage'), ROOM);
 const { st, chips } = ctx;

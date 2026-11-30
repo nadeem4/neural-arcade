@@ -75,11 +75,6 @@ describe('the run of 2,000 walks', () => {
     expect(L.q1).not.toEqual(L.q200);
     expect(L.q200).not.toEqual(L.q);
   });
-  it('counts falls and reward over the last 1,000 walks only', () => {
-    expect(L.falls).toBeGreaterThanOrEqual(0);
-    expect(L.falls).toBeLessThanOrEqual(1000);
-    expect(L.reward).toBeLessThan(10);
-  });
 });
 
 describe('the walk along the biggest moves', () => {

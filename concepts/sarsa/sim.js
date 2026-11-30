@@ -1,16 +1,16 @@
 // Lesson 17: the same dry floor and random moves, with SARSA's update, against lesson 16's learner. The four step cards. Pure, no DOM.
 import { GAMMA } from '../../games/maze/lesson-room.js';
 import { res, table, sums } from '../../games/maze/step-cards.js';
-import { learner, num } from '../../games/maze/sampling.js';
-import { ROOM, QL, WALKS, many, oddStep } from '../q-learning/sim.js';
-
-export { ROOM };
+import { learner, num, WALKS } from '../../games/maze/sampling.js';
+import { ROOM } from '../mdp/sim.js';
+import { QL, many, oddStep } from '../q-learning/sim.js';
 
 // The first seed whose arrows reach the treasure along the row above the pits, not right beside them.
 const SEED = 1;
 export const SA = learner(ROOM, SEED, true);
 
-export const beside = steps => steps.some(c => c.from >= 25 && c.from <= 28);
+// A step leaves a tile with a pit right below it.
+export const beside = steps => steps.some(c => ROOM.cells[c.from + ROOM.nCols] === 'P');
 export const where = L => (beside(L.path) ? 'right beside the pits' : 'one row away from the pits');
 
 const odd = QL.odd;

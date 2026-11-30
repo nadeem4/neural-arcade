@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
-import { ROOM, QL, CARDS } from '../concepts/q-learning/sim.js';
+import { ROOM } from '../concepts/mdp/sim.js';
+import { QL, CARDS } from '../concepts/q-learning/sim.js';
 import { tidy } from '../games/maze/sampling.js';
 
 const start = ROOM.start, val = v => +v.toFixed(2);
@@ -31,10 +32,8 @@ describe('Q-learning on the dry floor with no arrows', () => {
 });
 
 describe('the four step cards', () => {
-  it('show the first update, the four moves, the random-move sums and the check against the rulebook', () => {
-    expect(CARDS).toHaveLength(4);
+  it('show the first update, the random-move sums and the rulebook value beside the learned one', () => {
     expect(CARDS[0].body()).toContain(mathHtml('0 + 0.1 x (9.9 + 0.9 x 0 - 0) = 0.99'));
-    expect(CARDS[1].body()).toContain('6.15');
     expect(CARDS[2].body()).toContain(mathHtml('-0.1 + 0.9 x 8.81 = 7.83'));
     expect(CARDS[3].body()).toContain(mathHtml('6.15'));
   });

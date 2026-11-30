@@ -2,18 +2,20 @@
 import { f2 } from '../../games/maze/lesson-room.js';
 import { mountStage, walk, valueRoom } from '../../games/maze/stage-view.js';
 import { stepper } from '../../games/maze/step-cards.js';
-import { ROOM, QL, CARDS, WALKS, many, bestOf, arrowsOf } from './sim.js';
+import { copyQ, zeros, WALKS } from '../../games/maze/sampling.js';
+import { ROOM } from '../mdp/sim.js';
+import { QL, CARDS, many, bestOf, arrowsOf } from './sim.js';
 
 const ctx = mountStage(document.querySelector('.maze-stage'), ROOM);
 const { st, chips } = ctx;
-const START = ROOM.start, NONE = QL.q1.map(m => m.map(() => 0));
+const START = ROOM.start, NONE = QL.q1.map(m => zeros(m.length));
 let Q = NONE;
 
 valueRoom(st, ROOM, () => bestOf(Q));
 
 const show = q => { Q = q; st.policy = arrowsOf(q); };
 const play = [
-  done => { Q = Q.map(m => m.slice()); walk(st, QL.w1.steps, done, c => { Q[c.up.s][c.up.a] = c.up.now; }); },
+  done => { Q = copyQ(Q); walk(st, QL.w1.steps, done, c => { Q[c.up.s][c.up.a] = c.up.now; }); },
   null,
   null,
   done => { show(QL.q); walk(st, QL.path, done); },

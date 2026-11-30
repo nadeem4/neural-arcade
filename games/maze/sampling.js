@@ -3,7 +3,8 @@ import { run, GAMMA } from './lesson-room.js';
 import { stepEnv } from './sim.js';
 import { mulberry32 } from '../../engine/rng.js';
 
-const ALPHA = 0.1, EPS = 0.2, WALKS = 2000;
+const ALPHA = 0.1, EPS = 0.2;
+export const WALKS = 2000;
 
 export const zeros = n => Array(n).fill(0);
 // A number as a card prints it: two places, no trailing zeros.
@@ -39,8 +40,8 @@ export function tryMove(map, pol, s, a, rng) {
   return slipRun({ ...map, start: s }, x => (first ? ((first = false), a) : pol(x)), rng);
 }
 
-const copyQ = Q => Q.map(m => m.slice());
-const argmax = xs => xs.indexOf(Math.max(...xs));
+export const copyQ = Q => Q.map(m => m.slice());
+export const argmax = xs => xs.indexOf(Math.max(...xs));
 
 // One dry walk from the start. 2 moves in 10 are random. Q-learning aims at the best next move, SARSA at the move really made next; step.up records the update.
 export function qWalk(map, Q, rng, sarsa) {
