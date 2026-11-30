@@ -54,4 +54,11 @@ describe('step cards', () => {
     expect(s.busy).toEqual([true, false]);
     expect(filled(s.work.innerHTML)).toBe(1);
   });
+  it('a playing step can fill its card as it goes', () => {
+    let live;
+    const s = setup([{ title: 'Walk', body: () => '<p>B1</p>', play: (done, l) => { live = l; } }]);
+    s.next.onclick();
+    live('<p>half</p>');
+    expect(s.work.innerHTML).toContain('<p>half</p>');
+  });
 });

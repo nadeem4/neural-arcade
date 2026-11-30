@@ -3,7 +3,8 @@ import { stepEnv } from './sim.js';
 
 export const NAMES = ['Up', 'Down', 'Left', 'Right'];
 export const GAMMA = 0.9;
-const SIDE = [[2, 3], [2, 3], [0, 1], [0, 1]];
+export const SIDE = [[2, 3], [2, 3], [0, 1], [0, 1]];
+export const SLIP = 0.2;
 
 export function makeRoom(rows) {
   const flat = rows.join('');
@@ -16,14 +17,14 @@ export const f1 = v => fixed(v, 1);
 export const f2 = v => fixed(v, 2);
 
 // Follows `pol` (state to action) from the start. Ends on treasure, pit, a state seen before ('loop'), or the cap.
-// With slip, a move turns to a side when `rng() < 0.2`, and then `rng() < 0.5` picks the side.
+// With slip, a move turns to a side when `rng() < SLIP`, and then `rng() < 0.5` picks the side.
 export function run(map, pol, { g = GAMMA, slip = false, rng = Math.random, cap = 40 } = {}) {
   let s = map.start, ret = 0, k = 1, outcome = null;
   const steps = [], seen = new Set([s]);
   while (!outcome) {
     let a = pol(s);
     if (a == null) { outcome = 'loop'; break; }
-    if (slip && rng() < 0.2) a = SIDE[a][rng() < 0.5 ? 0 : 1];
+    if (slip && rng() < SLIP) a = SIDE[a][rng() < 0.5 ? 0 : 1];
     const res = stepEnv(map, s, a);
     steps.push({ from: s, a, s2: res.s2, r: res.r, outcome: res.outcome });
     ret += k * res.r; k *= g; s = res.s2;

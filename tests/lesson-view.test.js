@@ -58,7 +58,7 @@ describe('lesson view builders', () => {
     const mid = neighboursHtml(l, B);
     expect(mid).toContain('href="../../concepts/policy/"');
     expect(mid).toContain('Lesson 9: When moves slip: the MDP');
-    expect(neighboursHtml(lessonById('mdp'), B)).toContain('Lesson 25: Reward design');
+    expect(neighboursHtml(lessonById('mdp'), B)).toContain('Lesson 10: One step ahead: the Bellman equation');
   });
   it('mark done button carries its state', () => {
     expect(markDoneHtml(false)).toContain('aria-pressed="false"');

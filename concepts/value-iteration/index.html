@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 11: Value iteration · Neural Arcade</title>
+<meta name="description" content="Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/value-iteration/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 11: Value iteration · Neural Arcade">
+<meta property="og:description" content="Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/value-iteration/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 11: Value iteration, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 11: Value iteration · Neural Arcade">
+<meta name="twitter:description" content="Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="value-iteration">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Planning with the rulebook / Lesson 11 of 26</div>
+  <h1>Lesson 11: Value iteration</h1>
+  <p class="question">If every value leans on a neighbour, where does the first one come from?</p>
+  <p class="learn">You'll learn value iteration: how one small rule, repeated on every tile, gives every tile its value.</p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 10 the value of tile 22 was given to you. Here nothing is given. Every tile starts at 0, and the floor is slippery.</p>
+    <section class="ms-idea" aria-label="Value iteration">
+      <p class="ms-head">Value iteration</p>
+      <p class="ms-eqline">Use the one-step rule on every tile, again and again.</p>
+      <p>One pass over every tile is called a sweep. The steps below sweep until the numbers stop moving.</p>
+    </section>
+    <p class="ms-so">A tile is dark until its value is above 0.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side. The explorer stands on the start tile, five tiles from the treasure."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>
+</section>
+
+
+<section class="idea"><h2>The idea</h2><p>Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.</p></section>
+
+<div id="read">
+  <section id="writeup">
+    <p>The arrows stopped changing after sweep 9, long before the numbers did. Lesson 12 uses that.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Sweep</b><span>A sweep applies the one-step rule once to every state.</span></th><td>One sweep updates all the floor tiles of the room.</td></tr>
+        <tr><th scope="row"><b>Converge</b><span>Values converge when another sweep no longer changes them.</span></th><td>Here the numbers stop moving after sweep 23.</td></tr>
+        <tr><th scope="row"><b>Value iteration</b><span>Value iteration sweeps until the values converge, then reads the best action from them.</span></th><td>It finds the path that keeps away from the pits.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>gamma = <span class="tn">0.9</span>
+SIDES = {<span class="ts">"up"</span>: [<span class="ts">"left"</span>, <span class="ts">"right"</span>], <span class="ts">"down"</span>: [<span class="ts">"left"</span>, <span class="ts">"right"</span>],
+         <span class="ts">"left"</span>: [<span class="ts">"up"</span>, <span class="ts">"down"</span>], <span class="ts">"right"</span>: [<span class="ts">"up"</span>, <span class="ts">"down"</span>]}
+
+<span class="tk">def</span> <span class="tf">expected</span>(V, state, action):
+    total = <span class="tn">0</span>
+    <span class="tk">for</span> odds, move <span class="tk">in</span> [(<span class="tn">0.8</span>, action)] + [(<span class="tn">0.1</span>, side) <span class="tk">for</span> side <span class="tk">in</span> SIDES[action]]:
+        new_state, reward, done = <span class="tf">step</span>(state, move)
+        total += odds * (reward + (<span class="tn">0</span> <span class="tk">if</span> done <span class="tk">else</span> gamma * V[new_state]))
+    <span class="tk">return</span> total
+
+V = {state: <span class="tn">0</span> <span class="tk">for</span> state <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">36</span>)}    <span class="tc"># every tile starts at 0</span>
+
+<span class="tk">for</span> sweep <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">23</span>):
+    V = {state: <span class="tf">max</span>(<span class="tf">expected</span>(V, state, action) <span class="tk">for</span> action <span class="tk">in</span> SIDES)
+         <span class="tk">for</span> state <span class="tk">in</span> floor_tiles}       <span class="tc"># every tile except the treasure and the pits</span>
+<span class="tf">print</span>(<span class="tf">round</span>(V[<span class="tn">24</span>], <span class="tn">2</span>))    <span class="tc"># 3.42</span></code></pre>
+      <p><code>step</code> is the room of lesson 5, and the slip odds are those of lesson 9. The code counts tiles from 0, so state 24 is tile 25, the start. Each sweep keeps the best of the four moves on every tile, and the treasure and the pits stay at 0.</p>
+    </details>
+  </section>
+<p class="takeaway"><b>The lesson:</b> Repeat one small rule on every tile and the room solves itself. The values come first, and the best arrows are read from them.</p>
+</div>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 11: Value iteration"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 11: Value iteration</span></button></div></section>
+  
+</div>
+
+<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
+<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/bellman-equation/"><small>Previous</small>Lesson 10: One step ahead: the Bellman equation</a><a class="next" href="../../concepts/policy-iteration/"><small>Next</small>Lesson 12: Policy iteration</a></nav>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

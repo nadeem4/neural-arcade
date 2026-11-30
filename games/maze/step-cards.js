@@ -5,10 +5,10 @@ const card = (title, body, cls = '') => `<section class="ms-card${cls}"><p class
 
 export const res = text => `<p class="ms-sum">${text}</p>`;
 
-// Rows of [label, sum]; each sum is typeset.
-export const table = (...rows) => `<table class="ms-table"><tbody>${rows.map(([l, m]) => `<tr><th scope="row">${l}</th><td>${mathHtml(m)}</td></tr>`).join('')}</tbody></table>`;
+// Rows of [label, sum, class?]; each sum is typeset.
+export const table = (...rows) => `<table class="ms-table"><tbody>${rows.map(([l, m, c]) => `<tr${c ? ` class="${c}"` : ''}><th scope="row">${l}</th><td>${mathHtml(m)}</td></tr>`).join('')}</tbody></table>`;
 
-// steps: [{ title, body(), play?(done) }]. sync(phase) sets the room for the number of finished steps.
+// steps: [{ title, body(), play?(done, live) }]; live(html) shows html in the card while it plays. sync(phase) sets the room for the number of finished steps.
 export function stepper({ $, st, say, busy }, steps, sync) {
   const n = steps.length, cards = [];
   let phase = 0;
@@ -25,7 +25,7 @@ export function stepper({ $, st, say, busy }, steps, sync) {
     if (phase === n) { phase = 0; cards.length = 0; return settle('Press the orange button to start.'); }
     if (!steps[phase].play) return done();
     busy(true);
-    steps[phase].play(() => { busy(false); done(); });
+    steps[phase].play(() => { busy(false); done(); }, html => { cards[phase] = card(head(phase), html); draw(); });
   };
   $('[data-all]').onclick = () => { while (phase < n) fill(); settle(`All ${n} cards are filled.`); };
   settle('Press the orange button to start.');
