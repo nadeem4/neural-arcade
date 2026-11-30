@@ -18,7 +18,7 @@ describe('track configs', () => {
       'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'reward-design', 'map-of-rl',
     ]);
     expect(rl.parts.flatMap(p => p.lessons).filter(l => l.status === 'live').map(l => l.id))
-      .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'reward-design']);
+      .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'reward-design']);
     expect(rl.needs).toEqual([{ track: 'neural-networks', before: 'function-approximation' }]);
   });
   it('the deep lessons borrow the balance game and map-of-rl the city, none with a level', () => {

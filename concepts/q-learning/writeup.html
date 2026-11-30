@@ -1,0 +1,33 @@
+  <section id="writeup">
+    <p>This is the update of lesson 14 with two changes. It scores a move, not a tile. And it looks at the best next move, not at the next tile.</p>
+    <p>The explorer acts one way and learns about another way. It acts with random moves mixed in, and it learns the values of never making one.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Q-learning</b><span>Q-learning updates a Q-value toward the reward plus the biggest Q-value on the next tile.</span></th><td>After 2,000 walks the best move on the start tile is worth 6.15.</td></tr>
+        <tr><th scope="row"><b>Off-policy</b><span>An off-policy method learns the values of one way of acting while it acts in another way. A policy is a way of acting, as in lesson 7.</span></th><td>The explorer makes random moves, but learns the path that makes none.</td></tr>
+        <tr><th scope="row"><b>Exploring</b><span>Exploring is trying a move that does not look best, to find out what it is worth.</span></th><td>The explorer tries a random move 2 times in 10.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>q = {(s, a): 0 for s in tiles for a in actions}
+alpha = 0.1
+
+def choose(s):
+    if random() &lt; 0.2:                              # 2 moves in 10 are random
+        return choice(actions)
+    return max(actions, key=lambda a: q[(s, a)])    # otherwise the biggest Q-value
+
+for _ in range(2000):
+    s = start
+    while s not in ends:
+        a = choose(s)
+        reward, s2 = step(s, a)
+        best_next = 0 if s2 in ends else max(q[(s2, b)] for b in actions)
+        q[(s, a)] += alpha * (reward + 0.9 * best_next - q[(s, a)])
+        s = s2</code></pre>
+      <p><code>step</code> makes the move on the dry floor and gives the reward and the next tile, and <code>ends</code> holds the treasure and the pits. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+    </details>
+  </section>
