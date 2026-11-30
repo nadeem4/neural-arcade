@@ -10,11 +10,12 @@ import { TD } from '../td-learning/sim.js';
 export { ROOM };
 
 export const FOCUS = 25;
+const SEED = 7;
 const TRIES = 1000, arrow = s => SAFE[s], argmax = xs => xs.indexOf(Math.max(...xs));
 
 // The demo try is drawn after the 124 averages from the same seeded stream: it starts with Right and reaches the treasure in 8 steps or fewer.
 export const MV = (() => {
-  const rng = mulberry32(7);
+  const rng = mulberry32(SEED);
   const q = ROOM.cells.map((c, s) => (c === '.' ? [0, 1, 2, 3].map(a => { let t = 0; for (let i = 0; i < TRIES; i++) t += tryMove(ROOM, arrow, s, a, rng).ret; return t / TRIES; }) : null));
   let demo;
   do demo = tryMove(ROOM, arrow, FOCUS, 3, rng); while (demo.steps[0].a !== 3 || demo.steps.at(-1).outcome !== 'big' || demo.steps.length > 8);
