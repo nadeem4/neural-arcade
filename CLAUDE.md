@@ -53,6 +53,6 @@ Release targets:
 - How it works figures come from a seeded run recorded by story-data.js; regenerate it when the sim changes
 - Lesson pages load studio.css, concept.css and lesson.css together, so a class added to lesson.css or a writeup.html takes a name neither of the other two defines, or is scoped under its own parent like `.rs-pair .rs-node` (a test in lesson-view.test.js lists the shared names)
 - When a heading, term or file is renamed or removed, grep README.md, DESIGN.md and docs/layout.md for the old name in the same commit; when a lesson moves off a game, drop that game's `wild` entry on the lesson in the same commit
-- When a lesson goes live, grep README.md, DESIGN.md, CLAUDE.md and docs/layout.md in the same commit for every range ending at the old last lesson number (`1 to 15`, `5 to 15`), the old live count (`16 live`) and the old last lesson's folder id in each folder list (`action-values`)
+- When a lesson goes live, grep README.md, DESIGN.md, CLAUDE.md and docs/layout.md in the same commit for every range ending at the old last lesson number (`1 to N`, `5 to N`), the old live count (`N live`) and the old last lesson's folder id in each folder list
 - One test per behaviour across all of tests/: before adding or moving a test of a function, grep tests/ for its name and drop the copy in the other file
 - Plans live in `.plan/` (local, not in git); Notion is the dashboard only. docs/ is git-ignored except docs/layout.md
