@@ -24,6 +24,9 @@ const PINNED = {
   'concepts/bellman-equation/index.html': 'games/maze/share.png',
   'concepts/value-iteration/index.html': 'games/maze/share.png',
   'concepts/policy-iteration/index.html': 'games/maze/share.png',
+  'concepts/monte-carlo/index.html': 'games/maze/share.png',
+  'concepts/td-learning/index.html': 'games/maze/share.png',
+  'concepts/action-values/index.html': 'games/maze/share.png',
   'concepts/bandit/index.html': 'games/runner/share.png',
   'concepts/exploration/index.html': 'games/runner/share.png',
 };
@@ -49,7 +52,7 @@ const meta = (html, key, name) => attr(html, 'meta', key, name)?.match(/content=
 
 describe('share and SEO tags', () => {
   it('covers every page, including each game and its write-up', () => {
-    expect(GENERATED_PAGES.filter(([f]) => f.startsWith('concepts/'))).toHaveLength(16);
+    expect(GENERATED_PAGES.filter(([f]) => f.startsWith('concepts/'))).toHaveLength(19);
     expect(GENERATED_PAGES.filter(([f]) => !f.startsWith('concepts/'))).toHaveLength(3);
     expect(pages.length).toBe(3 + GAMES.length * 2 + GENERATED_PAGES.length);
   });
