@@ -1,0 +1,26 @@
+  <section id="writeup">
+    <p>The part in brackets is called the temporal difference error, or TD error. It is how wrong the old value was, judged one step later.</p>
+    <p>The 0.1 is the learning rate. A larger learning rate learns faster, but one unlucky step shakes the values more.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Temporal difference (TD) error</b><span>The temporal difference error is the reward plus the next value, minus the old value.</span></th><td>On the first walk, tile 24 had a temporal difference error of 9.9.</td></tr>
+        <tr><th scope="row"><b>Learning rate</b><span>The learning rate is the share of the temporal difference error that is added to the old value.</span></th><td>Here it is 0.1, so a value moves a tenth of the way.</td></tr>
+        <tr><th scope="row"><b>Bootstrapping</b><span>Bootstrapping is learning one guess from another guess.</span></th><td>Tile 23 learned from the value of tile 24, which was itself a guess.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>V = {s: 0 for s in tiles}
+alpha = 0.1                                  # the learning rate
+
+for _ in range(1000):
+    walk = play(policy, slippery=True)       # (tile, reward, next_tile) steps
+    for tile, reward, next_tile in walk:
+        next_value = V.get(next_tile, 0)     # nothing follows the treasure or a pit
+        error = reward + 0.9 * next_value - V[tile]   # the temporal difference error
+        V[tile] += alpha * error             # move a tenth of the way</code></pre>
+      <p>This replaces the average of lesson 13. Each step changes <code>V</code> at once, so the walk does not have to finish first. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+    </details>
+  </section>
