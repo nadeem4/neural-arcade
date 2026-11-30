@@ -41,8 +41,8 @@ describe('toggleDone', () => {
 
 describe('trackProgress', () => {
   it('counts only live lessons that exist', () => {
-    // 'ghost' was removed, 'sarsa' is soon: neither counts
-    expect(trackProgress(['loop', 'ghost', 'sarsa'], rl)).toEqual({ done: 1, live: 16, soon: 10, total: 26, complete: false });
+    // 'ghost' was removed, 'function-approximation' is soon: neither counts
+    expect(trackProgress(['loop', 'ghost', 'function-approximation'], rl)).toEqual({ done: 1, live: 18, soon: 8, total: 26, complete: false });
   });
   it('is complete when every live lesson is done', () => {
     expect(trackProgress(ALL_LIVE_IDS, rl).complete).toBe(true);

@@ -33,7 +33,7 @@ describe('mountLessonPage', () => {
   });
   it('does nothing and does not throw for an unknown or soon lesson', () => {
     const { doc, markDone } = fakeDoc();
-    for (const id of ['sarsa', 'nope', undefined]) {
+    for (const id of ['ppo', 'nope', undefined]) {
       expect(() => mountLessonPage({ id, base: '../../', doc, storage: store(null) })).not.toThrow();
     }
     expect(markDone.handler).toBeNull();

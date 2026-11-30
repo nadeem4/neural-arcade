@@ -1,0 +1,22 @@
+<div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 15 the explorer followed arrows it was given. Here it has no arrows. It takes the move with the biggest Q-value, and 2 moves in 10 it tries a random move, as the hero did in lesson 4. The floor is dry again, so a move goes where it points.</p>
+    <section class="ms-idea" aria-label="Q-learning">
+      <p class="ms-head">Q-learning</p>
+      <p class="ms-eqline">new Q = old Q + 0.1 × (reward + 0.9 × best next Q − old Q)</p>
+      <p>After every step, the move the explorer just made shifts a tenth of the way toward the reward plus the biggest Q-value on the next tile. It uses the biggest one even when its next move is a random one.</p>
+    </section>
+    <p class="ms-so">The room starts dark and has no arrows, because every Q-value is 0. The number on a tile is its biggest Q-value.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side, a start tile and a treasure."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>

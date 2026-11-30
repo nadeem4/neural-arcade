@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 16: Q-learning · Neural Arcade</title>
+<meta name="description" content="Update each move toward the reward plus the best move available next, whatever the explorer really does next.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/q-learning/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 16: Q-learning · Neural Arcade">
+<meta property="og:description" content="Update each move toward the reward plus the best move available next, whatever the explorer really does next.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/q-learning/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 16: Q-learning, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 16: Q-learning · Neural Arcade">
+<meta name="twitter:description" content="Update each move toward the reward plus the best move available next, whatever the explorer really does next.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="q-learning">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Learning without the rulebook / Lesson 16 of 26</div>
+  <h1>Lesson 16: Q-learning</h1>
+  <p class="question">Can the explorer learn the best path while it still moves at random?</p>
+  <p class="learn">You'll learn Q-learning: how the explorer finds the best move on every tile by itself, with no arrows to follow.</p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 15 the explorer followed arrows it was given. Here it has no arrows. It takes the move with the biggest Q-value, and 2 moves in 10 it tries a random move, as the hero did in lesson 4. The floor is dry again, so a move goes where it points.</p>
+    <section class="ms-idea" aria-label="Q-learning">
+      <p class="ms-head">Q-learning</p>
+      <p class="ms-eqline">new Q = old Q + 0.1 × (reward + 0.9 × best next Q − old Q)</p>
+      <p>After every step, the move the explorer just made shifts a tenth of the way toward the reward plus the biggest Q-value on the next tile. It uses the biggest one even when its next move is a random one.</p>
+    </section>
+    <p class="ms-so">The room starts dark and has no arrows, because every Q-value is 0. The number on a tile is its biggest Q-value.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side, a start tile and a treasure."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>
+</section>
+<p class="own">In this game: The explorer learns the best move for each tile by trying them.</p>
+
+<section class="idea"><h2>The idea</h2><p>Update each move toward the reward plus the best move available next, whatever the explorer really does next.</p></section>
+
+<div id="read">
+  <section id="writeup">
+    <p>This is the update of lesson 14 with two changes. It scores a move, not a tile. And it looks at the best next move, not at the next tile.</p>
+    <p>The explorer acts one way and learns about another way. It acts with random moves mixed in, and it learns the values of never making one.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Q-learning</b><span>Q-learning updates a Q-value toward the reward plus the biggest Q-value on the next tile.</span></th><td>After 2,000 walks the best move on the start tile is worth 6.15.</td></tr>
+        <tr><th scope="row"><b>Off-policy</b><span>An off-policy method learns the values of one way of acting while it acts in another way. A policy is a way of acting, as in lesson 7.</span></th><td>The explorer makes random moves, but learns the path that makes none.</td></tr>
+        <tr><th scope="row"><b>Exploring</b><span>Exploring is trying a move that does not look best, to find out what it is worth.</span></th><td>The explorer tries a random move 2 times in 10.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>q = {(s, a): <span class="tn">0</span> <span class="tk">for</span> s <span class="tk">in</span> tiles <span class="tk">for</span> a <span class="tk">in</span> actions}
+alpha = <span class="tn">0.1</span>
+
+<span class="tk">def</span> <span class="tf">choose</span>(s):
+    <span class="tk">if</span> <span class="tf">random</span>() &lt; <span class="tn">0.2</span>:                              <span class="tc"># 2 moves in 10 are random</span>
+        <span class="tk">return</span> <span class="tf">choice</span>(actions)
+    <span class="tk">return</span> <span class="tf">max</span>(actions, key=<span class="tk">lambda</span> a: q[(s, a)])    <span class="tc"># otherwise the biggest Q-value</span>
+
+<span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">2000</span>):
+    s = start
+    <span class="tk">while</span> s <span class="tk">not</span> <span class="tk">in</span> ends:
+        a = <span class="tf">choose</span>(s)
+        reward, s2 = <span class="tf">step</span>(s, a)
+        best_next = <span class="tn">0</span> <span class="tk">if</span> s2 <span class="tk">in</span> ends <span class="tk">else</span> <span class="tf">max</span>(q[(s2, b)] <span class="tk">for</span> b <span class="tk">in</span> actions)
+        q[(s, a)] += alpha * (reward + <span class="tn">0.9</span> * best_next - q[(s, a)])
+        s = s2</code></pre>
+      <p><code>step</code> makes the move on the dry floor and gives the reward and the next tile, and <code>ends</code> holds the treasure and the pits. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+    </details>
+  </section>
+<p class="takeaway"><b>The lesson:</b> Act curious, learn greedy. Q-learning finds the best path even while the explorer keeps trying random moves.</p>
+</div>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 16: Q-learning"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 16: Q-learning</span></button></div></section>
+  
+</div>
+
+<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
+<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/action-values/"><small>Previous</small>Lesson 15: The value of a move</a><a class="next" href="../../concepts/sarsa/"><small>Next</small>Lesson 17: SARSA: the safe path</a></nav>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

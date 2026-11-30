@@ -1,0 +1,22 @@
+<div class="maze-stage">
+  <div class="ms-setup">
+    <p>The explorer of lesson 16 learned the shortest path, right beside the pits. But it still makes a random move 2 times in 10, and beside the pits one random move is a fall.</p>
+    <section class="ms-idea" aria-label="SARSA">
+      <p class="ms-head">SARSA</p>
+      <p class="ms-eqline">new Q = old Q + 0.1 × (reward + 0.9 × Q of the next move really made − old Q)</p>
+      <p>SARSA is named after the five things one update uses: the state, the action, the reward, the next state and the next action. The state is the tile and the action is the move. It is the update of lesson 16 with one change: it looks at the move the explorer really makes next, not at the best one.</p>
+    </section>
+    <p class="ms-so">The room shows what lesson 16 learned. The arrows run along the row above the pits.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side, a start tile and a treasure."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>

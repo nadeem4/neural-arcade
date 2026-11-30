@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { GAMMA } from '../games/maze/lesson-room.js';
-import { mcWalk, mcAdd, mcV, tdWalk, tryMove, zeros, num } from '../games/maze/sampling.js';
+import { mcWalk, mcAdd, mcV, tdWalk, tryMove, qWalk, learner, greedySteps, zeros, num } from '../games/maze/sampling.js';
 import { ROOM, PATHS } from '../concepts/mdp/sim.js';
 
 const safe = PATHS.safe.arrow, dry = () => 0.9, always = () => 0;
@@ -49,5 +49,45 @@ describe('trying a move', () => {
   });
   it('slips to the first side when the dice say so', () => {
     expect(tryMove(ROOM, safe, 25, 3, always).steps[0].a).toBe(0);
+  });
+});
+
+describe('Q-learning and SARSA walks', () => {
+  const scripted = (...xs) => () => (xs.length ? xs.shift() : 0.5);
+  const table = () => { const Q = zeros(36).map(() => [0, 0, 0, 0]); Q[24][3] = 1; Q[25][3] = 3; Q[25][0] = -5; return Q; };
+  const firstUpdate = sarsa => qWalk(ROOM, table(), scripted(0.5, 0, 0.1, 0), sarsa).steps[0].up;
+
+  it('Q-learning aims a tenth of the way at the reward plus the best move next, though the next move is random', () => {
+    const u = firstUpdate(false);
+    expect(u).toMatchObject({ s: ROOM.start, a: 3, s2: 25, a2: 0, rand2: true, best: 3, taken: -5 });
+    expect(u.now).toBeCloseTo(1 + 0.1 * (-0.1 + 0.9 * 3 - 1), 9);
+  });
+  it('SARSA aims at the move really made next', () => {
+    expect(firstUpdate(true).now).toBeCloseTo(1 + 0.1 * (-0.1 + 0.9 * -5 - 1), 9);
+  });
+});
+
+describe('the run of 2,000 walks', () => {
+  const L = learner(ROOM, 1, false);
+  it('keeps the table after walk 1 and walk 200 apart from the last', () => {
+    const used = L.q1.flat().filter(x => x !== 0).length;
+    expect(used).toBeLessThanOrEqual(L.w1.steps.length);
+    expect(L.q1).not.toEqual(L.q200);
+    expect(L.q200).not.toEqual(L.q);
+  });
+  it('counts falls and reward over the last 1,000 walks only', () => {
+    expect(L.falls).toBeGreaterThanOrEqual(0);
+    expect(L.falls).toBeLessThanOrEqual(1000);
+    expect(L.reward).toBeLessThan(10);
+  });
+});
+
+describe('the walk along the biggest moves', () => {
+  it('follows the biggest Q-value of each tile to the treasure', () => {
+    const Q = zeros(36).map(() => [0, 0, 0, 0]);
+    for (let s = 24; s < 29; s++) Q[s][3] = 1;
+    const steps = greedySteps(ROOM, Q);
+    expect(steps.map(c => c.from)).toEqual([24, 25, 26, 27, 28]);
+    expect(steps.at(-1).outcome).toBe('big');
   });
 });
