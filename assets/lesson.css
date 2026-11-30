@@ -237,6 +237,13 @@
 .maze-stage .ms-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .maze-stage .ms-pad .btn { display: flex; align-items: center; gap: 8px; }
 .maze-stage .ms-say { min-height: 4.5em; }
+.maze-stage .ms-fold th, .maze-stage .ms-fold td { color: var(--ink-2); }
+.maze-stage .ms-fold th { border-left: 3px solid var(--signal-fill); padding-left: 8px; }
+.maze-stage .ms-eq { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; padding: 12px; border: 1.5px solid var(--signal-fill); border-radius: 10px; }
+.maze-stage .ms-eq div { display: grid; gap: 4px; flex: 1 1 60px; text-align: center; }
+.maze-stage .ms-eq small { font-size: 13px; line-height: 1.25; color: var(--ink-2); }
+.maze-stage .ms-eq b, .maze-stage .ms-eq i { font: 700 24px/1.2 var(--mono); font-style: normal; }
+.maze-stage .ms-idea .ms-eq { border: 0; padding: 0; }
 .maze-stage .ms-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 13px/1.3 var(--mono); }
 .maze-stage .ms-results:empty { display: none; }
 .maze-stage .ms-results li { padding: 8px 10px; border-radius: 6px; background: var(--track); }

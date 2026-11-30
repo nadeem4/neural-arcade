@@ -1,0 +1,22 @@
+<div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 10 the value of tile 22 was given to you. Here nothing is given. Every tile starts at 0, and the floor is slippery.</p>
+    <section class="ms-idea" aria-label="Value iteration">
+      <p class="ms-head">Value iteration</p>
+      <p class="ms-eqline">Use the one-step rule on every tile, again and again.</p>
+      <p>One pass over every tile is called a sweep. The steps below sweep until the numbers stop moving.</p>
+    </section>
+    <p class="ms-so">A tile is dark until its value is above 0.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side. The explorer stands on the start tile, five tiles from the treasure."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+// The rulebook maths of lessons 10 to 12: what a move is worth on a slippery floor, a sweep, the best arrows, scoring a policy and policy rounds. Pure, no DOM.
+import { stepEnv } from './sim.js';
+import { GAMMA, SIDE } from './lesson-room.js';
+
+const MOVES = [0, 1, 2, 3];
+
+// Where a move can land: as told 8 times in 10, to each side 1 time in 10.
+export const landings = (map, s, a) => [[0.8, a], [0.1, SIDE[a][0]], [0.1, SIDE[a][1]]].map(([p, m]) => ({ p, m, ...stepEnv(map, s, m) }));
+
+export const worth = (map, V, s, a) => landings(map, s, a).reduce((t, o) => t + o.p * (o.r + (o.done ? 0 : GAMMA * V[o.s2])), 0);
+
+// Ties go to the lowest move, so the arrows are always the same.
+export const bestMove = (map, V, s) => MOVES.map(a => [worth(map, V, s, a), a]).sort((x, y) => y[0] - x[0] || x[1] - y[1])[0];
+
+const floorOr = (map, f) => map.cells.map((c, s) => (c === '.' ? f(s) : null));
+
+export const sweep = (map, V) => floorOr(map, s => bestMove(map, V, s)[0]).map(v => v ?? 0);
+export const bestArrows = (map, V) => floorOr(map, s => bestMove(map, V, s)[1]);
+
+// shortcut: 500 sweeps stand in for solving the policy exactly, upgrade if a room needs a tighter score.
+export function scorePolicy(map, pol, passes = 500) {
+  let W = Array(map.nStates).fill(0);
+  for (let i = 0; i < passes; i++) W = W.map((_, s) => (pol[s] == null ? 0 : worth(map, W, s, pol[s])));
+  return W;
+}
+
+// Turns an arrow only where another move is worth more under the scores `W`.
+export function improve(map, pol, W) {
+  const next = pol.map((a, s) => {
+    if (a == null) return null;
+    const [v, b] = bestMove(map, W, s);
+    return v > worth(map, W, s, a) + 1e-9 ? b : a;
+  });
+  return { next, turned: next.flatMap((a, s) => (a === pol[s] ? [] : [s])) };
+}
+
+// Score, improve, repeat until no arrow turns. Each round is { pol, W, turned }.
+export function policyRounds(map, pol) {
+  const rounds = [];
+  for (;;) {
+    const W = scorePolicy(map, pol), { next, turned } = improve(map, pol, W);
+    rounds.push({ pol, W, turned });
+    if (!turned.length) return rounds;
+    pol = next;
+  }
+}

@@ -1,0 +1,33 @@
+  <section id="writeup">
+    <p>The arrows stopped changing after sweep 9, long before the numbers did. Lesson 12 uses that.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Sweep</b><span>A sweep applies the one-step rule once to every state.</span></th><td>One sweep updates all the floor tiles of the room.</td></tr>
+        <tr><th scope="row"><b>Converge</b><span>Values converge when another sweep no longer changes them.</span></th><td>Here the numbers stop moving after sweep 23.</td></tr>
+        <tr><th scope="row"><b>Value iteration</b><span>Value iteration sweeps until the values converge, then reads the best action from them.</span></th><td>It finds the path that keeps away from the pits.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>gamma = 0.9
+SIDES = {"up": ["left", "right"], "down": ["left", "right"],
+         "left": ["up", "down"], "right": ["up", "down"]}
+
+def expected(V, state, action):
+    total = 0
+    for odds, move in [(0.8, action)] + [(0.1, side) for side in SIDES[action]]:
+        new_state, reward, done = step(state, move)
+        total += odds * (reward + (0 if done else gamma * V[new_state]))
+    return total
+
+V = {state: 0 for state in range(36)}    # every tile starts at 0
+
+for sweep in range(23):
+    V = {state: max(expected(V, state, action) for action in SIDES)
+         for state in floor_tiles}       # every tile except the treasure and the pits
+print(round(V[24], 2))    # 3.42</code></pre>
+      <p><code>step</code> is the room of lesson 5, and the slip odds are those of lesson 9. The code counts tiles from 0, so state 24 is tile 25, the start. Each sweep keeps the best of the four moves on every tile, and the treasure and the pits stay at 0.</p>
+    </details>
+  </section>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 12: Policy iteration · Neural Arcade</title>
+<meta name="description" content="Score the current policy, then turn each arrow to the move that is worth the most one step ahead. Repeat until no arrow turns.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/policy-iteration/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 12: Policy iteration · Neural Arcade">
+<meta property="og:description" content="Score the current policy, then turn each arrow to the move that is worth the most one step ahead. Repeat until no arrow turns.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/policy-iteration/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 12: Policy iteration, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 12: Policy iteration · Neural Arcade">
+<meta name="twitter:description" content="Score the current policy, then turn each arrow to the move that is worth the most one step ahead. Repeat until no arrow turns.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="policy-iteration">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Planning with the rulebook / Lesson 12 of 26</div>
+  <h1>Lesson 12: Policy iteration</h1>
+  <p class="question">The arrows stopped changing long ago. Why are we still polishing numbers?</p>
+  <p class="learn">You'll learn policy iteration: score a policy, turn its arrows to the better moves, and repeat until no arrow turns.</p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 11 the arrows were final after sweep 9, but the sweeps went on until sweep 23. This lesson watches the arrows, not the numbers.</p>
+    <section class="ms-idea" aria-label="Policy iteration">
+      <p class="ms-head">Policy iteration</p>
+      <p class="ms-eqline">Score the policy. Turn the arrows. Repeat.</p>
+      <p>It stops when no arrow turns. The steps below run it on the slippery room.</p>
+    </section>
+    <p class="ms-so">The room starts with the short path of lesson 9, which runs along the pits.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with an arrow on every tile. The arrows follow the short path along the pits."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>
+</section>
+
+
+<section class="idea"><h2>The idea</h2><p>Score the current policy, then turn each arrow to the move that is worth the most one step ahead. Repeat until no arrow turns.</p></section>
+
+<div id="read">
+  <section id="writeup">
+    <p>Both methods need the rulebook: the rewards and the odds of every move.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Evaluate</b><span>To evaluate a policy is to find the value of every state under that policy.</span></th><td>Under the short path, the start tile is worth 1.22.</td></tr>
+        <tr><th scope="row"><b>Improve</b><span>To improve a policy is to turn each action to the one that is worth the most one step ahead.</span></th><td>The first round turns 8 arrows.</td></tr>
+        <tr><th scope="row"><b>Policy iteration</b><span>Policy iteration evaluates and improves in turn until the policy stops changing.</span></th><td>Here it stops after 3 rounds.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>actions = [<span class="ts">"up"</span>, <span class="ts">"down"</span>, <span class="ts">"left"</span>, <span class="ts">"right"</span>]
+policy = short_path                      <span class="tc"># the arrows of lesson 9</span>
+
+<span class="tk">while</span> <span class="tk">True</span>:
+    V = <span class="tf">evaluate</span>(policy)                 <span class="tc"># the value of every tile under these arrows</span>
+    new_policy = {}
+    <span class="tk">for</span> state <span class="tk">in</span> floor_tiles:
+        best = <span class="tf">max</span>(actions, key=<span class="tk">lambda</span> a: <span class="tf">expected</span>(V, state, a))
+        better = <span class="tf">expected</span>(V, state, best) &gt; <span class="tf">expected</span>(V, state, policy[state])
+        new_policy[state] = best <span class="tk">if</span> better <span class="tk">else</span> policy[state]
+    <span class="tk">if</span> new_policy == policy:             <span class="tc"># no arrow turned</span>
+        break
+    policy = new_policy
+<span class="tf">print</span>(<span class="tf">round</span>(V[<span class="tn">24</span>], <span class="tn">2</span>))    <span class="tc"># 3.42</span></code></pre>
+      <p><code>expected</code> is the one-step rule of lesson 11. <code>evaluate</code> sweeps that rule with the policy's own action on every tile, many times, until the numbers settle. An arrow turns only when another move is worth more, so a tie leaves it alone.</p>
+    </details>
+  </section>
+<p class="takeaway"><b>The lesson:</b> Score the policy, fix the policy, and repeat. When no arrow turns, the policy is the best one.</p>
+</div>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 12: Policy iteration"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 12: Policy iteration</span></button></div></section>
+  
+</div>
+
+<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
+<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/value-iteration/"><small>Previous</small>Lesson 11: Value iteration</a><a class="next" href="../../concepts/reward-design/"><small>Next</small>Lesson 25: Reward design</a></nav>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

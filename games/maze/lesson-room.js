@@ -3,7 +3,7 @@ import { stepEnv } from './sim.js';
 
 export const NAMES = ['Up', 'Down', 'Left', 'Right'];
 export const GAMMA = 0.9;
-const SIDE = [[2, 3], [2, 3], [0, 1], [0, 1]];
+export const SIDE = [[2, 3], [2, 3], [0, 1], [0, 1]];
 
 export function makeRoom(rows) {
   const flat = rows.join('');

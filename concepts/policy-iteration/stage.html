@@ -1,0 +1,22 @@
+<div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 11 the arrows were final after sweep 9, but the sweeps went on until sweep 23. This lesson watches the arrows, not the numbers.</p>
+    <section class="ms-idea" aria-label="Policy iteration">
+      <p class="ms-head">Policy iteration</p>
+      <p class="ms-eqline">Score the policy. Turn the arrows. Repeat.</p>
+      <p>It stops when no arrow turns. The steps below run it on the slippery room.</p>
+    </section>
+    <p class="ms-so">The room starts with the short path of lesson 9, which runs along the pits.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with an arrow on every tile. The arrows follow the short path along the pits."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>
