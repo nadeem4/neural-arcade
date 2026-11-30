@@ -25,7 +25,8 @@ describe('lesson model', () => {
     expect(trackHref('physical-ai', '../')).toBe('../physical-ai/');
   });
   it('finds live neighbours in the same track', () => {
-    expect(neighbours('mdp').next.id).toBe('reward-design'); // lessons 10 to 24 are soon
+    expect(neighbours('mdp').next.id).toBe('bellman-equation');
+    expect(neighbours('policy-iteration').next.id).toBe('reward-design'); // lessons 13 to 24 are soon
     expect(neighbours('reward-design').next).toBeNull();
     expect(neighbours('mdp').prev.id).toBe('value');
     expect(neighbours('learning-by-reward').prev).toBeNull();
@@ -34,10 +35,10 @@ describe('lesson model', () => {
     expect(neighbours('learning-by-selection').next).toBeNull();
   });
   it('counts lessons', () => {
-    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 10, soon: 16 });
+    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 13, soon: 13 });
   });
   it('builds chips from live lessons only', () => {
-    expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value', 'mdp']);
+    expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'policy', 'reward-design']);
     expect(chipsForGame('maze')[3]).toEqual({
