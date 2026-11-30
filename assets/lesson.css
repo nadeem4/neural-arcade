@@ -206,7 +206,7 @@
 .runner-stage .rs-results li { padding: 8px 10px; border-radius: 6px; background: var(--track); }
 
 /* Treasure Maze lesson stage (concepts/<id>/stage.html): setup, the room, controls, the line it says. Own class names, all under .maze-stage. */
-.maze-stage { display: grid; gap: 16px; min-width: 0; }
+.maze-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .maze-stage p { margin: 0; }
 .maze-stage .btn { min-height: 48px; height: auto; padding: 12px 8px; justify-content: center; line-height: 1.2; }
 .maze-stage .btn:disabled { opacity: .55; cursor: default; }
