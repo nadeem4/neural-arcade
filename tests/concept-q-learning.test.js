@@ -34,5 +34,6 @@ describe('the four step cards', () => {
     expect(CARDS[0].body()).toContain(mathHtml('0 + 0.1 x (9.9 + 0.9 x 0 - 0) = 0.99'));
     expect(CARDS[2].body()).toContain(mathHtml('-0.1 + 0.9 x 8.81 = 7.83'));
     expect(CARDS[3].body().split(mathHtml('6.15'))).toHaveLength(3);
+    expect(CARDS[3].body()).toContain('Lesson 9 found the best values of this dry room');
   });
 });
