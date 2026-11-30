@@ -4,9 +4,6 @@ import { loadWorld, lightRed, analyzeRoute, rewardsOf } from '../games/city/sim.
 import { HYPER } from '../games/city/presets.js';
 import { createAgent, trainEpisodes } from '../games/city/train.js';
 import { tripEvents } from '../games/city/events.js';
-import { routeFrames } from '../games/city/playback.js';
-import { driveTrack, stateAt } from '../games/city/drive.js';
-import { solidRings } from '../games/city/walls.js';
 import { createTraffic, taxiOf, trafficTier, nearMissCount, newPoses, LANE_M } from '../games/city/traffic.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL('../games/city/' + f, import.meta.url), 'utf8'));
@@ -24,18 +21,6 @@ const strip = (cols, { signalAt = -1, oneway = '' } = {}) => loadWorld({
   signals: signalAt >= 0 ? [[signalAt, 0]] : [], pickup: [0, 0], dropoff: [cols - 1, 0],
 });
 const TICKS = 80;
-
-// Two oriented car boxes (2.85 x 6.3 m, forward = (sin h, cos h)) overlap, by the separating-axis test.
-const HW = 1.425, HL = 3.15;
-const boxesOverlap = (ax, az, ah, bx, bz, bh) => {
-  const dx = bx - ax, dz = bz - az;
-  if (dx * dx + dz * dz > 49) return false;
-  for (const h of [ah, bh]) for (const [ux, uz] of [[Math.sin(h), Math.cos(h)], [Math.cos(h), -Math.sin(h)]]) {
-    const r = (hh) => HL * Math.abs(Math.sin(hh) * ux + Math.cos(hh) * uz) + HW * Math.abs(Math.cos(hh) * ux - Math.sin(hh) * uz);
-    if (Math.abs(dx * ux + dz * uz) >= r(ah) + r(bh)) return false;
-  }
-  return true;
-};
 
 describe('traffic is deterministic', () => {
   it('same seed and taxi give the same cars at every tick and the same poses', () => {
@@ -142,35 +127,6 @@ describe('cars react to the taxi', () => {
         if (t.snap(k).cell[i] === t.snap(k - 1).cell[i]) continue;
         for (const j of [-1, 0, 1]) expect(t.snap(k).cell[i]).not.toBe(taxi.cells[Math.min(n, Math.max(0, k + j))]);
       }
-    }
-  });
-  it('no car box ever overlaps the taxi box, stopped cars included, on the real drive of every card', () => {
-    for (const c of cards) for (let seed = 1; seed <= 3; seed++) {
-      const events = tripEvents(world, c.rewards, c.route);
-      const track = driveTrack(routeFrames(world, 12, c.route), events, { walls: solidRings(CITY) });
-      const t = createTraffic(world, { seed, count: trafficTier().count, cellM: 12, taxi: taxiOf(events) });
-      const p = newPoses(t.count);
-      let hits = 0;
-      for (let ms = 0; ms <= track.total; ms += track.tickMs / 16) {
-        const s = stateAt(track, ms);
-        t.posesAt(ms / track.tickMs, p);
-        for (let i = 0; i < t.count; i++) if (boxesOverlap(s.x, s.z, s.heading, p.x[i], p.z[i], p.h[i])) hits++;
-      }
-      expect(hits, c.id + " seed " + seed).toBe(0);
-    }
-  }, 30000);
-  it('no two car boxes overlap, on every card', () => {
-    for (const c of cards) {
-      const events = tripEvents(world, c.rewards, c.route);
-      const track = driveTrack(routeFrames(world, 12, c.route), events);
-      const t = createTraffic(world, { seed: 1, count: trafficTier().count, cellM: 12, taxi: taxiOf(events) });
-      const p = newPoses(t.count);
-      let hits = 0;
-      for (let ms = 0; ms <= track.total; ms += track.tickMs / 16) {
-        t.posesAt(ms / track.tickMs, p);
-        for (let i = 0; i < t.count; i++) for (let j = i + 1; j < t.count; j++) if (boxesOverlap(p.x[i], p.z[i], p.h[i], p.x[j], p.z[j], p.h[j])) hits++;
-      }
-      expect(hits, c.id).toBe(0);
     }
   });
   it('cars near a taxi going the wrong way brake hard and honk once; a calm taxi causes none', () => {

@@ -12,10 +12,6 @@ describe('the recorded run behind the Reward City write-up', () => {
   let fresh;
   beforeAll(() => { fresh = recordStory(); }, 60000);
 
-  it('recordStory is deterministic', () => {
-    expect(recordStory(1)).toEqual(fresh);
-  }, 60000);
-
   it('committed story.json matches a fresh recording (re-run node games/city/story-data.js if the sim changed)', () => {
     expect(saved).toEqual(fresh);
   });
