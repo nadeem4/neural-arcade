@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 13: Monte Carlo · Neural Arcade</title>
+<meta name="description" content="Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/monte-carlo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 13: Monte Carlo · Neural Arcade">
+<meta property="og:description" content="Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/monte-carlo/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 13: Monte Carlo, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 13: Monte Carlo · Neural Arcade">
+<meta name="twitter:description" content="Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="monte-carlo">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Learning without the rulebook / Lesson 13 of 26</div>
+  <h1>Lesson 13: Monte Carlo</h1>
+  <p class="question">What if nobody gives you the rulebook?</p>
+  <p class="learn">You'll learn the Monte Carlo method: how the explorer scores a tile by walking the path many times and averaging what it got.</p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lessons 10 to 12 the explorer held the rulebook: every reward and the odds of every slip. Here the rulebook is gone. The floor still slips, but nobody tells the explorer how often.</p>
+    <section class="ms-idea" aria-label="The Monte Carlo method">
+      <p class="ms-head">The Monte Carlo method</p>
+      <p class="ms-eqline">value of a tile = the average of the returns from that tile</p>
+      <p>Walk the whole path, then work out the return from every tile the walk passed. Do it many times and average. The method is named after the casino town of Monte Carlo, because it learns from many chance outcomes.</p>
+    </section>
+    <p class="ms-so">The room starts dark, because every tile is worth 0. The arrows are the safe path of lesson 9.</p>
+  </div>
+  <div class="ms-box">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side, a start tile and a treasure."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>
+</section>
+
+
+<section class="idea"><h2>The idea</h2><p>Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.</p></section>
+
+<div id="read">
+  <section id="writeup">
+    <p>One walk is one sample. A single sample can be lucky or unlucky, but the average of many samples settles near the true value.</p>
+    <p>The explorer has to finish the walk before it can learn anything, because the return is only known at the end.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Sample</b><span>A sample is one thing that really happened, such as one walk and its return.</span></th><td>The first walk gave the start tile a return of 3.69.</td></tr>
+        <tr><th scope="row"><b>Monte Carlo method</b><span>A Monte Carlo method averages many samples in place of working out the odds.</span></th><td>The explorer averages the returns of 1,000 walks.</td></tr>
+        <tr><th scope="row"><b>Model-free</b><span>A model-free method learns from what happens, without the rewards and odds written down.</span></th><td>The explorer never sees that 2 moves in 10 slip.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>total = {s: <span class="tn">0</span> <span class="tk">for</span> s <span class="tk">in</span> tiles}
+count = {s: <span class="tn">0</span> <span class="tk">for</span> s <span class="tk">in</span> tiles}
+
+<span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>):
+    walk = <span class="tf">play</span>(policy, slippery=<span class="tk">True</span>)   <span class="tc"># the safe path of lesson 9, as (tile, reward) steps</span>
+    g, first = <span class="tn">0</span>, {}
+    <span class="tk">for</span> tile, reward <span class="tk">in</span> <span class="tf">reversed</span>(walk):
+        g = reward + <span class="tn">0.9</span> * g             <span class="tc"># the return from this step to the end</span>
+        first[tile] = g                  <span class="tc"># the earliest visit is written last, so it stays</span>
+    <span class="tk">for</span> tile, g <span class="tk">in</span> first.<span class="tf">items</span>():
+        total[tile] += g
+        count[tile] += <span class="tn">1</span>
+
+V = {s: total[s] / count[s] <span class="tk">for</span> s <span class="tk">in</span> tiles <span class="tk">if</span> count[s]}   <span class="tc"># the average of the returns</span></code></pre>
+      <p><code>play</code> walks the slippery floor from the start to the treasure or a pit. Nothing here uses the odds of a slip. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+    </details>
+  </section>
+<p class="takeaway"><b>The lesson:</b> Experience can stand in for the rulebook. Enough walks give the same values as the odds would.</p>
+</div>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 13: Monte Carlo"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 13: Monte Carlo</span></button></div></section>
+  
+</div>
+
+<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
+<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/policy-iteration/"><small>Previous</small>Lesson 12: Policy iteration</a><a class="next" href="../../concepts/td-learning/"><small>Next</small>Lesson 14: Temporal difference learning</a></nav>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

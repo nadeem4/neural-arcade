@@ -1,6 +1,7 @@
 // What a maze lesson page needs to show the real room in a canvas: art, the walk, tile labels and shading, taps, and the page's own lines.
 // The sim and renderer stay the game's own.
-import { drawMaze, isoLayout, screenDir, turnCell, loadArt } from './render.js';
+import { drawMaze, isoLayout, screenDir, turnCell, loadArt, lightOf } from './render.js';
+import { f1 } from './lesson-room.js';
 
 const ART_URL = new URL('./art/', import.meta.url).href;
 const THEME = { tray: '#07080f', body: '"Schibsted Grotesk", system-ui, sans-serif' };
@@ -74,6 +75,15 @@ function makeStage(canvas, map) {
   loadArt(ART_URL).then(a => { art = a; });
   requestAnimationFrame(frame);
   return st;
+}
+
+// Plays one walk with `onStep` firing as each step lands, then clears it.
+export const walk = (st, steps, done, onStep = null) => { st.onStep = onStep; st.walk(steps, () => { st.onStep = null; done(); }); };
+
+// Labels each floor tile with its value from `get()` (hidden under 0.05) and shades it by that value.
+export function valueRoom(st, map, get) {
+  st.label = s => (map.cells[s] === '.' && Math.abs(get()[s]) >= 0.05 ? f1(get()[s]) : null);
+  st.shade = s => (map.cells[s] === '.' ? 0.66 * (1 - lightOf(Math.max(0, get()[s]))) : 0);
 }
 
 // The stage inside a lesson's `.maze-stage` root, with the helpers every lesson's page.js uses:

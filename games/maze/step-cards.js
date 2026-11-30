@@ -8,6 +8,9 @@ export const res = text => `<p class="ms-sum">${text}</p>`;
 // Rows of [label, sum, class?]; each sum is typeset.
 export const table = (...rows) => `<table class="ms-table"><tbody>${rows.map(([l, m, c]) => `<tr${c ? ` class="${c}"` : ''}><th scope="row">${l}</th><td>${mathHtml(m)}</td></tr>`).join('')}</tbody></table>`;
 
+// Rows of [sentence, sum]: the sentence, then its typeset sum on the next line.
+export const sums = (...rows) => rows.map(([l, m]) => `<p>${l}<br>${mathHtml(m)}</p>`).join('');
+
 // steps: [{ title, body(), play?(done, live) }]; live(html) shows html in the card while it plays. sync(phase) sets the room for the number of finished steps.
 export function stepper({ $, st, say, busy }, steps, sync) {
   const n = steps.length, cards = [];
