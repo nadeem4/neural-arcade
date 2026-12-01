@@ -30,6 +30,7 @@ const PINNED = {
   'concepts/q-learning/index.html': 'games/maze/share.png',
   'concepts/sarsa/index.html': 'games/maze/share.png',
   'concepts/function-approximation/index.html': 'games/balance/share.png',
+  'concepts/dqn/index.html': 'games/balance/share.png',
   'concepts/bandit/index.html': 'games/runner/share.png',
   'concepts/exploration/index.html': 'games/runner/share.png',
 };
@@ -55,7 +56,7 @@ const meta = (html, key, name) => attr(html, 'meta', key, name)?.match(/content=
 
 describe('share and SEO tags', () => {
   it('covers every page, including each game and its write-up', () => {
-    expect(GENERATED_PAGES.filter(([f]) => f.startsWith('concepts/'))).toHaveLength(22);
+    expect(GENERATED_PAGES.filter(([f]) => f.startsWith('concepts/'))).toHaveLength(23);
     expect(GENERATED_PAGES.filter(([f]) => !f.startsWith('concepts/'))).toHaveLength(3);
     expect(pages.length).toBe(3 + GAMES.length * 2 + GENERATED_PAGES.length);
   });

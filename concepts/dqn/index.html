@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 19: DQN: the deep Q-network · Neural Arcade</title>
+<meta name="description" content="Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/dqn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 19: DQN: the deep Q-network · Neural Arcade">
+<meta property="og:description" content="Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/dqn/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 19: DQN: the deep Q-network, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 19: DQN: the deep Q-network · Neural Arcade">
+<meta name="twitter:description" content="Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="dqn">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Too big for a table / Lesson 19 of 26</div>
+  <h1>Lesson 19: DQN: the deep Q-network</h1>
+  <p class="question">Why does Q-learning with a network fall apart?</p>
+  <p class="learn">You'll learn the two fixes that make Q-learning work with a network: a memory of old moves and a frozen copy of the network.</p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="maze-stage cart-stage">
+  <div class="ms-setup">
+    <p>In lesson 18 a network of 58 numbers held the pole for 20 seconds. It learned with two fixes. This lesson takes them away to show why the network needs them.</p>
+    <section class="ms-idea" aria-label="The deep Q-network">
+      <p class="ms-head">The deep Q-network</p>
+      <p class="ms-eqline">target = reward + 0.97 &times; best next value, read from the frozen copy</p>
+      <p>A Q-network is a network that gives Q-values, the values of moves from lesson 15. The first one had many layers, so it was named the deep Q-network, DQN for short. It learns from 32 old pushes picked at random from a memory. Its targets come from a frozen copy of itself, so they hold still while it learns.</p>
+    </section>
+    <p class="ms-so">The rewards are the same as in lesson 18. A value near 0 means the pole is safe. A value near &minus;1 means a fall is close.</p>
+  </div>
+  <div class="ms-box">
+    <div class="cs-seen">
+      <div class="ms-view">
+        <canvas class="cs-room" role="img" aria-label="A cart on a rail with a pole standing on it. The cart pushes left or right to keep the pole up."></canvas>
+        <span class="ms-chip ms-tl" data-c1></span>
+        <span class="ms-chip ms-tr" data-c2></span>
+      </div>
+      <div class="cs-curve">
+        <small>Seconds a try lasted, from try 1 to try 1,500. A try ends at 20 seconds.</small>
+        <svg viewBox="0 0 300 96" role="img" aria-label="A curve of how many seconds each try lasted."></svg>
+      </div>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>
+</section>
+
+
+<section class="idea"><h2>The idea</h2><p>Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.</p></section>
+
+<div id="read">
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Replay memory</b><span>A store of old moves to learn from again.</span></th><td>The last 10,000 pushes. Each update reads 32 of them.</td></tr>
+        <tr><th scope="row"><b>Target network</b><span>A frozen copy that gives the targets.</span></th><td>A copy of the 58 numbers, refreshed every 500 pushes.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code><span class="tk">import</span> random
+
+memory = []        <span class="tc"># the last 10,000 pushes</span>
+frozen = <span class="tf">copy</span>(all_58_numbers)
+
+<span class="tc"># after every push</span>
+memory.<span class="tf">append</span>((readings, push, reward, next_readings))
+memory = memory[-<span class="tn">10000</span>:]
+<span class="tk">for</span> readings, push, reward, next_readings <span class="tk">in</span> random.<span class="tf">sample</span>(memory, <span class="tn">32</span>):
+    target = reward + <span class="tn">0.97</span> * <span class="tf">max</span>(<span class="tf">values</span>(next_readings, frozen))   <span class="tc"># read from the frozen copy</span>
+    error = <span class="tf">values</span>(readings)[push] - target
+    <span class="tk">for</span> number <span class="tk">in</span> all_58_numbers:
+        number -= <span class="tn">0.2</span> * (<span class="tf">how_much_error_changes_when</span>(number))
+
+<span class="tc"># once every 500 pushes</span>
+frozen = <span class="tf">copy</span>(all_58_numbers)</code></pre>
+      <p>This is the update of lesson 18 with two changes. The 32 pushes are picked at random from the memory, so they no longer arrive in the order they happened. The target is read from the frozen copy, so it does not move while the network learns.</p>
+    </details>
+  </section>
+<p class="takeaway"><b>The lesson:</b> Steady the data, steady the target.</p>
+</div>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="ui3l3xSUZ4U" data-title="Lesson 19: DQN: the deep Q-network"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/ui3l3xSUZ4U/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 19: DQN: the deep Q-network</span></button></div></section>
+  
+</div>
+
+<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
+<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/function-approximation/"><small>Previous</small>Lesson 18: Function approximation</a><a class="next" href="../../concepts/reward-design/"><small>Next</small>Lesson 25: Reward design</a></nav>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

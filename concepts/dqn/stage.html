@@ -1,0 +1,28 @@
+<div class="maze-stage cart-stage">
+  <div class="ms-setup">
+    <p>In lesson 18 a network of 58 numbers held the pole for 20 seconds. It learned with two fixes. This lesson takes them away to show why the network needs them.</p>
+    <section class="ms-idea" aria-label="The deep Q-network">
+      <p class="ms-head">The deep Q-network</p>
+      <p class="ms-eqline">target = reward + 0.97 &times; best next value, read from the frozen copy</p>
+      <p>A Q-network is a network that gives Q-values, the values of moves from lesson 15. The first one had many layers, so it was named the deep Q-network, DQN for short. It learns from 32 old pushes picked at random from a memory. Its targets come from a frozen copy of itself, so they hold still while it learns.</p>
+    </section>
+    <p class="ms-so">The rewards are the same as in lesson 18. A value near 0 means the pole is safe. A value near &minus;1 means a fall is close.</p>
+  </div>
+  <div class="ms-box">
+    <div class="cs-seen">
+      <div class="ms-view">
+        <canvas class="cs-room" role="img" aria-label="A cart on a rail with a pole standing on it. The cart pushes left or right to keep the pole up."></canvas>
+        <span class="ms-chip ms-tl" data-c1></span>
+        <span class="ms-chip ms-tr" data-c2></span>
+      </div>
+      <div class="cs-curve">
+        <small>Seconds a try lasted, from try 1 to try 1,500. A try ends at 20 seconds.</small>
+        <svg viewBox="0 0 300 96" role="img" aria-label="A curve of how many seconds each try lasted."></svg>
+      </div>
+    </div>
+    <button class="btn ms-next" type="button" data-next></button>
+    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
+    <div class="ms-work" data-work></div>
+    <p class="ms-say" data-say aria-live="polite"></p>
+  </div>
+</div>

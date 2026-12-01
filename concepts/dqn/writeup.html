@@ -1,0 +1,30 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Replay memory</b><span>A store of old moves to learn from again.</span></th><td>The last 10,000 pushes. Each update reads 32 of them.</td></tr>
+        <tr><th scope="row"><b>Target network</b><span>A frozen copy that gives the targets.</span></th><td>A copy of the 58 numbers, refreshed every 500 pushes.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>import random
+
+memory = []        # the last 10,000 pushes
+frozen = copy(all_58_numbers)
+
+# after every push
+memory.append((readings, push, reward, next_readings))
+memory = memory[-10000:]
+for readings, push, reward, next_readings in random.sample(memory, 32):
+    target = reward + 0.97 * max(values(next_readings, frozen))   # read from the frozen copy
+    error = values(readings)[push] - target
+    for number in all_58_numbers:
+        number -= 0.2 * (how_much_error_changes_when(number))
+
+# once every 500 pushes
+frozen = copy(all_58_numbers)</code></pre>
+      <p>This is the update of lesson 18 with two changes. The 32 pushes are picked at random from the memory, so they no longer arrive in the order they happened. The target is read from the frozen copy, so it does not move while the network learns.</p>
+    </details>
+  </section>

@@ -3,6 +3,7 @@
 import D from './lesson-runs.js';
 import { drawStage, layout } from './render.js';
 import { readTheme } from '../../assets/theme.js';
+import { stepper } from '../maze/step-cards.js';
 
 export const R = D.runs;
 export const sec = len => (len / 60).toFixed(1);
@@ -64,7 +65,7 @@ function makeStage(root) {
 
 // The stage inside a lesson's `.cart-stage` root, with the helpers every cart lesson's page.js uses:
 // say (the line under the stage), chips (the two labels on the cart), busy (lock the buttons while it plays).
-export function mountStage(root) {
+function mountStage(root) {
   const $ = q => root.querySelector(q), $$ = q => root.querySelectorAll(q);
   return {
     $, $$, st: makeStage(root),
@@ -74,7 +75,7 @@ export function mountStage(root) {
   };
 }
 
-export function grow(st, pts, from, to, old, done) {
+function grow(st, pts, from, to, old, done) {
   if (reduce()) { st.curve(pts.slice(0, to), old); return done(); }
   let i = from;
   clearInterval(growing);
@@ -85,7 +86,7 @@ export function grow(st, pts, from, to, old, done) {
 export const shownTry = key => (R[key].end > 15 ? R[key].last : R[key].best);
 
 // A card that trains one setting: the curve grows, then the cart plays that setting's try.
-export const cardPlay = ({ st, chips }, names, key) => done => {
+const cardPlay = ({ st, chips }, names, key) => done => {
   chips(names[key], '');
   grow(st, R[key].curve, 0, R[key].curve.length, [], () => { const run = shownTry(key); chips(names[key], `This try: ${sec(run.len)} s`); st.play(run, done); });
 };
@@ -94,7 +95,7 @@ export const liveHtml = pickHtml => `${pickHtml}<div class="ms-pad">${btn('data-
 
 // The live card: a picker, a Train button and a table that keeps the result of every setting tried.
 // pick.wire($, changed) returns { key(), show() }. cols: extra table columns as [heading, key => text].
-export function mountLive({ $, st, say, chips, busy }, names, pick, cols, hint) {
+function mountLive({ $, st, say, chips, busy }, names, pick, cols, hint) {
   let shown = 0;
   const tried = {}, n = R.plain.curve.length, per = 300 / D.bucket;
   const p = pick.wire($, text => fresh(text + ' Training starts again from the beginning. Press Train 300 tries.'));
@@ -127,4 +128,16 @@ export function mountLive({ $, st, say, chips, busy }, names, pick, cols, hint) 
     });
   };
   fresh(hint);
+}
+
+// A whole cart lesson: the step cards, each keyed card replaying its setting, then the live card.
+export function mountCartLesson(root, { CARDS, NAMES, COLS, HINT }, pick) {
+  const ctx = mountStage(root), { st, chips } = ctx;
+  const steps = CARDS.map(c => (c.key ? { ...c, play: done => cardPlay(ctx, NAMES, c.key)(done) } : c));
+  stepper(ctx, steps, phase => {
+    const last = steps.slice(0, phase).reverse().find(s => s.key);
+    if (phase === steps.length) return mountLive(ctx, NAMES, pick, COLS, HINT);
+    if (last) { const run = shownTry(last.key); st.pose(run.tr); st.curve(R[last.key].curve); chips(NAMES[last.key], `This try: ${sec(run.len)} s`); }
+    else { st.pose(); st.curve([]); chips('Tries: 0', ''); }
+  });
 }

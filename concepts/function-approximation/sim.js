@@ -9,7 +9,7 @@ const G = data.gen;
 export const NAMES = { t3: 'A table of 3 slices', t10: 'A table of 10 slices', t100: 'A table of 100 slices', both: 'A network' };
 export const COLS = [['Numbers it keeps', k => (k === 'both' ? data.weights : big(2 * R[k].cells))]];
 export const HINT = 'A table of 3 slices is picked. Press Train 300 tries and watch the curve.';
-export const PICK_HTML = switchHtml(Object.entries(NAMES).map(([k, name]) => [`data-set="${k}"`, name]), attr => attr === 'data-set="t3"');
+const PICK_HTML = switchHtml(Object.entries(NAMES).map(([k, name]) => [`data-set="${k}"`, name]), attr => attr === 'data-set="t3"');
 
 export const CARDS = [
   { title: 'Cut the readings into a table', key: 't100',
