@@ -1,4 +1,4 @@
-// The numbers of lessons 18 and 19 come from one seeded run of each setting. Training takes about 20 seconds, too long for a phone
+// The numbers of lessons 18 and 19 come from one seeded run of each setting. Training takes about 17 seconds, too long for a phone
 // to redo on every visit, so the runs are recorded once into lesson-runs.js:
 //   node games/balance/lesson-data.js
 // A test re-records them and checks lesson-runs.js still matches, so the lessons can't drift from the code.
