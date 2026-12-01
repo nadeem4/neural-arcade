@@ -7,9 +7,9 @@ import { forward, createActs, genomeLength } from '../../engine/tinynet.js';
 import { gradient } from '../../engine/train.js';
 import { newGame, step } from './sim.js';
 import { sense } from './ai.js';
-import { train, trainTable, SIZES, GAMMA } from './q-learners.js';
+import { train, trainTable, SIZES, GAMMA, LR } from './q-learners.js';
 
-const EPISODES = 1500, SEED = 1, BUCKET = 15, KEEP = 360, LR = 0.2;
+const EPISODES = 1500, SEED = 1, BUCKET = 15, KEEP = 360;
 const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
 const trim = tr => tr.slice(0, KEEP * 2).map(v => +v.toFixed(3));
 

@@ -21,8 +21,8 @@ left, right = values([position, speed, angle, spin])
 # one update, for the push that was made (0 is left, 1 is right)
 target = reward + 0.97 * max(values(next_readings))
 error = values(readings)[push] - target
-for number in all_58_numbers:
-    number -= 0.2 * (how_much_error_changes_when(number))</code></pre>
+slopes = how_the_value_moves(readings, push)  # one slope for each of the 58 numbers
+numbers = [n - 0.2 * error * s for n, s in zip(numbers, slopes)]</code></pre>
       <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one.</p>
     </details>
   </section>

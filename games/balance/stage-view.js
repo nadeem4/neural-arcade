@@ -21,7 +21,6 @@ const btn = (attr, text, pressed) => `<button class="btn" type="button" ${attr}$
 export const switchHtml = (items, pressed) => `<div class="cs-sw">${items.map(([attr, text]) => btn(attr, text, pressed?.(attr))).join('')}</div>`;
 
 // The cart on its rail, and the curve of how long each try lasted.
-// `pose(tr)` stands the cart at the last frame of a try (or at the start), `play(run, done)` replays a try, `curve(now, old)` draws the curve, `reset()` stops a try.
 function makeStage(root) {
   const canvas = root.querySelector('.cs-room'), ctx = canvas.getContext('2d'), svg = root.querySelector('.cs-curve svg');
   let g = START, fell = false, size = { w: 0, h: 0 }, job = 0, theme = readTheme();
@@ -75,7 +74,6 @@ export function mountStage(root) {
   };
 }
 
-// Draws a curve point by point, then calls done.
 export function grow(st, pts, from, to, old, done) {
   if (reduce()) { st.curve(pts.slice(0, to), old); return done(); }
   let i = from;

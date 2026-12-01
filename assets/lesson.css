@@ -259,7 +259,7 @@
 .cart-stage .cs-old { stroke: var(--ink-2); stroke-width: 1; fill: none; opacity: .5; }
 .cart-stage .cs-curve text { font: 500 10px var(--mono); fill: var(--ink-2); }
 .cart-stage .cs-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.cart-stage .cs-sw .btn { padding-inline: 8px; font-size: 14px; }
+.cart-stage .cs-sw .btn { padding-inline: 8px; font-size: 14px; min-height: 52px; }
 .cart-stage .cs-note { font-size: 14px; color: var(--ink-2); }
 .cart-stage .cs-scroll { overflow-x: auto; }
 .cart-stage .cs-score th[scope="col"] { font-weight: 600; padding-right: 8px; }

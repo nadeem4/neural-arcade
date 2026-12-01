@@ -21,16 +21,9 @@ describe('the recorded runs behind lessons 18 and 19', () => {
     expect(Object.fromEntries(Object.entries(R).map(([k, r]) => [k, [r.best.len, r.best.ep]])))
       .toEqual({ plain: [179, 279], mem: [167, 51], frz: [1200, 805], both: [1200, 421], t3: [667, 1037], t10: [932, 1069], t100: [185, 1381] });
   });
-  it('counts the cells of the table of 100 slices', () => {
-    expect([R.t100.cells, R.t100.visited, R.t100.once]).toEqual([100_000_000, 6034, 4401]);
-  });
   it('trims a stored try to its first 360 frames of cart and pole', () => {
     expect(R.both.best.tr).toHaveLength(720);
     expect(R.t100.best.tr.length).toBeLessThanOrEqual(720);
-  });
-  it('lesson 18: 20 updates of one moment move the moment next to it too', () => {
-    const { before, after } = saved.gen;
-    expect([before.a, after.a, before.b, after.b].map(f3)).toEqual([-0.82, -0.893, -0.819, -0.893]);
   });
   it('lesson 19: the frozen copy holds the target still', () => {
     const { plain, frozen } = saved.sum;

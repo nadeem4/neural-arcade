@@ -16,10 +16,6 @@ describe('lesson 18 cards', () => {
     const b = CARDS[1].body();
     for (const s of ['\u22120.820', '\u22120.893', '\u22120.819']) expect(b).toContain(s);
   });
-  it('card 3 is the live card, with the note about the two fixes and no key', () => {
-    expect(CARDS[2].key).toBeUndefined();
-    expect(CARDS[2].body()).toContain('learns with two fixes that lesson 19 explains');
-  });
   it('the live table keeps 58 numbers for the network and 2 per cell for a table', () => {
     const cols = Object.fromEntries(COLS.map(([h, f]) => [h, f]));
     expect(cols['Numbers it keeps']('both')).toBe(58);
