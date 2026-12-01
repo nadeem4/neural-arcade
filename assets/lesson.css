@@ -247,3 +247,20 @@
 .maze-stage .ms-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 13px/1.3 var(--mono); }
 .maze-stage .ms-results:empty { display: none; }
 .maze-stage .ms-results li { padding: 8px 10px; border-radius: 6px; background: var(--track); }
+
+/* Cart lesson stage (lessons 18 and 19): the cart and its curve stay in view while the cards scroll. Rules the maze stage lacks, under .cart-stage with .cs- names. */
+.cart-stage .cs-seen { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; background: var(--surface); padding-block: 6px; }
+.cart-stage .cs-room { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.cart-stage .cs-curve { display: grid; gap: 4px; }
+.cart-stage .cs-curve small { font-size: 13px; color: var(--ink-2); }
+.cart-stage .cs-curve svg { display: block; width: 100%; max-width: 420px; height: auto; overflow: visible; }
+.cart-stage .cs-ax { stroke: var(--line); stroke-width: 1; fill: none; }
+.cart-stage .cs-now { stroke: var(--signal); stroke-width: 2; fill: none; stroke-linejoin: round; }
+.cart-stage .cs-old { stroke: var(--ink-2); stroke-width: 1; fill: none; opacity: .5; }
+.cart-stage .cs-curve text { font: 500 10px var(--mono); fill: var(--ink-2); }
+.cart-stage .cs-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cart-stage .cs-sw .btn { padding-inline: 8px; font-size: 14px; }
+.cart-stage .cs-note { font-size: 14px; color: var(--ink-2); }
+.cart-stage .cs-scroll { overflow-x: auto; }
+.cart-stage .cs-score th[scope="col"] { font-weight: 600; padding-right: 8px; }
+.cart-stage .cs-score td { white-space: nowrap; }

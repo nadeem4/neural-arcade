@@ -148,8 +148,11 @@ export default {
     {
       title: 'Too big for a table',
       lessons: [
-        { id: 'function-approximation', title: 'Function approximation', game: 'balance', video: null, status: 'soon',
-          says: 'Replace the table with a network that takes the state and guesses the values. What it learns on one tile helps on tiles like it.' },
+        { id: 'function-approximation', title: 'Function approximation', game: 'balance', video: null, status: 'live',
+          question: 'What if the state is not a tile?',
+          learn: "You'll learn function approximation: how a small network stands in for a table that would be far too big to fill.",
+          takeaway: 'A network generalises where a table can only memorise.',
+          says: 'Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.' },
         { id: 'dqn', title: 'DQN', game: 'balance', video: null, status: 'soon',
           says: 'Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.' },
       ],

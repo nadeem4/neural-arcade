@@ -1,0 +1,28 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Function approximation</b><span>A small set of numbers that stands in for a huge table.</span></th><td>58 numbers stand in for 100,000,000 cells.</td></tr>
+        <tr><th scope="row"><b>Generalise</b><span>Use what was learned in one moment in moments like it.</span></th><td>An update at one pole angle also moves the value at the angle next to it.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>from math import tanh
+
+def values(readings):
+    hidden = [tanh(sum(w * r for w, r in zip(row, readings)) + b) for row, b in zip(w1, b1)]
+    return [tanh(sum(w * h for w, h in zip(row, hidden)) + b) for row, b in zip(w2, b2)]
+
+# 8 x 4 + 8 + 2 x 8 + 2 = 58 numbers: w1, b1, w2, b2
+left, right = values([position, speed, angle, spin])
+
+# one update, for the push that was made (0 is left, 1 is right)
+target = reward + 0.97 * max(values(next_readings))
+error = values(readings)[push] - target
+for number in all_58_numbers:
+    number -= 0.2 * (how_much_error_changes_when(number))</code></pre>
+      <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one.</p>
+    </details>
+  </section>

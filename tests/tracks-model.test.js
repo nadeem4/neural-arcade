@@ -26,7 +26,8 @@ describe('lesson model', () => {
   });
   it('finds live neighbours in the same track', () => {
     expect(neighbours('mdp').next.id).toBe('bellman-equation');
-    expect(neighbours('sarsa').next.id).toBe('reward-design'); // lessons 18 to 24 are soon
+    expect(neighbours('sarsa').next.id).toBe('function-approximation');
+    expect(neighbours('function-approximation').next.id).toBe('reward-design'); // lessons 19 to 24 are soon
     expect(neighbours('reward-design').next).toBeNull();
     expect(neighbours('mdp').prev.id).toBe('value');
     expect(neighbours('learning-by-reward').prev).toBeNull();
@@ -35,7 +36,7 @@ describe('lesson model', () => {
     expect(neighbours('learning-by-selection').next).toBeNull();
   });
   it('counts lessons', () => {
-    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 18, soon: 8 });
+    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 19, soon: 7 });
   });
   it('builds chips from live lessons only', () => {
     expect(chipsForGame('maze').map(c => c.id)).toEqual(['loop', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa']);
@@ -110,7 +111,7 @@ describe('validateTracks', () => {
 describe('moreGames', () => {
   const ids = (g, max) => moreGames(gameById(g), GAMES, TRACKS, max).map(x => x.id);
   it('lists other games that share a track, newest first, at most 3', () => {
-    expect(ids('city')).toEqual(['maze', 'runner', 'balance']);
+    expect(ids('city')).toEqual(['maze', 'balance', 'runner']);
     expect(ids('city')).not.toContain('city');
     expect(ids('city', 2)).toHaveLength(2);
   });
