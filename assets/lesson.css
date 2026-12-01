@@ -229,7 +229,7 @@
 .maze-stage .ms-box { display: grid; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .maze-stage .ms-view { position: relative; min-width: 0; border-radius: 10px; overflow: hidden; background: var(--stage); }
 .maze-stage .ms-room { display: block; width: 100%; aspect-ratio: 4 / 3; }
-.maze-stage .ms-chip { position: absolute; top: 8px; padding: 7px 9px; border-radius: 6px; background: var(--stage); color: var(--stage-ink); font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums; opacity: .9; }
+.maze-stage .ms-chip { position: absolute; top: 8px; max-width: calc(50% - 12px); padding: 7px 9px; border-radius: 6px; background: var(--stage); color: var(--stage-ink); font: 700 13px/1.25 var(--mono); font-variant-numeric: tabular-nums; opacity: .9; }
 .maze-stage .ms-chip:empty { display: none; }
 .maze-stage .ms-tl { left: 8px; }
 .maze-stage .ms-tr { right: 8px; }
@@ -250,7 +250,6 @@
 
 /* Cart lesson stage (lessons 18 and 19): the cart and its curve stay in view while the cards scroll. Rules the maze stage lacks, under .cart-stage with .cs- names. */
 .cart-stage .cs-seen { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; background: var(--surface); padding-block: 6px; }
-.cart-stage .ms-chip { max-width: calc(50% - 12px); font-size: 12px; line-height: 1.25; }
 .cart-stage .cs-room { display: block; width: 100%; aspect-ratio: 16 / 9; }
 .cart-stage .cs-curve { display: grid; gap: 4px; }
 .cart-stage .cs-curve small { font-size: 13px; color: var(--ink-2); }

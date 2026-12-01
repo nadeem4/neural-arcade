@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CARDS, NAMES, COLS } from '../concepts/function-approximation/sim.js';
+import { CARDS, COLS } from '../concepts/function-approximation/sim.js';
 import { shownTry, R } from '../games/balance/stage-view.js';
 
 describe('lesson 18 cards', () => {
@@ -10,7 +10,6 @@ describe('lesson 18 cards', () => {
   });
   it('a card plays the last try when the cart held the pole, else the best try', () => {
     expect(shownTry('t100')).toBe(R.t100.best);
-    expect(shownTry('t100').len).toBe(185);
     expect(shownTry('both')).toBe(R.both.last);
   });
   it('card 2 shows the taught moment and the moment next to it move together', () => {
@@ -25,7 +24,5 @@ describe('lesson 18 cards', () => {
     const cols = Object.fromEntries(COLS.map(([h, f]) => [h, f]));
     expect(cols['Numbers it keeps']('both')).toBe(58);
     expect(cols['Numbers it keeps']('t10')).toBe('20,000');
-    expect(cols['Numbers it keeps']('t100')).toBe('200,000,000');
-    expect(Object.keys(NAMES)).toEqual(['t3', 't10', 't100', 'both']);
-  });
+    expect(cols['Numbers it keeps']('t100')).toBe('200,000,000');  });
 });

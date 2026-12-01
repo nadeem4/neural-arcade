@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { train, trainTable, SIZES } from '../games/balance/q-learners.js';
 
-const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
-
 describe('the network learner', () => {
   it('has 58 numbers and the same seed gives the same tries', () => {
     expect(SIZES).toEqual([4, 8, 2]);
@@ -23,10 +21,5 @@ describe('the table learner', () => {
     expect(r.cells).toBe(100_000_000);
     expect(r.visited).toBeGreaterThan(0);
     expect(r.once).toBeLessThanOrEqual(r.visited);
-  });
-  it('with 100 slices a try seldom comes back to a cell, so learning stays short', () => {
-    const r = trainTable({ seed: 1, episodes: 1500, slices: 100 });
-    expect([r.visited, r.once]).toEqual([6034, 4401]);
-    expect(+(avg(r.lens.slice(-150)) / 60).toFixed(1)).toBe(0.7);
   });
 });

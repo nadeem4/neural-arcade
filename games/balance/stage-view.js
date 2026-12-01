@@ -9,10 +9,10 @@ export const sec = len => (len / 60).toFixed(1);
 export const f1 = v => v.toFixed(1);
 export const f3 = v => v.toFixed(3).replace('-', '−');
 export const big = v => v.toLocaleString('en');
-export const settings = { weights: D.weights, tries: D.episodes };
 
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const START = { x: 0, th: 0.05 };
+let growing;
 
 // Rows of [label, text] as plain text cells; the maze's `table` typesets every cell as a sum.
 export const rows = (...r) => `<table class="ms-table"><tbody>${r.map(([l, t]) => `<tr><th scope="row">${l}</th><td>${t}</td></tr>`).join('')}</tbody></table>`;
@@ -24,22 +24,23 @@ export const switchHtml = (items, pressed) => `<div class="cs-sw">${items.map(([
 // `pose(tr)` stands the cart at the last frame of a try (or at the start), `play(run, done)` replays a try, `curve(now, old)` draws the curve, `reset()` stops a try.
 function makeStage(root) {
   const canvas = root.querySelector('.cs-room'), ctx = canvas.getContext('2d'), svg = root.querySelector('.cs-curve svg');
-  let g = START, fell = false, size = { w: 0, h: 0 }, job = 0;
+  let g = START, fell = false, size = { w: 0, h: 0 }, job = 0, theme = readTheme();
   const draw = () => {
     if (!size.w) return;
     ctx.clearRect(0, 0, size.w, size.h);
-    drawStage(ctx, g, { lay: layout(size.w, size.h), theme: readTheme(), fell });
+    drawStage(ctx, g, { lay: layout(size.w, size.h), theme, fell });
   };
   new ResizeObserver(() => {
     const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); size = { w, h }; draw();
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); size = { w, h }; theme = readTheme(); draw();
   }).observe(canvas);
   return {
-    reset() { job++; },
-    pose(tr) { job++; const i = tr ? tr.length - 2 : 0; g = tr ? { x: tr[i], th: tr[i + 1] } : START; fell = false; draw(); },
+    reset() { job++; clearInterval(growing); },
+    pose(tr) { job++; theme = readTheme(); const i = tr ? tr.length - 2 : 0; g = tr ? { x: tr[i], th: tr[i + 1] } : START; fell = false; draw(); },
     // A try longer than the recording stops where the recording stops, with the pole still up.
     play(run, done) {
       const mine = ++job, tr = run.tr, n = tr.length / 2;
+      theme = readTheme();
       const end = () => { g = { x: tr[2 * n - 2], th: tr[2 * n - 1] }; fell = run.len <= n; draw(); done(); };
       if (reduce()) return end();
       let i = 0;
@@ -78,7 +79,8 @@ export function mountStage(root) {
 export function grow(st, pts, from, to, old, done) {
   if (reduce()) { st.curve(pts.slice(0, to), old); return done(); }
   let i = from;
-  const t = setInterval(() => { i = Math.min(to, i + 2); st.curve(pts.slice(0, i), old); if (i >= to) { clearInterval(t); done(); } }, 30);
+  clearInterval(growing);
+  growing = setInterval(() => { i = Math.min(to, i + 2); st.curve(pts.slice(0, i), old); if (i >= to) { clearInterval(growing); done(); } }, 30);
 }
 
 // The try a card plays for a setting: its last try if the cart held the pole by the end, else its best.
