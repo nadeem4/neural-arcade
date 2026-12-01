@@ -1,10 +1,8 @@
 // Lesson 19 stage: the network alone, one push with and without the frozen copy, and the two switches, as three step cards. The cards live in ./sim.js.
-import { mountStage, cardPlay, shownTry, mountLive, R, sec } from '../../games/balance/stage-view.js';
-import { stepper } from '../../games/maze/step-cards.js';
-import { CARDS, NAMES, COLS, HINT, settingKey } from './sim.js';
+import { mountCartLesson } from '../../games/balance/stage-view.js';
+import * as lesson from './sim.js';
 
-const ctx = mountStage(document.querySelector('.cart-stage'));
-const { st, chips } = ctx;
+const { settingKey } = lesson;
 
 const pick = {
   wire($, changed) {
@@ -19,10 +17,4 @@ const pick = {
   },
 };
 
-const steps = CARDS.map(c => (c.key ? { ...c, play: done => cardPlay(ctx, NAMES, c.key)(done) } : c));
-stepper(ctx, steps, phase => {
-  const last = steps.slice(0, phase).reverse().find(s => s.key);
-  if (phase === steps.length) return mountLive(ctx, NAMES, pick, COLS, HINT);
-  if (last) { const run = shownTry(last.key); st.pose(run.tr); st.curve(R[last.key].curve); chips(NAMES[last.key], `This try: ${sec(run.len)} s`); }
-  else { st.pose(); st.curve([]); chips('Tries: 0', ''); }
-});
+mountCartLesson(document.querySelector('.cart-stage'), lesson, pick);

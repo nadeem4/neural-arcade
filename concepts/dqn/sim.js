@@ -10,7 +10,7 @@ const gap = r => Math.abs(r.q - r.target).toFixed(3);
 export const NAMES = { plain: 'The network alone', mem: 'With the memory', frz: 'With the frozen copy', both: 'With the memory and the frozen copy' };
 export const COLS = [];
 export const HINT = 'Both switches are off. Turn one on, or press Train 300 tries.';
-export const PICK_HTML = switchHtml([['data-mem', 'Memory: off'], ['data-frz', 'Frozen copy: off']], () => false);
+const PICK_HTML = switchHtml([['data-mem', 'Memory: off'], ['data-frz', 'Frozen copy: off']], () => false);
 export const settingKey = (mem, frz) => (mem && frz ? 'both' : mem ? 'mem' : frz ? 'frz' : 'plain');
 
 export const CARDS = [
