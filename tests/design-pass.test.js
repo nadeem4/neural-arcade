@@ -101,7 +101,7 @@ describe('track and lesson page guards', () => {
     }
   });
   it('no lesson title is shown as a bare label without its number', () => {
-    const says = new Set([...lessons.map(l => l.says), ...lessons.map(l => l.takeaway), ...lessons.map(l => l.learn), ...TRACKS.map(t => t.blurb)]);
+    const says = new Set([...lessons.map(l => l.says), ...lessons.map(l => l.takeaway), ...lessons.map(l => l.learn), ...lessons.map(l => l.question), ...TRACKS.map(t => t.blurb)]);
     const pages = [
       ...TRACKS.map(t => trackBodyHtml(t, { done: [], base: '../' })),
       ...TRACKS.map(t => trackRowHtml(t, [], '')),
