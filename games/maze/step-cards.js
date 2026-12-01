@@ -22,7 +22,7 @@ export function stepper({ $, st, say, busy }, steps, sync) {
     $('[data-all]').hidden = phase === n;
   };
   const fill = () => { cards[phase] = card(head(phase), steps[phase].body()); phase++; };
-  const settle = text => { st.reset(); sync(phase); draw(); say(text); };
+  const settle = text => { st.reset(); draw(); say(text); sync(phase); };
   const done = () => { fill(); settle(phase < n ? `Step ${phase} of ${n} is done. Read its card, then press the orange button for step ${phase + 1}.` : `All ${n} steps are done.`); };
   $('[data-next]').onclick = () => {
     if (phase === n) { phase = 0; cards.length = 0; return settle('Press the orange button to start.'); }

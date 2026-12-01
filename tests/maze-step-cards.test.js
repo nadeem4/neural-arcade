@@ -61,4 +61,12 @@ describe('step cards', () => {
     live('<p>half</p>');
     expect(s.work.innerHTML).toContain('<p>half</p>');
   });
+  it('runs the lesson sync after the cards are drawn and the line is said', () => {
+    const seen = [];
+    const next = {}, work = { innerHTML: '' }, said = [];
+    const els = { '[data-next]': next, '[data-all]': { hidden: false }, '[data-work]': work };
+    stepper({ $: q => els[q], st: { reset() {} }, say: t => said.push(t), busy() {} }, plain, p => seen.push([filled(work.innerHTML), said.length, p]));
+    next.onclick();
+    expect(seen.at(-1)).toEqual([1, 2, 1]);
+  });
 });
