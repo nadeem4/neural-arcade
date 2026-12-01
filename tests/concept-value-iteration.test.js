@@ -29,5 +29,6 @@ describe('the five step cards', () => {
     expect(CARDS[2].body()).toContain('1.31');
     expect(CARDS[3].body()).toContain('0.95');
     expect(CARDS[3].body()).toContain('0.07');
+    expect(CARDS[3].body()).toContain('on 3 tiles');
   });
 });

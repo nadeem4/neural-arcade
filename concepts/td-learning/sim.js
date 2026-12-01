@@ -20,7 +20,7 @@ const upRows = u => sums(['The target is the reward plus 0.9 times the next valu
 
 export const CARDS = [
   { title: 'Walk once', body: () => '<p>The explorer follows the arrows. After each step it looks at the reward it got and at the value of the tile it landed on.</p>'
-    + '<p>The last step went from tile 24 onto the treasure. The reward was 9.9, and nothing comes after the treasure, so the next value is 0.</p>' + upRows(TD.u1)
+    + '<p>The last step went from tile 24 onto the treasure. The reward was 9.9, which is 10 for the treasure less 0.1 for the step, and nothing comes after the treasure, so the next value is 0.</p>' + upRows(TD.u1)
     + res('Tile 24 moved a tenth of the way from 0 to 9.9. Every other tile on the walk paid a step and saw 0 ahead, so it dropped a little below 0.') },
   { title: 'Walk a second time', body: () => '<p>Tile 23 is one step before tile 24. On this walk the explorer steps from tile 23 onto a tile that already holds a number.</p>'
     + `<p>The step from tile 23 cost 0.1, and tile 24 was worth ${num(TD.u2.next)}.</p>` + upRows(TD.u2)
@@ -28,7 +28,7 @@ export const CARDS = [
   { title: 'Walk 1,000 times', body: () => '<p>Each walk carries the numbers about one tile further back, and each step corrects them a little.</p>'
     + table(['The start tile after 2 walks is worth', num(TD.v2[START])], ['The start tile after 1,000 walks is worth', num(TD.v3[START])])
     + res('Every tile on the path has a value now, and the explorer only walked.') },
-  { title: 'Check against the rulebook', body: () => '<p>Lesson 10 scored tiles on this path with the odds in hand. Do the same for the start tile and compare.</p>'
+  { title: 'Check against the rulebook', body: () => '<p>Lesson 10 scored this safe path with the odds in hand. The same sum gives the start tile an exact value to compare.</p>'
     + table(['With the rulebook, the start tile is worth', num(VAL[START])], ['From 1,000 walks, the start tile is worth', num(TD.v3[START])])
-    + res('The two numbers are close. The explorer never saw the odds.') },
+    + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and another batch would land a little differently.') },
 ];

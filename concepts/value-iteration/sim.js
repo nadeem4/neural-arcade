@@ -3,7 +3,7 @@ import { mulberry32 } from '../../engine/rng.js';
 import { run, f2 } from '../../games/maze/lesson-room.js';
 import { res, table } from '../../games/maze/step-cards.js';
 import { sweep, bestArrows } from '../../games/maze/planning.js';
-import { ROOM } from '../mdp/sim.js';
+import { ROOM, PATHS } from '../mdp/sim.js';
 
 export { ROOM };
 
@@ -15,6 +15,7 @@ do SWEEPS.push(sweep(ROOM, SWEEPS.at(-1))); while (moved(SWEEPS.length - 1) >= 0
 export const FIRST_POSITIVE = SWEEPS.findIndex(V => V[START] > 0);
 export const CONVERGED = SWEEPS.length - 1;
 export const BEST = bestArrows(ROOM, SWEEPS[CONVERGED]);
+const OFF_SAFE = BEST.filter((a, s) => a != null && a !== PATHS.safe.arrow(s)).length;
 const arrows = SWEEPS.map(V => bestArrows(ROOM, V).join());
 export const ARROWS_FINAL = arrows.findLastIndex(a => a !== arrows[CONVERGED]) + 1;
 
@@ -41,7 +42,7 @@ export const CARDS = [
     + res(`The start tile is worth more than 0 for the first time after sweep ${FIRST_POSITIVE}.`) },
   { title: 'Sweep until the numbers stop moving', body: () => '<p>The first numbers are rough, because they were built on rough neighbours. Each sweep corrects them a little less.</p>'
     + table(['The largest change in sweep 10 is', moved(10).toFixed(2)], ['The largest change in sweep 15 is', moved(15).toFixed(2)], [`The largest change in sweep ${CONVERGED} is less than`, '0.001'])
-    + res(`After sweep ${CONVERGED} the values have converged. The start tile is worth ${f2(SWEEPS[CONVERGED][START])}.`) },
+    + res(`After sweep ${CONVERGED} the values have converged. The start tile is worth ${f2(SWEEPS[CONVERGED][START])}. That is a little more than the safe path of lesson 9 earns, because the best arrows differ from the safe path on ${OFF_SAFE} tiles.`) },
   { title: 'Read the best move from the numbers', body: () => '<p>On each tile, the arrow points to the move that is worth the most one step ahead.</p>'
     + res('The arrows step away from the pits first, then go to the treasure. Nobody walked to find this path. The numbers gave it.') },
 ];
