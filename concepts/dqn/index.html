@@ -45,7 +45,7 @@
       <p class="ms-eqline">target = reward + 0.97 &times; best next value, read from the frozen copy</p>
       <p>A Q-network is a network that gives Q-values, the values of moves from lesson 15. The first one had many layers, so it was named the deep Q-network, DQN for short. It learns from 32 old pushes picked at random from a memory. Its targets come from a frozen copy of itself, so they hold still while it learns.</p>
     </section>
-    <p class="ms-so">The rewards are the same as in lesson 18. A value near 0 means the pole is safe. A value near &minus;1 means a fall is close. The discount here is 0.97, not the maze's 0.9. The cart decides 15 times a second, so a fall 2 seconds ahead is 30 decisions away, and 0.97 counts it at about 0.4 where 0.9 would count it at 0.04.</p>
+    <p class="ms-so">The rewards are the same as in lesson 18. A value near 0 means the pole is safe. A value near &minus;1 means a fall is close. The discount here is 0.97, not the maze's 0.9. The cart decides 15 times a second, so a fall 2 seconds ahead is 30 decisions away. At 0.97 that fall still counts about 0.4. At 0.9 it would count only about 0.04.</p>
   </div>
   <div class="ms-box">
     <div class="cs-seen">

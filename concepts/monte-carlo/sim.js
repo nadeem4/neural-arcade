@@ -28,7 +28,7 @@ export const CARDS = [
   { title: 'Walk 1,000 times', body: () => '<p>Every walk adds one more return to the average of each tile it passed.</p>'
     + table(['The start tile after 2 walks is worth', num(v2[START])], ['The start tile after 1,000 walks is worth', num(MC.v3[START])])
     + res('Lucky walks and unlucky walks cancel out. The average stops moving.') },
-  { title: 'Check against the rulebook', body: () => '<p>Lessons 10 and 12 scored a policy with the odds in hand. Scoring this safe path the same way gives the start tile an exact value. Compare it.</p>'
+  { title: 'Check against the rulebook', body: () => '<p>Lesson 10 scored this safe path with the odds in hand. The same sum gives the start tile an exact value. Compare it.</p>'
     + table(['With the rulebook, the start tile is worth', num(VAL[START])], ['From 1,000 walks, the start tile is worth', num(MC.v3[START])])
     + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and another batch would land a little differently.') },
 ];
