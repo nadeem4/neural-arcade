@@ -12,3 +12,4 @@ The short Layout lives in CLAUDE.md; this is the file-by-file map.
 - assets/vendor/three/: the one pinned three.js r160 (Reward City imports it by path; licence beside it)
 - engine/: shared learning code (tinynet, evolve, reinforce, qlearn, train, brain-panel, curve)
 - tests/: Vitest tests for the engine, each game's sim, words and story, the games config and page markup; files are flat, named `<game>-*.test.js`
+- docs/reviews/: outside reviews of the site, one markdown file per review with a folder of its screenshots beside it (rl-beginner-2026-12-01.md: a beginner's pass through the reinforcement learning lessons). docs/ is not deployed (.vercelignore)

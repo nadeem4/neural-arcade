@@ -8,6 +8,7 @@ node_modules/
 spike/
 docs/*
 !docs/layout.md
+!docs/reviews/
 .claude/
 videos/
 scripts/city/data/
