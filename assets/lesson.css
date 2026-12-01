@@ -250,6 +250,7 @@
 
 /* Cart lesson stage (lessons 18 and 19): the cart and its curve stay in view while the cards scroll. Rules the maze stage lacks, under .cart-stage with .cs- names. */
 .cart-stage .cs-seen { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; background: var(--surface); padding-block: 6px; }
+.cart-stage .ms-chip { max-width: calc(50% - 12px); font-size: 12px; line-height: 1.25; }
 .cart-stage .cs-room { display: block; width: 100%; aspect-ratio: 16 / 9; }
 .cart-stage .cs-curve { display: grid; gap: 4px; }
 .cart-stage .cs-curve small { font-size: 13px; color: var(--ink-2); }
