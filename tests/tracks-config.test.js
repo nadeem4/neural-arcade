@@ -18,12 +18,13 @@ describe('track configs', () => {
       'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'reward-design', 'map-of-rl',
     ]);
     expect(rl.parts.flatMap(p => p.lessons).filter(l => l.status === 'live').map(l => l.id))
-      .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'reward-design']);
+      .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'reward-design']);
     expect(rl.needs).toEqual([{ track: 'neural-networks', before: 'function-approximation' }]);
   });
   it('the deep lessons borrow the balance game and map-of-rl the city, none with a level', () => {
     const by = id => trackById('reinforcement-learning').parts.flatMap(p => p.lessons).find(l => l.id === id);
-    for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo']) expect(by(id)).toMatchObject({ game: 'balance', status: 'soon' });
+    expect(by('function-approximation')).toMatchObject({ game: 'balance', status: 'live' });
+    for (const id of ['dqn', 'policy-gradient', 'actor-critic', 'ppo']) expect(by(id)).toMatchObject({ game: 'balance', status: 'soon' });
     for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'map-of-rl']) expect(by(id)).not.toHaveProperty('level');
     expect(by('map-of-rl')).toMatchObject({ game: 'city', status: 'soon' });
   });

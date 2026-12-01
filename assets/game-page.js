@@ -18,9 +18,9 @@ export function videoHtml(game) {
 
 export const writeupHref = (game, base) => base + game.writeup;
 
-// "Reinforcement learning / Reward City": the first track that names the game, then the game; just the title when none does.
+// "Reinforcement learning / Reward City": the game's home track (else the first that names it), then the game; just the title when none does.
 export function crumbHtml(game, tracks, base) {
-  const t = tracksOfGame(game.id, tracks)[0];
+  const ts = tracksOfGame(game.id, tracks), t = ts.find(t => t.game === game.id) ?? ts[0];
   return (t ? `<a href="${trackHref(t.id, base)}">${t.title}</a> / ` : '') + game.title;
 }
 
