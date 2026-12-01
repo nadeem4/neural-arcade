@@ -94,8 +94,8 @@ left, right = <span class="tf">values</span>([position, speed, angle, spin])
 <span class="tc"># one update, for the push that was made (0 is left, 1 is right)</span>
 target = reward + <span class="tn">0.97</span> * <span class="tf">max</span>(<span class="tf">values</span>(next_readings))
 error = <span class="tf">values</span>(readings)[push] - target
-<span class="tk">for</span> number <span class="tk">in</span> all_58_numbers:
-    number -= <span class="tn">0.2</span> * (<span class="tf">how_much_error_changes_when</span>(number))</code></pre>
+slopes = <span class="tf">how_the_value_moves</span>(readings, push)  <span class="tc"># one slope for each of the 58 numbers</span>
+numbers = [n - <span class="tn">0.2</span> * error * s <span class="tk">for</span> n, s <span class="tk">in</span> <span class="tf">zip</span>(numbers, slopes)]</code></pre>
       <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one.</p>
     </details>
   </section>
