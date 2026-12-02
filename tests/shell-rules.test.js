@@ -28,8 +28,9 @@ describe('shell stylesheet rules', () => {
         if (prop !== 'font-size' && prop !== 'font') continue;
         if (prop === 'font-size' && /^clamp\(/.test(val)) continue;
         const size = val.match(/(\d*\.?\d+)(px|rem|em)\b/);
-        if (!size || size[2] !== 'px') continue;
-        const ok = ['14', '17', '22'].includes(size[1]) || (size[1] === '12' && r.body.includes('var(--mono)'));
+        if (!size) continue;
+        const px = size[2] === 'px' ? +size[1] : +size[1] * 16;
+        const ok = [14, 17, 22].includes(px) || (px === 12 && r.body.includes('var(--mono)'));
         if (!ok) bad.push(`${where(r)}: ${prop}: ${val}`);
       }
     }
@@ -88,7 +89,7 @@ describe('studio.css text contrast', () => {
 
   for (const [name, t] of [['light', light], ['dark', dark]]) {
     it(`every text and ground pair is at least 4.5 to 1 in ${name}`, () => {
-      const bad = PAIRS.map(([fg, bg]) => [fg, bg, ratio(resolve(t, fg), resolve(t, bg))]).filter(p => p[2] < 4.5);
+      const bad = PAIRS.map(([fg, bg]) => [fg, bg, ratio(resolve(t, fg), resolve(t, bg))]).filter(p => !(p[2] >= 4.5));
       expect(bad).toEqual([]);
     });
   }

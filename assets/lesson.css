@@ -205,7 +205,7 @@
 .calc caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 .calc td, .calc th { padding: 4px 0; text-align: left; font-weight: 400; }
 .calc td:last-child:not(:first-child) { text-align: right; padding-left: 24px; font-family: var(--mono); white-space: nowrap; }
-.calc math { font-size: 1.15em; }
+.calc math { font-size: 17px; }
 .calc tfoot th, .calc tfoot td { border-top: 2px solid var(--ink); padding-top: 8px; font-weight: 700; }
 
 /* write-up of a Coin Runner lesson: the picture and the link to the game */
@@ -260,7 +260,7 @@
 .maze-stage .ms-table { justify-self: stretch; margin: 0; border-collapse: collapse; }
 .maze-stage .ms-table th { font-size: 14px; font-weight: 400; text-align: left; padding: 4px 0; }
 .maze-stage .ms-table td { padding: 4px 0 4px 12px; text-align: left; }
-.maze-stage .ms-table math { font-size: 1.15em; }
+.maze-stage .ms-table math { font-size: 17px; }
 .maze-stage .ms-steps { grid-template-columns: minmax(0, 1fr); }
 .maze-stage .ms-side { display: grid; gap: 12px; min-width: 0; min-height: 0; grid-template-rows: auto; }
 .maze-stage .ms-nav { order: -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -337,14 +337,8 @@
 @keyframes say-in { from { opacity: .15; } to { opacity: 1; } }
 @keyframes win { from { box-shadow: 0 0 0 0 rgba(245, 192, 74, .95); } to { box-shadow: 0 0 0 22px rgba(245, 192, 74, 0); } }
 
-/* control kit: .b button, .seg a pick of two to four, .sw a switch, .opts a grid for longer picks; stage buttons wear the same border */
-.b, .runner-stage .btn, .maze-stage .btn { border: 1.5px solid var(--ctl); }
-.b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 14px/1.25 var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
-.b:hover { background: var(--bg); }
-.b:active { background: var(--track); }
-.b:disabled { background: var(--bg); border-color: var(--line); color: var(--ctl); cursor: default; }
-.b.bp { background: var(--signal-fill); border-color: var(--signal-fill); color: var(--signal-ink); }
-.b[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+/* control kit: .seg a pick of two to four, .sw a switch, .opts a grid for longer picks; stage buttons wear the same border */
+.runner-stage .btn, .maze-stage .btn { border: 1.5px solid var(--ctl); }
 .seg { display: flex; padding: 4px; border-radius: 999px; background: var(--track); }
 .maze-stage .seg .btn { flex: 1 1 0; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }
 .maze-stage .seg .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
