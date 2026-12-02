@@ -70,6 +70,8 @@
 
 <section class="idea"><h2>The idea</h2><p>The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.</p></section>
 
+<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 5: State"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 5: State</span></button></div></section>
+
 <div id="read">
   <section id="writeup">
     <p>The move is the same and the result is opposite, because the state is different.</p><p>The room has 16 tiles, so there are 16 states. On 14 of them the explorer must choose one of 4 moves, which makes <span data-math><math><mrow><mn>14</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>56</mn></mrow></math></span> choices. In lesson 4 there were 3.</p>
@@ -95,7 +97,6 @@ new_state, reward = <span class="tf">step</span>(<span class="tn">14</span>, <sp
 </div>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 5: State"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 5: State</span></button></div></section>
   <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/runner/">Coin Runner</a><span>The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.</span></li><li><a href="../../games/city/">Reward City</a><span>Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.</span></li></ul></section>
 </div>
 
