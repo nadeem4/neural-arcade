@@ -20,15 +20,15 @@ export const MC = { w1, w2, v1, v2, v3: mcV(M) };
 
 export const CARDS = [
   { title: 'Walk once', body: () => `<p>The walk took ${w1.steps.length} steps and ended on the treasure. Only now can the explorer work out the return from each tile it passed, the way lesson 6 did.</p>`
-    + table(['The return from the last tile before the treasure is', '9.9'], [`The return from the start tile, ${w1.steps.length} steps from the treasure, is`, num(w1.ret)])
-    + res(`After one walk the start tile is worth ${num(v1[START])}. Nothing was learned until the walk ended.`) },
+    + res(`After one walk the start tile is worth ${num(v1[START])}. Nothing was learned until the walk ended.`),
+  sums: () => table(['The return from the last tile before the treasure is', '9.9'], [`The return from the start tile, ${w1.steps.length} steps from the treasure, is`, num(w1.ret)]) },
   { title: 'Walk a second time', body: () => `<p>This walk slipped more. It took ${w2.steps.length} steps, so its return from the start tile is smaller: ${num(w2.ret)}.</p>`
     + sums(['The value of the start tile is the average of the two returns.', `(${num(w1.ret)} + ${num(w2.ret)}) / 2 = ${num(v2[START])}`])
     + res('Two walks gave two different returns. The value is their average.') },
   { title: 'Walk 1,000 times', body: () => '<p>Every walk adds one more return to the average of each tile it passed.</p>'
-    + table(['The start tile after 2 walks is worth', num(v2[START])], ['The start tile after 1,000 walks is worth', num(MC.v3[START])])
-    + res('Lucky walks and unlucky walks cancel out. The average stops moving.') },
+    + res('Lucky walks and unlucky walks cancel out. The average stops moving.'),
+  sums: () => table(['The start tile after 2 walks is worth', num(v2[START])], ['The start tile after 1,000 walks is worth', num(MC.v3[START])]) },
   { title: 'Check against the rulebook', body: () => '<p>Lesson 10 scored this safe path with the odds in hand. The same sum gives the start tile an exact value. Compare it.</p>'
-    + table(['With the rulebook, the start tile is worth', num(VAL[START])], ['From 1,000 walks, the start tile is worth', num(MC.v3[START])])
-    + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and another batch would land a little differently.') },
+    + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and another batch would land a little differently.'),
+  sums: () => table(['With the rulebook, the start tile is worth', num(VAL[START])], ['From 1,000 walks, the start tile is worth', num(MC.v3[START])]) },
 ];

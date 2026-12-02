@@ -64,13 +64,14 @@ function makeStage(root) {
 }
 
 // The stage inside a lesson's `.cart-stage` root, with the helpers every cart lesson's page.js uses:
-// say (the line under the stage), chips (the two labels on the cart), busy (lock the buttons while it plays).
+// say (the line under the stage), chips (the two labels on the cart), busy (lock the buttons while it plays), wide (a screen wide enough for the sums to start open).
 function mountStage(root) {
   const $ = q => root.querySelector(q), $$ = q => root.querySelectorAll(q);
   return {
     $, $$, st: makeStage(root),
     say: text => { $('[data-say]').textContent = text; },
     chips: (a, b) => { $('[data-c1]').textContent = a; $('[data-c2]').textContent = b; },
+    wide: () => matchMedia('(min-width: 861px)').matches,
     busy: on => $$('button').forEach(b => { b.disabled = on; }),
   };
 }

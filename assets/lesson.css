@@ -221,11 +221,29 @@
 .maze-stage .ms-table th { font-size: 14px; font-weight: 400; text-align: left; padding: 4px 0; }
 .maze-stage .ms-table td { padding: 4px 0 4px 12px; text-align: left; }
 .maze-stage .ms-table math { font-size: 1.15em; }
-.maze-stage .ms-next { width: 100%; background: var(--signal-fill); border-color: var(--signal-fill); color: var(--signal-ink); }
-.maze-stage .ms-link { justify-self: start; padding: 6px 0; background: none; border: 0; font: inherit; color: var(--ink-2); text-decoration: underline; cursor: pointer; }
-.maze-stage .ms-work { display: grid; gap: 12px; }
+.maze-stage .ms-steps { grid-template-columns: minmax(0, 1fr); }
+.maze-stage .ms-side { display: grid; gap: 12px; min-width: 0; min-height: 0; grid-template-rows: auto; }
+.maze-stage .ms-nav { order: -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.maze-stage .ms-next, .maze-stage .ms-back { min-height: 48px; border-radius: 999px; padding: 0 22px; font-weight: 700; }
+.maze-stage .ms-next { min-width: 132px; background: var(--signal-fill); border-color: var(--signal-fill); color: var(--signal-ink); }
+.maze-stage .ms-back:disabled { opacity: .4; cursor: default; }
+.maze-stage .ms-dots { display: flex; align-items: center; gap: 10px; font: 500 13px var(--mono); color: var(--ink-2); }
+.maze-stage .ms-dots span { display: flex; gap: 6px; }
+.maze-stage .ms-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.maze-stage .ms-dots i.ms-on { background: var(--signal-fill); }
+.maze-stage .ms-steps .ms-say { min-height: 0; }
+.maze-stage .ms-steps .ms-say:empty { display: none; }
+.maze-stage .ms-work { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.maze-stage .ms-kicker { font: 700 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--signal-text); }
+.maze-stage .ms-card details summary { font-weight: 700; color: var(--ink-2); min-height: 32px; cursor: pointer; }
+.maze-stage .ms-key { font-weight: 700; }
+@media (min-width: 861px) {
+  .maze-stage .ms-steps { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); height: 560px; grid-template-rows: minmax(0, 1fr); align-items: start; }
+  .maze-stage .ms-side { height: 100%; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .maze-stage .ms-nav { order: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .maze-stage .ms-work { overflow-y: auto; }
+}
 .maze-stage .ms-card { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--ink-2); border-radius: 10px; }
-.maze-stage .ms-card.ms-todo { border-style: dashed; color: var(--ink-2); }
 .maze-stage .ms-sum { font-weight: 700; padding-top: 8px; border-top: 1px solid var(--ink-2); }
 .maze-stage .ms-box { display: grid; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .maze-stage .ms-view { position: relative; min-width: 0; border-radius: 10px; overflow: hidden; background: var(--stage); }
@@ -249,7 +267,7 @@
 .maze-stage .ms-results:empty { display: none; }
 .maze-stage .ms-results li { padding: 8px 10px; border-radius: 6px; background: var(--track); }
 
-/* Cart lesson stage (lessons 18 and 19): the cart and its curve stay in view while the cards scroll. Rules the maze stage lacks, under .cart-stage with .cs- names. */
+/* Cart lesson stage (lessons 18 and 19): the cart and its curve stay in view while the step is read. Rules the maze stage lacks, under .cart-stage with .cs- names. */
 .cart-stage .cs-seen { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; background: var(--surface); padding-block: 6px; }
 .cart-stage .cs-room { display: block; width: 100%; aspect-ratio: 16 / 9; }
 .cart-stage .cs-curve { display: grid; gap: 4px; }
