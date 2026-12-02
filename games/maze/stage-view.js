@@ -8,9 +8,9 @@ const ART_URL = new URL('./art/', import.meta.url).href;
 const THEME = { tray: '#07080f', body: '"Schibsted Grotesk", system-ui, sans-serif' };
 const BEAT = 15; // frames per move
 // The pad button each arrow key presses: its data-a, as the stage.html pads number the actions.
-export const arrowAction = key => ({ ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3 })[key];
+const arrowAction = key => ({ ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3 })[key];
 
-// Restarts a one-shot CSS animation class on a node.
+// The forced reflow between remove and add is what restarts the animation.
 const replay = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
 // The tile arrow of render.js, in the room's own angle, for a move button.

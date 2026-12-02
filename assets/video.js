@@ -16,7 +16,7 @@ export function iframeAttrs(id, title) {
   };
 }
 
-export const dialogHtml = title => `<dialog class="video-dialog" aria-label="${esc(title)}"><button class="video-close" type="button">Close</button><div class="video-stage"></div></dialog>`;
+const dialogHtml = title => `<dialog class="video-dialog" aria-label="${esc(title)}"><button class="video-close" type="button">Close</button><div class="video-stage"></div></dialog>`;
 
 const makeFrame = box => {
   const f = document.createElement('iframe');

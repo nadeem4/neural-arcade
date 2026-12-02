@@ -17,7 +17,7 @@
   .lesson-page > .foot { order: 9; }
 }
 @media (min-width: 861px) {
-  .lesson-page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; row-gap: 40px; align-items: start; }
+  .lesson-page { display: grid; grid-auto-flow: row dense; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; row-gap: 40px; align-items: start; }
   .lesson-page > * { grid-column: 1; }
   .lesson-page > .lhead, .lesson-page > .play, .lesson-page > .own, .lesson-page > .foot { grid-column: 1 / -1; }
   .lesson-page > .side { display: grid; gap: 32px; grid-column: 2; grid-row: span 3; }

@@ -45,7 +45,7 @@ describe('step slideshow', () => {
     expect(s.work.innerHTML).toContain('Before you start');
     expect(s.phases.at(-1)).toBe(0);
   });
-  it('finishes the lesson on reaching the last step, not before, and not again on Back', () => {
+  it('finishes the lesson on reaching the last step, and not before', () => {
     const s = setup(plain);
     s.next.onclick(); s.next.onclick();
     expect(s.finished).toHaveLength(0);
