@@ -70,6 +70,8 @@
 
 <section class="idea"><h2>The idea</h2><p>When moves can slip, the same action can lead to different states. So a value is an average over what might happen. The room with its states, actions, rewards and odds is called a Markov decision process, or MDP.</p></section>
 
+<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 9: When moves slip: the MDP"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 9: When moves slip: the MDP</span></button></div></section>
+
 <div id="read">
   <section id="writeup">
     <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p><p>Each average is the value of the start tile when the explorer follows that path.</p><p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
@@ -110,10 +112,6 @@ average = <span class="tf">sum</span>(<span class="tf">run_once</span>(short_pat
 <p class="takeaway"><b>The lesson:</b> When moves can slip, a value is an average over what might happen. States, actions, rewards and odds together make a Markov decision process, or MDP.</p>
 </div>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 9: When moves slip: the MDP"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 9: When moves slip: the MDP</span></button></div></section>
-  
-</div>
 
 <p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
 <nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/value/"><small>Previous</small>Lesson 8: Value</a><a class="next" href="../../concepts/bellman-equation/"><small>Next</small>Lesson 10: One step ahead: the Bellman equation</a></nav>

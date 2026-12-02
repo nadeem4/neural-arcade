@@ -32,7 +32,7 @@ describe('lesson view builders', () => {
     expect(lessonBodyHtml(lessonById('mdp'), args)).toContain('<h1>Lesson 9: When moves slip: the MDP</h1>');
   });
   it('video slot: own video, game video, or coming soon', () => {
-    expect(videoSlotHtml(l, GAMES, B)).toContain('Video coming soon');
+    expect(videoSlotHtml(l, GAMES, B)).toContain('Video coming soon.');
     expect(videoSlotHtml(l, GAMES, B)).not.toContain('data-youtube=');
     const whole = { ...l, game: 'maze' };
     expect(videoSlotHtml(whole, GAMES, B)).toContain(`data-youtube="${GAMES.find(g => g.id === 'maze').youtube}"`);
@@ -71,8 +71,8 @@ describe('lesson view builders', () => {
 describe('a lesson with a question', () => {
   const q = { ...l, question: 'Who decides, and who answers?' };
   const html = lessonBodyHtml(q, args);
-  it('leads with the question and puts the idea (says) after the room, before the write-up', () => {
-    const at = ['class="question"', 'id="play"', '<h2>The idea</h2>', 'id="writeup"', 'id="watch"'].map(s => html.indexOf(s));
+  it('leads with the question, then the room, the idea (says), the video and the write-up', () => {
+    const at = ['class="question"', 'id="play"', '<h2>The idea</h2>', 'id="watch"', 'id="writeup"'].map(s => html.indexOf(s));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(html).not.toContain('class="lead"');

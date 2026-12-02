@@ -12,7 +12,7 @@ export function videoSlotHtml(lesson, games = GAMES) {
   const id = lessonVideo(lesson, games);
   return id
     ? videoHtml({ youtube: id, title: lessonLabel(lesson) })
-    : '<p class="video-soon">Video coming soon</p>';
+    : '<p class="video-soon">Video coming soon.</p>';
 }
 
 // "Same idea in other games": what other games show of this lesson. The lesson's own game is the caption under the stage instead.
@@ -70,9 +70,13 @@ export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stage
   ${inner}
 </section>`;
   const lead = lesson.question ? `<p class="question">${esc(lesson.question)}</p>` : `<p class="lead">${esc(lesson.says)}</p>`;
+  const watch = `<section id="watch" aria-label="Watch">${videoSlotHtml(lesson, games)}</section>`;
   const idea = lesson.question ? `
 <section class="idea"><h2>The idea</h2><p>${esc(lesson.says)}</p></section>
+
+${watch}
 ` : '';
+  const side = [lesson.question ? '' : watch, wild ? `<section class="wild">${wild}</section>` : ''].filter(Boolean);
   return `<section class="lhead">
   <div class="crumb">${crumbHtml(lesson, base)}</div>
   <h1>${esc(lessonLabel(lesson))}</h1>
@@ -85,11 +89,10 @@ ${ownLineHtml(lesson)}
 ${idea}
 ${readHtml(lesson, games, base, writeupHtml)}
 
-<div class="side">
-  <section id="watch" aria-label="Watch">${videoSlotHtml(lesson, games)}</section>
-  ${wild ? `<section class="wild">${wild}</section>` : ''}
+${side.length ? `<div class="side">
+  ${side.join('\n  ')}
 </div>
-
+` : ''}
 <p class="done-row">${markDoneHtml(false)}</p>
 ${neighboursHtml(lesson, base)}`;
 }

@@ -64,6 +64,8 @@
 
 <section class="idea"><h2>The idea</h2><p>Give every move on every tile its own value, called a Q-value. To act, take the move with the biggest Q-value.</p></section>
 
+<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 15: The value of a move"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 15: The value of a move</span></button></div></section>
+
 <div id="read">
   <section id="writeup">
     <p>With the rulebook, lesson 10 could look one step ahead from a tile value. Without it, the explorer keeps a number for each move, so the look ahead is already inside the number.</p>
@@ -92,10 +94,6 @@ greedy = {s: <span class="tf">max</span>(actions, key=<span class="tk">lambda</s
 <p class="takeaway"><b>The lesson:</b> A tile value says where it is good to be. A Q-value says what to do there.</p>
 </div>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 15: The value of a move"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 15: The value of a move</span></button></div></section>
-  
-</div>
 
 <p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
 <nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/td-learning/"><small>Previous</small>Lesson 14: Temporal difference learning</a><a class="next" href="../../concepts/q-learning/"><small>Next</small>Lesson 16: Q-learning</a></nav>
