@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
 import { QL } from '../concepts/q-learning/sim.js';
 import { SA, CARDS, beside } from '../concepts/sarsa/sim.js';
+const full = c => c.body() + (c.sums?.() ?? '');
 
 const val = v => +v.toFixed(2);
 
@@ -19,8 +20,8 @@ describe('SARSA on the dry floor with 2 random moves in 10', () => {
 
 describe('the four step cards', () => {
   it('show the two targets for one random-move step and where the longer path runs', () => {
-    expect(CARDS[1].body()).toContain(mathHtml('-0.1 + 0.9 x 8.81 = 7.83'));
-    expect(CARDS[1].body()).toContain(mathHtml('-0.1 + 0.9 x -4.73 = -4.36'));
-    expect(CARDS[2].body()).toContain('one row away from the pits');
+    expect(full(CARDS[1])).toContain(mathHtml('-0.1 + 0.9 x 8.81 = 7.83'));
+    expect(full(CARDS[1])).toContain(mathHtml('-0.1 + 0.9 x -4.73 = -4.36'));
+    expect(full(CARDS[2])).toContain('one row away from the pits');
   });
 });

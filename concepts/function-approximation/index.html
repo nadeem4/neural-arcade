@@ -47,7 +47,7 @@
     </section>
     <p class="ms-so">The cart gets a reward of 0 for every push that keeps the pole up and a reward of &minus;1 for the fall. A try ends when the pole falls or after 20 seconds.</p>
   </div>
-  <div class="ms-box">
+  <div class="ms-box ms-steps">
     <div class="cs-seen">
       <div class="ms-view">
         <canvas class="cs-room" role="img" aria-label="A cart on a rail with a pole standing on it. The cart pushes left or right to keep the pole up."></canvas>
@@ -59,10 +59,16 @@
         <svg viewBox="0 0 300 96" role="img" aria-label="A curve of how many seconds each try lasted."></svg>
       </div>
     </div>
-    <button class="btn ms-next" type="button" data-next></button>
-    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
-    <div class="ms-work" data-work></div>
-    <p class="ms-say" data-say aria-live="polite"></p>
+    <div class="ms-side">
+      <p class="ms-now" data-now aria-live="polite"></p>
+      <div class="ms-work" data-work></div>
+      <p class="ms-say" data-say aria-live="polite"></p>
+      <div class="ms-nav">
+        <button class="btn ms-back" type="button" data-back>Back</button>
+        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
+        <button class="btn ms-next" type="button" data-next></button>
+      </div>
+    </div>
   </div>
 </div>
 </section>

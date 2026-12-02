@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
 import { lessonById } from '../assets/tracks/model.js';
 import { FOCUS, MV, CARDS, QUESTION } from '../concepts/action-values/sim.js';
+const full = c => c.body() + (c.sums?.() ?? '');
 
 describe('the value of each move on tile 26', () => {
   it('Up is worth 4.04, Down -7.2, Left 1.79 and Right 2.8, and Up beats Right by more than 1', () => {
@@ -24,7 +25,7 @@ describe('the value of each move on tile 26', () => {
 describe('the four step cards', () => {
   it('list the four averages, name Up as the biggest and count the changed tiles', () => {
     expect(CARDS).toHaveLength(4);
-    const b = i => CARDS[i].body();
+    const b = i => full(CARDS[i]);
     expect(b(0)).toContain('4.67');
     expect(b(1)).toContain(mathHtml('-7.2'));
     expect(b(2)).toContain('The explorer goes Up.');

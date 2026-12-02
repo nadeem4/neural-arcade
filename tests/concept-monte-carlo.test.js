@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
 import { ROOM, MC, CARDS } from '../concepts/monte-carlo/sim.js';
 import { VAL } from '../concepts/bellman-equation/sim.js';
+const full = c => c.body() + (c.sums?.() ?? '');
 
 const start = ROOM.start;
 
@@ -22,9 +23,9 @@ describe('Monte Carlo on the slippery safe path', () => {
 describe('the four step cards', () => {
   it('show the returns, the average, the 1,000-walk value and the rulebook beside it', () => {
     expect(CARDS).toHaveLength(4);
-    expect(CARDS[0].body()).toContain('3.69');
-    expect(CARDS[1].body()).toContain(mathHtml('(3.69 + 1.77) / 2 = 2.73'));
-    expect(CARDS[2].body()).toContain('3.32');
-    expect(CARDS[3].body()).toContain('3.39');
+    expect(full(CARDS[0])).toContain('3.69');
+    expect(full(CARDS[1])).toContain(mathHtml('(3.69 + 1.77) / 2 = 2.73'));
+    expect(full(CARDS[2])).toContain('3.32');
+    expect(full(CARDS[3])).toContain('3.39');
   });
 });

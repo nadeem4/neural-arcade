@@ -1,7 +1,8 @@
-// Step cards for the derivation lessons: one orange button fills one dashed card per press. No DOM beyond what the lesson's stage.html holds.
+// Step slideshow for the derivation lessons: one step shows at a time beside the room, with Back and Next. No DOM beyond what the lesson's stage.html holds.
 import { mathHtml } from '../../assets/tracks/math.js';
 
-const card = (title, body, cls = '') => `<section class="ms-card${cls}"><p class="ms-head">${title}</p>${body}</section>`;
+const card = (kicker, title, body) => `<section class="ms-card"><p class="ms-kicker">${kicker}</p>${title && `<p class="ms-head">${title}</p>`}${body}</section>`;
+export const key = text => `<p class="ms-key">${mathHtml(text)}</p>`;
 
 export const res = text => `<p class="ms-sum">${text}</p>`;
 
@@ -11,25 +12,43 @@ export const table = (...rows) => `<table class="ms-table"><tbody>${rows.map(([l
 // Rows of [sentence, sum]: the sentence, then its typeset sum on the next line.
 export const sums = (...rows) => rows.map(([l, m]) => `<p>${l}<br>${mathHtml(m)}</p>`).join('');
 
-// steps: [{ title, body(), play?(done, live) }]; live(html) shows html in the card while it plays. sync(phase) sets the room for the number of finished steps.
-export function stepper({ $, st, say, busy }, steps, sync) {
-  const n = steps.length, cards = [];
+// steps: [{ title, body(), sums?(), play?(done, live) }]; live(html) shows html in the card while it plays.
+// One step shows at a time. body is the short part; sums is the working, folded behind "Show the sums" unless wide() is true.
+// sync(phase) sets the room for the number of finished steps.
+export function stepper({ $, st, say, busy, wide }, steps, sync) {
+  const n = steps.length;
   let phase = 0;
-  const head = i => `Step ${i + 1} of ${n}: ${steps[i].title}`;
-  const draw = () => {
-    $('[data-work]').innerHTML = steps.map((_, i) => cards[i] ?? card(head(i), `<p>${i === phase ? 'Press the orange button to fill this card.' : `This card fills after step ${i}.`}</p>`, ' ms-todo')).join('');
-    $('[data-next]').textContent = phase < n ? head(phase) : 'Start again';
-    $('[data-all]').hidden = phase === n;
+  const show = (k, body = '', sums) => {
+    const work = $('[data-work]');
+    const fold = sums ? `<details${wide() ? ' open' : ''}><summary>Show the sums</summary>${sums}</details>` : '';
+    const at = body.lastIndexOf('<p class="ms-sum">');
+    const full = at < 0 ? body + fold : body.slice(0, at) + fold + body.slice(at);
+    work.innerHTML = k
+      ? card(`Step ${k} of ${n}`, steps[k - 1].title, full)
+      : card('Before you start', '', `<p>This lesson has ${n} steps. Press Start to see the first one.</p>`);
+    work.scrollTop = 0;
   };
-  const fill = () => { cards[phase] = card(head(phase), steps[phase].body()); phase++; };
-  const settle = text => { st.reset(); draw(); say(text); sync(phase); };
-  const done = () => { fill(); settle(phase < n ? `Step ${phase} of ${n} is done. Read its card, then press the orange button for step ${phase + 1}.` : `All ${n} steps are done.`); };
+  const settle = () => {
+    const s = steps[phase - 1];
+    st.reset();
+    show(phase, s?.body(), s?.sums?.());
+    const back = $('[data-back]');
+    back.disabled = !phase;
+    if (back.disabled && back.matches(':focus')) $('[data-next]').focus();
+    $('[data-next]').textContent = !phase ? 'Start' : phase === n ? 'Start again' : 'Next';
+    $('[data-dots]').innerHTML = steps.map((_, i) => `<i${i < phase ? ' class="ms-on"' : ''}></i>`).join('');
+    $('[data-count]').textContent = phase ? `${phase} of ${n}` : '';
+    $('[data-now]').textContent = phase ? `Step ${phase} of ${n}: ${s.title}` : '';
+    say('');
+    sync(phase);
+  };
+  $('[data-back]').onclick = () => { phase--; settle(); };
   $('[data-next]').onclick = () => {
-    if (phase === n) { phase = 0; cards.length = 0; return settle('Press the orange button to start.'); }
-    if (!steps[phase].play) return done();
+    if (phase === n) { phase = 0; return settle(); }
+    if (!steps[phase].play) { phase++; return settle(); }
+    show(phase + 1, '');
     busy(true);
-    steps[phase].play(() => { busy(false); done(); }, html => { cards[phase] = card(head(phase), html); draw(); });
+    steps[phase].play(() => { busy(false); phase++; settle(); }, html => show(phase + 1, html));
   };
-  $('[data-all]').onclick = () => { while (phase < n) fill(); settle(`All ${n} cards are filled.`); };
-  settle('Press the orange button to start.');
+  settle();
 }

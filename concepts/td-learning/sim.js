@@ -26,8 +26,8 @@ export const CARDS = [
     + `<p>The step from tile 23 cost 0.1, and tile 24 was worth ${num(TD.u2.next)}.</p>` + upRows(TD.u2)
     + res('Tile 23 learned from the guess on tile 24. It did not wait for the treasure.') },
   { title: 'Walk 1,000 times', body: () => '<p>Each walk carries the numbers about one tile further back, and each step corrects them a little.</p>'
-    + table(['The start tile after 2 walks is worth', num(TD.v2[START])], ['The start tile after 1,000 walks is worth', num(TD.v3[START])])
-    + res('Every tile on the path has a value now, and the explorer only walked.') },
+    + res('Every tile on the path has a value now, and the explorer only walked.'),
+  sums: () => table(['The start tile after 2 walks is worth', num(TD.v2[START])], ['The start tile after 1,000 walks is worth', num(TD.v3[START])]) },
   { title: 'Check against the rulebook', body: () => '<p>Lesson 10 scored this safe path with the odds in hand. The same sum gives the start tile an exact value to compare.</p>'
     + table(['With the rulebook, the start tile is worth', num(VAL[START])], ['From 1,000 walks, the start tile is worth', num(TD.v3[START])])
     + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and another batch would land a little differently.') },

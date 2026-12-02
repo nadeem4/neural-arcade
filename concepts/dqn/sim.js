@@ -16,15 +16,15 @@ export const settingKey = (mem, frz) => (mem && frz ? 'both' : mem ? 'mem' : frz
 export const CARDS = [
   { title: 'Train the network alone', key: 'plain',
     body: () => '<p>After every push the network learns from that one push, as Q-learning did in the maze. The curve shows how many seconds each try lasted.</p>'
-      + rows(['The best try lasted', `${sec(R.plain.best.len)} seconds`], ['It was try number', R.plain.best.ep], ['The last 150 tries lasted on average', `${f1(R.plain.end)} seconds`])
-      + res('The cart got better for a while. Then it got worse, and it stayed worse.') },
+      + res('The cart got better for a while. Then it got worse, and it stayed worse.'),
+    sums: () => rows(['The best try lasted', `${sec(R.plain.best.len)} seconds`], ['It was try number', R.plain.best.ep], ['The last 150 tries lasted on average', `${f1(R.plain.end)} seconds`]) },
   { title: 'Update one push 50 times',
     body: () => '<p>Take one push to the right. Its target is 0.97 times the best value of the next moment, and the same network gives both numbers.</p>'
-      + rows(['At the start the push is worth', f3(S.plain.start.q)], ['At the start the target is', f3(S.plain.start.target)], ['After 50 updates the push is worth', f3(S.plain.end.q)], ['After 50 updates the target is', f3(S.plain.end.target)])
       + `<p>The value moved toward the target, and the target moved away from it. They are still ${gap(S.plain.end)} apart.</p>`
+      + res(`With the frozen copy the target held still, and the value came within ${gap(S.frozen.end)} of it.`),
+    sums: () => rows(['At the start the push is worth', f3(S.plain.start.q)], ['At the start the target is', f3(S.plain.start.target)], ['After 50 updates the push is worth', f3(S.plain.end.q)], ['After 50 updates the target is', f3(S.plain.end.target)])
       + '<p>Do the same 50 updates with the target read from a frozen copy of the network.</p>'
-      + rows(['After 50 updates the push is worth', f3(S.frozen.end.q)], ['After 50 updates the target is', f3(S.frozen.end.target)])
-      + res(`With the frozen copy the target held still, and the value came within ${gap(S.frozen.end)} of it.`) },
+      + rows(['After 50 updates the push is worth', f3(S.frozen.end.q)], ['After 50 updates the target is', f3(S.frozen.end.target)]) },
   { title: 'Try the two fixes',
     body: () => '<p>The memory keeps the last 10,000 pushes, and each update learns from 32 of them picked at random. The frozen copy gives the targets and is refreshed once every 500 pushes.</p>' + liveHtml(PICK_HTML) },
 ];

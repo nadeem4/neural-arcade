@@ -87,7 +87,7 @@ export function valueRoom(st, map, get) {
 }
 
 // The stage inside a lesson's `.maze-stage` root, with the helpers every lesson's page.js uses:
-// say (the line under the room), chips (the two labels on the room), result (a finished try, once), busy (lock the buttons while it walks).
+// say (the line under the room), chips (the two labels on the room), result (a finished try, once), busy (lock the buttons while it walks), wide (a screen wide enough for the sums to start open).
 export function mountStage(root, map) {
   const $ = q => root.querySelector(q), $$ = q => root.querySelectorAll(q), tries = [];
   return {
@@ -98,6 +98,7 @@ export function mountStage(root, map) {
       if (!tries.includes(row)) tries.push(row);
       $('[data-results]').replaceChildren(...tries.map(r => Object.assign(document.createElement('li'), { textContent: r })));
     },
+    wide: () => matchMedia('(min-width: 861px)').matches,
     busy: on => $$('button').forEach(b => { b.disabled = on; }),
   };
 }

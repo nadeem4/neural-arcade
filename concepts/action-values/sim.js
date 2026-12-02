@@ -37,6 +37,6 @@ export const CARDS = [
     + table(['The biggest of the four numbers is', num(Math.max(...q))], ['The move that holds it is', NAMES[argmax(q)]])
     + res(`The explorer goes ${NAMES[argmax(q)]}. Right is worth less because it walks beside the pits, and the tries that slipped into a pit are inside its average.`) },
   { title: 'Do it for every tile', body: () => '<p>The explorer tries every move on every tile the same way, then draws the biggest move on each tile as an arrow.</p>'
-    + table(['The Q-values the explorer holds for this room number', '124'], ['The tiles where the biggest move is not the old arrow number', String(MV.changed)])
-    + res('The explorer picked a move on every tile, and it never needed to know where a move lands.') },
+    + res('The explorer picked a move on every tile, and it never needed to know where a move lands.'),
+  sums: () => table(['The Q-values the explorer holds for this room number', '124'], ['The tiles where the biggest move is not the old arrow number', String(MV.changed)]) },
 ];

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
 import { ROOM, TD, CARDS } from '../concepts/td-learning/sim.js';
 import { VAL } from '../concepts/bellman-equation/sim.js';
+const full = c => c.body() + (c.sums?.() ?? '');
 
 const start = ROOM.start;
 
@@ -26,9 +27,9 @@ describe('temporal difference learning on the slippery safe path', () => {
 describe('the four step cards', () => {
   it('show the two worked updates, the 1,000-walk value and the rulebook beside it', () => {
     expect(CARDS).toHaveLength(4);
-    expect(CARDS[0].body()).toContain(mathHtml('0 + 0.1 x (9.9 - 0) = 0.99'));
-    expect(CARDS[1].body()).toContain('0.06');
-    expect(CARDS[2].body()).toContain('3.38');
-    expect(CARDS[3].body()).toContain('3.39');
+    expect(full(CARDS[0])).toContain(mathHtml('0 + 0.1 x (9.9 - 0) = 0.99'));
+    expect(full(CARDS[1])).toContain('0.06');
+    expect(full(CARDS[2])).toContain('3.38');
+    expect(full(CARDS[3])).toContain('3.39');
   });
 });

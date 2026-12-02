@@ -8,15 +8,21 @@
     </section>
     <p class="ms-so">The room starts dark, because every tile is worth 0. The arrows are the safe path of lesson 9. This lesson scores those arrows and never changes them. In lesson 15 the explorer starts to pick better moves, and in lesson 16 it walks with no arrows at all.</p>
   </div>
-  <div class="ms-box">
+  <div class="ms-box ms-steps">
     <div class="ms-view">
       <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side, a start tile and a treasure."></canvas>
       <span class="ms-chip ms-tl" data-c1></span>
       <span class="ms-chip ms-tr" data-c2></span>
     </div>
-    <button class="btn ms-next" type="button" data-next></button>
-    <button class="ms-link" type="button" data-all>Show every card without the steps</button>
-    <div class="ms-work" data-work></div>
-    <p class="ms-say" data-say aria-live="polite"></p>
+    <div class="ms-side">
+      <p class="ms-now" data-now aria-live="polite"></p>
+      <div class="ms-work" data-work></div>
+      <p class="ms-say" data-say aria-live="polite"></p>
+      <div class="ms-nav">
+        <button class="btn ms-back" type="button" data-back>Back</button>
+        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
+        <button class="btn ms-next" type="button" data-next></button>
+      </div>
+    </div>
   </div>
 </div>

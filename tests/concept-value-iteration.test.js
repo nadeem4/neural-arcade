@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
 import { ROOM, SWEEPS, moved, FIRST_POSITIVE, CONVERGED, ARROWS_FINAL, CARDS } from '../concepts/value-iteration/sim.js';
+const full = c => c.body() + (c.sums?.() ?? '');
 
 const start = n => SWEEPS[n][ROOM.start];
 
@@ -25,10 +26,10 @@ describe('sweeping the slippery room', () => {
 describe('the five step cards', () => {
   it('show the sums of the sweeps', () => {
     expect(CARDS).toHaveLength(5);
-    expect(CARDS[2].body()).toContain(mathHtml('-0.14'));
-    expect(CARDS[2].body()).toContain('1.31');
-    expect(CARDS[3].body()).toContain('0.95');
-    expect(CARDS[3].body()).toContain('0.07');
-    expect(CARDS[3].body()).toContain('on 3 tiles');
+    expect(full(CARDS[2])).toContain(mathHtml('-0.14'));
+    expect(full(CARDS[2])).toContain('1.31');
+    expect(full(CARDS[3])).toContain('0.95');
+    expect(full(CARDS[3])).toContain('0.07');
+    expect(full(CARDS[3])).toContain('on 3 tiles');
   });
 });
