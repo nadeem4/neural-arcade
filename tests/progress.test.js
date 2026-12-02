@@ -51,15 +51,20 @@ describe('trackProgress', () => {
 });
 
 describe('nextLesson and continueTarget', () => {
-  it('nextLesson is the first live lesson not done, skipping soon ones', () => {
+  it('is the first live lesson when nothing is done', () => {
     expect(nextLesson([], rl).id).toBe('learning-by-reward');
-    expect(nextLesson(['learning-by-reward', 'loop', 'policy'], rl).id).toBe('bandit');
-    expect(nextLesson(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp'], rl).id).toBe('bellman-equation');
+  });
+  it('points after the last done lesson, not at an earlier gap', () => {
+    expect(nextLesson(['learning-by-reward', 'loop', 'policy'], rl).id).toBe('value');
+  });
+  it('falls back to the first lesson not done when none follows the last done one', () => {
+    const allButFirst = rl.parts.flatMap(p => p.lessons).filter(l => l.status === 'live' && l.id !== 'learning-by-reward').map(l => l.id);
+    expect(nextLesson(allButFirst, rl).id).toBe('learning-by-reward');
     expect(nextLesson(ALL_LIVE_IDS, rl)).toBeNull();
   });
   it('a stale or soon id never moves Continue', () => {
-    expect(nextLesson(['ghost', 'sarsa'], rl).id).toBe('learning-by-reward');
-    expect(continueTarget(['ghost', 'sarsa']).lesson.id).toBe('learning-from-examples');
+    expect(nextLesson(['ghost', 'ppo'], rl).id).toBe('learning-by-reward');
+    expect(continueTarget(['ghost', 'ppo']).lesson.id).toBe('learning-from-examples');
   });
   it('continues at the first lesson of the first track when nothing is done', () => {
     const c = continueTarget([]);

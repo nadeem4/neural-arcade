@@ -28,11 +28,18 @@ export function trackProgress(done, track) {
   return { done: count, live: live.length, soon: all.length - live.length, total: all.length, complete: live.length > 0 && count === live.length };
 }
 
-export const nextLesson = (done, track) => liveLessons(track).find(l => !done.includes(l.id)) ?? null;
+// The first lesson not done after the last done one; when none follows, the first not done.
+export function nextLesson(done, track) {
+  const live = liveLessons(track);
+  const last = live.findLastIndex(l => done.includes(l.id));
+  const open = l => !done.includes(l.id);
+  return live.slice(last + 1).find(open) ?? live.find(open) ?? null;
+}
 
 export function continueTarget(done, tracks = TRACKS) {
-  const first = !tracks.some(t => liveLessons(t).some(l => done.includes(l.id)));
-  for (const track of tracks) {
+  const started = t => liveLessons(t).some(l => done.includes(l.id));
+  const first = !tracks.some(started);
+  for (const track of [...tracks.filter(started), ...tracks.filter(t => !started(t))]) {
     const lesson = nextLesson(done, track);
     if (lesson) return { track, lesson, first };
   }

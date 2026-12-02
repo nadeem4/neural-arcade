@@ -28,218 +28,131 @@
 <header data-site="reinforcement-learning"></header>
 
 <main id="track" class="wrap">
-<div class="thead">
+<div class="tk">
+<div class="tkh">
   <h1>Reinforcement learning</h1>
   <p class="lead">Learning by reward, in one room that grows: from one choice to deep RL.</p>
-  <div class="facts">
+</div>
+<aside class="tkc">
+  <div class="card">
     <div class="prog"><span class="count">0 of 20 lessons done</span><div class="bar" role="img" aria-label="0 of 20 lessons done"><i style="width:0%"></i></div></div>
     <p>Played in Treasure Maze</p>
     <p class="needs">Before Lesson 18: Function approximation, you will want <a href="../neural-networks/">Neural networks</a>.</p>
-    <a class="btn primary" href="../concepts/learning-by-reward/"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Start: Lesson 1, Learning by reward</a>
+    <a class="btn primary" href="../concepts/learning-by-reward/">Start: Lesson 1, Learning by reward<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></a>
   </div>
-</div>
-<section class="part">
+  <nav class="outline" aria-label="Parts of this track">
+    <p class="lbl">In this track</p>
+<a href="#part-1"><span>Part 1: What is reinforcement learning?</span><small>0 of 2</small></a>
+<a href="#part-2"><span>Part 2: One decision</span><small>0 of 2</small></a>
+<a href="#part-3"><span>Part 3: A chain of decisions</span><small>0 of 5</small></a>
+<a href="#part-4"><span>Part 4: Planning with the rulebook</span><small>0 of 3</small></a>
+<a href="#part-5"><span>Part 5: Learning without the rulebook</span><small>0 of 5</small></a>
+<a href="#part-6"><span>Part 6: Too big for a table</span><small>0 of 2</small></a>
+<a href="#part-7"><span>Part 7: Learning the policy directly</span><small>Soon</small></a>
+<a href="#part-8"><span>Part 8: Planning meets learning</span><small>Soon</small></a>
+<a href="#part-9"><span>Part 9: In the real world</span><small>0 of 1</small></a>
+  </nav>
+</aside>
+<div class="tkparts">
+<section class="part" id="part-1">
   <h2><span class="num">Part 1</span> What is reinforcement learning?</h2>
   <ol class="rows">
-<li class="row" data-lesson="learning-by-reward" data-state="next">
-  <span class="num">1</span>
-  <span class="what"><b>Learning by reward</b><span class="says">Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.</span></span>
-  <span class="do"><a href="../concepts/learning-by-reward/#play" aria-label="Play Lesson 1: Learning by reward" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/learning-by-reward/#read" aria-label="Read Lesson 1: Learning by reward" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/learning-by-reward/#watch" aria-label="Watch Lesson 1: Learning by reward" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st" title="Up next"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-93.66a8,8,0,0,1,0,11.32l-32,32a8,8,0,0,1-11.32-11.32L148.69,136H88a8,8,0,0,1,0-16h60.69l-18.35-18.34a8,8,0,0,1,11.32-11.32Z"/></svg><span class="sr">Up next</span></span>
-</li>
-<li class="row" data-lesson="loop" data-state="">
-  <span class="num">2</span>
-  <span class="what"><b>The loop</b><span class="says">The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.</span></span>
-  <span class="do"><a href="../concepts/loop/#play" aria-label="Play Lesson 2: The loop" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/loop/#read" aria-label="Read Lesson 2: The loop" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/loop/#watch" aria-label="Watch Lesson 2: The loop" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
+<li data-lesson="learning-by-reward" data-state="next"><a class="lrow" href="../concepts/learning-by-reward/"><span class="num">1</span>
+  <span class="what"><b>Learning by reward</b><span class="says">Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.</span></span><span class="pill">Start</span></a></li>
+<li data-lesson="loop" data-state=""><a class="lrow" href="../concepts/loop/"><span class="num">2</span>
+  <span class="what"><b>The loop</b><span class="says">The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.</span></span></a></li>
   </ol>
 </section>
-<section class="part">
+<section class="part" id="part-2">
   <h2><span class="num">Part 2</span> One decision</h2>
   <ol class="rows">
-<li class="row" data-lesson="bandit" data-state="">
-  <span class="num">3</span>
-  <span class="what"><b>Which block pays best</b><span class="says">One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.</span></span>
-  <span class="do"><a href="../concepts/bandit/#play" aria-label="Play Lesson 3: Which block pays best" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/bandit/#read" aria-label="Read Lesson 3: Which block pays best" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/bandit/#watch" aria-label="Watch Lesson 3: Which block pays best" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="exploration" data-state="">
-  <span class="num">4</span>
-  <span class="what"><b>Explore or exploit</b><span class="says">A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.</span></span>
-  <span class="do"><a href="../concepts/exploration/#play" aria-label="Play Lesson 4: Explore or exploit" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/exploration/#read" aria-label="Read Lesson 4: Explore or exploit" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/exploration/#watch" aria-label="Watch Lesson 4: Explore or exploit" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
+<li data-lesson="bandit" data-state=""><a class="lrow" href="../concepts/bandit/"><span class="num">3</span>
+  <span class="what"><b>Which block pays best</b><span class="says">One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.</span></span></a></li>
+<li data-lesson="exploration" data-state=""><a class="lrow" href="../concepts/exploration/"><span class="num">4</span>
+  <span class="what"><b>Explore or exploit</b><span class="says">A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.</span></span></a></li>
   </ol>
 </section>
-<section class="part">
+<section class="part" id="part-3">
   <h2><span class="num">Part 3</span> A chain of decisions</h2>
   <ol class="rows">
-<li class="row" data-lesson="state" data-state="">
-  <span class="num">5</span>
-  <span class="what"><b>State</b><span class="says">The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.</span></span>
-  <span class="do"><a href="../concepts/state/#play" aria-label="Play Lesson 5: State" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/state/#read" aria-label="Read Lesson 5: State" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/state/#watch" aria-label="Watch Lesson 5: State" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="return" data-state="">
-  <span class="num">6</span>
-  <span class="what"><b>Return</b><span class="says">The return is every reward still to come, added up. The discount makes rewards further away count a little less.</span></span>
-  <span class="do"><a href="../concepts/return/#play" aria-label="Play Lesson 6: Return" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/return/#read" aria-label="Read Lesson 6: Return" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/return/#watch" aria-label="Watch Lesson 6: Return" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="policy" data-state="">
-  <span class="num">7</span>
-  <span class="what"><b>Policy</b><span class="says">A policy is one action for every state: an arrow on every tile. A better policy earns more return.</span></span>
-  <span class="do"><a href="../concepts/policy/#play" aria-label="Play Lesson 7: Policy" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/policy/#read" aria-label="Read Lesson 7: Policy" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/policy/#watch" aria-label="Watch Lesson 7: Policy" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="value" data-state="">
-  <span class="num">8</span>
-  <span class="what"><b>Value</b><span class="says">A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.</span></span>
-  <span class="do"><a href="../concepts/value/#play" aria-label="Play Lesson 8: Value" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/value/#read" aria-label="Read Lesson 8: Value" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/value/#watch" aria-label="Watch Lesson 8: Value" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="mdp" data-state="">
-  <span class="num">9</span>
-  <span class="what"><b>When moves slip: the MDP</b><span class="says">When moves can slip, the same action can lead to different states. So a value is an average over what might happen. The room with its states, actions, rewards and odds is called a Markov decision process, or MDP.</span></span>
-  <span class="do"><a href="../concepts/mdp/#play" aria-label="Play Lesson 9: When moves slip: the MDP" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/mdp/#read" aria-label="Read Lesson 9: When moves slip: the MDP" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/mdp/#watch" aria-label="Watch Lesson 9: When moves slip: the MDP" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
+<li data-lesson="state" data-state=""><a class="lrow" href="../concepts/state/"><span class="num">5</span>
+  <span class="what"><b>State</b><span class="says">The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.</span></span></a></li>
+<li data-lesson="return" data-state=""><a class="lrow" href="../concepts/return/"><span class="num">6</span>
+  <span class="what"><b>Return</b><span class="says">The return is every reward still to come, added up. The discount makes rewards further away count a little less.</span></span></a></li>
+<li data-lesson="policy" data-state=""><a class="lrow" href="../concepts/policy/"><span class="num">7</span>
+  <span class="what"><b>Policy</b><span class="says">A policy is one action for every state: an arrow on every tile. A better policy earns more return.</span></span></a></li>
+<li data-lesson="value" data-state=""><a class="lrow" href="../concepts/value/"><span class="num">8</span>
+  <span class="what"><b>Value</b><span class="says">A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.</span></span></a></li>
+<li data-lesson="mdp" data-state=""><a class="lrow" href="../concepts/mdp/"><span class="num">9</span>
+  <span class="what"><b>When moves slip: the MDP</b><span class="says">When moves can slip, the same action can lead to different states. So a value is an average over what might happen. The room with its states, actions, rewards and odds is called a Markov decision process, or MDP.</span></span></a></li>
   </ol>
 </section>
-<section class="part">
+<section class="part" id="part-4">
   <h2><span class="num">Part 4</span> Planning with the rulebook</h2>
   <ol class="rows">
-<li class="row" data-lesson="bellman-equation" data-state="">
-  <span class="num">10</span>
-  <span class="what"><b>One step ahead: the Bellman equation</b><span class="says">The value of a tile is the reward for one step plus the discount times the value of the next tile. The rest of the walk is already stored on the next tile, so one step ahead is enough.</span></span>
-  <span class="do"><a href="../concepts/bellman-equation/#play" aria-label="Play Lesson 10: One step ahead: the Bellman equation" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/bellman-equation/#read" aria-label="Read Lesson 10: One step ahead: the Bellman equation" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/bellman-equation/#watch" aria-label="Watch Lesson 10: One step ahead: the Bellman equation" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="value-iteration" data-state="">
-  <span class="num">11</span>
-  <span class="what"><b>Value iteration</b><span class="says">Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.</span></span>
-  <span class="do"><a href="../concepts/value-iteration/#play" aria-label="Play Lesson 11: Value iteration" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/value-iteration/#read" aria-label="Read Lesson 11: Value iteration" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/value-iteration/#watch" aria-label="Watch Lesson 11: Value iteration" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="policy-iteration" data-state="">
-  <span class="num">12</span>
-  <span class="what"><b>Policy iteration</b><span class="says">Score the current policy, then turn each arrow to the move that is worth the most one step ahead. Repeat until no arrow turns.</span></span>
-  <span class="do"><a href="../concepts/policy-iteration/#play" aria-label="Play Lesson 12: Policy iteration" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/policy-iteration/#read" aria-label="Read Lesson 12: Policy iteration" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/policy-iteration/#watch" aria-label="Watch Lesson 12: Policy iteration" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
+<li data-lesson="bellman-equation" data-state=""><a class="lrow" href="../concepts/bellman-equation/"><span class="num">10</span>
+  <span class="what"><b>One step ahead: the Bellman equation</b><span class="says">The value of a tile is the reward for one step plus the discount times the value of the next tile. The rest of the walk is already stored on the next tile, so one step ahead is enough.</span></span></a></li>
+<li data-lesson="value-iteration" data-state=""><a class="lrow" href="../concepts/value-iteration/"><span class="num">11</span>
+  <span class="what"><b>Value iteration</b><span class="says">Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.</span></span></a></li>
+<li data-lesson="policy-iteration" data-state=""><a class="lrow" href="../concepts/policy-iteration/"><span class="num">12</span>
+  <span class="what"><b>Policy iteration</b><span class="says">Score the current policy, then turn each arrow to the move that is worth the most one step ahead. Repeat until no arrow turns.</span></span></a></li>
   </ol>
 </section>
-<section class="part">
+<section class="part" id="part-5">
   <h2><span class="num">Part 5</span> Learning without the rulebook</h2>
   <ol class="rows">
-<li class="row" data-lesson="monte-carlo" data-state="">
-  <span class="num">13</span>
-  <span class="what"><b>Monte Carlo</b><span class="says">Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.</span></span>
-  <span class="do"><a href="../concepts/monte-carlo/#play" aria-label="Play Lesson 13: Monte Carlo" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/monte-carlo/#read" aria-label="Read Lesson 13: Monte Carlo" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/monte-carlo/#watch" aria-label="Watch Lesson 13: Monte Carlo" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="td-learning" data-state="">
-  <span class="num">14</span>
-  <span class="what"><b>Temporal difference learning</b><span class="says">After every step, nudge this tile's value toward the reward plus the next tile's value. The explorer learns during the walk, not after it.</span></span>
-  <span class="do"><a href="../concepts/td-learning/#play" aria-label="Play Lesson 14: Temporal difference learning" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/td-learning/#read" aria-label="Read Lesson 14: Temporal difference learning" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/td-learning/#watch" aria-label="Watch Lesson 14: Temporal difference learning" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="action-values" data-state="">
-  <span class="num">15</span>
-  <span class="what"><b>The value of a move</b><span class="says">Give every move on every tile its own value, called a Q-value. To act, take the move with the biggest Q-value.</span></span>
-  <span class="do"><a href="../concepts/action-values/#play" aria-label="Play Lesson 15: The value of a move" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/action-values/#read" aria-label="Read Lesson 15: The value of a move" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/action-values/#watch" aria-label="Watch Lesson 15: The value of a move" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="q-learning" data-state="">
-  <span class="num">16</span>
-  <span class="what"><b>Q-learning</b><span class="says">Update each move toward the reward plus the best move available next, whatever the explorer really does next.</span></span>
-  <span class="do"><a href="../concepts/q-learning/#play" aria-label="Play Lesson 16: Q-learning" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/q-learning/#read" aria-label="Read Lesson 16: Q-learning" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/q-learning/#watch" aria-label="Watch Lesson 16: Q-learning" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="sarsa" data-state="">
-  <span class="num">17</span>
-  <span class="what"><b>SARSA: the safe path</b><span class="says">Update each move toward the move the explorer really makes next. It learns the path that is best for an explorer that still makes random moves.</span></span>
-  <span class="do"><a href="../concepts/sarsa/#play" aria-label="Play Lesson 17: SARSA: the safe path" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/sarsa/#read" aria-label="Read Lesson 17: SARSA: the safe path" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/sarsa/#watch" aria-label="Watch Lesson 17: SARSA: the safe path" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
+<li data-lesson="monte-carlo" data-state=""><a class="lrow" href="../concepts/monte-carlo/"><span class="num">13</span>
+  <span class="what"><b>Monte Carlo</b><span class="says">Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.</span></span></a></li>
+<li data-lesson="td-learning" data-state=""><a class="lrow" href="../concepts/td-learning/"><span class="num">14</span>
+  <span class="what"><b>Temporal difference learning</b><span class="says">After every step, nudge this tile's value toward the reward plus the next tile's value. The explorer learns during the walk, not after it.</span></span></a></li>
+<li data-lesson="action-values" data-state=""><a class="lrow" href="../concepts/action-values/"><span class="num">15</span>
+  <span class="what"><b>The value of a move</b><span class="says">Give every move on every tile its own value, called a Q-value. To act, take the move with the biggest Q-value.</span></span></a></li>
+<li data-lesson="q-learning" data-state=""><a class="lrow" href="../concepts/q-learning/"><span class="num">16</span>
+  <span class="what"><b>Q-learning</b><span class="says">Update each move toward the reward plus the best move available next, whatever the explorer really does next.</span></span></a></li>
+<li data-lesson="sarsa" data-state=""><a class="lrow" href="../concepts/sarsa/"><span class="num">17</span>
+  <span class="what"><b>SARSA: the safe path</b><span class="says">Update each move toward the move the explorer really makes next. It learns the path that is best for an explorer that still makes random moves.</span></span></a></li>
   </ol>
 </section>
-<section class="part">
+<section class="part" id="part-6">
   <h2><span class="num">Part 6</span> Too big for a table</h2>
   <ol class="rows">
-<li class="row" data-lesson="function-approximation" data-state="">
-  <span class="num">18</span>
-  <span class="what"><b>Function approximation</b><span class="says">Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.</span></span>
-  <span class="do"><a href="../concepts/function-approximation/#play" aria-label="Play Lesson 18: Function approximation" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/function-approximation/#read" aria-label="Read Lesson 18: Function approximation" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/function-approximation/#watch" aria-label="Watch Lesson 18: Function approximation" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="dqn" data-state="">
-  <span class="num">19</span>
-  <span class="what"><b>DQN: the deep Q-network</b><span class="says">Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.</span></span>
-  <span class="do"><a href="../concepts/dqn/#play" aria-label="Play Lesson 19: DQN: the deep Q-network" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/dqn/#read" aria-label="Read Lesson 19: DQN: the deep Q-network" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a><a href="../concepts/dqn/#watch" aria-label="Watch Lesson 19: DQN: the deep Q-network" title="Watch"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM157,113.34l-40-24A8,8,0,0,0,105,96v48a8,8,0,0,0,12,6.86l40-24a8,8,0,0,0,0-13.72ZM121,129.87V110.13L137.45,120Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
+<li data-lesson="function-approximation" data-state=""><a class="lrow" href="../concepts/function-approximation/"><span class="num">18</span>
+  <span class="what"><b>Function approximation</b><span class="says">Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.</span></span></a></li>
+<li data-lesson="dqn" data-state=""><a class="lrow" href="../concepts/dqn/"><span class="num">19</span>
+  <span class="what"><b>DQN: the deep Q-network</b><span class="says">Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.</span></span></a></li>
   </ol>
 </section>
-<section class="part">
+<section class="part" id="part-7">
   <h2><span class="num">Part 7</span> Learning the policy directly</h2>
   <ol class="rows">
-<li class="row" data-lesson="policy-gradient" data-state="soon">
-  <span class="num">20</span>
-  <span class="what"><b>Policy gradient</b><span class="says">Let the policy give odds for each move. After an episode, raise the odds of the moves taken in proportion to the return.</span></span>
-  
-  <span class="st">Coming soon</span>
-</li>
-<li class="wild"><a href="../games/runner/">Also in Coin Runner</a><span class="says">Its brain is a policy the points reshape.</span></li>
-<li class="row" data-lesson="actor-critic" data-state="soon">
-  <span class="num">21</span>
-  <span class="what"><b>Actor-critic</b><span class="says">A critic learns what to expect from each state. The actor is rewarded only for doing better than expected.</span></span>
-  
-  <span class="st">Coming soon</span>
-</li>
-<li class="row" data-lesson="ppo" data-state="soon">
-  <span class="num">22</span>
-  <span class="what"><b>PPO</b><span class="says">Limit how far the new odds may move from the old ones in one update.</span></span>
-  
-  <span class="st">Coming soon</span>
-</li>
+<li data-lesson="policy-gradient" data-state="soon"><div class="lrow"><span class="num">20</span>
+  <span class="what"><b>Policy gradient</b><span class="says">Let the policy give odds for each move. After an episode, raise the odds of the moves taken in proportion to the return.</span></span><span class="st">Coming soon</span></div></li>
+<li data-lesson="actor-critic" data-state="soon"><div class="lrow"><span class="num">21</span>
+  <span class="what"><b>Actor-critic</b><span class="says">A critic learns what to expect from each state. The actor is rewarded only for doing better than expected.</span></span><span class="st">Coming soon</span></div></li>
+<li data-lesson="ppo" data-state="soon"><div class="lrow"><span class="num">22</span>
+  <span class="what"><b>PPO</b><span class="says">Limit how far the new odds may move from the old ones in one update.</span></span><span class="st">Coming soon</span></div></li>
   </ol>
 </section>
-<section class="part">
+<section class="part" id="part-8">
   <h2><span class="num">Part 8</span> Planning meets learning</h2>
   <ol class="rows">
-<li class="row" data-lesson="model-based" data-state="soon">
-  <span class="num">23</span>
-  <span class="what"><b>Learn the rulebook</b><span class="says">Record what each move did and you have your own rulebook. Between real steps, practise with it, as in Part 4.</span></span>
-  
-  <span class="st">Coming soon</span>
-</li>
-<li class="row" data-lesson="search" data-state="soon">
-  <span class="num">24</span>
-  <span class="what"><b>Think before you move</b><span class="says">From where it stands, imagine many futures a few moves deep, guided by its learned values, and take the move that did best.</span></span>
-  
-  <span class="st">Coming soon</span>
-</li>
+<li data-lesson="model-based" data-state="soon"><div class="lrow"><span class="num">23</span>
+  <span class="what"><b>Learn the rulebook</b><span class="says">Record what each move did and you have your own rulebook. Between real steps, practise with it, as in Part 4.</span></span><span class="st">Coming soon</span></div></li>
+<li data-lesson="search" data-state="soon"><div class="lrow"><span class="num">24</span>
+  <span class="what"><b>Think before you move</b><span class="says">From where it stands, imagine many futures a few moves deep, guided by its learned values, and take the move that did best.</span></span><span class="st">Coming soon</span></div></li>
   </ol>
 </section>
-<section class="part">
+<section class="part" id="part-9">
   <h2><span class="num">Part 9</span> In the real world</h2>
   <ol class="rows">
-<li class="row" data-lesson="reward-design" data-state="">
-  <span class="num">25</span>
-  <span class="what"><b>Reward design</b><span class="says">The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.</span></span>
-  <span class="do"><a href="../concepts/reward-design/#play" aria-label="Play Lesson 25: Reward design" title="Play"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg></a><a href="../concepts/reward-design/#read" aria-label="Read Lesson 25: Reward design" title="Read"><svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h64a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg></a></span>
-  <span class="st"></span>
-</li>
-<li class="row" data-lesson="map-of-rl" data-state="soon">
-  <span class="num">26</span>
-  <span class="what"><b>The map of reinforcement learning</b><span class="says">Every method answers three questions: do you have the rulebook, does a table fit, and do you learn values or the policy. Answer them and the method picks itself.</span></span>
-  
-  <span class="st">Coming soon</span>
-</li>
+<li data-lesson="reward-design" data-state=""><a class="lrow" href="../concepts/reward-design/"><span class="num">25</span>
+  <span class="what"><b>Reward design</b><span class="says">The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.</span></span></a></li>
+<li data-lesson="map-of-rl" data-state="soon"><div class="lrow"><span class="num">26</span>
+  <span class="what"><b>The map of reinforcement learning</b><span class="says">Every method answers three questions: do you have the rulebook, does a table fit, and do you learn values or the policy. Answer them and the method picks itself.</span></span><span class="st">Coming soon</span></div></li>
   </ol>
 </section>
+</div>
+</div>
 </main>
 
 <footer data-site></footer>

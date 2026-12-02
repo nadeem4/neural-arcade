@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { trackById } from '../assets/tracks/index.js';
-import { trackBodyHtml, lessonRowHtml, wildRowHtml } from '../assets/tracks/track-view.js';
-import { lessonById } from '../assets/tracks/model.js';
+import { trackBodyHtml } from '../assets/tracks/track-view.js';
 
 const rl = trackById('reinforcement-learning');
 const nn = trackById('neural-networks');
+
+const rowOf = (html, id) => html.slice(html.indexOf(`data-lesson="${id}"`)).split('</li>')[0];
 
 describe('track body', () => {
   const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
@@ -14,40 +15,35 @@ describe('track body', () => {
     expect(html).toContain('Continue: Lesson 3, Which block pays best');
     expect(html).toContain('class="btn primary"');
   });
-  it('done and next show an icon and keep the words for screen readers', () => {
-    for (const [lesson, word] of [['loop', 'Done'], ['bandit', 'Up next']]) {
-      const row = html.slice(html.indexOf(`data-lesson="${lesson}"`)).split('</li>')[0];
-      const st = row.slice(row.indexOf('<span class="st"'));
-      expect(st).toContain('<svg');
-      expect(st).toContain(`<span class="sr">${word}</span>`);
-    }
+  it('a row is one link to the lesson, with no icon links', () => {
+    const row = html.slice(html.lastIndexOf('<li', html.indexOf('data-lesson="bandit"')), html.indexOf('</li>', html.indexOf('data-lesson="bandit"')));
+    expect(row.match(/<a /g)).toHaveLength(1);
+    expect(row).toContain('href="../concepts/bandit/"');
+    expect(row).toContain('Which block pays best');
+    for (const gone of ['#play', '#read', '#watch', 'class="do"', 'class="wild"', 'Also in']) expect(html).not.toContain(gone);
   });
-  it('marks each row with its state', () => {
-    expect(html).toMatch(/<li[^>]*data-lesson="loop"[^>]*data-state="done"/);
-    expect(html).toMatch(/data-lesson="bandit"[^>]*data-state="next"/);
-    expect(html).toMatch(/data-lesson="ppo"[^>]*data-state="soon"[\s\S]*?Coming soon/);
+  it('done shows a check, the Continue target a pill, other live rows nothing, soon rows Coming soon', () => {
+    expect(rowOf(html, 'loop')).toMatch(/data-state="done"[\s\S]*<svg[\s\S]*Done/);
+    expect(rowOf(html, 'bandit')).toMatch(/data-state="next"[\s\S]*class="pill">Continue</);
+    const plain = rowOf(html, 'exploration');
+    expect(plain).toContain('data-state=""');
+    expect(plain).not.toMatch(/<svg|pill|Done|Coming soon/);
+    expect(rowOf(html, 'ppo')).toMatch(/data-state="soon"[\s\S]*Coming soon/);
   });
   it('gives soon lessons no links', () => {
     expect(html).not.toContain('concepts/ppo/');
-    expect(html).toContain('href="../concepts/loop/#play"');
+    expect(html).toContain('href="../concepts/loop/"');
   });
-  it('names the game, the needs note and wild rows', () => {
+  it('names the game and the needs note', () => {
     expect(html).toContain('Played in Treasure Maze');
     expect(html).toContain('Before Lesson 18: Function approximation');
-    expect(html).toMatch(/class="wild"[\s\S]*Coin Runner/);
-    expect(html).toContain('Lesson 6: Return');
   });
-  it('renders show:true wild rows of soon lessons, never own-game or hidden ones', () => {
-    expect(html.match(/class="wild"/g).length).toBe(1);   // lesson 20; lesson 16 is the track's own game
-    expect(html).toContain('href="../games/runner/"');
-    expect(trackBodyHtml(trackById('physical-ai'), {})).not.toContain('class="wild"');
-  });
-  it('starts at lesson 1 with no progress and omits the game line when there is none', () => {
+  it('labels the button Start with nothing done, Continue otherwise, and says so when finished', () => {
     expect(trackBodyHtml(rl, { done: [] })).toContain('Start: Lesson 1, Learning by reward');
     expect(trackBodyHtml(nn, { done: [] })).not.toContain('Played in');
-  });
-  it('has no primary button when finished', () => {
-    expect(trackBodyHtml(nn, { done: ['learning-from-examples', 'learning-by-selection'] })).not.toContain('class="btn primary"');
+    const finished = trackBodyHtml(nn, { done: ['learning-from-examples', 'learning-by-selection'] });
+    expect(finished).not.toContain('class="btn primary"');
+    expect(finished).toContain('Every lesson is done.');
   });
   it('ignores stale ids', () => {
     expect(trackBodyHtml(nn, { done: ['gone', 'x'] })).toContain('0 of 2 lessons done');
@@ -55,29 +51,20 @@ describe('track body', () => {
   it('has a progress bar with a text label', () => {
     expect(html).toMatch(/role="img"[^>]*aria-label="2 of 20 lessons done"/);
   });
-  it('shows Watch only when a video exists', () => {
-    const nnHtml = trackBodyHtml(nn, {});
-    expect(nnHtml).toContain('#watch');
-    expect(lessonRowHtml(lessonById('reward-design'), { state: '', base: '../' })).not.toContain('#watch');
-    expect(lessonRowHtml(lessonById('learning-by-reward'), { state: '', base: '../' })).toContain('#watch');
-  });
 });
 
-describe('rows', () => {
-  it('lesson row has icon-only play and read links named for screen readers', () => {
-    const row = lessonRowHtml(lessonById('return'), { state: '', base: '../' });
-    for (const [hash, name] of [['play', 'Play'], ['read', 'Read']]) {
-      const a = row.match(new RegExp(`<a href="[^"]*concepts/return/#${hash}"[^>]*>([\\s\\S]*?)</a>`));
-      expect(a, hash).not.toBeNull();
-      expect(a[0]).toContain(`aria-label="${name} Lesson 6: Return"`);
-      expect(a[1]).toMatch(/^<svg[^>]*aria-hidden="true"[\s\S]*<\/svg>$/);
-    }
+describe('outline', () => {
+  const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
+  const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+  it('has one link per part to that part, with its count', () => {
+    expect(nav).toContain('In this track');
+    expect(nav.match(/<a /g)).toHaveLength(rl.parts.length);
+    expect(nav).toContain('href="#part-1"');
+    expect(html).toContain('id="part-1"');
+    expect(nav).toMatch(/What is reinforcement learning\?[\s\S]*?2 of 2/);
   });
-  it('start button leads with a play icon', () => {
-    expect(trackBodyHtml(rl, { done: [] })).toMatch(/class="btn primary"[^>]*><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Start: Lesson 1, Learning by reward/);
-  });
-  it('wild row links the game', () => {
-    expect(wildRowHtml({ game: 'maze', says: 'x', show: true }, '../')).toContain('href="../games/maze/"');
+  it('says Soon for a part with no live lesson', () => {
+    expect(nav).toContain('Soon');
   });
 });
 
@@ -87,14 +74,13 @@ describe('track.css', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/width:\s*\d{4}px/);
     expect(css).toMatch(/min-height:\s*44px/);
-    expect(css).toMatch(/max-width:\s*480px/);
   });
-  it('keeps the facts box one column, overriding studio.css .facts', () => {
-    expect(css).toMatch(/^\.facts \{[^}]*grid-template-columns: minmax\(0, 1fr\)/m);
+  it('sticks the card and shows the outline from 861px only', () => {
+    expect(css).toMatch(/@media \(min-width: 861px\)[\s\S]*position: sticky/);
+    expect(css).toMatch(/\.outline \{[^}]*display: none/);
+    expect(css).not.toContain('max-width: 820px');
   });
-  it('pins the status to the last column, before the phone block', () => {
-    const at = css.indexOf('.row .st { grid-column: 4; }');
-    expect(at).toBeGreaterThan(-1);
-    expect(at).toBeLessThan(css.indexOf('max-width: 480px'));
+  it('rows are at least 64px high', () => {
+    expect(css).toMatch(/\.lrow \{[^}]*min-height: 64px/);
   });
 });

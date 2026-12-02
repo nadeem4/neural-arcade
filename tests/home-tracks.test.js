@@ -20,6 +20,10 @@ describe('continue panel', () => {
     expect(h).toContain('href="concepts/return/"');
     expect(h.match(/class="btn primary"/g)).toHaveLength(1);
   });
+  it('points into the track already started, not at an untouched one', () => {
+    const h = continueHtml(continueTarget(['state']));
+    expect(h).toContain('Continue: Lesson 6, Return');
+  });
   it('prefixes links with base', () => {
     expect(continueHtml(continueTarget([]), '../')).toContain('href="../concepts/learning-from-examples/"');
   });
