@@ -20,7 +20,7 @@ let growing;
 export const rows = (...r) => `<table class="ms-table"><tbody>${r.map(([l, t]) => `<tr><th scope="row">${l}</th><td>${t}</td></tr>`).join('')}</tbody></table>`;
 
 const btn = (attr, text, pressed) => `<button class="btn" type="button" ${attr}${pressed == null ? '' : ` aria-pressed="${pressed}"`}>${text}</button>`;
-export const switchHtml = (items, pressed) => `<div class="cs-sw">${items.map(([attr, text]) => btn(attr, text, pressed?.(attr))).join('')}</div>`;
+export const switchHtml = (items, pressed) => `<div class="cs-sw opts">${items.map(([attr, text]) => btn(attr, text, pressed?.(attr))).join('')}</div>`;
 
 // The cart on its rail, and the curve of how long each try lasted.
 function makeStage(root) {

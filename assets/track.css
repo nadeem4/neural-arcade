@@ -6,7 +6,7 @@
 .card p { margin: 0; }
 .card a:not(.btn) { color: var(--ink); text-underline-offset: 3px; }
 .prog { display: grid; gap: 8px; }
-.count { font: 600 14px var(--sans); }
+.count { font: 600 14px var(--sans); color: var(--ink-2); }
 .card .btn.primary { justify-self: stretch; height: auto; min-height: 44px; padding: 10px 20px; line-height: 1.25; text-align: left; }
 
 .outline { display: none; }

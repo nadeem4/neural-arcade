@@ -179,7 +179,7 @@ Canvas code reads colours through `assets/theme.js`, which also reports `dark` (
 ### Hierarchy
 - **Headline** (800, clamp(2.4rem, 5vw, 4.2rem), 1): page h1s, the home hero included (max 14ch); game pages cap it at 3.8rem, how it works intros at 64px. Balanced wrapping.
 - **Section** (800, clamp(2rem, 4vw, 3.2rem), 1): home section headings. The game lesson line uses the same voice at clamp(1.6rem, 3.4vw, 2.6rem), max 22ch.
-- **Title** (700, 20px): row and step titles; card and panel headings drop to 15px 700.
+- **Title** (700, 20px; on lesson and track pages 17px or 22px, see Series shell): row and step titles; card and panel headings drop to 15px 700.
 - **Reward City** (`games/city/city.css`) sets every font size from six `--fs-*` tokens: `--fs-xs` 13, `--fs-sm` 14, `--fs-hd` 15 (card and panel headings), `--fs-md` 16, `--fs-lg` 22 (HUD numerals) and `--fs-xl` 34 (big numerals).
 - **Body** (400, 17px, 1.55): default. **Lead** (19px, max 52ch, `ink-2`): the paragraph under an h1. **Reading** (18px, 1.65, 680px column): how it works prose.
 - **Label** (700, 13px, 0.06em, uppercase): brief terms and the home stage's panel heading. Used sparingly.
@@ -202,7 +202,18 @@ Content sits in a 1200px wrap with 16px side gutters that respect safe-area inse
 - **Game page** (`assets/game.css`; `games/runner` is the reference): crumb and h1 with the lesson as lead, with a Play / Watch / How it works switch on the right; the brief (setup, rule, watch for) in three columns between hairlines; the play row (dark stage beside a 360px controls panel); two cards (brain, chart); the lesson band with a "Why it happens" button; (Coin Runner) a Play it yourself button with an (i) in the stage head, a start card (key caps in a two-column grid, none on touch screens), an icon-only full screen button at the level's top right while you play (hidden where the browser has no element fullscreen), 3-2-1 countdown, score/coins/time readout and end card as HTML overlays inside the level (dialog, token colours on the stage), and a left, right and jump touch pad over the level on touch screens while you play; a watch-and-read pair; "Lessons this game appears in" as chips, each "Lesson N: Title" linking to its lesson page; "More games" (games sharing its track, topped up with the newest others) as up to three tiles; the art credit.
 - **How it works:** one 680px reading column of numbered steps; figures sit in plates, some up to 1040px wide.
 
-Breakpoints: 1000px stacks the game page's play row, cards and watch/read pair; 900px stacks the home hero row and stage and folds browse rows; 760px puts the header nav on its own row under the logo and lamp; 640px stacks the brief and lesson, makes the switch full width and stacks the home track rows and Play / Read / Watch line.
+Breakpoints (site pages; the lesson and track pages use only 861px, see Series shell): 1000px stacks the game page's play row, cards and watch/read pair; 900px stacks the home hero row and stage and folds browse rows; 760px puts the header nav on its own row under the logo and lamp; 640px stacks the brief and lesson, makes the switch full width and stacks the home track rows and Play / Read / Watch line.
+
+### Series shell
+
+The rules every series follows, written in the three shell stylesheets (`assets/lesson.css`, `assets/track.css`, `assets/concept.css`) and enforced by `tests/shell-rules.test.js`, which names the file, line and rule that breaks:
+- **Text sizes:** 14, 17 and 22 px, plus the h1 clamp. 12 px only beside the mono font (chips, tile numbers, curve labels).
+- **Corner radius:** 12 px for boxes, 999 px for pills, 50% for circles, 6 px or less for small marks (segments, badges, the code block).
+- **Spacing:** multiples of 4 px (written rule, not tested).
+- **One breakpoint:** `min-width: 861px` or `max-width: 860px`, nothing else. Below 861 px one column; at 861 px and wider the lesson page has a 360 px side column and the track page a sticky card.
+- **Targets:** every button, link row and summary is at least 44 px high.
+- **Contrast:** text on its ground at least 4.5 to 1 in light and dark (`ink` and `ink-2` on `bg` and `surface`, `signal-text` on `bg`, `signal-ink` on `signal-fill`, `stage-ink` on `stage`).
+- **Control kit** (lesson.css): `.b` (a pill button on a `--ctl` border; `.bp` primary, `[aria-pressed="true"]` filled `ink`), `.seg` (a trough of two to four buttons, the pressed one filled; stage `.btn` inside it wear it), `.sw` (a label whose checkbox is drawn as a 52 by 32 switch, text on the left), `.opts` (a two-column grid of buttons, four across at 861 px and wider). Stage `.btn` carry the `--ctl` border without a class. `--ctl` is the one control-border token. A new series adds a track config and lessons; it adds no stylesheet rule that breaks the list above.
 
 ## Elevation & Depth
 

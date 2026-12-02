@@ -177,7 +177,7 @@ describe('lesson.css', () => {
   it('uses tokens only, 44px targets, a phone block and reduced motion', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(css).toMatch(/#markDone[^{]*\{[^}]*min-height: 44px/);
-    expect(css).toMatch(/@media \(max-width: 480px\)/);
+    expect(css).toMatch(/@media \(max-width: 860px\)/);
     expect(css).toContain('prefers-reduced-motion');
     expect(css).toMatch(/\.finish[^{]*\{[^}]*animation/);
   });
