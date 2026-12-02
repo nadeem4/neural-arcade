@@ -49,9 +49,8 @@ export function trackBodyHtml(track, { done = [], base = '../', games = GAMES } 
     ? `<a class="btn primary" href="${lessonHref(next, base)}">${PLAY}${verb}: ${esc(lessonLabel(lessons.find(l => l.id === next.id), ', '))}</a>`
     : '<p>Every lesson is done.</p>';
 
-  const partProgress = i => trackProgress(done, { parts: [track.parts[i]] });
   const outline = track.parts.map((part, i) => {
-    const p = partProgress(i);
+    const p = trackProgress(done, { parts: [part] });
     return `<a href="#part-${i + 1}"><span>Part ${i + 1}: ${esc(part.title)}</span><small>${p.live ? `${p.done} of ${p.live}` : 'Soon'}</small></a>`;
   }).join('\n');
 
