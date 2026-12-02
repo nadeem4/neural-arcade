@@ -8,10 +8,10 @@ import { esc } from './shell.js';
 // Phosphor icons (MIT), as in game-page.js.
 const icon = d => `<svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
 const CHECK = icon('M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z');
-const PLAY = icon('M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z');
+const CHEVRON = '<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>';
 
 // `verb` is the label of the Continue target's pill: Start with nothing done, else Continue.
-export function lessonRowHtml(lesson, { state = '', base = '../', verb = 'Continue' } = {}) {
+function lessonRowHtml(lesson, { state, base, verb }) {
   const body = `<span class="num">${lesson.n}</span>
   <span class="what"><b>${esc(lesson.title)}</b><span class="says">${esc(lesson.says ?? '')}</span></span>`;
   const attrs = `data-lesson="${esc(lesson.id)}" data-state="${state}"`;
@@ -46,7 +46,7 @@ export function trackBodyHtml(track, { done = [], base = '../', games = GAMES } 
   }).join('');
 
   const button = next
-    ? `<a class="btn primary" href="${lessonHref(next, base)}">${PLAY}${verb}: ${esc(lessonLabel(lessons.find(l => l.id === next.id), ', '))}</a>`
+    ? `<a class="btn primary" href="${lessonHref(next, base)}">${verb}: ${esc(lessonLabel(lessons.find(l => l.id === next.id), ', '))}${CHEVRON}</a>`
     : '<p>Every lesson is done.</p>';
 
   const outline = track.parts.map((part, i) => {

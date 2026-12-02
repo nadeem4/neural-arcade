@@ -20,8 +20,8 @@ describe('continue panel', () => {
     expect(h).toContain('href="concepts/return/"');
     expect(h.match(/class="btn primary"/g)).toHaveLength(1);
   });
-  it('points forward from the last done lesson, not back at lessons 1 to 4', () => {
-    const h = continueHtml(continueTarget(['learning-from-examples', 'learning-by-selection', 'state']));
+  it('points into the track already started, not at an untouched one', () => {
+    const h = continueHtml(continueTarget(['state']));
     expect(h).toContain('Continue: Lesson 6, Return');
   });
   it('prefixes links with base', () => {

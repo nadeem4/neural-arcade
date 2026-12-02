@@ -37,8 +37,9 @@ export function nextLesson(done, track) {
 }
 
 export function continueTarget(done, tracks = TRACKS) {
-  const first = !tracks.some(t => liveLessons(t).some(l => done.includes(l.id)));
-  for (const track of tracks) {
+  const started = t => liveLessons(t).some(l => done.includes(l.id));
+  const first = !tracks.some(started);
+  for (const track of [...tracks.filter(started), ...tracks.filter(t => !started(t))]) {
     const lesson = nextLesson(done, track);
     if (lesson) return { track, lesson, first };
   }

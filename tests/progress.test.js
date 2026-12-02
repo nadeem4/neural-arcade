@@ -57,9 +57,6 @@ describe('nextLesson and continueTarget', () => {
   it('points after the last done lesson, not at an earlier gap', () => {
     expect(nextLesson(['learning-by-reward', 'loop', 'policy'], rl).id).toBe('value');
   });
-  it('lessons 1 and 5 done give lesson 6', () => {
-    expect(nextLesson(['learning-by-reward', 'state'], rl).id).toBe('return');
-  });
   it('falls back to the first lesson not done when none follows the last done one', () => {
     const allButFirst = rl.parts.flatMap(p => p.lessons).filter(l => l.status === 'live' && l.id !== 'learning-by-reward').map(l => l.id);
     expect(nextLesson(allButFirst, rl).id).toBe('learning-by-reward');

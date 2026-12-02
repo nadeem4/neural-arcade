@@ -51,9 +51,6 @@ describe('track body', () => {
   it('has a progress bar with a text label', () => {
     expect(html).toMatch(/role="img"[^>]*aria-label="2 of 20 lessons done"/);
   });
-  it('start button leads with a play icon', () => {
-    expect(trackBodyHtml(rl, { done: [] })).toMatch(/class="btn primary"[^>]*><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Start: Lesson 1, Learning by reward/);
-  });
 });
 
 describe('outline', () => {
