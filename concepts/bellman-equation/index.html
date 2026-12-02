@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Planning with the rulebook / Lesson 10 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 4: Planning with the rulebook</div>
   <h1>Lesson 10: One step ahead: the Bellman equation</h1>
   <p class="question">Can you score a tile without walking to the end?</p>
   <p class="learn">You'll learn the Bellman equation: how one step and the value of the next tile give the value of this tile.</p>
+  <p class="way"><span>1 of 3 in this part</span><span class="segs" aria-hidden="true"><i data-id="bellman-equation" class="cur"></i><i data-id="value-iteration"></i><i data-id="policy-iteration"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -65,13 +66,15 @@
     </div>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">You do not need to walk to the end to score a state. Its value is the reward for one step plus the discount times the value of the next state.</p><a class="btn primary" href="../../concepts/value-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 11: Value iteration</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>The value of a tile is the reward for one step plus the discount times the value of the next tile. The rest of the walk is already stored on the next tile, so one step ahead is enough.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 10: One step ahead: the Bellman equation"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 10: One step ahead: the Bellman equation</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 10: One step ahead: the Bellman equation"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 10: One step ahead: the Bellman equation</span></button></div></section>
+  
+</div>
 <div id="read">
   <section id="writeup">
     <p>The value of tile 22 was given to you here. Lesson 11 shows where it comes from.</p>
@@ -97,12 +100,11 @@ average = <span class="tf">sum</span>(p * value[tile] <span class="tk">for</span
       <p>The tile numbers here start at 1, as on the page, and the values are rounded to two decimals. The reward for one step is -0.1, and the average stands in for the value of the next tile. No walk is needed to score tile 21.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> You do not need to walk to the end to score a state. Its value is the reward for one step plus the discount times the value of the next state.</p>
 </div>
 
+<section class="take"><h2>The lesson</h2><p class="takeaway">You do not need to walk to the end to score a state. Its value is the reward for one step plus the discount times the value of the next state.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/mdp/"><small>Previous</small>Lesson 9: When moves slip: the MDP</a><a class="next" href="../../concepts/value-iteration/"><small>Next</small>Lesson 11: Value iteration</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/mdp/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/mdp/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/value-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 11: Value iteration</span></a></div>
 </main>
 
 <footer data-site></footer>

@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Learning without the rulebook / Lesson 13 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 5: Learning without the rulebook</div>
   <h1>Lesson 13: Monte Carlo</h1>
   <p class="question">What if nobody gives you the rulebook?</p>
   <p class="learn">You'll learn the Monte Carlo method: how the explorer scores a tile by walking the path many times and averaging what it got.</p>
+  <p class="way"><span>1 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="monte-carlo" class="cur"></i><i data-id="td-learning"></i><i data-id="action-values"></i><i data-id="q-learning"></i><i data-id="sarsa"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -65,13 +66,15 @@
     </div>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Experience can stand in for the rulebook. Enough walks give the same values as the odds would.</p><a class="btn primary" href="../../concepts/td-learning/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 14: Temporal difference learning</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 13: Monte Carlo"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 13: Monte Carlo</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 13: Monte Carlo"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 13: Monte Carlo</span></button></div></section>
+  
+</div>
 <div id="read">
   <section id="writeup">
     <p>One walk is one sample. A single sample can be lucky or unlucky, but the average of many samples settles near the true value.</p>
@@ -104,12 +107,11 @@ V = {s: total[s] / count[s] <span class="tk">for</span> s <span class="tk">in</s
       <p><code>play</code> walks the slippery floor from the start to the treasure or a pit. Nothing here uses the odds of a slip. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> Experience can stand in for the rulebook. Enough walks give the same values as the odds would.</p>
 </div>
 
+<section class="take"><h2>The lesson</h2><p class="takeaway">Experience can stand in for the rulebook. Enough walks give the same values as the odds would.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/policy-iteration/"><small>Previous</small>Lesson 12: Policy iteration</a><a class="next" href="../../concepts/td-learning/"><small>Next</small>Lesson 14: Temporal difference learning</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/policy-iteration/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/policy-iteration/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/td-learning/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 14: Temporal difference learning</span></a></div>
 </main>
 
 <footer data-site></footer>

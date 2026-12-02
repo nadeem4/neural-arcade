@@ -1,30 +1,80 @@
-/* Lesson page: the stage, then the write-up, video and Same idea in other games, then Mark as done. Tokens from studio.css only. */
-.lesson-page { gap: 40px; }
+/* Lesson page: head and way line, the stage and its finish block, the idea, video, write-up, The lesson, Same idea in other games, then the foot.
+   A phone is one column in flex order; 861px and wider is a main column plus a 360px side column with the stage, head and foot across both. */
+.lesson-page { display: flex; flex-direction: column; gap: 40px; }
 .lesson-page > section.lhead { gap: 12px; }
 .lesson-page > section.play { grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.lesson-page > * { min-width: 0; }
+.side { display: contents; }
+@media (max-width: 860px) {
+  .lesson-page > .play { order: 1; }
+  .lesson-page > .own { order: 2; }
+  .lesson-page > .idea { order: 3; }
+  .side > #watch { order: 4; }
+  .lesson-page > #read { order: 5; }
+  .lesson-page > .take { order: 6; }
+  .side > .wild { order: 7; }
+  .lesson-page > .prev-up { order: 8; }
+  .lesson-page > .foot { order: 9; }
+}
+@media (min-width: 861px) {
+  .lesson-page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; row-gap: 40px; align-items: start; }
+  .lesson-page > * { grid-column: 1; }
+  .lesson-page > .lhead, .lesson-page > .play, .lesson-page > .own, .lesson-page > .foot { grid-column: 1 / -1; }
+  .lesson-page > .side { display: grid; gap: 32px; grid-column: 2; grid-row: span 3; }
+}
 
 .lesson-page .play p { max-width: none; }
 .question { margin: 0; max-width: 32ch; font-size: 22px; line-height: 1.35; font-weight: 600; color: var(--ink-2); }
 .learn { margin: 0; max-width: 60ch; font-size: 17px; line-height: 1.5; }
-/* #read spaces its sections 64px apart; the takeaway closes the write-up, so it sits 20px under it. */
-#read > .takeaway { margin: -44px 0 0; max-width: 60ch; font-size: 18px; line-height: 1.5; }
-.idea { display: grid; gap: 8px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
-.idea h2, .idea p { margin: 0; max-width: 60ch; }
+.idea, .take, .wild { display: grid; gap: 10px; align-content: start; padding-top: 14px; border-top: 2px solid var(--ink); }
+.lesson-page .idea h2, .lesson-page .take h2, .lesson-page .wild h2 { font: 600 14px/1.3 var(--sans); letter-spacing: 0; color: var(--ink-2); }
+.idea p, .take p { max-width: 60ch; }
+.take .takeaway { font-size: 20px; line-height: 1.45; font-weight: 600; }
 .own { margin: 0; font-size: 16px; color: var(--ink-2); }
-.done-row { margin: 0; }
-#markDone { min-height: 44px; height: auto; }
-#markDone[aria-pressed="true"] { background: var(--signal-fill); border-color: var(--signal-fill); color: var(--signal-ink); }
-#markDone[aria-pressed="true"]::before { content: "\2713"; font-weight: 800; }
 
-/* video and Same idea in other games side by side from 901px up, when there is a wild list */
-.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
-@media (min-width: 901px) { .side:has(.wild) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* the way line: where this lesson sits in its part */
+.way { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.segs { display: flex; gap: 4px; }
+.segs i { width: 24px; height: 4px; border-radius: 2px; background: var(--line); }
+.segs i.done { background: var(--ink); }
+.segs i.cur { background: var(--signal); }
+
+/* finish block, shown once the stage dispatches lesson-finish */
+.finish { display: grid; justify-items: start; gap: 10px; padding-top: 14px; border-top: 2px solid var(--ink); animation: fin-in .3s ease-out; }
+.finish[hidden] { display: none; }
+.fin-label { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.fin-take { font-size: 20px; line-height: 1.45; font-weight: 600; max-width: 60ch; }
+.n-l { display: none; }
+@media (min-width: 861px) { .n-s { display: none; } .n-l { display: inline; } }
+@keyframes fin-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* the foot: Previous, Done, Next */
+.foot { display: flex; align-items: center; gap: 12px; padding-top: 24px; border-top: 1px solid var(--line); }
+.foot .btn { min-height: 48px; height: auto; justify-content: center; }
+.btn.quiet { background: transparent; }
+#markDone { min-height: 44px; flex: 1; }
+#markDone[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#markDone[aria-pressed="true"]::before { content: "\2713"; font-weight: 800; }
+.fnext { flex: 1; }
+.prev-up { margin: 0; }
+@media (max-width: 860px) {
+  .foot .fprev { display: none; }
+  .foot.is-done { position: sticky; bottom: 0; margin-inline: -16px; padding: 12px 16px; background: var(--bg); }
+}
+@media (min-width: 861px) {
+  .prev-up { display: none; }
+  #markDone { flex: none; margin-left: auto; }
+  .fnext { flex: none; }
+}
+
+/* the video: a white play disc on the thumbnail, in a dialog from 861px up */
 .side > section { display: grid; gap: 14px; min-width: 0; }
-.lesson-page > #watch { max-width: 720px; }
+#watch button::before { background: var(--signal-ink); box-shadow: 0 12px 30px -8px rgba(13, 16, 21, .5); }
+#watch button::after { background: var(--stage); }
 .video-soon { margin: 0; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 16px; background: var(--surface); border: 1px dashed var(--line); color: var(--ink-2); font-weight: 600; }
 .wild-lead { margin: 0; color: var(--ink-2); }
 .wild-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.wild-list li { display: grid; gap: 2px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.wild-list li { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
 .wild-list a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
 .wild-list span { font-size: 14px; color: var(--ink-2); }
 
@@ -35,16 +85,8 @@
 #read > section { display: grid; gap: 20px; min-width: 0; }
 #playground { border-radius: 20px; box-shadow: 0 30px 60px -30px rgba(13, 16, 21, .45); }
 
-.neighbours { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
-.neighbours a { display: grid; gap: 2px; min-height: 44px; padding: 10px 18px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font-weight: 700; text-decoration: none; }
-.neighbours a small { font-weight: 500; color: var(--ink-2); }
-.neighbours .next { margin-left: auto; text-align: right; }
-
 @media (max-width: 480px) {
   .lesson-page { gap: 32px; }
-  .neighbours a { width: 100%; }
-  .neighbours .next { text-align: left; }
-  #markDone { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .lesson-page * { scroll-behavior: auto; transition: none; animation: none; } }
 
@@ -57,7 +99,7 @@
 
 /* write-up: three lines, key terms, folded Python */
 
-.terms { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.terms { width: 100%; border-collapse: collapse; }
 .terms th, .terms td { padding: 14px 20px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
 .terms thead th { border-top: 0; font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--signal-text); }
 .terms tbody th { width: 55%; font-weight: 400; }
@@ -290,3 +332,11 @@
 .cart-stage .cs-scroll { overflow-x: auto; }
 .cart-stage .cs-score th[scope="col"] { font-weight: 600; padding-right: 8px; }
 .cart-stage .cs-score td { white-space: nowrap; }
+
+/* Maze stage: the line under the room fades in when its text changes, the room rings gold when a walk ends on the treasure, and the arrow-key hint shows where a keyboard is likely. */
+.maze-stage .ms-fade { animation: say-in .25s ease-out; }
+.maze-stage .ms-win { animation: win .6s ease-out; }
+.maze-stage .ms-keys { display: none; font-size: 14px; color: var(--ink-2); }
+@media (min-width: 861px) { .maze-stage .ms-keys { display: block; } }
+@keyframes say-in { from { opacity: .15; } to { opacity: 1; } }
+@keyframes win { from { box-shadow: 0 0 0 0 rgba(245, 192, 74, .95); } to { box-shadow: 0 0 0 22px rgba(245, 192, 74, 0); } }

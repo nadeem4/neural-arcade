@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Learning without the rulebook / Lesson 15 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 5: Learning without the rulebook</div>
   <h1>Lesson 15: The value of a move</h1>
   <p class="question">Tile 26 is worth 4.1. Which way should the explorer go?</p>
   <p class="learn">You'll learn the value of a move: one number for every move on every tile, so the explorer can pick a move without the rulebook.</p>
+  <p class="way"><span>3 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="monte-carlo"></i><i data-id="td-learning"></i><i data-id="action-values" class="cur"></i><i data-id="q-learning"></i><i data-id="sarsa"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -65,13 +66,15 @@
     </div>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A tile value says where it is good to be. A Q-value says what to do there.</p><a class="btn primary" href="../../concepts/q-learning/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 16: Q-learning</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>Give every move on every tile its own value, called a Q-value. To act, take the move with the biggest Q-value.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 15: The value of a move"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 15: The value of a move</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 15: The value of a move"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 15: The value of a move</span></button></div></section>
+  
+</div>
 <div id="read">
   <section id="writeup">
     <p>With the rulebook, lesson 10 could look one step ahead from a tile value. Without it, the explorer keeps a number for each move, so the look ahead is already inside the number.</p>
@@ -97,12 +100,11 @@ greedy = {s: <span class="tf">max</span>(actions, key=<span class="tk">lambda</s
       <p><code>try_move</code> makes the move on the slippery floor, follows the arrows of <code>policy</code> to the end and gives the return. The code counts tiles from 0, so state 25 is tile 26.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> A tile value says where it is good to be. A Q-value says what to do there.</p>
 </div>
 
+<section class="take"><h2>The lesson</h2><p class="takeaway">A tile value says where it is good to be. A Q-value says what to do there.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/td-learning/"><small>Previous</small>Lesson 14: Temporal difference learning</a><a class="next" href="../../concepts/q-learning/"><small>Next</small>Lesson 16: Q-learning</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/td-learning/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/td-learning/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/q-learning/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 16: Q-learning</span></a></div>
 </main>
 
 <footer data-site></footer>

@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / One decision / Lesson 4 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 2: One decision</div>
   <h1>Lesson 4: Explore or exploit</h1>
   <p class="question">When should you stop trying the other blocks?</p>
   <p class="learn">You'll learn why a learner must sometimes try an action that looks worse, and one simple way to do it.</p>
+  <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="bandit"></i><i data-id="exploration" class="cur"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -69,13 +70,15 @@
     <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Always taking the best so far gets you stuck on early luck. Take the best most of the time, and a random action now and then.</p><a class="btn primary" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 4: Explore or exploit"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 4: Explore or exploit</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 4: Explore or exploit"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 4: Explore or exploit</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The Exploration slider sets how often the explorer tries a random move instead of the best one it knows.</span></li></ul></section>
+</div>
 <div id="read">
   <section id="writeup">
     <h2>In numbers</h2>
@@ -106,15 +109,11 @@ block = <span class="tf">choose</span>(values)
       <p><code>update</code> and <code>values</code> are from lesson 3. <code>bump(block)</code> stands for the hero bumping that block and counting the coins.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> Always taking the best so far gets you stuck on early luck. Take the best most of the time, and a random action now and then.</p>
 </div>
 
-<div class="side">
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The Exploration slider sets how often the explorer tries a random move instead of the best one it knows.</span></li></ul></section>
-</div>
+<section class="take"><h2>The lesson</h2><p class="takeaway">Always taking the best so far gets you stuck on early luck. Take the best most of the time, and a random action now and then.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/bandit/"><small>Previous</small>Lesson 3: Which block pays best</a><a class="next" href="../../concepts/state/"><small>Next</small>Lesson 5: State</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/bandit/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/bandit/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
 </main>
 
 <footer data-site></footer>

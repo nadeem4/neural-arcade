@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Planning with the rulebook / Lesson 11 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 4: Planning with the rulebook</div>
   <h1>Lesson 11: Value iteration</h1>
   <p class="question">If every value leans on a neighbour, where does the first one come from?</p>
   <p class="learn">You'll learn value iteration: how one small rule, repeated on every tile, gives every tile its value.</p>
+  <p class="way"><span>2 of 3 in this part</span><span class="segs" aria-hidden="true"><i data-id="bellman-equation"></i><i data-id="value-iteration" class="cur"></i><i data-id="policy-iteration"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -65,13 +66,15 @@
     </div>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Repeat one small rule on every tile and the room solves itself. The values come first, and the best arrows are read from them.</p><a class="btn primary" href="../../concepts/policy-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 12: Policy iteration</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 11: Value iteration"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 11: Value iteration</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 11: Value iteration"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 11: Value iteration</span></button></div></section>
+  
+</div>
 <div id="read">
   <section id="writeup">
     <p>The arrows stopped changing after sweep 9, long before the numbers did. Lesson 12 uses that.</p>
@@ -106,12 +109,11 @@ V = {state: <span class="tn">0</span> <span class="tk">for</span> state <span cl
       <p><code>step</code> is the room of lesson 5, and the slip odds are those of lesson 9. The code counts tiles from 0, so state 24 is tile 25, the start. Each sweep keeps the best of the four moves on every tile, and the treasure and the pits stay at 0.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> Repeat one small rule on every tile and the room solves itself. The values come first, and the best arrows are read from them.</p>
 </div>
 
+<section class="take"><h2>The lesson</h2><p class="takeaway">Repeat one small rule on every tile and the room solves itself. The values come first, and the best arrows are read from them.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/bellman-equation/"><small>Previous</small>Lesson 10: One step ahead: the Bellman equation</a><a class="next" href="../../concepts/policy-iteration/"><small>Next</small>Lesson 12: Policy iteration</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/bellman-equation/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/bellman-equation/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/policy-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 12: Policy iteration</span></a></div>
 </main>
 
 <footer data-site></footer>

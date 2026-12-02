@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 9 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions</div>
   <h1>Lesson 9: When moves slip: the MDP</h1>
   <p class="question">What if a move does not always go where you send it?</p>
   <p class="learn">You'll learn what changes when moves can slip, and what an MDP is.</p>
+  <p class="way"><span>5 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="state"></i><i data-id="return"></i><i data-id="policy"></i><i data-id="value"></i><i data-id="mdp" class="cur"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -65,13 +66,15 @@
     <p class="ms-say" data-say aria-live="polite"></p>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">When moves can slip, a value is an average over what might happen. States, actions, rewards and odds together make a Markov decision process, or MDP.</p><a class="btn primary" href="../../concepts/bellman-equation/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 10: One step ahead: the Bellman equation</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>When moves can slip, the same action can lead to different states. So a value is an average over what might happen. The room with its states, actions, rewards and odds is called a Markov decision process, or MDP.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 9: When moves slip: the MDP"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 9: When moves slip: the MDP</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 9: When moves slip: the MDP"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 9: When moves slip: the MDP</span></button></div></section>
+  
+</div>
 <div id="read">
   <section id="writeup">
     <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p><p>Each average is the value of the start tile when the explorer follows that path.</p><p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
@@ -109,12 +112,11 @@ average = <span class="tf">sum</span>(<span class="tf">run_once</span>(short_pat
       <p>Lesson 8 found a value by sweeping. Here the value of the start tile is found by averaging many walks, because each move now has odds. <code>short_path</code> is the arrow on every tile, as in lesson 7. The average lands near 1.43, and the last digits change with the random numbers.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> When moves can slip, a value is an average over what might happen. States, actions, rewards and odds together make a Markov decision process, or MDP.</p>
 </div>
 
+<section class="take"><h2>The lesson</h2><p class="takeaway">When moves can slip, a value is an average over what might happen. States, actions, rewards and odds together make a Markov decision process, or MDP.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/value/"><small>Previous</small>Lesson 8: Value</a><a class="next" href="../../concepts/bellman-equation/"><small>Next</small>Lesson 10: One step ahead: the Bellman equation</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/value/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/value/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/bellman-equation/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 10: One step ahead: the Bellman equation</span></a></div>
 </main>
 
 <footer data-site></footer>
