@@ -24,6 +24,8 @@ export const oneDecimal = v => (Math.round(Math.round(v * 100) / 10) / 10).toFix
 
 export const EACH = 20;
 
+export const triedAll = b => b.n.every(k => k > 0);
+
 export function sayAfter(b, i, pay) {
   if (b.n.every(k => k === EACH)) {
     const [a, bb, c] = b.value.map(oneDecimal);

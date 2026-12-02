@@ -1,9 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { BLOCKS, createBlocks, bump, oneDecimal, sayAfter } from '../concepts/bandit/sim.js';
+import { BLOCKS, createBlocks, bump, triedAll, oneDecimal, sayAfter } from '../concepts/bandit/sim.js';
 
 const bumps = (b, order) => order.map(i => bump(b, i));
 
 describe('the three coin blocks', () => {
+  it('are all tried once every block has been bumped', () => {
+    const b = createBlocks();
+    bump(b, 0); bump(b, 2);
+    expect(triedAll(b)).toBe(false);
+    bump(b, 1);
+    expect(triedAll(b)).toBe(true);
+  });
   it('pay the same n-th payout whatever order they are bumped in', () => {
     const b = createBlocks();
     expect(bumps(b, [0, 1, 2])).toEqual([7, 2, 1]);

@@ -3,7 +3,7 @@ import { GAMMA, f2 } from '../../games/maze/lesson-room.js';
 import { mountStage } from '../../games/maze/stage-view.js';
 import { ROOM, READY, runPolicy, turn, pickLine, turnLine, sayRun, policyTable } from './sim.js';
 
-const { $, $$, st, say, chips, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
+const { $, $$, st, say, chips, busy, finish } = mountStage(document.querySelector('.maze-stage'), ROOM);
 let name, sum = 0, k = 1, walking = false;
 const seen = {};
 
@@ -33,7 +33,9 @@ $('[data-run]').onclick = () => {
   st.walk(r.steps, () => {
     walking = false; busy(false);
     seen[name] = r; draw();
-    say(sayRun(name, r, Object.values(READY).filter(([n]) => !seen[n]).length));
+    const left = Object.values(READY).filter(([n]) => !seen[n]).length;
+    say(sayRun(name, r, left));
+    if (!left) finish();
   });
 };
 draw(); pick('right');

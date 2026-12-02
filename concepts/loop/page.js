@@ -4,6 +4,7 @@ import { readTheme } from '../../assets/theme.js';
 import { ACTIONS } from '../../games/runner/sim.js';
 import * as render from '../../games/runner/render.js';
 import { levelView, put, putHtml } from '../../games/runner/stage-view.js';
+import { finish } from '../../assets/finish.js';
 import { startLoop, chooseAction, turnSteps, inWords, reward, LEAP } from './sim.js';
 
 const SEND_WAIT = 14, PLAY_WAIT = 4; // 60 Hz ticks the chosen action stays lit before the level moves
@@ -72,6 +73,7 @@ function endTurn(r) {
       : `The level's last answer said ${action === LEAP ? 'something dangerous was close' : 'nothing dangerous was close'}, so the hero picked ${name}.`);
   }
   ui(); redraw();
+  finish(root);
 }
 
 function tickOnce() {

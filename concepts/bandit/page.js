@@ -3,7 +3,8 @@ import { makeTicker } from '../../engine/ticker.js';
 import { readTheme } from '../../assets/theme.js';
 import { blocksView, BLOCK_X } from '../../games/runner/blocks-view.js';
 import { put } from '../../games/runner/stage-view.js';
-import { BLOCKS, EACH, createBlocks, bump, sayAfter, oneDecimal as f1 } from './sim.js';
+import { finish } from '../../assets/finish.js';
+import { BLOCKS, EACH, createBlocks, bump, triedAll, sayAfter, oneDecimal as f1 } from './sim.js';
 
 const WALK = 12, HOP = 24, TOP = 12, POP = 30; // 60 Hz ticks
 const BATCH = 4, START_AT = 1;
@@ -56,6 +57,7 @@ function hit(i) {
   scene.pop = reduce ? null : { i, t: 0 };
   put(el.say, sayAfter(b, i, pay));
   ui();
+  if (triedAll(b)) finish(root);
 }
 
 function bumpBlock(i) {

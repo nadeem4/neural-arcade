@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { batch, sayBatch, mdpTable } from '../concepts/mdp/sim.js';
+import { batch, sayBatch, mdpTable, allRun } from '../concepts/mdp/sim.js';
 
 const avg = (path, slip) => batch(path, slip).avg;
 
@@ -27,6 +27,14 @@ describe('what the room says', () => {
   it('names the winner once both ran, and asks for slip after the first round', () => {
     expect(sayBatch(false, 'safe path', out, 6.15, 4.79)).toBe('With slip off, the short path earns more on average: 6.15 against 4.79. Now turn slip on and run both again.');
     expect(sayBatch(true, 'safe path', out, 1.43, 3.4)).toBe('With slip on, the safe path earns more on average: 3.40 against 1.43. The arrows did not change. The odds did, so the better policy changed.');
+  });
+});
+
+describe('both paths on both floors', () => {
+  it('are all run only when the dry and the slippery floor each have both paths', () => {
+    const run = { falls: 0, avg: 1 };
+    expect(allRun({ falsesafe: run, falseshort: run, truesafe: run })).toBe(false);
+    expect(allRun({ falsesafe: run, falseshort: run, truesafe: run, trueshort: run })).toBe(true);
   });
 });
 

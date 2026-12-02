@@ -4,10 +4,10 @@ import { stepper } from '../games/maze/step-cards.js';
 function setup(steps, wide = false) {
   const focused = [];
   const els = { '[data-next]': { focus: () => focused.push('next') }, '[data-back]': { focused: false, matches() { return this.focused; } }, '[data-now]': {}, '[data-work]': { innerHTML: '' }, '[data-dots]': { innerHTML: '' }, '[data-count]': {} };
-  const said = [], phases = [], busy = [], seen = [];
+  const said = [], phases = [], busy = [], seen = [], finished = [];
   const st = { reset() {} };
-  stepper({ $: q => els[q], st, say: t => said.push(t), busy: b => busy.push(b), wide: () => wide }, steps, p => { phases.push(p); seen.push(els['[data-work]'].innerHTML); });
-  return { focused, now: els['[data-now]'], next: els['[data-next]'], back: els['[data-back]'], work: els['[data-work]'], dots: els['[data-dots]'], count: els['[data-count]'], said, phases, busy, seen };
+  stepper({ $: q => els[q], st, say: t => said.push(t), busy: b => busy.push(b), wide: () => wide, finish: () => finished.push(1) }, steps, p => { phases.push(p); seen.push(els['[data-work]'].innerHTML); });
+  return { focused, now: els['[data-now]'], next: els['[data-next]'], back: els['[data-back]'], work: els['[data-work]'], dots: els['[data-dots]'], count: els['[data-count]'], said, phases, busy, seen, finished };
 }
 const plain = [1, 2, 3].map(i => ({ title: 'T' + i, body: () => `<p>B${i}</p>` }));
 const cards = html => (html.match(/class="ms-card/g) ?? []).length;
@@ -44,6 +44,15 @@ describe('step slideshow', () => {
     s.next.onclick();
     expect(s.work.innerHTML).toContain('Before you start');
     expect(s.phases.at(-1)).toBe(0);
+  });
+  it('finishes the lesson on reaching the last step, not before, and not again on Back', () => {
+    const s = setup(plain);
+    s.next.onclick(); s.next.onclick();
+    expect(s.finished).toHaveLength(0);
+    s.next.onclick();
+    expect(s.finished).toHaveLength(1);
+    s.back.onclick();
+    expect(s.finished).toHaveLength(1);
   });
   it('Back shows the earlier step and sets the room for it', () => {
     const s = setup(plain);

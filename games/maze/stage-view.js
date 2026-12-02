@@ -2,10 +2,16 @@
 // The sim and renderer stay the game's own.
 import { drawMaze, isoLayout, screenDir, turnCell, loadArt, lightOf } from './render.js';
 import { f1 } from './lesson-room.js';
+import { finish } from '../../assets/finish.js';
 
 const ART_URL = new URL('./art/', import.meta.url).href;
 const THEME = { tray: '#07080f', body: '"Schibsted Grotesk", system-ui, sans-serif' };
 const BEAT = 15; // frames per move
+// The pad button each arrow key presses: its data-a, as the stage.html pads number the actions.
+export const arrowAction = key => ({ ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3 })[key];
+
+// Restarts a one-shot CSS animation class on a node.
+const replay = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
 // The tile arrow of render.js, in the room's own angle, for a move button.
 export function arrowSvg(a) {
@@ -21,7 +27,11 @@ function makeStage(canvas, map) {
   const ctx = canvas.getContext('2d'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const st = { s: map.start, policy: null, label: null, shade: null, onStep: null, onTile: null };
   let art = null, queue = [], t = 0, then = null, pose = {}, size = { w: 0, h: 0 };
-  const land = c => { st.s = c.s2; pose = { action: c.a, outcome: c.outcome, e: 0.4 }; st.onStep?.(c); };
+  const land = c => {
+    st.s = c.s2; pose = { action: c.a, outcome: c.outcome, e: 0.4 };
+    if (c.outcome === 'big' || c.outcome === 'small') replay(canvas.parentElement, 'ms-win');
+    st.onStep?.(c);
+  };
   const finish = () => { const f = then; then = null; f?.(); };
   st.reset = () => { st.s = map.start; queue = []; then = null; pose = {}; };
   st.walk = (steps, done) => {
@@ -87,12 +97,28 @@ export function valueRoom(st, map, get) {
 }
 
 // The stage inside a lesson's `.maze-stage` root, with the helpers every lesson's page.js uses:
-// say (the line under the room), chips (the two labels on the room), result (a finished try, once), busy (lock the buttons while it walks), wide (a screen wide enough for the sums to start open).
+// finish (the lesson is done), say (the line under the room, fading in when its text changes), chips (the two labels on the room), result (a finished try, once), busy (lock the buttons while it walks), wide (a screen wide enough for the sums to start open).
 export function mountStage(root, map) {
   const $ = q => root.querySelector(q), $$ = q => root.querySelectorAll(q), tries = [];
+  const pad = $('.ms-pad');
+  if ($('[data-a]')) {
+    pad.insertAdjacentHTML('beforebegin', '<p class="ms-keys">You can also use the arrow keys.</p>');
+    root.addEventListener('keydown', e => {
+      const a = arrowAction(e.key), btn = a === undefined ? null : $(`[data-a="${a}"]`);
+      if (!btn || btn.disabled) return;
+      e.preventDefault();
+      btn.click();
+    });
+  }
   return {
+    finish: () => finish(root),
     $, $$, st: makeStage($('.ms-room'), map),
-    say: text => { $('[data-say]').textContent = text; },
+    say: text => {
+      const line = $('[data-say]');
+      if (line.textContent === text) return;
+      line.textContent = text;
+      if (text) replay(line, 'ms-fade');
+    },
     chips: (a, b) => { $('[data-c1]').textContent = a; $('[data-c2]').textContent = b; },
     result: row => {
       if (!tries.includes(row)) tries.push(row);

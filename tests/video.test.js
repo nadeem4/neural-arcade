@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { embedUrl, iframeAttrs } from '../assets/video.js';
+import { embedUrl, iframeAttrs, dialogHtml } from '../assets/video.js';
 
 describe('video facade', () => {
   it('builds the privacy-friendly embed url with autoplay', () => {
@@ -15,5 +15,11 @@ describe('video facade', () => {
     expect(a.title).toBe('Coin Runner explainer');
     expect(a.allow).toBe('autoplay; encrypted-media; picture-in-picture; fullscreen');
     expect(a.allowfullscreen).toBe(true);
+  });
+  it('the wide-screen dialog holds one close button and a labelled title, and no iframe until opened', () => {
+    const h = dialogHtml('Coin Runner explainer');
+    expect(h).toContain('aria-label="Coin Runner explainer"');
+    expect(h).toContain('<button');
+    expect(h).not.toContain('<iframe');
   });
 });

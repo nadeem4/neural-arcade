@@ -5,6 +5,7 @@ import { readTheme } from '../../assets/theme.js';
 import { PRESETS, startTry, tick } from '../../games/runner/sim.js';
 import * as render from '../../games/runner/render.js';
 import { fit, levelView, put, putHtml } from '../../games/runner/stage-view.js';
+import { finish as finishLesson } from '../../assets/finish.js';
 import { createSession, finish, shown, round1, meanScores, TARGET, CHART_EVERY } from './sim.js';
 
 const WATCH_STEPS = 2, FAST_STEPS = 8; // physics steps per 60 Hz tick: a watched try, and the fast forward while learning
@@ -108,7 +109,7 @@ function loop(now) {
     const grown = meanScores(session.trainer.history, line.length);
     if (grown.length) { line.push(...grown); chartDirty = true; el.chartbox.hidden = false; }
     if (!reduce) for (let k = 0; k < n * FAST_STEPS; k++) { advance(); if (run.outcome) begin(session.show()); }
-    if (tries() >= TARGET) stopLearning(LEARNED_SAY); else chips();
+    if (tries() >= TARGET) { stopLearning(LEARNED_SAY); finishLesson(root); } else chips();
   }
   if (chartDirty && chartView) { drawChart(); chartDirty = false; }
   const animating = busy && !(reduce && busy === 'learn');

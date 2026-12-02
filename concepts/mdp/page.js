@@ -1,8 +1,8 @@
 // Lesson 9 stage: two paths run 1,000 times, with the floor dry or slippery, and one table of the results. The rules and the lines it says live in ./sim.js.
 import { mountStage } from '../../games/maze/stage-view.js';
-import { ROOM, PATHS, batch, mdpTable, sayBatch } from './sim.js';
+import { ROOM, PATHS, batch, mdpTable, sayBatch, allRun } from './sim.js';
 
-const { $, $$, st, say, chips, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
+const { $, $$, st, say, chips, busy, finish } = mountStage(document.querySelector('.maze-stage'), ROOM);
 let slip = false;
 const seen = {};
 
@@ -26,6 +26,7 @@ $$('[data-path]').forEach(b => {
     st.walk(out.runs[0].steps, () => {
       busy(false); show(out.falls); seen[slip + path] = out; draw();
       say(sayBatch(slip, name, out, seen[slip + 'short']?.avg, seen[slip + 'safe']?.avg));
+      if (allRun(seen)) finish();
     });
   };
 });

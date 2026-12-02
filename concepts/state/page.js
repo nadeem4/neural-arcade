@@ -5,7 +5,7 @@ import { mountStage, arrowSvg } from '../../games/maze/stage-view.js';
 import { ROOM, afterMove } from './sim.js';
 
 const START = 'The explorer stands on tile 13. The treasure is on tile 4.';
-const { $, $$, st, say, chips, result, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
+const { $, $$, st, say, chips, result, busy, finish } = mountStage(document.querySelector('.maze-stage'), ROOM);
 let reward = 0, steps = 0, ended = false;
 
 st.label = s => (ROOM.cells[s] === '.' ? s + 1 : null);
@@ -23,7 +23,7 @@ $$('[data-a]').forEach(b => {
     st.walk([{ from, a, s2: res.s2, r: res.r, outcome: res.outcome }], () => {
       busy(false); ended = res.done;
       const out = afterMove({ from, a, res, steps, reward });
-      if (out.result) result(out.result);
+      if (out.result) { result(out.result); finish(); }
       say(out.say);
     });
   };

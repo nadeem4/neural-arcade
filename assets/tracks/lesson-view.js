@@ -1,12 +1,19 @@
-// Lesson page HTML builders. Pure strings; the generator uses them and the page runtime updates only Mark as done.
+// Lesson page HTML builders. Pure strings; the generator uses them and the page runtime fills in progress, Done and the finish block.
 // `lesson` is a flat lesson from model.js (flatLessons / lessonById).
 import { GAMES } from '../games.js';
 import { videoHtml } from '../concept-page.js';
-import { lessonLabel, lessonHref, lessonVideo, neighbours, trackHref } from './model.js';
+import { flatLessons, lessonLabel, lessonHref, lessonVideo, neighbours, trackHref } from './model.js';
 import { esc } from './shell.js';
 
 export const crumbHtml = (lesson, base) =>
-  `<a href="${trackHref(lesson.trackId, base)}">${esc(lesson.trackTitle)}</a> / ${esc(lesson.partTitle)} / Lesson ${lesson.n} of ${lesson.total}`;
+  `<a href="${trackHref(lesson.trackId, base)}">${esc(lesson.trackTitle)}</a> / Part ${lesson.partIndex + 1}: ${esc(lesson.partTitle)}`;
+
+// One segment per live lesson of the part; the page script marks the finished ones.
+export function wayHtml(lesson) {
+  const part = flatLessons().filter(x => x.trackId === lesson.trackId && x.partIndex === lesson.partIndex && x.status === 'live');
+  const at = part.findIndex(x => x.id === lesson.id) + 1;
+  return `<p class="way"><span>${at} of ${part.length} in this part</span><span class="segs" aria-hidden="true">${part.map(x => `<i data-id="${x.id}"${x.id === lesson.id ? ' class="cur"' : ''}></i>`).join('')}</span></p>`;
+}
 
 export function videoSlotHtml(lesson, games = GAMES) {
   const id = lessonVideo(lesson, games);
@@ -29,10 +36,20 @@ export function ownLineHtml(lesson) {
   return own ? `<p class="own">In this game: ${esc(own.says)}</p>` : '';
 }
 
-export function neighboursHtml(lesson, base) {
+const nextLabel = l => `<span class="n-s">Next lesson</span><span class="n-l">Next: ${esc(lessonLabel(l))}</span>`;
+
+// Shown by lesson-page.js once the stage dispatches lesson-finish.
+export function finishHtml(lesson, base) {
+  const { next } = neighbours(lesson.id);
+  return `<div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">${esc(lesson.takeaway)}</p>${next ? `<a class="btn primary" href="${lessonHref(next, base)}">${nextLabel(next)}</a>` : ''}</div>`;
+}
+
+export function footHtml(lesson, base) {
   const { prev, next } = neighbours(lesson.id);
-  const link = (l, cls, dir) => `<a class="${cls}" href="${lessonHref(l, base)}"><small>${dir}</small>${esc(lessonLabel(l))}</a>`;
-  return `<nav class="neighbours" aria-label="Lessons">${prev ? link(prev, 'prev', 'Previous') : ''}${next ? link(next, 'next', 'Next') : ''}</nav>`;
+  const back = prev ? `<a class="btn quiet fprev" href="${lessonHref(prev, base)}">Previous<span class="sr"> lesson</span></a>` : '';
+  const fwd = next ? `<a class="btn primary fnext" href="${lessonHref(next, base)}">${nextLabel(next)}</a>`
+    : `<a class="btn primary fnext" href="${trackHref(lesson.trackId, base)}">Back to all lessons</a>`;
+  return `${back ? `<p class="prev-up">${back}</p>` : ''}<div class="foot" id="foot">${back}${markDoneHtml(false)}${fwd}</div>`;
 }
 
 export const markDoneLabel = done => (done ? 'Done<span class="sr"> (undo)</span>' : 'Mark as done');
@@ -50,49 +67,43 @@ export function bannerStageHtml(lesson, games = GAMES, base = '') {
 
 // Read: the lesson's write-up when it has one, else a link to the game's How it works.
 export function readHtml(lesson, games, base, writeupHtml) {
-  const takeaway = `<p class="takeaway"><b>The lesson:</b> ${esc(lesson.takeaway)}</p>`;
   if (writeupHtml) return `<div id="read">
 ${writeupHtml}
-${takeaway}
 </div>`;
   const g = games.find(x => x.id === lesson.game);
-  return `<div id="read"><p><a href="${base}${esc(g?.writeup ?? '')}">Read how ${esc(g?.title ?? lesson.game)} works</a></p>
-${takeaway}
-</div>`;
+  return `<div id="read"><p><a href="${base}${esc(g?.writeup ?? '')}">Read how ${esc(g?.title ?? lesson.game)} works</a></p></div>`;
 }
 
 // The inside of <main> for one lesson: everything from config baked in.
 export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stageHtml }) {
   const wild = wildListHtml(lesson, games, base);
-  const [cls, inner] = stageHtml ? ['play own-stage', stageHtml]
+  const [cls, inner] = stageHtml ? ['play own-stage', `${stageHtml}
+  ${finishHtml(lesson, base)}`]
     : ['play banner-stage', bannerStageHtml(lesson, games, base)];
   const stage = `<section class="${cls}" id="play" aria-label="Play this lesson">
   ${inner}
 </section>`;
   const lead = lesson.question ? `<p class="question">${esc(lesson.question)}</p>` : `<p class="lead">${esc(lesson.says)}</p>`;
-  const watch = `<section id="watch" aria-label="Watch">${videoSlotHtml(lesson, games)}</section>`;
-  const idea = lesson.question ? `
-<section class="idea"><h2>The idea</h2><p>${esc(lesson.says)}</p></section>
-
-${watch}
+  const idea = lesson.question ? `<section class="idea"><h2>The idea</h2><p>${esc(lesson.says)}</p></section>
 ` : '';
-  const side = [lesson.question ? '' : watch, wild ? `<section class="wild">${wild}</section>` : ''].filter(Boolean);
   return `<section class="lhead">
   <div class="crumb">${crumbHtml(lesson, base)}</div>
   <h1>${esc(lessonLabel(lesson))}</h1>
   ${lead}
   <p class="learn">${esc(lesson.learn)}</p>
+  ${wayHtml(lesson)}
 </section>
 
 ${stage}
 ${ownLineHtml(lesson)}
 ${idea}
+<div class="side">
+  <section id="watch" aria-label="Watch">${videoSlotHtml(lesson, games)}</section>
+  ${wild ? `<section class="wild">${wild}</section>` : ''}
+</div>
 ${readHtml(lesson, games, base, writeupHtml)}
 
-${side.length ? `<div class="side">
-  ${side.join('\n  ')}
-</div>
-` : ''}
-<p class="done-row">${markDoneHtml(false)}</p>
-${neighboursHtml(lesson, base)}`;
+<section class="take"><h2>The lesson</h2><p class="takeaway">${esc(lesson.takeaway)}</p></section>
+
+${footHtml(lesson, base)}`;
 }

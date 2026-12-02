@@ -4,6 +4,7 @@ import { readTheme } from '../../assets/theme.js';
 import { blocksView, BLOCK_X } from '../../games/runner/blocks-view.js';
 import { put, putHtml } from '../../games/runner/stage-view.js';
 import { oneDecimal as f1 } from '../bandit/sim.js';
+import { finish } from '../../assets/finish.js';
 import { BUMPS, createRun, say, resultRow } from './sim.js';
 
 const WALK = 12, HOP = 24, TOP = 12, POP = 30; // 60 Hz ticks
@@ -53,7 +54,7 @@ function hit(c) {
   const pay = run.hit(c);
   lit = c;
   line = say(run, c, pay);
-  if (over()) { rows[run.explore ? 'explore' : 'greedy'] = resultRow(run); playing = false; }
+  if (over()) { rows[run.explore ? 'explore' : 'greedy'] = resultRow(run); playing = false; if (run.explore) finish(root); }
   scene.pop = reduce ? null : { i: c.i, t: 0 };
   ui();
 }

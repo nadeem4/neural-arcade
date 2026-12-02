@@ -10,6 +10,9 @@ export const PATHS = {
   safe: { name: 'safe path', arrow: s => lastColumn(s) ?? (s >= 24 ? 0 : 3) },
 };
 
+// Both paths have run on the dry floor and on the slippery floor.
+export const allRun = seen => [false, true].every(slip => Object.keys(PATHS).every(path => seen[slip + path]));
+
 export function batch(path, slip, room = ROOM) {
   const rng = mulberry32(7);
   const runs = Array.from({ length: 1000 }, () => run(room, PATHS[path].arrow, { slip, rng, cap: 60 }));
