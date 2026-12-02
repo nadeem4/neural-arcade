@@ -18,19 +18,30 @@ export const sums = (...rows) => rows.map(([l, m]) => `<p>${l}<br>${mathHtml(m)}
 export function stepper({ $, st, say, busy, wide }, steps, sync) {
   const n = steps.length;
   let phase = 0;
-  const show = (k, body, sums) => {
+  const show = (k, body = '', sums) => {
     const work = $('[data-work]');
     const fold = sums ? `<details${wide() ? ' open' : ''}><summary>Show the sums</summary>${sums}</details>` : '';
+    const at = body.lastIndexOf('<p class="ms-sum">');
+    const full = at < 0 ? body + fold : body.slice(0, at) + fold + body.slice(at);
     work.innerHTML = k
-      ? card(`Step ${k} of ${n}`, steps[k - 1].title, body + fold)
+      ? card(`Step ${k} of ${n}`, steps[k - 1].title, full)
       : card('Before you start', '', `<p>This lesson has ${n} steps. Press Start to see the first one.</p>`);
     work.scrollTop = 0;
-    $('[data-back]').disabled = !k;
-    $('[data-next]').textContent = !k ? 'Start' : k === n ? 'Start again' : 'Next';
-    $('[data-dots]').innerHTML = steps.map((_, i) => `<i${i < k ? ' class="ms-on"' : ''}></i>`).join('');
-    $('[data-count]').textContent = k ? `${k} of ${n}` : '';
   };
-  const settle = () => { const s = steps[phase - 1]; st.reset(); show(phase, s?.body(), s?.sums?.()); say(''); sync(phase); };
+  const settle = () => {
+    const s = steps[phase - 1];
+    st.reset();
+    show(phase, s?.body(), s?.sums?.());
+    const back = $('[data-back]');
+    back.disabled = !phase;
+    if (back.disabled && back.matches(':focus')) $('[data-next]').focus();
+    $('[data-next]').textContent = !phase ? 'Start' : phase === n ? 'Start again' : 'Next';
+    $('[data-dots]').innerHTML = steps.map((_, i) => `<i${i < phase ? ' class="ms-on"' : ''}></i>`).join('');
+    $('[data-count]').textContent = phase ? `${phase} of ${n}` : '';
+    $('[data-now]').textContent = phase ? `Step ${phase} of ${n}: ${s.title}` : '';
+    say('');
+    sync(phase);
+  };
   $('[data-back]').onclick = () => { phase--; settle(); };
   $('[data-next]').onclick = () => {
     if (phase === n) { phase = 0; return settle(); }

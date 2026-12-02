@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { stepper } from '../games/maze/step-cards.js';
 
 function setup(steps, wide = false) {
-  const els = { '[data-next]': {}, '[data-back]': {}, '[data-work]': { innerHTML: '' }, '[data-dots]': { innerHTML: '' }, '[data-count]': {} };
+  const focused = [];
+  const els = { '[data-next]': { focus: () => focused.push('next') }, '[data-back]': { focused: false, matches() { return this.focused; } }, '[data-now]': {}, '[data-work]': { innerHTML: '' }, '[data-dots]': { innerHTML: '' }, '[data-count]': {} };
   const said = [], phases = [], busy = [], seen = [];
   const st = { reset() {} };
   stepper({ $: q => els[q], st, say: t => said.push(t), busy: b => busy.push(b), wide: () => wide }, steps, p => { phases.push(p); seen.push(els['[data-work]'].innerHTML); });
-  return { next: els['[data-next]'], back: els['[data-back]'], work: els['[data-work]'], dots: els['[data-dots]'], count: els['[data-count]'], said, phases, busy, seen };
+  return { focused, now: els['[data-now]'], next: els['[data-next]'], back: els['[data-back]'], work: els['[data-work]'], dots: els['[data-dots]'], count: els['[data-count]'], said, phases, busy, seen };
 }
 const plain = [1, 2, 3].map(i => ({ title: 'T' + i, body: () => `<p>B${i}</p>` }));
 const cards = html => (html.match(/class="ms-card/g) ?? []).length;
@@ -86,6 +87,30 @@ describe('step slideshow', () => {
     expect(plays).toBe(1);
     s.next.onclick();
     expect(plays).toBe(2);
+  });
+  it('keeps Back disabled while a step plays, even as it fills its card', () => {
+    let live;
+    const s = setup([{ title: 'Walk', body: () => '<p>B1</p>', play: (done, l) => { live = l; } }]);
+    s.next.onclick();
+    live('<p>half</p>');
+    expect(s.back.disabled).toBe(true);
+  });
+  it('puts the sums before the result line, and at the end when there is no result line', () => {
+    const steps = [{ title: 'T', body: () => '<p>B</p><p class="ms-sum">R</p>', sums: () => '<table>S</table>' }, { title: 'U', body: () => '<p>C</p>', sums: () => '<table>S</table>' }];
+    const s = setup(steps);
+    s.next.onclick();
+    expect(s.work.innerHTML).toMatch(/<\/details><p class="ms-sum">R<\/p>/);
+    s.next.onclick();
+    expect(s.work.innerHTML).toMatch(/<p>C<\/p><details/);
+  });
+  it('moves focus to Next when Back is disabled while it has focus, and names the step in a live line', () => {
+    const s = setup(plain);
+    s.next.onclick();
+    expect(s.now.textContent).toBe('Step 1 of 3: T1');
+    s.back.focused = true;
+    s.back.onclick();
+    expect(s.focused).toEqual(['next']);
+    expect(s.now.textContent).toBe('');
   });
   it('clears the say line on every move and runs the lesson sync after the card is drawn', () => {
     const s = setup(plain);

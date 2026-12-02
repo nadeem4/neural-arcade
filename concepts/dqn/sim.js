@@ -21,9 +21,9 @@ export const CARDS = [
   { title: 'Update one push 50 times',
     body: () => '<p>Take one push to the right. Its target is 0.97 times the best value of the next moment, and the same network gives both numbers.</p>'
       + `<p>The value moved toward the target, and the target moved away from it. They are still ${gap(S.plain.end)} apart.</p>`
-      + '<p>Do the same 50 updates with the target read from a frozen copy of the network.</p>'
       + res(`With the frozen copy the target held still, and the value came within ${gap(S.frozen.end)} of it.`),
     sums: () => rows(['At the start the push is worth', f3(S.plain.start.q)], ['At the start the target is', f3(S.plain.start.target)], ['After 50 updates the push is worth', f3(S.plain.end.q)], ['After 50 updates the target is', f3(S.plain.end.target)])
+      + '<p>Do the same 50 updates with the target read from a frozen copy of the network.</p>'
       + rows(['After 50 updates the push is worth', f3(S.frozen.end.q)], ['After 50 updates the target is', f3(S.frozen.end.target)]) },
   { title: 'Try the two fixes',
     body: () => '<p>The memory keeps the last 10,000 pushes, and each update learns from 32 of them picked at random. The frozen copy gives the targets and is refreshed once every 500 pushes.</p>' + liveHtml(PICK_HTML) },

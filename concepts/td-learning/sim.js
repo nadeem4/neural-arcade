@@ -29,6 +29,6 @@ export const CARDS = [
     + res('Every tile on the path has a value now, and the explorer only walked.'),
   sums: () => table(['The start tile after 2 walks is worth', num(TD.v2[START])], ['The start tile after 1,000 walks is worth', num(TD.v3[START])]) },
   { title: 'Check against the rulebook', body: () => '<p>Lesson 10 scored this safe path with the odds in hand. The same sum gives the start tile an exact value to compare.</p>'
-    + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and another batch would land a little differently.'),
-  sums: () => table(['With the rulebook, the start tile is worth', num(VAL[START])], ['From 1,000 walks, the start tile is worth', num(TD.v3[START])]) },
+    + table(['With the rulebook, the start tile is worth', num(VAL[START])], ['From 1,000 walks, the start tile is worth', num(TD.v3[START])])
+    + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and another batch would land a little differently.') },
 ];
