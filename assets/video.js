@@ -1,6 +1,8 @@
 // Click-to-play YouTube facade: the page shows a local thumbnail button; nothing is requested
 // from YouTube until it is clicked. Markup: <div class="video" data-youtube="ID" data-title="..."><button class="video-play">...</button></div>
 
+import { esc } from './concept-page.js';
+
 export function embedUrl(id) {
   if (!/^[\w-]{6,20}$/.test(id)) throw new Error('Not a YouTube id: ' + id);
   return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
@@ -14,9 +16,7 @@ export function iframeAttrs(id, title) {
   };
 }
 
-const attr = t => t.replace(/[&"<>]/g, c => '&#' + c.charCodeAt(0) + ';');
-
-export const dialogHtml = title => `<dialog class="video-dialog" aria-label="${attr(title)}"><button class="video-close" type="button">Close</button><div class="video-stage"></div></dialog>`;
+export const dialogHtml = title => `<dialog class="video-dialog" aria-label="${esc(title)}"><button class="video-close" type="button">Close</button><div class="video-stage"></div></dialog>`;
 
 const makeFrame = box => {
   const f = document.createElement('iframe');
