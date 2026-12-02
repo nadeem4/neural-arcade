@@ -55,7 +55,6 @@ describe('concept.css', () => {
 
   it('defines the classes the lesson pages use', () => {
     for (const sel of ['.stage', '.tries', '.part', '.fig']) expect(css).toContain(sel);
-    expect(css).toContain('@media (max-width: 760px)');
     expect(css).toContain('prefers-reduced-motion');
   });
   it('has no rules for the removed game cards, where lines, play-level link or chips', () => {

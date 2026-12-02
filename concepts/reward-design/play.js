@@ -50,7 +50,7 @@ export function playgroundHtml() {
     <div class="views">
       <canvas role="img" data-r="world" aria-label="A small map: a road around a wall, with a lawn along the bottom. The courier's route is drawn on it."></canvas>
       <div class="readout">
-        <div><span class="who">Receipt</span><ul class="opts" data-r="receipt"></ul></div>
+        <div><span class="who">Receipt</span><ul class="rd-lines" data-r="receipt"></ul></div>
         <div><span class="who">Verdict</span><p data-r="verdict" aria-live="polite"></p></div>
       </div>
     </div>
