@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Too big for a table / Lesson 19 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 6: Too big for a table</div>
   <h1>Lesson 19: DQN: the deep Q-network</h1>
   <p class="question">Why does Q-learning with a network fall apart?</p>
   <p class="learn">You'll learn the two fixes that make Q-learning work with a network: a memory of old moves and a frozen copy of the network.</p>
+  <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="function-approximation"></i><i data-id="dqn" class="cur"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -71,13 +72,15 @@
     </div>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Steady the data, steady the target.</p><a class="btn primary" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="ui3l3xSUZ4U" data-title="Lesson 19: DQN: the deep Q-network"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/ui3l3xSUZ4U/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 19: DQN: the deep Q-network</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="ui3l3xSUZ4U" data-title="Lesson 19: DQN: the deep Q-network"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/ui3l3xSUZ4U/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 19: DQN: the deep Q-network</span></button></div></section>
+  
+</div>
 <div id="read">
   <section id="writeup">
     <h2>Key terms</h2>
@@ -109,12 +112,11 @@ frozen = <span class="tf">copy</span>(all_58_numbers)</code></pre>
       <p>This is the update of lesson 18 with two changes. The 32 pushes are picked at random from the memory, so they no longer arrive in the order they happened. The target is read from the frozen copy, so it does not move while the network learns.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> Steady the data, steady the target.</p>
 </div>
 
+<section class="take"><h2>The lesson</h2><p class="takeaway">Steady the data, steady the target.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/function-approximation/"><small>Previous</small>Lesson 18: Function approximation</a><a class="next" href="../../concepts/reward-design/"><small>Next</small>Lesson 25: Reward design</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/function-approximation/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/function-approximation/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
 </main>
 
 <footer data-site></footer>

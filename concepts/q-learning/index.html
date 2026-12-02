@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Learning without the rulebook / Lesson 16 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 5: Learning without the rulebook</div>
   <h1>Lesson 16: Q-learning</h1>
   <p class="question">Can the explorer learn the best path while it still moves at random?</p>
   <p class="learn">You'll learn Q-learning: how the explorer finds the best move on every tile by itself, with no arrows to follow.</p>
+  <p class="way"><span>4 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="monte-carlo"></i><i data-id="td-learning"></i><i data-id="action-values"></i><i data-id="q-learning" class="cur"></i><i data-id="sarsa"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -65,13 +66,15 @@
     </div>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Act curious, learn greedy. Q-learning finds the best path even while the explorer keeps trying random moves.</p><a class="btn primary" href="../../concepts/sarsa/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 17: SARSA: the safe path</span></a></div>
 </section>
 <p class="own">In this game: The explorer learns the best move for each tile by trying them.</p>
-
 <section class="idea"><h2>The idea</h2><p>Update each move toward the reward plus the best move available next, whatever the explorer really does next.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 16: Q-learning"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 16: Q-learning</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 16: Q-learning"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 16: Q-learning</span></button></div></section>
+  
+</div>
 <div id="read">
   <section id="writeup">
     <p>This is the update of lesson 14 with two changes. It scores a move, not a tile. And it looks at the best next move, not at the next tile.</p>
@@ -106,12 +109,11 @@ alpha = <span class="tn">0.1</span>
       <p><code>step</code> makes the move on the dry floor and gives the reward and the next tile, and <code>ends</code> holds the treasure and the pits. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> Act curious, learn greedy. Q-learning finds the best path even while the explorer keeps trying random moves.</p>
 </div>
 
+<section class="take"><h2>The lesson</h2><p class="takeaway">Act curious, learn greedy. Q-learning finds the best path even while the explorer keeps trying random moves.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/action-values/"><small>Previous</small>Lesson 15: The value of a move</a><a class="next" href="../../concepts/sarsa/"><small>Next</small>Lesson 17: SARSA: the safe path</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/action-values/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/action-values/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/sarsa/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 17: SARSA: the safe path</span></a></div>
 </main>
 
 <footer data-site></footer>

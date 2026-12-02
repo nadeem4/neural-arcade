@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 7 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions</div>
   <h1>Lesson 7: Policy</h1>
   <p class="question">Which set of arrows is the better one?</p>
   <p class="learn">You'll learn what a policy is, and how to tell a better one from a worse one.</p>
+  <p class="way"><span>3 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="state"></i><i data-id="return"></i><i data-id="policy" class="cur"></i><i data-id="value"></i><i data-id="mdp"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -65,13 +66,15 @@
     <p class="ms-say" data-say aria-live="polite"></p>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A policy says which action to take in each state. The better policy is the one that earns more return.</p><a class="btn primary" href="../../concepts/value/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 8: Value</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>A policy is one action for every state: an arrow on every tile. A better policy earns more return.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 7: Policy"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 7: Policy</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 7: Policy"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 7: Policy</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/runner/">Coin Runner</a><span>Its brain is the policy: it turns what the hero sees into a choice among the four moves, and the points reshape it.</span></li><li><a href="../../games/city/">Reward City</a><span>The route it drives is its policy: the move it has found best for each tile and light, which changes whenever you rewrite the rate card.</span></li></ul></section>
+</div>
 <div id="read">
   <section id="writeup">
     <p>All three are complete policies, because each has an arrow on every tile. The return is how you rank them.</p>
@@ -96,15 +99,11 @@ state, rewards = <span class="tn">12</span>, []
       <p>A policy is a table from each state to an action, so the code only looks the action up. <code>step</code> is the room from lesson 5 and <code>walk_return</code> is the sum from lesson 6. The code counts tiles from 0, so state 12 is tile 13.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> A policy says which action to take in each state. The better policy is the one that earns more return.</p>
 </div>
 
-<div class="side">
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/runner/">Coin Runner</a><span>Its brain is the policy: it turns what the hero sees into a choice among the four moves, and the points reshape it.</span></li><li><a href="../../games/city/">Reward City</a><span>The route it drives is its policy: the move it has found best for each tile and light, which changes whenever you rewrite the rate card.</span></li></ul></section>
-</div>
+<section class="take"><h2>The lesson</h2><p class="takeaway">A policy says which action to take in each state. The better policy is the one that earns more return.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/return/"><small>Previous</small>Lesson 6: Return</a><a class="next" href="../../concepts/value/"><small>Next</small>Lesson 8: Value</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/return/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/return/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/value/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 8: Value</span></a></div>
 </main>
 
 <footer data-site></footer>

@@ -3,7 +3,7 @@ import { f2 } from '../../games/maze/lesson-room.js';
 import { mountStage } from '../../games/maze/stage-view.js';
 import { ROOM, walkTo, sayWalk, sumHtml, returnTable } from './sim.js';
 
-const { $, $$, st, say, chips, busy } = mountStage(document.querySelector('.maze-stage'), ROOM);
+const { $, $$, st, say, chips, busy, finish } = mountStage(document.querySelector('.maze-stage'), ROOM);
 let g = 1, sum = 0, k = 1;
 const seen = {};
 
@@ -27,6 +27,7 @@ $$('[data-go]').forEach(b => {
       busy(false); seen[g + which] = r.ret; draw();
       $('[data-sum]').innerHTML = sumHtml(which, g, r.ret);
       say(sayWalk({ which, g, r, near: seen[g + 'near'], far: seen[g + 'far'] }));
+      if (seen[g + 'near'] != null && seen[g + 'far'] != null) finish();
     });
   };
 });

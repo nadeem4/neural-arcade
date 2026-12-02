@@ -4,6 +4,7 @@ import D from './lesson-runs.js';
 import { drawStage, layout } from './render.js';
 import { readTheme } from '../../assets/theme.js';
 import { stepper } from '../maze/step-cards.js';
+import { finish } from '../../assets/finish.js';
 
 export const R = D.runs;
 export const sec = len => (len / 60).toFixed(1);
@@ -68,7 +69,7 @@ function makeStage(root) {
 function mountStage(root) {
   const $ = q => root.querySelector(q), $$ = q => root.querySelectorAll(q);
   return {
-    $, $$, st: makeStage(root),
+    $, $$, st: makeStage(root), finish: () => finish(root),
     say: text => { $('[data-say]').textContent = text; },
     chips: (a, b) => { $('[data-c1]').textContent = a; $('[data-c2]').textContent = b; },
     wide: () => matchMedia('(min-width: 861px)').matches,

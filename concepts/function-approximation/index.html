@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Too big for a table / Lesson 18 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 6: Too big for a table</div>
   <h1>Lesson 18: Function approximation</h1>
   <p class="question">What if the state is not a tile?</p>
   <p class="learn">You'll learn function approximation: how a small network stands in for a table that would be far too big to fill.</p>
+  <p class="way"><span>1 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="function-approximation" class="cur"></i><i data-id="dqn"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -71,13 +72,15 @@
     </div>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A network generalises where a table can only memorise.</p><a class="btn primary" href="../../concepts/dqn/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 19: DQN: the deep Q-network</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="ui3l3xSUZ4U" data-title="Lesson 18: Function approximation"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/ui3l3xSUZ4U/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 18: Function approximation</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="ui3l3xSUZ4U" data-title="Lesson 18: Function approximation"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/ui3l3xSUZ4U/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 18: Function approximation</span></button></div></section>
+  
+</div>
 <div id="read">
   <section id="writeup">
     <h2>Key terms</h2>
@@ -107,12 +110,11 @@ numbers = [n - <span class="tn">0.2</span> * error * s <span class="tk">for</spa
       <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> A network generalises where a table can only memorise.</p>
 </div>
 
+<section class="take"><h2>The lesson</h2><p class="takeaway">A network generalises where a table can only memorise.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/sarsa/"><small>Previous</small>Lesson 17: SARSA: the safe path</a><a class="next" href="../../concepts/dqn/"><small>Next</small>Lesson 19: DQN: the deep Q-network</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/sarsa/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/sarsa/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/dqn/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 19: DQN: the deep Q-network</span></a></div>
 </main>
 
 <footer data-site></footer>

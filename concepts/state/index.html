@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 5 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions</div>
   <h1>Lesson 5: State</h1>
   <p class="question">Why is Right not always the best move?</p>
   <p class="learn">You'll learn what a state is, and why the best action depends on it.</p>
+  <p class="way"><span>1 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="state" class="cur"></i><i data-id="return"></i><i data-id="policy"></i><i data-id="value"></i><i data-id="mdp"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -65,13 +66,15 @@
     <ul class="ms-results" data-results aria-label="Finished tries"></ul>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.</p><a class="btn primary" href="../../concepts/return/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 6: Return</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 5: State"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 5: State</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 5: State"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 5: State</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/runner/">Coin Runner</a><span>The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.</span></li><li><a href="../../games/city/">Reward City</a><span>Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.</span></li></ul></section>
+</div>
 <div id="read">
   <section id="writeup">
     <p>The move is the same and the result is opposite, because the state is different.</p><p>The room has 16 tiles, so there are 16 states. On 14 of them the explorer must choose one of 4 moves, which makes <span data-math><math><mrow><mn>14</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>56</mn></mrow></math></span> choices. In lesson 4 there were 3.</p>
@@ -93,15 +96,11 @@ new_state, reward = <span class="tf">step</span>(<span class="tn">14</span>, <sp
       <p><code>step</code> stands for the room. The code counts tiles from 0, so state 12 is tile 13. In lesson 4 the choice was only a block. Now the same action gives a different result in a different state.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.</p>
 </div>
 
-<div class="side">
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/runner/">Coin Runner</a><span>The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.</span></li><li><a href="../../games/city/">Reward City</a><span>Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.</span></li></ul></section>
-</div>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/exploration/"><small>Previous</small>Lesson 4: Explore or exploit</a><a class="next" href="../../concepts/return/"><small>Next</small>Lesson 6: Return</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/exploration/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/exploration/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/return/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 6: Return</span></a></div>
 </main>
 
 <footer data-site></footer>

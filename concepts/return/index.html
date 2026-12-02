@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 6 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions</div>
   <h1>Lesson 6: Return</h1>
   <p class="question">Would you take a small treasure 2 steps away, or a big one 5 steps away?</p>
   <p class="learn">You'll learn what the return is, and how the discount changes what the explorer chooses.</p>
+  <p class="way"><span>2 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="state"></i><i data-id="return" class="cur"></i><i data-id="policy"></i><i data-id="value"></i><i data-id="mdp"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -67,13 +68,15 @@
     <p class="ms-say" data-say aria-live="polite"></p>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The return adds up what is still to come. The discount decides how far ahead the explorer cares, and that can change what it chooses.</p><a class="btn primary" href="../../concepts/policy/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 7: Policy</span></a></div>
 </section>
-
 
 <section class="idea"><h2>The idea</h2><p>The return is every reward still to come, added up. The discount makes rewards further away count a little less.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 6: Return"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 6: Return</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 6: Return"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 6: Return</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/city/">Reward City</a><span>The fare comes only at the drop-off, so the taxi weighs the whole trip, clock and fines included, not just the next block.</span></li></ul></section>
+</div>
 <div id="read">
   <section id="writeup">
     <p>The rewards in the room are the same in every walk. Each step further away is multiplied by the discount once more, so at 0.5 the big treasure counts for only a sixteenth.</p>
@@ -103,15 +106,11 @@ far = [-<span class="tn">0.1</span>, -<span class="tn">0.1</span>, -<span class=
       <p>In lesson 5, <code>step</code> gave one reward. Here the code adds up the rewards of a whole walk. The reward that comes <code>k</code> steps later is multiplied by the discount <code>k</code> times.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> The return adds up what is still to come. The discount decides how far ahead the explorer cares, and that can change what it chooses.</p>
 </div>
 
-<div class="side">
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/city/">Reward City</a><span>The fare comes only at the drop-off, so the taxi weighs the whole trip, clock and fines included, not just the next block.</span></li></ul></section>
-</div>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The return adds up what is still to come. The discount decides how far ahead the explorer cares, and that can change what it chooses.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/state/"><small>Previous</small>Lesson 5: State</a><a class="next" href="../../concepts/policy/"><small>Next</small>Lesson 7: Policy</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/state/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/state/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/policy/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 7: Policy</span></a></div>
 </main>
 
 <footer data-site></footer>

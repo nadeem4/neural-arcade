@@ -14,8 +14,8 @@ export const sums = (...rows) => rows.map(([l, m]) => `<p>${l}<br>${mathHtml(m)}
 
 // steps: [{ title, body(), sums?(), play?(done, live) }]; live(html) shows html in the card while it plays.
 // One step shows at a time. body is the short part; sums is the working, folded behind "Show the sums" unless wide() is true.
-// sync(phase) sets the room for the number of finished steps.
-export function stepper({ $, st, say, busy, wide }, steps, sync) {
+// sync(phase) sets the room for the number of finished steps; finish() fires when the last step is reached.
+export function stepper({ $, st, say, busy, wide, finish }, steps, sync) {
   const n = steps.length;
   let phase = 0;
   const show = (k, body = '', sums) => {
@@ -41,6 +41,7 @@ export function stepper({ $, st, say, busy, wide }, steps, sync) {
     $('[data-now]').textContent = phase ? `Step ${phase} of ${n}: ${s.title}` : '';
     say('');
     sync(phase);
+    if (phase === n) finish();
   };
   $('[data-back]').onclick = () => { phase--; settle(); };
   $('[data-next]').onclick = () => {

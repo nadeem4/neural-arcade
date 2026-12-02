@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { lessonById, flatLessons } from '../assets/tracks/model.js';
 import { esc } from '../assets/tracks/shell.js';
 import { GAMES } from '../assets/games.js';
-import { crumbHtml, videoSlotHtml, wildListHtml, ownLineHtml, neighboursHtml, markDoneHtml, lessonBodyHtml, bannerStageHtml, readHtml } from '../assets/tracks/lesson-view.js';
+import { crumbHtml, wayHtml, finishHtml, footHtml, videoSlotHtml, wildListHtml, ownLineHtml, markDoneHtml, lessonBodyHtml, bannerStageHtml, readHtml } from '../assets/tracks/lesson-view.js';
 
 const B = '../../';
 const w = (game, says) => ({ game, says, show: false });
@@ -21,15 +21,54 @@ describe('lesson view builders', () => {
     expect(html).toContain('<section id="writeup">W</section>');
     expect(html).toContain(l.says);
   });
-  it('page order: lead, stage, write-up, video, other games, Mark as done, neighbours', () => {
+  it('page order: lead, way line, stage, video, write-up, The lesson, other games, foot', () => {
     const html = lessonBodyHtml(l, args);
-    const at = ['class="lead"', 'id="play"', 'id="writeup"', 'id="watch"', 'class="wild"', 'id="markDone"', 'class="neighbours"'].map(s => html.indexOf(s));
+    const at = ['class="lead"', 'class="way"', 'id="play"', 'id="watch"', 'id="writeup"', 'class="take"', 'id="markDone"'].map(s => html.indexOf(s));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(html.slice(html.indexOf('class="side"'), html.indexOf('id="read"'))).toContain('class="wild"');
+    expect(html).not.toContain('done-row');
+    expect(html).not.toContain('neighbours');
   });
-  it('crumb links the track and counts the lesson', () => {
-    expect(crumbHtml(l, B)).toContain('<a href="../../reinforcement-learning/">Reinforcement learning</a> / A chain of decisions / Lesson 8 of 26');
+  it('The lesson is plain text under its own heading, after the write-up', () => {
+    expect(lessonBodyHtml(l, args)).toContain(`<section class="take"><h2>The lesson</h2><p class="takeaway">${esc(l.takeaway)}</p></section>`);
+  });
+  it('crumb links the track and names the part', () => {
+    expect(crumbHtml(l, B)).toBe('<a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions');
     expect(lessonBodyHtml(lessonById('mdp'), args)).toContain('<h1>Lesson 9: When moves slip: the MDP</h1>');
+  });
+  it('way line counts the live lessons of the part and marks the current one', () => {
+    const w = wayHtml(l);
+    const part = flatLessons().filter(x => x.trackId === l.trackId && x.partIndex === l.partIndex && x.status === 'live');
+    expect(w).toContain(`${part.findIndex(x => x.id === l.id) + 1} of ${part.length} in this part`);
+    expect(w.match(/<i /g)).toHaveLength(part.length);
+    expect(w.match(/class="cur"/g)).toHaveLength(1);
+    expect(w).toContain(`data-id="${l.id}" class="cur"`);
+  });
+  it('finish block is hidden, holds the takeaway and links forward; the last live lesson has no link', () => {
+    const f = finishHtml(l, B);
+    expect(f).toMatch(/^<div class="finish" id="finish" hidden>/);
+    expect(f).toContain('Lesson complete');
+    expect(f).toContain(esc(l.takeaway));
+    expect(f).toContain('href="../../concepts/mdp/"');
+    expect(f).toContain('Next lesson');
+    expect(f).toContain('Next: Lesson 9: When moves slip: the MDP');
+    expect(finishHtml(lessonById('reward-design'), B)).not.toContain('<a ');
+  });
+  it('a lesson with its own stage carries the finish block inside #play; a banner lesson does not', () => {
+    const own = lessonBodyHtml(l, { ...args, stageHtml: '<div class="maze-stage">S</div>' });
+    const play = own.slice(own.indexOf('id="play"'), own.indexOf('</section>', own.indexOf('id="play"')));
+    expect(play).toContain('id="finish"');
+    expect(lessonBodyHtml(l, args)).not.toContain('id="finish"');
+  });
+  it('foot: Previous, Mark as done, Next; the last lesson goes back to the track', () => {
+    const f = footHtml(l, B);
+    expect(f).toContain('href="../../concepts/policy/"');
+    expect(f.indexOf('id="markDone"')).toBeLessThan(f.indexOf('fnext'));
+    expect(footHtml(lessonById('learning-by-reward'), B)).not.toContain('Previous');
+    const last = footHtml(lessonById('reward-design'), B);
+    expect(last).toContain('Back to all lessons');
+    expect(last).toContain('href="../../reinforcement-learning/"');
   });
   it('video slot: own video, game video, or coming soon', () => {
     expect(videoSlotHtml(l, GAMES, B)).toContain('Video coming soon.');
@@ -51,15 +90,6 @@ describe('lesson view builders', () => {
     expect(ownLineHtml(l)).toContain('<p class="own">In this game: ');
     expect(ownLineHtml({ ...l, wild: [] })).toBe('');
   });
-  it('neighbours are numbered labels and a missing side is omitted', () => {
-    expect(neighboursHtml(lessonById('learning-by-reward'), B)).not.toContain('Previous');
-    expect(neighboursHtml(lessonById('loop'), B)).toContain('Lesson 1: Learning by reward');
-    expect(neighboursHtml(lessonById('loop'), B)).toContain('Lesson 3: Which block pays best');
-    const mid = neighboursHtml(l, B);
-    expect(mid).toContain('href="../../concepts/policy/"');
-    expect(mid).toContain('Lesson 9: When moves slip: the MDP');
-    expect(neighboursHtml(lessonById('mdp'), B)).toContain('Lesson 10: One step ahead: the Bellman equation');
-  });
   it('mark done button carries its state', () => {
     expect(markDoneHtml(false)).toContain('aria-pressed="false"');
     expect(markDoneHtml(false)).toContain('Mark as done');
@@ -72,7 +102,7 @@ describe('a lesson with a question', () => {
   const q = { ...l, question: 'Who decides, and who answers?' };
   const html = lessonBodyHtml(q, args);
   it('leads with the question, then the room, the idea (says), the video and the write-up', () => {
-    const at = ['class="question"', 'id="play"', '<h2>The idea</h2>', 'id="watch"', 'id="writeup"'].map(s => html.indexOf(s));
+    const at = ['class="question"', 'class="way"', 'id="play"', '<h2>The idea</h2>', 'id="watch"', 'id="writeup"'].map(s => html.indexOf(s));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(html).not.toContain('class="lead"');
@@ -131,7 +161,7 @@ describe('whole-game lessons', () => {
   });
   it('a lesson with its own stage puts it inside #play in place of the banner', () => {
     const html = lessonBodyHtml(pid, { ...args, stageHtml: '<div class="runner-stage">S</div>' });
-    expect(html).toMatch(/<section class="play own-stage" id="play"[^>]*>\s*<div class="runner-stage">S<\/div>\s*<\/section>/);
+    expect(html).toMatch(/<section class="play own-stage" id="play"[^>]*>\s*<div class="runner-stage">S<\/div>\s*<div class="finish"[\s\S]*?<\/section>/);
     expect(html).not.toContain('class="banner"');
     expect(html).not.toContain('banner-stage');
   });
@@ -149,6 +179,7 @@ describe('lesson.css', () => {
     expect(css).toMatch(/#markDone[^{]*\{[^}]*min-height: 44px/);
     expect(css).toMatch(/@media \(max-width: 480px\)/);
     expect(css).toContain('prefers-reduced-motion');
+    expect(css).toMatch(/\.finish[^{]*\{[^}]*animation/);
   });
   it('keeps the stage text unclipped', () => {
     expect(css).toContain('.lesson-page .play p { max-width: none; }');
@@ -157,9 +188,8 @@ describe('lesson.css', () => {
     expect(css).toMatch(/\.incode summary \{[^}]*min-height: (4[4-9]|[5-9]\d)px/);
     expect(css).toMatch(/\.incode summary:focus-visible \{[^}]*outline: 2px/);
   });
-  it('the In this game caption has no side border, and a lone video takes the full row', () => {
+  it('the In this game caption has no side border', () => {
     expect(css.match(/^\.own \{[^}]*\}/m)[0]).not.toContain('border');
-    expect(css).toContain('.side:has(.wild)');
   });
 });
 

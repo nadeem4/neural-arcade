@@ -30,10 +30,11 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / What is reinforcement learning? / Lesson 2 of 26</div>
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 1: What is reinforcement learning?</div>
   <h1>Lesson 2: The loop</h1>
   <p class="question">Who decides, and who answers?</p>
   <p class="learn">You'll learn the loop that every reinforcement learning problem runs: the agent acts, and the environment answers with a reward and a new situation.</p>
+  <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="learning-by-reward"></i><i data-id="loop" class="cur"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -74,13 +75,15 @@
     </div>
   </div>
 </div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Everything in reinforcement learning is this one loop: the agent acts, the environment answers, and the next turn begins.</p><a class="btn primary" href="../../concepts/bandit/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 3: Which block pays best</span></a></div>
 </section>
 <p class="own">In this game: The hero is the agent and the platformer level is its environment.</p>
-
 <section class="idea"><h2>The idea</h2><p>The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.</p></section>
 
-<section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 2: The loop"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 2: The loop</span></button></div></section>
-
+<div class="side">
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 2: The loop"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 2: The loop</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The explorer is the agent and the grid, with its treasure and pit, is the environment.</span></li><li><a href="../../games/city/">Reward City</a><span>The taxi is the agent and the Chicago Loop, with its streets, lights and footpaths, is the environment. Cars and people react to the taxi, but they are not part of what it learns from.</span></li></ul></section>
+</div>
 <div id="read">
   <section id="writeup">
     <div class="rs-pair" role="img" aria-label="The agent, the hero, sends an action to the environment, the level, which sends back a reward and a new situation.">
@@ -118,15 +121,11 @@ done = <span class="tk">False</span>
       <p><code>env</code> is the level and <code>agent</code> is the hero. Each pass through the loop is one turn, the same as one press of Step.</p>
     </details>
   </section>
-<p class="takeaway"><b>The lesson:</b> Everything in reinforcement learning is this one loop: the agent acts, the environment answers, and the next turn begins.</p>
 </div>
 
-<div class="side">
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The explorer is the agent and the grid, with its treasure and pit, is the environment.</span></li><li><a href="../../games/city/">Reward City</a><span>The taxi is the agent and the Chicago Loop, with its streets, lights and footpaths, is the environment. Cars and people react to the taxi, but they are not part of what it learns from.</span></li></ul></section>
-</div>
+<section class="take"><h2>The lesson</h2><p class="takeaway">Everything in reinforcement learning is this one loop: the agent acts, the environment answers, and the next turn begins.</p></section>
 
-<p class="done-row"><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button></p>
-<nav class="neighbours" aria-label="Lessons"><a class="prev" href="../../concepts/learning-by-reward/"><small>Previous</small>Lesson 1: Learning by reward</a><a class="next" href="../../concepts/bandit/"><small>Next</small>Lesson 3: Which block pays best</a></nav>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/learning-by-reward/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/learning-by-reward/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/bandit/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 3: Which block pays best</span></a></div>
 </main>
 
 <footer data-site></footer>
