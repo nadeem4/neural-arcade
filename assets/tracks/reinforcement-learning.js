@@ -187,7 +187,7 @@ export default {
       title: 'In the real world',
       lessons: [
         { id: 'reward-design', title: 'Reward design', game: 'city', video: null, status: 'live',
-          shareAlt: 'Reward design: a taxi that learns to cut across the park',
+          shareAlt: 'Reward design: a taxi that learns to cut across the lawn',
           learn: "You'll learn why an agent does what your reward numbers say, not what you meant.",
           takeaway: 'The agent maximises the reward you wrote, not the goal you had in mind, so any loophole that pays better than what you meant becomes a behaviour.',
           says: 'The agent maximises the reward you wrote, not the goal you had in mind. Any loophole that pays better than what you meant becomes a behaviour.',

@@ -40,7 +40,7 @@ describe('reward design lesson page', () => {
     expect(html).toContain('src="./page.js"');
   });
   it('names the three loopholes and the per-tile loop', () => {
-    for (const w of ['park', 'red light', 'wrong way', 'per tile']) expect(writeup.toLowerCase()).toContain(w);
+    for (const w of ['lawn', 'red light', 'wrong way', 'per tile']) expect(writeup.toLowerCase()).toContain(w);
     expect(writeup).toContain('What to try');
   });
   it('wires the playground and the tries', () => {
