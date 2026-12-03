@@ -1,54 +1,44 @@
   <section id="writeup">
-    <div class="rs-flow" role="img" aria-label="The hero makes a try, gets points, and does more of the moves that paid. Then it makes the next try.">
+    <div class="rs-flow" role="img" aria-label="The explorer makes a try, gets points, and does more of the moves that paid. Then it makes the next try.">
       <ol class="rs-steps">
-        <li><b>Try</b><span>The hero plays the level once, from the start until the try ends</span></li>
-        <li><b>Reward</b><span>Points come back for what happened during the try</span></li>
-        <li><b>Learn</b><span>The hero does more of the moves that earned points</span></li>
+        <li><b>Try</b><span>The explorer walks the corridor once, from the start until the try ends</span></li>
+        <li><b>Reward</b><span>The temple pays or takes points for every step of the try</span></li>
+        <li><b>Learn</b><span>The explorer does more of the moves that earned points</span></li>
       </ol>
       <div class="rs-again"><span>Then it starts the next try</span></div>
     </div>
     <h2>In numbers</h2>
-    <p>The score of a try is all the points it earned, added together. Here is how two real tries add up.</p>
-    <table class="calc"><caption>Watch 1, before learning: fell in pit 1</caption>
-      <tbody><tr><td>13.9 tiles of new ground</td><td>+13.9</td></tr><tr><td>3 coins</td><td>+1.5</td></tr><tr><td>13.8 seconds</td><td>−6.9</td></tr><tr><td>Dying</td><td>−5</td></tr></tbody>
-      <tfoot><tr><th scope="row">Score</th><td>3.5</td></tr></tfoot>
+    <p>The score of a try is all the points it earned, added together. Here is how two real tries from the corridor add up.</p>
+    <table class="calc"><caption>Try 1, before learning: fell in a pit</caption>
+      <tbody><tr><td>7 steps</td><td>&minus;0.7</td></tr><tr><td>The pit</td><td>&minus;10</td></tr></tbody>
+      <tfoot><tr><th scope="row">Score</th><td>&minus;10.7</td></tr></tfoot>
     </table>
-    <table class="calc"><caption>After 3,000 tries: reached the flag</caption>
-      <tbody><tr><td>44.1 tiles of new ground</td><td>+44.1</td></tr><tr><td>3 coins</td><td>+1.5</td></tr><tr><td>6.3 seconds</td><td>−3.15</td></tr><tr><td>The flag</td><td>+30</td></tr></tbody>
-      <tfoot><tr><th scope="row">Score</th><td>72.45</td></tr></tfoot>
+    <table class="calc"><caption>After 200 tries: reached the door</caption>
+      <tbody><tr><td>10 steps</td><td>&minus;1.0</td></tr><tr><td>The door</td><td>+10</td></tr></tbody>
+      <tfoot><tr><th scope="row">Score</th><td>+9.0</td></tr></tfoot>
     </table>
-    <p>The Score chip on the level rounds it to 72.5.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Reward</b><span>The number the level sends back after each move. Good things give plus points, bad things give minus points.</span></th><td>+30 points for reaching the flag, +1 for each new tile, and −5 for dying.</td></tr>
-        <tr><th scope="row"><b>Try (episode)</b><span>One run through the level, from the start until it ends.</span></th><td>From the start until the hero reaches the flag, falls into a pit or runs out of time. The score of the try is all its rewards added up.</td></tr>
+        <tr><th scope="row"><b>Reward</b><span>The number that comes back after each move. Good things give plus points, bad things give minus points.</span></th><td>+10 points for reaching the door, &minus;10 for falling in a pit, and &minus;0.1 for each step.</td></tr>
+        <tr><th scope="row"><b>Try (episode)</b><span>One walk, from the start until it ends.</span></th><td>From the first tile until the explorer reaches the door, falls in a pit or runs out of moves. The score of the try is all its rewards added up.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>scores, batch = [], []
-for try_number in range(3000):
-    state, info = env.reset()
-    score, done, moves = 0, False, []
-    while not done:
-        action = agent.act(state)
-        next_state, reward, terminated, truncated, info = env.step(action)
-        moves.append((state, action, reward))
+      <pre class="code"><code>scores = []
+<span class="tk">for</span> try_number <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">200</span>):
+    state, info = env.<span class="tf">reset</span>()
+    score, done = <span class="tn">0</span>, <span class="tk">False</span>
+    <span class="tk">while</span> <span class="tk">not</span> done:
+        action = agent.<span class="tf">act</span>(state)
+        next_state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
+        agent.<span class="tf">learn</span>(state, action, reward, next_state)
         state = next_state
         score += reward
-        done = terminated or truncated
-    scores.append(score)
-    batch.append(moves)
-    if len(batch) == 12:
-        agent.learn(batch)   # once every 12 tries
-        batch = []</code></pre>
-      <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> runs once every 12 tries, on the moves of all 12. It is the step where the hero makes more likely the moves that were followed by more points than expected. Later lessons open it up and show how it works.</p>
+        done = terminated <span class="tk">or</span> truncated
+    scores.<span class="tf">append</span>(score)</code></pre>
+      <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> runs after every step. It is where the explorer makes a move more likely when the move was followed by more points than expected. Later lessons open it up and show how it works.</p>
     </details>
-    <div class="rs-more">
-      <b>Change the points yourself</b>
-      <p>Here the flag paid the most points, so the hero learned to reach it. In the full game you choose the points yourself. If you make a coin pay more than the flag, the same hero will learn to do something else.</p>
-      <a class="btn" href="../../games/runner/">Open Coin Runner</a>
-    </div>
   </section>

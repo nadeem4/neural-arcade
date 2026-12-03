@@ -1,124 +1,90 @@
-// Lesson 1 stage: the page of the real Coin Runner. Watched tries and learning use the game's own sim and renderer.
-import { makeTicker } from '../../engine/ticker.js';
-import { drawLine } from '../../engine/curve.js';
-import { readTheme } from '../../assets/theme.js';
-import { PRESETS, startTry, tick } from '../../games/runner/sim.js';
-import * as render from '../../games/runner/render.js';
-import { fit, levelView, put, putHtml } from '../../games/runner/stage-view.js';
-import { finish as finishLesson } from '../../assets/finish.js';
-import { createSession, finish, shown, round1, meanScores, TARGET, CHART_EVERY } from './sim.js';
+// Lesson 1 stage: five story scenes on the temple corridor. The run and its numbers live in ./sim.js.
+import { mountStage } from '../../games/maze/stage-view.js';
+import { makeCorridor } from '../../games/maze/corridor-view.js';
+import { stepper } from '../../games/maze/step-cards.js';
+import { TRIES, GOOD, MEANS, TRAIN, START, DOOR, WHAT, f1 } from './sim.js';
 
-const WATCH_STEPS = 2, FAST_STEPS = 8; // physics steps per 60 Hz tick: a watched try, and the fast forward while learning
-const BATCHES_PER_FRAME = 20; // reduced motion: learning runs unseen, spread over frames so the page stays responsive
-const root = document.querySelector('.runner-stage');
-const $ = s => root.querySelector(s);
-const num = v => v.toLocaleString('en-US');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const START_SAY = 'The hero has never seen this level before. Nobody has told it what a pit is, or what a coin is worth.';
-const LEARNED_SAY = `The hero has now learned from ${num(TARGET)} tries. Press Let the AI play to see what it learned.`;
+const ctx = mountStage(document.querySelector('.maze-stage'), null, makeCorridor);
+const { st, chips } = ctx;
+const { scene, place, walk, tween, wait } = st;
 
-const el = {
-  level: $('.rs-level'), chart: $('.rs-chart'), chartbox: $('[data-chartbox]'), say: $('[data-say]'), go: $('[data-go]'), learn: $('[data-learn]'),
-  veil: $('[data-veil]'), reset: $('[data-reset]'), log: $('[data-log]'), tries: $('[data-try]'), score: $('[data-score]'),
+const num = v => `<td${v < 0 ? ' class="tc-neg"' : ''}><b>${f1(v)}</b></td>`;
+const logHtml = n => `<table class="ms-table"><tbody>${TRIES.slice(0, n).map((x, i) => `<tr><th scope="row">Try ${i + 1}: the explorer ${WHAT[x.out]}.</th>${num(x.score)}</tr>`).join('')}</tbody></table>`;
+const paysHtml = `<table class="ms-table"><tbody><tr><th scope="row">Reaching the door gives</th><td><b>+10 points</b></td></tr><tr><th scope="row">Falling in a pit costs</th><td class="tc-neg"><b>10 points</b></td></tr><tr><th scope="row">Each step costs</th><td class="tc-neg"><b>0.1 points</b></td></tr></tbody></table>`;
+
+function chartSvg(n) {
+  const lo = Math.min(...MEANS, 0), hi = Math.max(...MEANS), y = v => 8 + (hi - v) / (hi - lo) * 74, x = i => 46 + i * (248 / (MEANS.length - 1));
+  return `<svg class="tc-chart" viewBox="0 0 300 106" role="img" aria-label="Mean score of each 10 tries, rising from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}">
+    <line x1="46" x2="294" y1="${y(0)}" y2="${y(0)}"/><text x="40" y="${y(0) + 4}" text-anchor="end">0</text>
+    <text x="40" y="${y(hi) + 4}" text-anchor="end">${f1(hi)}</text><text x="40" y="${y(lo) + 4}" text-anchor="end">${f1(lo)}</text>
+    <polyline points="${MEANS.slice(0, n).map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>
+    <text x="46" y="102">Try 1</text><text x="294" y="102" text-anchor="end">Try ${TRAIN}</text></svg><p>Each point is the mean score of 10 tries.</p>`;
+}
+
+async function playTry(i, ms) {
+  let sc = 0;
+  place(START); chips(`Try ${i + 1}`, 'Score 0');
+  await walk(TRIES[i].steps, ms, s => { sc += s.r; chips(`Try ${i + 1}`, 'Score ' + f1(sc)); });
+  await wait(450);
+}
+
+const body = (tale, extra, means) => `<p>${tale}</p>${extra}<p class="ms-sum">${means}</p>`;
+const during = (text, extra = '') => `<p>${text}</p>${extra}`;
+
+const OPEN = {
+  kicker: 'The story begins', title: 'Nobody left a map',
+  body: body('The corridor is dark. A light at the far end shows the door to the next room, and nobody has said what lies between.', '', 'Every reinforcement learning story starts like this: a learner, a place it does not know, and no instructions.'),
 };
 
-let session, run, fx, busy, watched, log, line, chartView;
-let theme = readTheme(), dirty = false, chartDirty = false, ticker, raf = 0;
+const STEPS = [{
+  title: 'The first try',
+  body: () => body(`The floor drops away under the explorer. It is back at the start, and the try scored ${f1(TRIES[0].score)}.`, logHtml(1), 'Nobody said a pit was there. The only thing the temple gave back was a number.'),
+  play: (done, live) => {
+    live(during('The explorer sets off into the dark.'));
+    playTry(0, 300).then(done);
+  },
+}, {
+  title: 'Three more tries',
+  body: () => body('The explorer tries three more times. Each try ends, and each time the temple hands back a score.', logHtml(4), 'A try that ends badly is not wasted. Each one tells the explorer a little more about this corridor.'),
+  play: async (done, live) => {
+    live(during('The explorer tries again.'));
+    for (let i = 1; i < 4; i++) { await playTry(i, 120); live(during('The explorer tries again.', logHtml(i + 1))); }
+    done();
+  },
+}, {
+  title: 'What the temple pays',
+  body: () => body('The temple never explains anything. It only pays, and these are its prices.', paysHtml, 'These numbers are called rewards. The explorer wants the biggest total it can get, so it wants the door, in as few steps as it can.'),
+}, {
+  title: `${TRAIN} tries`,
+  body: () => body(`The explorer keeps going for ${TRAIN} tries. After each step it does a little more of what paid well, and a little less of what cost points.`, chartSvg(MEANS.length), `The mean score climbs from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}. Nothing was explained along the way.`),
+  play: (done, live) => {
+    const text = 'The explorer keeps trying, and the torches along the wall catch light.';
+    scene.darkGoal = 0.22; scene.lit = true;
+    let shown = 0;
+    tween(3200, k => {
+      const i = Math.min(TRAIN - 1, 4 + Math.floor(k * (TRAIN - 4))), steps = TRIES[i].steps, n = Math.ceil((i + 1) / 10);
+      place(steps[Math.floor(k * 900) % steps.length].s2);
+      chips(`Try ${i + 1}`, 'Fast forward');
+      if (n !== shown) { shown = n; live(during(text, chartSvg(n))); }
+    }).then(done);
+  },
+}, {
+  title: 'The walk it learned',
+  body: () => body(`The explorer walks around both pits and out through the door, for a score of ${f1(GOOD.score)}. The arrows on the floor are the moves it now makes.`, '', 'Nobody told the explorer where the pits were. It worked that out from the points alone.'),
+  play: (done, live) => {
+    let sc = 0;
+    live(during('Now the explorer walks without trying anything new.'));
+    place(START); chips(`Try ${TRAIN + 1}`, 'Score 0');
+    walk(GOOD.steps, 320, s => { sc += s.r; scene.trail.set(s.from, s.a); chips(`Try ${TRAIN + 1}`, 'Score ' + f1(sc)); }).then(done);
+  },
+}];
 
-// Frames run only while a try or learning is going, or a redraw is waiting.
-function wake() {
-  if (raf) return;
-  ticker = makeTicker();
-  raf = requestAnimationFrame(loop);
-}
-function redraw() { dirty = true; wake(); }
-
-function reset() {
-  session = createSession(); busy = null; watched = 0; log = []; line = []; el.chartbox.hidden = true;
-  begin(startTry(null, PRESETS.balanced.rules, null));
-  say(START_SAY); ui(); redraw();
-}
-
-const tries = () => session.trainer.tries;
-const label = () => (tries() ? `After ${num(tries())} tries` : 'Before learning');
-const say = t => put(el.say, t);
-
-function ui() {
-  const t = tries();
-  put(el.go, t ? 'Let the AI play' : watched ? 'Try again' : 'Watch a try');
-  el.go.disabled = !view.art || !!busy;
-  put(el.learn, busy === 'learn' ? 'Stop' : t >= TARGET ? 'Learned' : t ? 'Keep learning' : 'Let it learn');
-  el.learn.disabled = !view.art || busy === 'try' || t >= TARGET;
-  el.veil.hidden = busy !== 'learn';
-  el.reset.hidden = !(watched || t) || !!busy;
-  putHtml(el.log, log.slice(0, 4).map(r => `<li><span>${r.n}</span><span>${r.what}</span><b>${r.score}</b></li>`).join(''));
-  chips();
-}
-function chips() {
-  put(el.tries, busy === 'learn' ? `Learning: try ${num(Math.max(1, tries()))}` : label());
-  put(el.score, `Score ${round1(run.score)}`);
-}
-
-function drawChart() {
-  const c = el.chart.getContext('2d');
-  c.setTransform(chartView.dpr, 0, 0, chartView.dpr, 0, 0);
-  drawLine(c, line, { width: chartView.w, height: chartView.h, theme, max: 80, format: String,
-    first: 'Nothing learned', last: i => `${num((i + 1) * CHART_EVERY)} tries learned` });
-}
-
-function advance() {
-  render.react(fx, run.g, tick(run), { reduceMotion: reduce });
-  render.settle(fx);
-}
-function begin(next) { run = next; fx = render.createFx(); render.follow(fx, run.g, true); }
-
-function endTry() {
-  const r = shown(run), t = tries();
-  if (t && log[0]?.n.startsWith('After')) log.shift();
-  log.unshift({ n: t ? label() : `Watch ${watched}`, what: r.what, score: r.score });
-  busy = null;
-  if (run.outcome === 'finished') say(`The hero reached the flag and scored ${r.score}.` + (t ? ' Nobody told it to go there. The flag simply pays the most points, and the points alone were enough to teach it.' : ' That was just luck, because it still picks its moves at random. Try again and see.'));
-  else if (run.outcome === 'timeout') say(`The hero ran out of time and scored ${r.score}.` + (t ? ' It has learned part of the level, but not all of it yet.' : ''));
-  else say(`The hero ${r.what} and scored ${r.score}.` + (t ? ' It has learned part of the level, but not all of it yet.' : ` Nobody told the hero that ${r.thing} are bad. All it saw was its score drop by 5 points.`));
-  ui(); redraw();
-}
-
-function stopLearning(text) { busy = null; say(text); ui(); redraw(); }
-
-el.go.onclick = () => {
-  begin(session.watch()); watched++; busy = 'try';
-  const t = tries();
-  say(t >= TARGET ? `This is the hero after ${num(TARGET)} tries of learning.` : t ? 'This is the hero part-way through learning.' : 'The hero has not learned anything yet, so it picks its moves at random.');
-  if (reduce) { finish(run); render.follow(fx, run.g, true); endTry(); } else { ui(); redraw(); }
-};
-el.learn.onclick = () => {
-  if (busy === 'learn') return stopLearning(`Learning stopped after ${num(tries())} tries. Press Let the AI play to see what the hero has learned so far.`);
-  busy = 'learn'; begin(session.show());
-  say('Fast forward: the hero now plays try after try on its own, and each time it does a little more of whatever earned points.');
-  ui(); redraw();
-};
-el.reset.onclick = reset;
-
-function loop(now) {
-  const n = ticker(now);
-  if (busy === 'try') {
-    for (let k = 0; k < n * WATCH_STEPS && !run.outcome; k++) advance();
-    if (run.outcome) endTry();
-  } else if (busy === 'learn') {
-    for (let b = 0; b < (reduce ? BATCHES_PER_FRAME : 1) && tries() < TARGET; b++) session.learnBatch();
-    const grown = meanScores(session.trainer.history, line.length);
-    if (grown.length) { line.push(...grown); chartDirty = true; el.chartbox.hidden = false; }
-    if (!reduce) for (let k = 0; k < n * FAST_STEPS; k++) { advance(); if (run.outcome) begin(session.show()); }
-    if (tries() >= TARGET) { stopLearning(LEARNED_SAY); finishLesson(root); } else chips();
-  }
-  if (chartDirty && chartView) { drawChart(); chartDirty = false; }
-  const animating = busy && !(reduce && busy === 'learn');
-  if (dirty || animating) { view.draw(run.g, fx, theme.dark); dirty = false; }
-  raf = busy ? requestAnimationFrame(loop) : 0;
-}
-
-const view = levelView(el.level, () => { ui(); redraw(); });
-new ResizeObserver(() => { chartView = fit(el.chart); chartDirty = true; redraw(); }).observe(el.chart);
-document.addEventListener('na-theme', () => { theme = readTheme(); chartDirty = true; redraw(); });
-
-reset();
+stepper(ctx, STEPS, p => {
+  const q = p + 1;
+  scene.lantern = true; scene.lit = q >= 5; scene.darkGoal = q >= 5 ? 0.22 : 0.8; scene.badges = q >= 4;
+  scene.found = new Set(TRIES.slice(0, q >= 3 ? 4 : q >= 2 ? 1 : 0).filter(x => x.out === 'pit').map(x => x.steps.at(-1).s2));
+  scene.trail = new Map(q >= 6 ? GOOD.steps.map(s => [s.from, s.a]) : []);
+  place(q >= 6 ? DOOR : START);
+  const n = q >= 6 ? TRAIN + 1 : q >= 5 ? TRAIN : q >= 3 ? 4 : 1;
+  chips(`Try ${n}`, 'Score ' + (q >= 6 ? f1(GOOD.score) : q >= 5 ? f1(TRIES.at(-1).score) : q >= 2 ? f1(TRIES[n - 1].score) : '0'));
+}, { word: 'Scene', open: OPEN });

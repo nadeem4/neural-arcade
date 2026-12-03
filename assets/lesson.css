@@ -165,9 +165,6 @@
 .runner-stage .rs-log li span + span { font-family: var(--sans); color: var(--ink-2); }
 .runner-stage .rs-quiet { justify-self: start; min-height: 44px; font-size: 14px; }
 .runner-stage .rs-acts .rs-quiet { flex: 0 0 auto; }
-.runner-stage .rs-chartbox { min-width: 0; }
-.runner-stage .rs-chartbox h2 { margin: 0 0 8px; font: 600 14px/1.2 var(--sans); color: var(--ink-2); }
-.runner-stage .rs-chart { display: block; width: 100%; height: 130px; }
 .runner-stage [data-go], .runner-stage [data-step] { flex-basis: 200px; }
 .runner-stage .rs-who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .runner-stage .rs-who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; }
@@ -196,7 +193,6 @@
 .runner-stage .rs-col dd { margin: 0; font: 700 17px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
 @container (min-width: 700px) {
   .runner-stage .rs-box { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); padding: 16px; gap: 16px 20px; }
-  .runner-stage .rs-chartbox { grid-column: 1 / -1; }
   .runner-stage .rs-box.rs-stack { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -231,10 +227,6 @@
 .rs-pair .rs-wire i::after { content: ""; position: absolute; left: 50%; translate: -50% 0; border-inline: 5px solid transparent; }
 .rs-pair .rs-out i::after { bottom: -2px; border-top: 8px solid var(--ink); }
 .rs-pair .rs-back i::after { top: -2px; border-bottom: 8px solid var(--ink); }
-.rs-more { display: grid; gap: 10px; justify-items: start; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.rs-more b { font-size: 17px; }
-.rs-more p { margin: 0; }
-.rs-more .btn { min-height: 44px; height: auto; }
 @media (max-width: 860px) {
   .rs-flow .rs-steps { gap: 20px; }
   .rs-flow .rs-steps li + li::before { left: -18px; width: 10px; }
@@ -330,6 +322,11 @@
 .cart-stage .cs-score td { white-space: nowrap; }
 
 /* Maze stage: the line under the room fades in when its text changes, the room rings gold when a walk ends on the treasure, and the arrow-key hint shows where a keyboard is likely. */
+.maze-stage .tc-chart { display: block; width: 100%; height: auto; }
+.maze-stage .tc-chart polyline { fill: none; stroke: var(--signal-fill); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.maze-stage .tc-chart line { stroke: var(--line); }
+.maze-stage .tc-chart text { font: 500 12px var(--mono); fill: var(--ink-2); }
+.maze-stage .tc-neg { color: var(--red); }
 .maze-stage .ms-fade { animation: say-in .25s ease-out; }
 .maze-stage .ms-win { animation: win .6s ease-out; }
 .maze-stage .ms-keys { display: none; font-size: 14px; color: var(--ink-2); }

@@ -1,60 +1,37 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { PRESETS } from '../games/runner/sim.js';
-import { createSession, finish, shown, meanScores, TARGET } from '../concepts/learning-by-reward/sim.js';
+import { TRIES, GOOD, MEANS, CUT, SEED, f1 } from '../concepts/learning-by-reward/sim.js';
 
-const learnAll = s => { while (s.trainer.tries < TARGET) s.learnBatch(); };
+const writeup = readFileSync(new URL('../concepts/learning-by-reward/writeup.html', import.meta.url), 'utf8').replaceAll('&minus;', '\u2212');
 
-describe('learning by reward on Coin Runner', () => {
-  it('watched tries before learning: three fall in pit 1, the fourth runs out of time', () => {
-    const s = createSession();
-    const seen = [1, 2, 3, 4].map(() => shown(finish(s.watch())));
-    expect(seen.map(x => x.score)).toEqual([3.5, 3.9, 3.8, 12.9]);
-    expect(seen.slice(0, 3).map(x => x.what)).toEqual(Array(3).fill('fell in pit 1'));
-    expect(seen[3].what).toBe('ran out of time');
+describe('learning by reward in the temple corridor', () => {
+  it('runs from seed 2444', () => expect(SEED).toBe(2444));
+
+  it('try 1 falls in a pit after 7 steps and scores -10.7', () => {
+    expect(TRIES[0].out).toBe('pit');
+    expect(TRIES[0].steps).toHaveLength(7);
+    expect(f1(TRIES[0].score)).toBe('\u221210.7');
   });
 
-  it('after 3,000 tries the hero reaches the flag with the same score on every replay, watched or not', () => {
-    const plain = createSession();
-    learnAll(plain);
-    const watched = createSession();
-    for (let i = 0; i < 3; i++) finish(watched.watch());
-    learnAll(watched);
-    for (const s of [plain, watched]) {
-      for (let i = 0; i < 2; i++) {
-        const r = finish(s.watch());
-        expect(r.outcome).toBe('finished');
-        expect(shown(r).score).toBe(72.5);
-        expect(r.coins).toBe(3);
-      }
-    }
-    expect(watched.trainer.history).toEqual(plain.trainer.history);
+  it('the learned walk is Right, Up, Right, Right, Right, Down, Right, Right, Right, Right and scores +9.0', () => {
+    expect(GOOD.steps.map(s => ['Up', 'Down', 'Left', 'Right'][s.a])).toEqual(['Right', 'Up', 'Right', 'Right', 'Right', 'Down', 'Right', 'Right', 'Right', 'Right']);
+    expect(GOOD.out).toBe('door');
+    expect(f1(GOOD.score)).toBe('+9.0');
   });
 
-  it('learns in batches of 12 and stops at 3,000', () => {
-    const s = createSession();
-    s.learnBatch(); s.learnBatch();
-    expect(s.trainer.tries).toBe(24);
-    learnAll(s);
-    s.learnBatch();
-    expect(s.trainer.tries).toBe(TARGET);
+  it('the mean of each 10 tries starts at -11.4 and ends at +6.8', () => {
+    expect(MEANS).toHaveLength(20);
+    expect(f1(MEANS[0])).toBe('\u221211.4');
+    expect(f1(MEANS.at(-1))).toBe('+6.8');
   });
 
-  it('the chart is the mean score of each 20 tries and rises from about 7 to about 72', () => {
-    const s = createSession();
-    learnAll(s);
-    const line = meanScores(s.trainer.history);
-    expect(line).toHaveLength(150);
-    expect(line[0]).toBeLessThan(15);
-    expect(line.at(-1)).toBeGreaterThan(68);
-    expect(Math.max(...line)).toBeLessThan(80);
-    expect(meanScores(s.trainer.history, 100)).toEqual(line.slice(100));
+  it('repeating the learned first move ends in a pit on turn 3 with a score of -10.3', () => {
+    expect(CUT.out).toBe('pit');
+    expect(CUT.steps).toHaveLength(3);
+    expect(f1(CUT.score)).toBe('\u221210.3');
   });
 
-  it('the points on the page are the Balanced points', () => {
-    const html = readFileSync(new URL('../concepts/learning-by-reward/stage.html', import.meta.url), 'utf8');
-    const shownPoints = [...html.matchAll(/<b( class="rs-neg")?>\+?([\d.]+) points?<\/b>/g)].map(m => (m[1] ? -1 : 1) * Number(m[2]));
-    const r = PRESETS.balanced.rules;
-    expect(shownPoints).toEqual([r.flag, r.progress, r.coin, r.second, -r.death]);
+  it('the numbers in the write-up are the numbers of the run', () => {
+    for (const text of [`${TRIES[0].steps.length} steps`, f1(TRIES[0].score), `${GOOD.steps.length} steps`, f1(GOOD.score)]) expect(writeup).toContain(text);
   });
 });
