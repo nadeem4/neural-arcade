@@ -46,7 +46,7 @@
       <p class="ms-eqline">value of a push = network(position, speed, angle, spin)</p>
       <p>The network is 58 numbers. It takes the four readings and gives a value for a push to the left and a value for a push to the right. One update changes the answer for every moment that looks alike.</p>
     </section>
-    <p class="ms-so">The cart gets a reward of 0 for every push that keeps the pole up and a reward of &minus;1 for the fall. A try ends when the pole falls or after 20 seconds.</p>
+    <p class="ms-so">The cart gets a reward of 0 for every push that keeps the pole up and a reward of &minus;1 for the fall. A try ends when the pole falls, when the cart runs off the rail, or after 20 seconds.</p>
   </div>
   <div class="ms-box ms-steps">
     <div class="cs-seen">
@@ -56,7 +56,7 @@
         <span class="ms-chip ms-tr" data-c2></span>
       </div>
       <div class="cs-curve">
-        <small>Seconds a try lasted, from try 1 to try 1,500. A try ends at 20 seconds.</small>
+        <small>Average seconds a try lasted, in groups of 15 tries, from try 1 to try 1,500. A try ends at 20 seconds.</small>
         <svg viewBox="0 0 300 96" role="img" aria-label="A curve of how many seconds each try lasted."></svg>
       </div>
     </div>
@@ -87,7 +87,7 @@
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Function approximation</b><span>A small set of numbers that stands in for a huge table.</span></th><td>58 numbers stand in for 100,000,000 cells.</td></tr>
+        <tr><th scope="row"><b>Function approximation</b><span>A small set of numbers that stands in for a huge table.</span></th><td>58 numbers stand in for 200,000,000: 100,000,000 cells with 2 numbers each, one for each push.</td></tr>
         <tr><th scope="row"><b>Generalise</b><span>Use what was learned in one moment in moments like it.</span></th><td>An update at one pole angle also moves the value at the angle next to it.</td></tr>
       </tbody>
     </table>
@@ -103,11 +103,11 @@
 left, right = <span class="tf">values</span>([position, speed, angle, spin])
 
 <span class="tc"># one update, for the push that was made (0 is left, 1 is right)</span>
-target = reward + <span class="tn">0.97</span> * <span class="tf">max</span>(<span class="tf">values</span>(next_readings))
+target = reward <span class="tk">if</span> fell <span class="tk">else</span> reward + <span class="tn">0.97</span> * <span class="tf">max</span>(<span class="tf">values</span>(next_readings))   <span class="tc"># after a fall the target is the reward alone, -1; 0.97 is the cart's discount</span>
 error = <span class="tf">values</span>(readings)[push] - target
 slopes = <span class="tf">how_the_value_moves</span>(readings, push)  <span class="tc"># one slope for each of the 58 numbers</span>
 numbers = [n - <span class="tn">0.2</span> * error * s <span class="tk">for</span> n, s <span class="tk">in</span> <span class="tf">zip</span>(numbers, slopes)]</code></pre>
-      <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one.</p>
+      <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same, apart from the 0.97 discount that lesson 19 explains. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one. On its own this update falls apart, and lesson 19 shows why.</p>
     </details>
   </section>
 </div>

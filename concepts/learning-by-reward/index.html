@@ -60,7 +60,7 @@
     <p class="rs-say" data-say aria-live="polite">The hero has never seen this level before. Nobody has told it what a pit is, or what a coin is worth.</p>
     <div class="rs-chartbox" data-chartbox hidden>
       <h2>Score while it learns</h2>
-      <canvas class="rs-chart" role="img" aria-label="Mean score of each 20 tries while the hero learns, rising from about 7 to about 72"></canvas>
+      <canvas class="rs-chart" role="img" aria-label="Mean score of each 20 tries while the hero learns, rising from about 4 to about 72"></canvas>
     </div>
     <ol class="rs-log" data-log aria-label="Scores of the tries you watched"></ol>
     <div class="rs-acts">
@@ -110,18 +110,23 @@
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>scores = []
+      <pre class="code"><code>scores, batch = [], []
 <span class="tk">for</span> try_number <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">3000</span>):
     state, info = env.<span class="tf">reset</span>()
-    score, done = <span class="tn">0</span>, <span class="tk">False</span>
+    score, done, moves = <span class="tn">0</span>, <span class="tk">False</span>, []
     <span class="tk">while</span> <span class="tk">not</span> done:
         action = agent.<span class="tf">act</span>(state)
-        state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
-        agent.<span class="tf">learn</span>(reward)
+        next_state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
+        moves.<span class="tf">append</span>((state, action, reward))
+        state = next_state
         score += reward
         done = terminated <span class="tk">or</span> truncated
-    scores.<span class="tf">append</span>(score)</code></pre>
-      <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> is the step where the hero keeps more of whatever earned points. Later lessons open it up and show how it works.</p>
+    scores.<span class="tf">append</span>(score)
+    batch.<span class="tf">append</span>(moves)
+    <span class="tk">if</span> <span class="tf">len</span>(batch) == <span class="tn">12</span>:
+        agent.<span class="tf">learn</span>(batch)   <span class="tc"># once every 12 tries</span>
+        batch = []</code></pre>
+      <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> runs once every 12 tries, on the moves of all 12. It is the step where the hero makes more likely the moves that were followed by more points than expected. Later lessons open it up and show how it works.</p>
     </details>
     <div class="rs-more">
       <b>Change the points yourself</b>

@@ -77,7 +77,7 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p><p>Each average is the value of the start tile when the explorer follows that path.</p><p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
+    <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p><p>Each average is an estimate of the value of the start tile when the explorer follows that path, made from 1,000 walks.</p><p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
@@ -109,7 +109,7 @@ SIDES = {<span class="ts">"up"</span>: [<span class="ts">"left"</span>, <span cl
             <span class="tk">return</span> total
 
 average = <span class="tf">sum</span>(<span class="tf">run_once</span>(short_path) <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>)) / <span class="tn">1000</span></code></pre>
-      <p>Lesson 8 found a value by sweeping. Here the value of the start tile is found by averaging many walks, because each move now has odds. <code>short_path</code> is the arrow on every tile, as in lesson 7. The average lands near 1.43, and the last digits change with the random numbers.</p>
+      <p>Lesson 8 found a value by sweeping. Here the value of the start tile is found by averaging many walks, because each move now has odds. <code>short_path</code> is the arrow on every tile, as in lesson 7. The average lands near 1.2 (the exact value is 1.22). A run of 1,000 walks usually lands within about 0.3 of that, so the last digits change with the random numbers.</p>
     </details>
   </section>
 </div>

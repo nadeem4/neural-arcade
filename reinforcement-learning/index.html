@@ -67,9 +67,9 @@
   <h2><span class="num">Part 2</span> One decision</h2>
   <ol class="rows">
 <li data-lesson="bandit" data-state=""><a class="lrow" href="../concepts/bandit/"><span class="num">3</span>
-  <span class="what"><b>Which block pays best</b><span class="says">One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.</span></span></a></li>
+  <span class="what"><b>Which block pays best</b><span class="says">One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.</span></span></a></li>
 <li data-lesson="exploration" data-state=""><a class="lrow" href="../concepts/exploration/"><span class="num">4</span>
-  <span class="what"><b>Explore or exploit</b><span class="says">A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.</span></span></a></li>
+  <span class="what"><b>Explore or exploit</b><span class="says">A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.</span></span></a></li>
   </ol>
 </section>
 <section class="part" id="part-3">
@@ -80,7 +80,7 @@
 <li data-lesson="return" data-state=""><a class="lrow" href="../concepts/return/"><span class="num">6</span>
   <span class="what"><b>Return</b><span class="says">The return is every reward still to come, added up. The discount makes rewards further away count a little less.</span></span></a></li>
 <li data-lesson="policy" data-state=""><a class="lrow" href="../concepts/policy/"><span class="num">7</span>
-  <span class="what"><b>Policy</b><span class="says">A policy is one action for every state: an arrow on every tile. A better policy earns more return.</span></span></a></li>
+  <span class="what"><b>Policy</b><span class="says">A policy is one action for every state: an arrow on every tile the explorer can stand on. A better policy earns more return.</span></span></a></li>
 <li data-lesson="value" data-state=""><a class="lrow" href="../concepts/value/"><span class="num">8</span>
   <span class="what"><b>Value</b><span class="says">A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.</span></span></a></li>
 <li data-lesson="mdp" data-state=""><a class="lrow" href="../concepts/mdp/"><span class="num">9</span>
@@ -104,11 +104,11 @@
 <li data-lesson="monte-carlo" data-state=""><a class="lrow" href="../concepts/monte-carlo/"><span class="num">13</span>
   <span class="what"><b>Monte Carlo</b><span class="says">Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.</span></span></a></li>
 <li data-lesson="td-learning" data-state=""><a class="lrow" href="../concepts/td-learning/"><span class="num">14</span>
-  <span class="what"><b>Temporal difference learning</b><span class="says">After every step, nudge this tile's value toward the reward plus the next tile's value. The explorer learns during the walk, not after it.</span></span></a></li>
+  <span class="what"><b>Temporal difference learning</b><span class="says">After every step, nudge this tile's value toward the reward plus 0.9 times the next tile's value. The explorer learns during the walk, not after it.</span></span></a></li>
 <li data-lesson="action-values" data-state=""><a class="lrow" href="../concepts/action-values/"><span class="num">15</span>
   <span class="what"><b>The value of a move</b><span class="says">Give every move on every tile its own value, called a Q-value. To act, take the move with the biggest Q-value.</span></span></a></li>
 <li data-lesson="q-learning" data-state=""><a class="lrow" href="../concepts/q-learning/"><span class="num">16</span>
-  <span class="what"><b>Q-learning</b><span class="says">Update each move toward the reward plus the best move available next, whatever the explorer really does next.</span></span></a></li>
+  <span class="what"><b>Q-learning</b><span class="says">Update each move toward the reward plus 0.9 times the best move available next, whatever the explorer really does next.</span></span></a></li>
 <li data-lesson="sarsa" data-state=""><a class="lrow" href="../concepts/sarsa/"><span class="num">17</span>
   <span class="what"><b>SARSA: the safe path</b><span class="says">Update each move toward the move the explorer really makes next. It learns the path that is best for an explorer that still makes random moves.</span></span></a></li>
   </ol>
@@ -146,7 +146,7 @@
   <h2><span class="num">Part 9</span> In the real world</h2>
   <ol class="rows">
 <li data-lesson="reward-design" data-state=""><a class="lrow" href="../concepts/reward-design/"><span class="num">25</span>
-  <span class="what"><b>Reward design</b><span class="says">The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.</span></span></a></li>
+  <span class="what"><b>Reward design</b><span class="says">The agent maximises the reward you wrote, not the goal you had in mind. Any loophole that pays better than what you meant becomes a behaviour.</span></span></a></li>
 <li data-lesson="map-of-rl" data-state="soon"><div class="lrow"><span class="num">26</span>
   <span class="what"><b>The map of reinforcement learning</b><span class="says">Every method answers three questions: do you have the rulebook, does a table fit, and do you learn values or the policy. Answer them and the method picks itself.</span></span><span class="st">Coming soon</span></div></li>
   </ol>
