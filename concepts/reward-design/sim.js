@@ -1,4 +1,4 @@
-// A toy courier: the same car, paid by a pay slip, finds the cheapest way. Pure logic, no DOM.
+// A toy taxi: the same car, paid by a pay slip, finds the cheapest way. Pure logic, no DOM.
 import { createQTable, chooseAction, bestAction, update } from '../../engine/qlearn.js';
 import { mulberry32 } from '../../engine/rng.js';
 
@@ -44,7 +44,7 @@ export function shortestSteps(allowLawn) {
   return Infinity;
 }
 
-// Train a fresh courier on this pay, then drive its greedy route (stopping at the target or the step cap).
+// Train a fresh taxi on this pay, then drive its greedy route (stopping at the target or the step cap).
 export function trainToy(pay, { seed = 1, episodes = 400 } = {}) {
   const rng = mulberry32(seed);
   const q = createQTable(W * H, 4);

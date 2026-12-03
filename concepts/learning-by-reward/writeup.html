@@ -28,18 +28,23 @@
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>scores = []
+      <pre class="code"><code>scores, batch = [], []
 for try_number in range(3000):
     state, info = env.reset()
-    score, done = 0, False
+    score, done, moves = 0, False, []
     while not done:
         action = agent.act(state)
-        state, reward, terminated, truncated, info = env.step(action)
-        agent.learn(reward)
+        next_state, reward, terminated, truncated, info = env.step(action)
+        moves.append((state, action, reward))
+        state = next_state
         score += reward
         done = terminated or truncated
-    scores.append(score)</code></pre>
-      <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> is the step where the hero keeps more of whatever earned points. Later lessons open it up and show how it works.</p>
+    scores.append(score)
+    batch.append(moves)
+    if len(batch) == 12:
+        agent.learn(batch)   # once every 12 tries
+        batch = []</code></pre>
+      <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> runs once every 12 tries, on the moves of all 12. It is the step where the hero makes more likely the moves that were followed by more points than expected. Later lessons open it up and show how it works.</p>
     </details>
     <div class="rs-more">
       <b>Change the points yourself</b>

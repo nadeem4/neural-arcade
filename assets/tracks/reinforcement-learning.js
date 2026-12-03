@@ -189,8 +189,8 @@ export default {
         { id: 'reward-design', title: 'Reward design', game: 'city', video: null, status: 'live',
           shareAlt: 'Reward design: a taxi that learns to cut across the park',
           learn: "You'll learn why an agent does what your reward numbers say, not what you meant.",
-          takeaway: 'The agent maximises the reward you wrote, not the goal you had in mind, so every loophole in the numbers becomes a behaviour.',
-          says: 'The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.',
+          takeaway: 'The agent maximises the reward you wrote, not the goal you had in mind, so any loophole that pays better than what you meant becomes a behaviour.',
+          says: 'The agent maximises the reward you wrote, not the goal you had in mind. Any loophole that pays better than what you meant becomes a behaviour.',
           wild: [
             w('runner', 'Pay more for coins than for the flag and the hero farms the coin block above the start for about 50 coins and never finishes: the best plan its points allow.'),
             w('city', 'The rate card is the reward design: every fine you add closes one loophole and the taxi finds the next.'),
