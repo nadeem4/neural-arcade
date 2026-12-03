@@ -141,19 +141,12 @@
 .runner-stage .btn:disabled { opacity: .55; cursor: default; }
 .runner-stage .rs-setup { display: grid; gap: 10px; }
 .runner-stage .rs-so { font-weight: 600; }
-.runner-stage .rs-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.runner-stage .rs-pts li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 8px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
-.runner-stage .rs-pts b { font: 700 14px/1 var(--mono); color: var(--ink); }
-.runner-stage .rs-pts b.rs-neg { color: var(--red); }
-.runner-stage .rs-pts .rs-top { grid-column: 1 / -1; border: 2px solid var(--signal-fill); font-size: 17px; font-weight: 600; }
-.runner-stage .rs-pts .rs-top b { font-size: 17px; color: var(--signal-text); }
 .runner-stage .rs-box { display: grid; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .runner-stage .rs-view { position: relative; align-self: start; min-width: 0; border-radius: 12px; overflow: hidden; background: var(--stage); }
 .runner-stage .rs-level { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; image-rendering: pixelated; }
 .runner-stage .rs-chip { position: absolute; top: 8px; padding: 7px 9px; border-radius: 6px; background: var(--stage); color: var(--stage-ink); font: 700 12px/1 var(--mono); font-variant-numeric: tabular-nums; opacity: .9; }
 .runner-stage .rs-tl { left: 8px; }
 .runner-stage .rs-tr { right: 8px; }
-.runner-stage .rs-ff { top: auto; bottom: 8px; left: 8px; background: var(--signal-fill); color: var(--signal-ink); }
 .runner-stage .rs-ctl { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .runner-stage .rs-say { min-height: 3em; }
 .runner-stage .rs-acts { display: flex; flex-wrap: wrap; gap: 8px; }
