@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 2: The loop · Neural Arcade</title>
-<meta name="description" content="The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.">
+<meta name="description" content="The agent, here the explorer, picks a move. The environment, here the temple, answers with the points that move earned and where the explorer stands now, and then the next turn begins.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/loop/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 2: The loop · Neural Arcade">
-<meta property="og:description" content="The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.">
+<meta property="og:description" content="The agent, here the explorer, picks a move. The environment, here the temple, answers with the points that move earned and where the explorer stands now, and then the next turn begins.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/loop/">
-<meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta property="og:image:alt" content="Lesson 2: The loop, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 2: The loop · Neural Arcade">
-<meta name="twitter:description" content="The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<meta name="twitter:description" content="The agent, here the explorer, picks a move. The environment, here the temple, answers with the points that move earned and where the explorer stands now, and then the next turn begins.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
@@ -38,87 +38,82 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="runner-stage">
-  <div class="rs-setup">
-    <p>In lesson 1, the hero played the level 3,000 times and learned from its points. Now we slow right down and watch a single try, one move at a time. Every move is a short exchange between two parts:</p>
-    <div class="rs-who">
-      <div><b>The agent: the hero</b>It is the one that decides. On each turn it picks one move: wait, run, leap or jump.</div>
-      <div><b>The environment: the level</b>It is everything around the hero. After each move it answers with two things: the points that move earned, and what is ahead now.</div>
-    </div>
-    <p class="rs-so">Press Step to play one turn: first the hero picks a move, then the level answers. Press Play to let the turns keep coming.</p>
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 1 the explorer walked this corridor 200 times and learned its way to the door. Now the torches are lit, and one walk is slowed right down.</p>
+    <section class="ms-idea" aria-label="The loop">
+      <p class="ms-head">The loop</p>
+      <p>On every turn the explorer, called the agent, picks one move. The temple, called the environment, answers with the points that move earned and where the explorer stands now. Then the next turn begins.</p>
+    </section>
+    <p class="ms-so">Follow one walk turn by turn, and watch who decides and who answers.</p>
   </div>
-  <div class="rs-box">
-    <div class="rs-view">
-      <canvas class="rs-level" role="img" aria-label="The Coin Runner level with the hero"></canvas>
-      <span class="rs-chip rs-tl" data-turn>Turn 0</span>
-      <span class="rs-chip rs-tr" data-score>Score 0</span>
+  <div class="ms-box ms-steps">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A torch-lit stone corridor two tiles wide, with two pits in the floor, the explorer at one end and a door at the other."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
     </div>
-    <div class="rs-ctl">
-      <div class="rs-acts">
-        <button class="btn primary" type="button" data-step disabled>Step</button>
-        <button class="btn" type="button" data-play disabled>Play</button>
+    <div class="ms-side">
+      <p class="ms-now" data-now aria-live="polite"></p>
+      <div class="ms-work" data-work></div>
+      <p class="ms-say" data-say aria-live="polite"></p>
+      <div class="ms-nav">
+        <button class="btn ms-back" type="button" data-back>Back</button>
+        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
+        <button class="btn primary ms-next" type="button" data-next></button>
       </div>
-      <div class="rs-turn">
-        <div class="rs-half" data-agent>
-          <span>1. The hero (the agent) picks a move</span>
-          <ul class="rs-moves" data-moves><li>Wait</li><li>Run</li><li>Leap</li><li>Jump</li></ul>
-        </div>
-        <div class="rs-half" data-env>
-          <span>2. The level (the environment) answers</span>
-          <p class="rs-ans" data-ans aria-live="polite"></p>
-        </div>
-      </div>
-      <p class="rs-say" data-say>The hero is at the start of the level. It follows a written rule and does not learn yet: keep running, and leap when the level says a pit, a wall or an enemy is close.</p>
-      <label class="sw"><input type="checkbox" data-cut> Hide the answer: the level stops telling the hero what is ahead and what each move earned. The Score still counts it, for you to see</label>
-      <ol class="rs-log" data-log aria-label="The last turns"></ol>
-      <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
     </div>
   </div>
 </div>
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Everything in reinforcement learning is this one loop: the agent acts, the environment answers, and the next turn begins.</p><a class="btn primary" href="../../concepts/bandit/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 3: Which block pays best</span></a></div>
 </section>
-<p class="own">In this game: The hero is the agent and the platformer level is its environment.</p>
-<section class="idea"><h2>The idea</h2><p>The agent, here the hero, picks a move. The environment, here the level, answers with the points that move earned and what is ahead now, and then the next turn begins.</p></section>
+<p class="own">In this game: The explorer is the agent and the temple, with its corridor, pits and door, is the environment.</p>
+<section class="idea"><h2>The idea</h2><p>The agent, here the explorer, picks a move. The environment, here the temple, answers with the points that move earned and where the explorer stands now, and then the next turn begins.</p></section>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 2: The loop"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 2: The loop</span></button></div></section>
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The explorer is the agent and the grid, with its treasure and pit, is the environment.</span></li><li><a href="../../games/city/">Reward City</a><span>The taxi is the agent and the Chicago Loop, with its streets, lights and footpaths, is the environment. Cars and people react to the taxi, but they are not part of what it learns from.</span></li></ul></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 2: The loop"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 2: The loop</span></button></div></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/city/">Reward City</a><span>The taxi is the agent and the Chicago Loop, with its streets, lights and footpaths, is the environment. Cars and people react to the taxi, but they are not part of what it learns from.</span></li></ul></section>
 </div>
 <div id="read">
   <section id="writeup">
-    <div class="rs-pair" role="img" aria-label="The agent, the hero, sends an action to the environment, the level, which sends back a reward and a new situation.">
-      <div class="rs-node"><b>Agent</b><span>The hero</span></div>
+    <div class="rs-pair" role="img" aria-label="The agent, the explorer, sends an action to the environment, the temple, which sends back a reward and a new situation.">
+      <div class="rs-node"><b>Agent</b><span>The explorer</span></div>
       <div class="rs-wires">
         <div class="rs-wire rs-out"><span>Action</span><i></i></div>
         <div class="rs-wire rs-back"><i></i><span>Reward and new situation</span></div>
       </div>
-      <div class="rs-node"><b>Environment</b><span>The level</span></div>
+      <div class="rs-node"><b>Environment</b><span>The temple</span></div>
     </div>
     <h2>In numbers</h2>
-    <p>Turn 9: the agent sends Run. The environment moves the hero 0.82 of a tile, past a coin. It answers that the way ahead is clear, and gives this reward:</p>
-    <table class="calc"><caption>Turn 9: Run</caption>
-      <tbody><tr><td>0.82 of a tile of new ground</td><td>+0.82</td></tr><tr><td>1 coin</td><td>+0.5</td></tr><tr><td>Time of one turn</td><td>−0.06</td></tr></tbody>
-      <tfoot><tr><th scope="row">Reward</th><td>+1.26</td></tr></tfoot>
+    <p>Turn 1: the agent sends Right. The environment moves the explorer one tile to the right, and gives this reward:</p>
+    <table class="calc"><caption>Turn 1: Right</caption>
+      <tbody><tr><td>One step</td><td>&minus;0.1</td></tr></tbody>
+      <tfoot><tr><th scope="row">Reward</th><td>&minus;0.1</td></tr></tfoot>
     </table>
-    <p>On turn 14 the level answers that there is a pit two tiles ahead. The hero uses that answer and picks Leap on turn 15. A full try to the flag is 56 of these turns.</p>
+    <p>Turn 10: the agent sends Right again. This time the move ends at the door, so the reward is much larger:</p>
+    <table class="calc"><caption>Turn 10: Right</caption>
+      <tbody><tr><td>One step</td><td>&minus;0.1</td></tr><tr><td>The door</td><td>+10</td></tr></tbody>
+      <tfoot><tr><th scope="row">Reward</th><td>+9.9</td></tr></tfoot>
+    </table>
+    <p>After turn 5 the temple answers that the explorer stands on the top row, two tiles before a pit. The explorer uses that answer and picks Down on turn 6. A full walk to the door is 10 of these turns.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th><td>The hero.</td></tr>
-        <tr><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th><td>The level: its ground, pits, coins and flag.</td></tr>
-        <tr><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th><td>Wait, Run, Leap or Jump.</td></tr>
+        <tr><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th><td>The explorer.</td></tr>
+        <tr><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th><td>The temple: its floor, pits and door.</td></tr>
+        <tr><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th><td>Up, Down, Left or Right.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>state, info = env.<span class="tf">reset</span>()
-done = <span class="tk">False</span>
-<span class="tk">while</span> <span class="tk">not</span> done:
-    action = agent.<span class="tf">act</span>(state)
-    state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
-    done = terminated <span class="tk">or</span> truncated</code></pre>
-      <p><code>env</code> is the level and <code>agent</code> is the hero. Each pass through the loop is one turn, the same as one press of Step.</p>
+      <pre class="code"><code>state, info = env.<span class=<span class="ts">"tf"</span>>reset</span>()
+done = <span class=<span class="ts">"tk"</span>><span class="tk">False</span></span>
+<span class=<span class="ts">"tk"</span>><span class="tk">while</span></span> <span class=<span class="ts">"tk"</span>><span class="tk">not</span></span> done:
+    action = agent.<span class=<span class="ts">"tf"</span>>act</span>(state)
+    state, reward, terminated, truncated, info = env.<span class=<span class="ts">"tf"</span>>step</span>(action)
+    done = terminated <span class=<span class="ts">"tk"</span>><span class="tk">or</span></span> truncated</code></pre>
+      <p><code>env</code> is the temple and <code>agent</code> is the explorer. Each pass through the loop is one turn, the same as one scene of the walk above.</p>
     </details>
   </section>
 </div>
