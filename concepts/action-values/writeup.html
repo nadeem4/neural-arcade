@@ -1,10 +1,10 @@
   <section id="writeup">
-    <p>With the rulebook, lesson 10 could look one step ahead from a tile value. Without it, the explorer keeps a number for each move, so the look ahead is already inside the number.</p>
+    <p>With the rulebook, lesson 10 could look one step ahead from a tile value. Without it, the explorer keeps a number for each move, so the look ahead is already inside the number. The block estimates of lesson 3 were action values with only one state.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Q-value</b><span>A Q-value is the value of making one move on one tile, and acting as before afterwards.</span></th><td>On tile 26 the move Up has a Q-value of 4.04.</td></tr>
+        <tr><th scope="row"><b>Q-value</b><span>A Q-value is the value of making one move on one tile, and acting as before afterwards.</span></th><td>On tile 26 the move Up has a Q-value of 4.04. Lesson 14 gave tile 26 the value 4.1. Both come from walks, so they differ a little: with the odds in hand both are 4.03.</td></tr>
         <tr><th scope="row"><b>Greedy</b><span>Acting greedily means taking the move with the biggest value.</span></th><td>On tile 26 the greedy move is Up.</td></tr>
         <tr><th scope="row"><b>Q-table</b><span>A Q-table holds one Q-value for every move on every tile.</span></th><td>This room has 36 tiles. The 4 pits and the treasure end a walk, so they hold no moves. That leaves 31 floor tiles with 4 moves each, which is 124 numbers.</td></tr>
       </tbody>

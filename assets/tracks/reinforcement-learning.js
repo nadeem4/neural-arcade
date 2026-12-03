@@ -124,7 +124,7 @@ export default {
           question: 'Why wait for the end of the walk to learn?',
           learn: "You'll learn temporal difference learning: how the explorer corrects one tile's value after every single step.",
           takeaway: 'The explorer does not wait for the end of the walk. After every step it corrects one guess with the next guess.',
-          says: "After every step, nudge this tile's value toward the reward plus the next tile's value. The explorer learns during the walk, not after it." },
+          says: "After every step, nudge this tile's value toward the reward plus 0.9 times the next tile's value. The explorer learns during the walk, not after it." },
         { id: 'action-values', title: 'The value of a move', game: 'maze', video: null, status: 'live',
           question: 'Tile 26 is worth 4.1. Which way should the explorer go?',
           learn: "You'll learn the value of a move: one number for every move on every tile, so the explorer can pick a move without the rulebook.",
@@ -134,7 +134,7 @@ export default {
           question: 'Can the explorer learn the best path while it still moves at random?',
           learn: "You'll learn Q-learning: how the explorer finds the best move on every tile by itself, with no arrows to follow.",
           takeaway: 'Act curious, learn greedy. Q-learning finds the best path even while the explorer keeps trying random moves.',
-          says: 'Update each move toward the reward plus the best move available next, whatever the explorer really does next.',
+          says: 'Update each move toward the reward plus 0.9 times the best move available next, whatever the explorer really does next.',
           wild: [
             w('maze', 'The explorer learns the best move for each tile by trying them.', true),
           ] },

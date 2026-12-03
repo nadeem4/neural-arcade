@@ -4,6 +4,7 @@ import { res, table, sums } from '../../games/maze/step-cards.js';
 import { tdWalk, zeros, num } from '../../games/maze/sampling.js';
 import { ROOM, PATHS } from '../mdp/sim.js';
 import { VAL } from '../bellman-equation/sim.js';
+import { MC } from '../monte-carlo/sim.js';
 
 export { ROOM };
 
@@ -25,10 +26,10 @@ export const CARDS = [
   { title: 'Walk a second time', body: () => '<p>Tile 23 is one step before tile 24. On this walk the explorer steps from tile 23 onto a tile that already holds a number.</p>'
     + `<p>The step from tile 23 cost 0.1, and tile 24 was worth ${num(TD.u2.next)}.</p>` + upRows(TD.u2)
     + res('Tile 23 learned from the guess on tile 24. It did not wait for the treasure.') },
-  { title: 'Walk 1,000 times', body: () => '<p>Each walk carries the numbers about one tile further back, and each step corrects them a little.</p>'
+  { title: 'Walk 1,000 times', body: () => `<p>Each walk carries the numbers about one tile further back, and each step corrects them a little.</p><p>After 2 walks the treasure's value has only reached the last tiles before it, so the start tile holds only step costs. Lesson 13 used whole returns and had a number at once, ${num(MC.v2[START])}, on its own walks.</p>`
     + res('Every tile on the path has a value now, and the explorer only walked.'),
   sums: () => table(['The start tile after 2 walks is worth', num(TD.v2[START])], ['The start tile after 1,000 walks is worth', num(TD.v3[START])]) },
-  { title: 'Check against the rulebook', body: () => '<p>Lesson 10 scored this safe path with the odds in hand. The same sum gives the start tile an exact value to compare.</p>'
+  { title: 'Check against the rulebook', body: () => `<p>Lesson 10 scored one tile with the odds in hand. Scoring this whole path the way lesson 12 does gives the start tile exactly ${num(VAL[START])}.</p>`
     + table(['With the rulebook, the start tile is worth', num(VAL[START])], ['From 1,000 walks, the start tile is worth', num(TD.v3[START])])
-    + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and another batch would land a little differently.') },
+    + res('The two numbers are close. The explorer never saw the odds. They are not equal, because 1,000 walks are only a sample, and each new walk still nudges a value by a tenth of its surprise, so the numbers keep moving a little.') },
 ];

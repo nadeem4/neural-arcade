@@ -28,14 +28,14 @@ export const QUESTION = `Tile 26 is worth ${f1(v[FOCUS])}. Which way should the 
 
 export const CARDS = [
   { title: 'Look at the tile values', body: () => '<p>The explorer reads the values of the tiles around tile 26.</p>'
-    + table(['Tile 20, above, is worth', num(v[19])], ['Tile 27, to the right, is worth', num(v[26])], ['Tile 25, to the left, is worth', num(v[24])], ['Below is a pit, which pays', '-10'])
+    + table(['Tile 20, above, is worth', num(v[19])], ['Tile 27, to the right, is worth', num(v[26])], ['Tile 25, to the left, is worth', num(v[24])], ['Stepping into the pit below pays (-10 for the pit, -0.1 for the step)', '-10.1'])
     + res('The numbers say which tile is good to be on. They do not say how risky the move toward it is, because the odds of a slip are hidden.') },
   { title: 'Try each move 1,000 times', body: () => '<p>The explorer makes one move on tile 26 and then follows the arrows to the end. It does this 1,000 times for each move and averages the returns, as in lesson 13.</p>'
     + table(...NAMES.map((name, a) => [`The average return after ${name} is`, num(q[a])]))
     + res('Tile 26 now holds four numbers, one for each move.') },
-  { title: 'Take the biggest', body: () => '<p>Right is the short way to the treasure. Up is the long way round.</p>'
+  { title: 'Take the biggest', body: () => '<p>With no slips, both moves reach the treasure in 6 steps.</p>'
     + table(['The biggest of the four numbers is', num(Math.max(...q))], ['The move that holds it is', NAMES[argmax(q)]])
-    + res(`The explorer goes ${NAMES[argmax(q)]}. Right is worth less because it walks beside the pits, and the tries that slipped into a pit are inside its average.`) },
+    + res(`The explorer goes ${NAMES[argmax(q)]}. Right is worth less because that one move can slip down into the pit, and the tries that slipped are inside its average.`) },
   { title: 'Do it for every tile', body: () => '<p>The explorer tries every move on every tile the same way, then draws the biggest move on each tile as an arrow.</p>'
     + res('The explorer picked a move on every tile, and it never needed to know where a move lands.'),
   sums: () => table(['The Q-values the explorer holds for this room number', '124'], ['The tiles where the biggest move is not the old arrow number', String(MV.changed)]) },
