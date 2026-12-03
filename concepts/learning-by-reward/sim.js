@@ -1,7 +1,8 @@
 // Lesson 1: one seeded learner on a two-tile-wide corridor. No DOM, so tests run it as the page does.
 // . floor, P pit, S start, T the door
 const ROWS = ['......P..', 'S..P....T'];
-export const NR = 2, NC = 9, START = NC, DOOR = 2 * NC - 1, CAP = 40, TRAIN = 200, SEED = 2444;
+export const NR = 2, NC = 9, START = NC, DOOR = 2 * NC - 1, TRAIN = 200, SEED = 2444;
+const CAP = 40;
 export const MOVES = [['Up', -1, 0, 'up'], ['Down', 1, 0, 'down'], ['Left', 0, -1, 'to the left'], ['Right', 0, 1, 'to the right']];
 export const rc = s => [Math.floor(s / NC), s % NC];
 const kind = s => ROWS[Math.floor(s / NC)][s % NC];

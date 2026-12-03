@@ -1,11 +1,10 @@
 // The temple corridor of lessons 1 and 2, drawn across the box: the door lit, pits hidden in the dark until the explorer falls in one.
 // makeCorridor(canvas) returns the stage the lesson's scenes drive: `scene` (light, badges, arrows), `place`, `walk`, `tween`, `wait`, `reset`.
-import { loadArt } from './render.js';
+import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './render.js';
 import { NR, NC, START, DOOR, MOVES, PITS, rc } from '../../concepts/learning-by-reward/sim.js';
 
 const ART_URL = new URL('./art/', import.meta.url).href;
-const TW = 128, TH = 146, TOP = 104, EW = 64, EH = 96, EK = 1.35;
-const CELL = { stone: 0, stoneInset: 3, wallE: 8, wallS: 9 };
+const EW = 64, EH = 96, EK = 1.35;
 const Q = (r, c, h = 0) => [(c - r) * 64, (c + r) * 32 - h];
 const mid = (r, c) => Q(r + 0.5, c + 0.5);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,8 +52,9 @@ export function makeCorridor(canvas) {
   }
 
   const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, 3); W = canvas.clientWidth; H = canvas.clientHeight;
-    canvas.width = shade.width = Math.max(1, Math.round(W * dpr)); canvas.height = shade.height = Math.max(1, Math.round(H * dpr));
+    dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight;
+    const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = shade.width = w; canvas.height = shade.height = h; }
     if (W) view = fit(WORLD, W / H);
   };
   const tile = (i, [x, y]) => ctx.drawImage(art.tiles, i * TW, 0, TW, TH, x - 64, y - TOP, TW, TH);
@@ -91,7 +91,7 @@ export function makeCorridor(canvas) {
     if (!canvas.isConnected) return;
     requestAnimationFrame(frame);
     if (!W) size();
-    if (!W || !art) return;
+    if (!W || !art || !onScreen) return;
     const t = still ? 0 : ts / 1000, flick = n => (still ? 1 : 0.93 + 0.07 * Math.sin(t * 7 + n));
     scene.dark += (scene.darkGoal - scene.dark) * (still ? 1 : 0.08);
     const k = W / view.w * dpr, world = c => c.setTransform(k, 0, 0, k, -view.x * k, -view.y * k);
@@ -131,6 +131,8 @@ export function makeCorridor(canvas) {
     }
   }
 
+  let onScreen = true;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(canvas);
   new ResizeObserver(size).observe(canvas);
   loadArt(ART_URL).then(a => { art = a; });
   requestAnimationFrame(frame);
