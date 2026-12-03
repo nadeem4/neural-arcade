@@ -1,37 +1,27 @@
-<div class="runner-stage">
-  <div class="rs-setup">
-    <p>In lesson 1, the hero played the level 3,000 times and learned from its points. Now we slow right down and watch a single try, one move at a time. Every move is a short exchange between two parts:</p>
-    <div class="rs-who">
-      <div><b>The agent: the hero</b>It is the one that decides. On each turn it picks one move: wait, run, leap or jump.</div>
-      <div><b>The environment: the level</b>It is everything around the hero. After each move it answers with two things: the points that move earned, and what is ahead now.</div>
-    </div>
-    <p class="rs-so">Press Step to play one turn: first the hero picks a move, then the level answers. Press Play to let the turns keep coming.</p>
+<div class="maze-stage">
+  <div class="ms-setup">
+    <p>In lesson 1 the explorer walked this corridor 200 times and learned its way to the door. Now the torches are lit, and one walk is slowed right down.</p>
+    <section class="ms-idea" aria-label="The loop">
+      <p class="ms-head">The loop</p>
+      <p>On every turn the explorer, called the agent, picks one move. The temple, called the environment, answers with the points that move earned and where the explorer stands now. Then the next turn begins.</p>
+    </section>
+    <p class="ms-so">Follow one walk turn by turn, and watch who decides and who answers.</p>
   </div>
-  <div class="rs-box">
-    <div class="rs-view">
-      <canvas class="rs-level" role="img" aria-label="The Coin Runner level with the hero"></canvas>
-      <span class="rs-chip rs-tl" data-turn>Turn 0</span>
-      <span class="rs-chip rs-tr" data-score>Score 0</span>
+  <div class="ms-box ms-steps">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A torch-lit stone corridor two tiles wide, with two pits in the floor, the explorer at one end and a door at the other."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
     </div>
-    <div class="rs-ctl">
-      <div class="rs-acts">
-        <button class="btn primary" type="button" data-step disabled>Step</button>
-        <button class="btn" type="button" data-play disabled>Play</button>
+    <div class="ms-side">
+      <p class="ms-now" data-now aria-live="polite"></p>
+      <div class="ms-work" data-work></div>
+      <p class="ms-say" data-say aria-live="polite"></p>
+      <div class="ms-nav">
+        <button class="btn ms-back" type="button" data-back>Back</button>
+        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
+        <button class="btn primary ms-next" type="button" data-next></button>
       </div>
-      <div class="rs-turn">
-        <div class="rs-half" data-agent>
-          <span>1. The hero (the agent) picks a move</span>
-          <ul class="rs-moves" data-moves><li>Wait</li><li>Run</li><li>Leap</li><li>Jump</li></ul>
-        </div>
-        <div class="rs-half" data-env>
-          <span>2. The level (the environment) answers</span>
-          <p class="rs-ans" data-ans aria-live="polite"></p>
-        </div>
-      </div>
-      <p class="rs-say" data-say>The hero is at the start of the level. It follows a written rule and does not learn yet: keep running, and leap when the level says a pit, a wall or an enemy is close.</p>
-      <label class="sw"><input type="checkbox" data-cut> Hide the answer: the level stops telling the hero what is ahead and what each move earned. The Score still counts it, for you to see</label>
-      <ol class="rs-log" data-log aria-label="The last turns"></ol>
-      <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
     </div>
   </div>
 </div>

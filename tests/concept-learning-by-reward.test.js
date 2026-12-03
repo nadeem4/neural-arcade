@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { TRIES, GOOD, MEANS, CUT, TRAIN, f1 } from '../concepts/learning-by-reward/sim.js';
+import { TRIES, GOOD, MEANS, TRAIN, f1 } from '../concepts/learning-by-reward/sim.js';
 
 const writeup = readFileSync(new URL('../concepts/learning-by-reward/writeup.html', import.meta.url), 'utf8').replaceAll('&minus;', '\u2212');
 
@@ -21,12 +21,6 @@ describe('learning by reward in the temple corridor', () => {
     expect(MEANS).toHaveLength(20);
     expect(f1(MEANS[0])).toBe('\u221211.4');
     expect(f1(MEANS.at(-1))).toBe('+6.8');
-  });
-
-  it('repeating the learned first move ends in a pit on turn 3 with a score of -10.3', () => {
-    expect(CUT.out).toBe('pit');
-    expect(CUT.steps).toHaveLength(3);
-    expect(f1(CUT.score)).toBe('\u221210.3');
   });
 
   it('the numbers in the write-up are the numbers of the run', () => {

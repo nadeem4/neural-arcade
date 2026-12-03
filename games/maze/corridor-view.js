@@ -32,7 +32,7 @@ export function makeCorridor(canvas) {
   const scene = { dark: 0.8, darkGoal: 0.8, lantern: true, lit: false, badges: false, found: new Set(), trail: new Map() };
   const hero = { r: 1, c: 0, face: 2, col: 0, fall: 0 };
 
-  const place = (s, face = 2) => { [hero.r, hero.c] = rc(s); hero.face = face; hero.col = 0; hero.fall = 0; };
+  const place = (s, face = 2, fall = 0) => { [hero.r, hero.c] = rc(s); hero.face = face; hero.col = 0; hero.fall = fall; };
   const tween = (ms, fn) => new Promise(ok => {
     if (still || ms <= 0) { fn(1); return ok(); }
     const t0 = performance.now();

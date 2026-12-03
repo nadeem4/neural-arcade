@@ -1,36 +1,41 @@
   <section id="writeup">
-    <div class="rs-pair" role="img" aria-label="The agent, the hero, sends an action to the environment, the level, which sends back a reward and a new situation.">
-      <div class="rs-node"><b>Agent</b><span>The hero</span></div>
+    <div class="rs-pair" role="img" aria-label="The agent, the explorer, sends an action to the environment, the temple, which sends back a reward and a new situation.">
+      <div class="rs-node"><b>Agent</b><span>The explorer</span></div>
       <div class="rs-wires">
         <div class="rs-wire rs-out"><span>Action</span><i></i></div>
         <div class="rs-wire rs-back"><i></i><span>Reward and new situation</span></div>
       </div>
-      <div class="rs-node"><b>Environment</b><span>The level</span></div>
+      <div class="rs-node"><b>Environment</b><span>The temple</span></div>
     </div>
     <h2>In numbers</h2>
-    <p>Turn 9: the agent sends Run. The environment moves the hero 0.82 of a tile, past a coin. It answers that the way ahead is clear, and gives this reward:</p>
-    <table class="calc"><caption>Turn 9: Run</caption>
-      <tbody><tr><td>0.82 of a tile of new ground</td><td>+0.82</td></tr><tr><td>1 coin</td><td>+0.5</td></tr><tr><td>Time of one turn</td><td>−0.06</td></tr></tbody>
-      <tfoot><tr><th scope="row">Reward</th><td>+1.26</td></tr></tfoot>
+    <p>Turn 1: the agent sends Right. The environment moves the explorer one tile to the right, and gives this reward:</p>
+    <table class="calc"><caption>Turn 1: Right</caption>
+      <tbody><tr><td>One step</td><td>&minus;0.1</td></tr></tbody>
+      <tfoot><tr><th scope="row">Reward</th><td>&minus;0.1</td></tr></tfoot>
     </table>
-    <p>On turn 14 the level answers that there is a pit two tiles ahead. The hero uses that answer and picks Leap on turn 15. A full try to the flag is 56 of these turns.</p>
+    <p>Turn 10: the agent sends Right again. This time the move ends at the door, so the reward is much larger:</p>
+    <table class="calc"><caption>Turn 10: Right</caption>
+      <tbody><tr><td>One step</td><td>&minus;0.1</td></tr><tr><td>The door</td><td>+10</td></tr></tbody>
+      <tfoot><tr><th scope="row">Reward</th><td>+9.9</td></tr></tfoot>
+    </table>
+    <p>After turn 5 the temple answers that the explorer stands on the top row, two tiles before a pit. The explorer uses that answer and picks Down on turn 6. A full walk to the door is 10 of these turns.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th><td>The hero.</td></tr>
-        <tr><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th><td>The level: its ground, pits, coins and flag.</td></tr>
-        <tr><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th><td>Wait, Run, Leap or Jump.</td></tr>
+        <tr><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th><td>The explorer.</td></tr>
+        <tr><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th><td>The temple: its floor, pits and door.</td></tr>
+        <tr><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th><td>Up, Down, Left or Right.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>state, info = env.reset()
-done = False
-while not done:
-    action = agent.act(state)
-    state, reward, terminated, truncated, info = env.step(action)
-    done = terminated or truncated</code></pre>
-      <p><code>env</code> is the level and <code>agent</code> is the hero. Each pass through the loop is one turn, the same as one press of Step.</p>
+      <pre class="code"><code>state, info = env.<span class="tf">reset</span>()
+done = <span class="tk">False</span>
+<span class="tk">while</span> <span class="tk">not</span> done:
+    action = agent.<span class="tf">act</span>(state)
+    state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
+    done = terminated <span class="tk">or</span> truncated</code></pre>
+      <p><code>env</code> is the temple and <code>agent</code> is the explorer. Each pass through the loop is one turn, the same as one turn of the walk above.</p>
     </details>
   </section>
