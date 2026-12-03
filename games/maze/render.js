@@ -107,8 +107,8 @@ export function loadArt(base) {
 }
 
 // tiles.png: 13 cells of 128 x 146, in this order. The anchor is the middle of the top face.
-const CELL = { stone: 0, stoneTile: 1, stoneUneven: 2, stoneInset: 3, topN: 4, topE: 5, topS: 6, topW: 7, wallE: 8, wallS: 9, column: 10, chestOpen: 11, chestClosed: 12 };
-const TW = 128, TH = 146, TOP_Y = 104;
+export const CELL = { stone: 0, stoneTile: 1, stoneUneven: 2, stoneInset: 3, topN: 4, topE: 5, topS: 6, topW: 7, wallE: 8, wallS: 9, column: 10, chestOpen: 11, chestClosed: 12 };
+export const TW = 128, TH = 146, TOP_Y = 104;
 const FLOORS = [0, 0, 0, 1, 2]; // mostly plain stone, now and then a tile or an uneven one
 
 // A fixed pick per tile, so the floor never shimmers.

@@ -1,51 +1,61 @@
-// Lesson 1 on Coin Runner: the game's own trainer, plus the two watch streams. No DOM, so tests run it as the page does.
-import { mulberry32 } from '../../engine/rng.js';
-import { createTrainer, startTry, tick, PRESETS, BATCH, PITS, GROUND } from '../../games/runner/sim.js';
-import { STORY_SEED } from '../../games/runner/story-data.js';
+// Lesson 1: one seeded learner on a two-tile-wide corridor. No DOM, so tests run it as the page does.
+// . floor, P pit, S start, T the door
+const ROWS = ['......P..', 'S..P....T'];
+export const NR = 2, NC = 9, START = NC, DOOR = 2 * NC - 1, TRAIN = 200, SEED = 2444;
+const CAP = 40;
+export const MOVES = [['Up', -1, 0, 'up'], ['Down', 1, 0, 'down'], ['Left', 0, -1, 'to the left'], ['Right', 0, 1, 'to the right']];
+export const rc = s => [Math.floor(s / NC), s % NC];
+const kind = s => ROWS[Math.floor(s / NC)][s % NC];
+export const PITS = [...Array(NR * NC).keys()].filter(s => kind(s) === 'P');
 
-export const TARGET = 3000, TRAIN_SEED = STORY_SEED, WATCH_SEED = 7, CHART_EVERY = 20;
+export function env(s, a) {
+  const r = Math.floor(s / NC) + MOVES[a][1], c = s % NC + MOVES[a][2];
+  const s2 = r >= 0 && r < NR && c >= 0 && c < NC ? r * NC + c : s, k = kind(s2);
+  const out = k === 'T' ? 'door' : k === 'P' ? 'pit' : null;
+  return { s2, r: -0.1 + (out === 'door' ? 10 : out === 'pit' ? -10 : 0), out };
+}
 
-export function createSession() {
-  const trainer = createTrainer(PRESETS.balanced.rules, TRAIN_SEED);
-  const watchRng = mulberry32(WATCH_SEED), showRng = mulberry32(WATCH_SEED + 1);
-  const start = rng => startTry(trainer.L, trainer.rules, rng);
-  return {
-    trainer,
-    // Watching never touches the trainer's rng, so learning is the same on every load. Once the hero has learned, a replay is the same try again.
-    watch: () => start(trainer.tries ? mulberry32(WATCH_SEED) : watchRng),
-    show: () => start(showRng),
-    learnBatch() {
-      for (let i = 0; i < BATCH && trainer.tries < TARGET; i++) trainer.runTry();
-    },
+function mulberry32(a) {
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+function learner(seed) {
+  const q = new Float32Array(NR * NC * 4), rng = mulberry32(seed);
+  const top = s => Math.max(q[s * 4], q[s * 4 + 1], q[s * 4 + 2], q[s * 4 + 3]);
+  const pick = (s, eps) => {
+    if (rng() < eps) return Math.floor(rng() * 4);
+    const ties = [0, 1, 2, 3].filter(a => q[s * 4 + a] === top(s));
+    return ties[Math.floor(rng() * ties.length)];
+  };
+  return (eps, learn) => {
+    let s = START, score = 0, out = null;
+    const steps = [];
+    while (!out) {
+      const a = pick(s, eps), res = env(s, a);
+      if (learn) q[s * 4 + a] += 0.5 * (res.r + 0.9 * (res.out ? 0 : top(res.s2)) - q[s * 4 + a]);
+      steps.push({ from: s, a, ...res }); score += res.r; s = res.s2;
+      out = res.out || (steps.length >= CAP ? 'cap' : null);
+    }
+    return { steps, score, out };
   };
 }
 
-export function finish(run) {
-  while (!run.outcome) tick(run);
-  return run;
-}
+const attempt = learner(SEED);
+export const TRIES = Array.from({ length: TRAIN }, () => attempt(0.2, true));
+export const GOOD = attempt(0, false);
+export const MEANS = Array.from({ length: TRAIN / 10 }, (_, i) => TRIES.slice(i * 10, i * 10 + 10).reduce((t, x) => t + x.score, 0) / 10);
 
-// Means of each full block of CHART_EVERY tries, skipping the first `done` blocks.
-export const meanScores = (history, done = 0) => {
-  const out = [];
-  for (let i = done * CHART_EVERY; i + CHART_EVERY <= history.length; i += CHART_EVERY) {
-    out.push(history.slice(i, i + CHART_EVERY).reduce((s, h) => s + h.score, 0) / CHART_EVERY);
+// The learned first move, repeated on every turn.
+export const CUT = (() => {
+  let s = START, score = 0, out = null;
+  const steps = [];
+  while (!out) {
+    const res = env(s, GOOD.steps[0].a);
+    steps.push({ from: s, a: GOOD.steps[0].a, ...res }); score += res.r; s = res.s2;
+    out = res.out || (steps.length >= CAP ? 'cap' : null);
   }
-  return out;
-};
+  return { steps, score, out };
+})();
 
-export const round1 = v => Math.round(v * 10) / 10;
-
-// What a finished try says about itself: the score to one decimal and what ended it.
-export function shown(run) {
-  const { g } = run;
-  let what = 'reached the flag', thing = null;
-  if (run.outcome === 'timeout') what = 'ran out of time';
-  else if (run.outcome === 'died') {
-    if (g.y < GROUND - 1) {
-      const pit = PITS.findIndex(([a, b]) => g.x + 0.4 >= a && g.x + 0.4 < b + 1) + 1;
-      what = `fell in pit ${pit}`; thing = 'pits';
-    } else { what = 'was caught by the enemy'; thing = 'enemies'; }
-  }
-  return { score: round1(run.score), what, thing };
-}
+export const f1 = v => (Math.abs(v) < 0.05 ? '0' : (v < 0 ? '\u2212' : '+') + Math.abs(v).toFixed(1));
+export const WHAT = { pit: 'fell in a pit', door: 'reached the door', cap: 'ran out of moves' };

@@ -12,11 +12,11 @@ export default {
     {
       title: 'What is reinforcement learning?',
       lessons: [
-        { id: 'learning-by-reward', title: 'Learning by reward', game: 'runner', video: null, status: 'live',
-          question: 'How can a hero learn a level nobody explained to it?',
+        { id: 'learning-by-reward', title: 'Learning by reward', game: 'maze', video: null, status: 'live',
+          question: 'How can the explorer learn a corridor nobody explained to it?',
           learn: "You'll learn what reinforcement learning is: learning from points, with nobody giving the answers.",
           takeaway: 'Reinforcement learning is learning from rewards. Nobody gives the learner the answers, so it tries things and keeps doing more of what earned points.',
-          says: 'Nobody shows the hero the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.' },
+          says: 'Nobody shows the explorer the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.' },
         { id: 'loop', title: 'The loop', game: 'runner', video: null, status: 'live',
           question: 'Who decides, and who answers?',
           learn: "You'll learn the loop that every reinforcement learning problem runs: the agent acts, and the environment answers with a reward and a new situation.",

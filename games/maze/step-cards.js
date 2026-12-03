@@ -15,7 +15,8 @@ export const sums = (...rows) => rows.map(([l, m]) => `<p>${l}<br>${mathHtml(m)}
 // steps: [{ title, body(), sums?(), play?(done, live) }]; live(html) shows html in the card while it plays.
 // One step shows at a time. body is the short part; sums is the working, folded behind "Show the sums" unless wide() is true.
 // sync(phase) sets the room for the number of finished steps; finish() fires when the last step is reached.
-export function stepper({ $, st, say, busy, wide, finish }, steps, sync) {
+// word replaces "Step" in the kicker and the now line; open is { kicker, title, body } for a card before the first step.
+export function stepper({ $, st, say, busy, wide, finish }, steps, sync, { word = 'Step', open } = {}) {
   const n = steps.length;
   let phase = 0;
   const show = (k, body = '', sums) => {
@@ -24,7 +25,8 @@ export function stepper({ $, st, say, busy, wide, finish }, steps, sync) {
     const at = body.lastIndexOf('<p class="ms-sum">');
     const full = at < 0 ? body + fold : body.slice(0, at) + fold + body.slice(at);
     work.innerHTML = k
-      ? card(`Step ${k} of ${n}`, steps[k - 1].title, full)
+      ? card(`${word} ${k} of ${n}`, steps[k - 1].title, full)
+      : open ? card(open.kicker, open.title, open.body)
       : card('Before you start', '', `<p>This lesson has ${n} steps. Press Start to see the first one.</p>`);
     work.scrollTop = 0;
   };
@@ -38,7 +40,7 @@ export function stepper({ $, st, say, busy, wide, finish }, steps, sync) {
     $('[data-next]').textContent = !phase ? 'Start' : phase === n ? 'Start again' : 'Next';
     $('[data-dots]').innerHTML = steps.map((_, i) => `<i${i < phase ? ' class="ms-on"' : ''}></i>`).join('');
     $('[data-count]').textContent = phase ? `${phase} of ${n}` : '';
-    $('[data-now]').textContent = phase ? `Step ${phase} of ${n}: ${s.title}` : '';
+    $('[data-now]').textContent = phase ? `${word} ${phase} of ${n}: ${s.title}` : '';
     say('');
     sync(phase);
     if (phase === n) finish();
