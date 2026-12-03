@@ -37,7 +37,7 @@ export function makeCorridor(canvas) {
   const tween = (ms, fn) => new Promise(ok => {
     if (still || ms <= 0) { fn(1); return ok(); }
     const t0 = performance.now();
-    requestAnimationFrame(function step(now) { const k = Math.min(1, (now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(step); else ok(); });
+    requestAnimationFrame(function step(now) { const k = Math.min(1, Math.max(0, (now - t0) / ms)); fn(k); if (k < 1) requestAnimationFrame(step); else ok(); });
   });
   const wait = ms => tween(ms, () => {});
   async function walk(steps, ms, each) {
