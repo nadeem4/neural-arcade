@@ -36,6 +36,6 @@ export const CARDS = [
     + table(['A tile three steps away is worth', `-0.1 + 0.9 x ${V6[1].toFixed(2)} = ${V6[0].toFixed(2)}`]) + res('One step moves the numbers exactly one tile further from the treasure.') },
   { title: 'Spread until the start tile has a value', body: () => '<p>Three more steps reach the start tile.</p>'
     + table(['The start tile, six steps away, is worth', `-0.1 + 0.9 x ${V6[BEST.steps[0].s2].toFixed(2)} = ${START.toFixed(2)}`]) + res(`The start tile is worth ${f2(START)}. That is the return of the best walk, and nobody walked it.`) },
-  { title: 'Check by walking the best way', body: () => '<p>The explorer moves to the tile with the largest value, again and again.</p>'
+  { title: 'Check by walking the best way', body: () => '<p>On each tile the explorer takes the move where the reward for the step plus 0.9 times the value of the next tile is largest.</p>'
     + res(`The walk earned a return of ${f2(BEST.ret)}, the same number the start tile showed.`) },
 ];

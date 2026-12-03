@@ -6,11 +6,11 @@ import { ROOM, afterMove } from './sim.js';
 
 const START = 'The explorer stands on tile 13. The treasure is on tile 4.';
 const { $, $$, st, say, chips, result, busy, finish } = mountStage(document.querySelector('.maze-stage'), ROOM);
-let reward = 0, steps = 0, ended = false;
+let reward = 0, steps = 0, ended = false, moves = [];
 
 st.label = s => (ROOM.cells[s] === '.' ? s + 1 : null);
-const show = () => chips('State: ' + tile(st.s), 'Reward ' + f1(reward));
-const fresh = () => { st.reset(); st.policy = Array(ROOM.nStates).fill(null); reward = 0; steps = 0; ended = false; show(); };
+const show = () => chips('State: ' + tile(st.s), 'Total ' + f1(reward));
+const fresh = () => { st.reset(); st.policy = Array(ROOM.nStates).fill(null); reward = 0; steps = 0; ended = false; moves = []; show(); };
 st.onStep = c => { st.policy[c.from] = c.a; reward += c.r; steps++; show(); };
 
 $('[data-back]').onclick = () => { fresh(); say(START); };
@@ -19,10 +19,11 @@ $$('[data-a]').forEach(b => {
   b.onclick = () => {
     if (ended) fresh();
     const a = +b.dataset.a, from = st.s, res = stepEnv(ROOM, from, a);
+    moves.push(a);
     busy(true);
     st.walk([{ from, a, s2: res.s2, r: res.r, outcome: res.outcome }], () => {
       busy(false); ended = res.done;
-      const out = afterMove({ from, a, res, steps, reward });
+      const out = afterMove({ from, a, res, steps, reward, earlier: moves.slice(0, -1) });
       if (out.result) { result(out.result); finish(); }
       say(out.say);
     });
