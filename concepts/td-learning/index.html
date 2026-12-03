@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 14: Temporal difference learning · Neural Arcade</title>
-<meta name="description" content="After every step, nudge this tile's value toward the reward plus the next tile's value. The explorer learns during the walk, not after it.">
+<meta name="description" content="After every step, nudge this tile's value toward the reward plus 0.9 times the next tile's value. The explorer learns during the walk, not after it.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/td-learning/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 14: Temporal difference learning · Neural Arcade">
-<meta property="og:description" content="After every step, nudge this tile's value toward the reward plus the next tile's value. The explorer learns during the walk, not after it.">
+<meta property="og:description" content="After every step, nudge this tile's value toward the reward plus 0.9 times the next tile's value. The explorer learns during the walk, not after it.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/td-learning/">
 <meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Lesson 14: Temporal difference learning, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 14: Temporal difference learning · Neural Arcade">
-<meta name="twitter:description" content="After every step, nudge this tile's value toward the reward plus the next tile's value. The explorer learns during the walk, not after it.">
+<meta name="twitter:description" content="After every step, nudge this tile's value toward the reward plus 0.9 times the next tile's value. The explorer learns during the walk, not after it.">
 <meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
@@ -44,7 +44,7 @@
     <section class="ms-idea" aria-label="Temporal difference learning">
       <p class="ms-head">Temporal difference learning</p>
       <p class="ms-eqline">new value = old value + 0.1 × (reward + 0.9 × next value − old value)</p>
-      <p>After every step, the tile the explorer just left moves a tenth of the way toward the reward plus the value of the next tile. A temporal difference is the gap between two guesses made one step apart in time. The short name is TD.</p>
+      <p>After every step, the tile the explorer just left moves a tenth of the way toward the reward plus 0.9 times the value of the next tile. A temporal difference is the gap between two guesses made one step apart in time. The short name is TD.</p>
     </section>
     <p class="ms-so">The room starts dark, because every tile is worth 0. The arrows are the safe path of lesson 9. Like lesson 13, this lesson scores those arrows and never changes them.</p>
   </div>
@@ -69,7 +69,7 @@
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The explorer does not wait for the end of the walk. After every step it corrects one guess with the next guess.</p><a class="btn primary" href="../../concepts/action-values/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 15: The value of a move</span></a></div>
 </section>
 
-<section class="idea"><h2>The idea</h2><p>After every step, nudge this tile's value toward the reward plus the next tile's value. The explorer learns during the walk, not after it.</p></section>
+<section class="idea"><h2>The idea</h2><p>After every step, nudge this tile's value toward the reward plus 0.9 times the next tile's value. The explorer learns during the walk, not after it.</p></section>
 
 <div class="side">
   <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 14: Temporal difference learning"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 14: Temporal difference learning</span></button></div></section>
@@ -83,7 +83,7 @@
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Temporal difference (TD) error</b><span>The temporal difference error is the reward plus the next value, minus the old value.</span></th><td>On the first walk, tile 24 had a temporal difference error of 9.9.</td></tr>
+        <tr><th scope="row"><b>Temporal difference (TD) error</b><span>The temporal difference error is the reward plus 0.9 times the next value, minus the old value.</span></th><td>On the first walk, tile 24 had a temporal difference error of 9.9.</td></tr>
         <tr><th scope="row"><b>Learning rate</b><span>The learning rate is the share of the temporal difference error that is added to the old value.</span></th><td>Here it is 0.1, so a value moves a tenth of the way.</td></tr>
         <tr><th scope="row"><b>Bootstrapping</b><span>Bootstrapping is learning one guess from another guess.</span></th><td>Tile 23 learned from the value of tile 24, which was itself a guess.</td></tr>
       </tbody>
@@ -94,11 +94,13 @@
 alpha = <span class="tn">0.1</span>                                  <span class="tc"># the learning rate</span>
 
 <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>):
-    walk = <span class="tf">play</span>(policy, slippery=<span class="tk">True</span>)       <span class="tc"># (tile, reward, next_tile) steps</span>
-    <span class="tk">for</span> tile, reward, next_tile <span class="tk">in</span> walk:
-        next_value = V.<span class="tf">get</span>(next_tile, <span class="tn">0</span>)     <span class="tc"># nothing follows the treasure or a pit</span>
+    tile, done = start, <span class="tk">False</span>
+    <span class="tk">while</span> <span class="tk">not</span> done:
+        next_tile, reward, done = <span class="tf">slippery_step</span>(tile, policy[tile])   <span class="tc"># one step</span>
+        next_value = <span class="tn">0</span> <span class="tk">if</span> done <span class="tk">else</span> V[next_tile]     <span class="tc"># nothing follows the treasure or a pit</span>
         error = reward + <span class="tn">0.9</span> * next_value - V[tile]   <span class="tc"># the temporal difference error</span>
-        V[tile] += alpha * error             <span class="tc"># move a tenth of the way</span></code></pre>
+        V[tile] += alpha * error             <span class="tc"># move a tenth of the way, now</span>
+        tile = next_tile</code></pre>
       <p>This replaces the average of lesson 13. Each step changes <code>V</code> at once, so the walk does not have to finish first. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
     </details>
   </section>

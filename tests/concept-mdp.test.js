@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { batch, sayBatch, mdpTable, allRun } from '../concepts/mdp/sim.js';
+import { readFileSync } from 'node:fs';
+import { batch, sayBatch, mdpTable, allRun, ROOM, PATHS } from '../concepts/mdp/sim.js';
+import { scorePolicy } from '../games/maze/planning.js';
 
 const avg = (path, slip) => batch(path, slip).avg;
 
@@ -16,6 +18,14 @@ describe('1,000 walks along each path', () => {
     expect(batch('short', true).falls).toBe(275);
     expect(batch('safe', true).falls).toBe(0);
     expect(batch('short', false).falls).toBe(0);
+  });
+});
+
+describe('the write-up', () => {
+  it('quotes the exact value of the short path with slip, to one decimal', () => {
+    const exact = scorePolicy(ROOM, ROOM.cells.map((c, s) => (c === '.' ? PATHS.short.arrow(s) : null)))[ROOM.start];
+    const html = readFileSync(new URL('../concepts/mdp/writeup.html', import.meta.url), 'utf8');
+    expect(html).toContain(`The average lands near ${exact.toFixed(1)}`);
   });
 });
 

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CARDS, settingKey } from '../concepts/dqn/sim.js';
+import { tryLabel } from '../games/balance/stage-view.js';
 const full = c => c.body() + (c.sums?.() ?? '');
 
 describe('lesson 19 cards', () => {
@@ -7,6 +8,10 @@ describe('lesson 19 cards', () => {
     expect(CARDS[0].key).toBe('plain');
     const b = full(CARDS[0]);
     for (const s of ['3.0 seconds', '279', '0.3 seconds']) expect(b).toContain(s);
+  });
+  it('the try label says luckiest for the plain run and last for both', () => {
+    expect(tryLabel('plain')).toBe('Luckiest try: 3.0 s');
+    expect(tryLabel('both')).toBe('Last try: 20.0 s');
   });
   it('card 2 shows the push and its target with and without the frozen copy', () => {
     const b = full(CARDS[1]);

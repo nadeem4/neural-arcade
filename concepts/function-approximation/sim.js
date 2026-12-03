@@ -15,10 +15,10 @@ export const CARDS = [
   { title: 'Cut the readings into a table', key: 't100',
     body: () => '<p>To use a table, cut each of the four readings into 100 slices. Every mix of four slices is one cell.</p>'
       + rows([`Cells the cart reached in ${big(data.episodes)} tries`, big(R.t100.visited)], ['Cells it reached only once', big(R.t100.once)])
-      + res('The cart almost never comes back to a cell. What it learned there is never used again.'),
+      + res('Most cells it reached, it reached only once. What it learned there is never used again.'),
     sums: () => rows(['The table has', '100 \u00d7 100 \u00d7 100 \u00d7 100 = 100,000,000 cells'], ['The last 150 tries lasted on average', `${f1(R.t100.end)} seconds`]) },
   { title: 'Teach one moment, read the next',
-    body: () => '<p>Now take the network. Teach it 20 times that a push to the right ends in a fall when the pole leans 0.05. Then read a moment it was never taught: the pole leaning 0.06.</p>'
+    body: () => '<p>Now take the network. As a pretend example, teach it 20 times that a push to the right ends in a fall when the pole leans about 3 degrees. In the real cart that push helps. Then read a moment it was never taught: the pole leaning about 3.4 degrees.</p>'
       + rows(['The moment next to it, before', f3(G.before.b)], ['The moment next to it, after', f3(G.after.b)])
       + res('The moment next to it moved too. In the table of 100 slices those two moments are two cells, and the second cell would not have changed.'),
     sums: () => rows(['The taught moment, before', f3(G.before.a)], ['The taught moment, after', f3(G.after.a)]) },

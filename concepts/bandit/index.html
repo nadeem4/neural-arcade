@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 3: Which block pays best · Neural Arcade</title>
-<meta name="description" content="One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.">
+<meta name="description" content="One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/bandit/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 3: Which block pays best · Neural Arcade">
-<meta property="og:description" content="One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.">
+<meta property="og:description" content="One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/bandit/">
 <meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <meta property="og:image:width" content="1280">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Lesson 3: Which block pays best, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 3: Which block pays best · Neural Arcade">
-<meta name="twitter:description" content="One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.">
+<meta name="twitter:description" content="One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.">
 <meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
@@ -47,7 +47,7 @@
       <li>An <b>action</b> is a bump on block A, B or C.</li>
       <li>The <b>reward</b> is the coins that block pays.</li>
     </ul>
-    <p class="rs-so">Each block pays a different number of coins every time. One block pays more on average than the others. Bump them and find out which.</p>
+    <p class="rs-so">Each block pays a random number of coins each time. One block pays more on average than the others. Bump them and find out which.</p>
   </div>
   <div class="rs-box rs-stack">
     <div class="rs-view">
@@ -56,9 +56,9 @@
       <span class="rs-chip rs-tr" data-coins>Coins 0</span>
     </div>
     <div class="rs-cols">
-      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="0" disabled>Bump A</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="1" disabled>Bump B</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="2" disabled>Bump C</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="0" disabled>Bump A</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="1" disabled>Bump B</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="2" disabled>Bump C</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
     </div>
     <div class="rs-acts">
       <button class="btn primary" type="button" data-all disabled>Bump each block 20 times</button>
@@ -67,10 +67,10 @@
     <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
   </div>
 </div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The value of an action is the average of what it has paid. One payout can be luck, so you update the value a little after every try.</p><a class="btn primary" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The average of what an action has paid is your estimate of its value. One payout can be luck, so you update the estimate a little after every try.</p><a class="btn primary" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
 </section>
 
-<section class="idea"><h2>The idea</h2><p>One payout is luck. The value of a block is the average of what it has paid, and you correct it after every bump.</p></section>
+<section class="idea"><h2>The idea</h2><p>One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.</p></section>
 
 <div class="side">
   <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 3: Which block pays best"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 3: Which block pays best</span></button></div></section>
@@ -108,7 +108,7 @@ counts = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn"
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">The value of an action is the average of what it has paid. One payout can be luck, so you update the value a little after every try.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The average of what an action has paid is your estimate of its value. One payout can be luck, so you update the estimate a little after every try.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/loop/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/loop/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
 </main>

@@ -16,14 +16,18 @@ describe('what the explorer says after one move you chose', () => {
   });
   it('reaching the treasure on tile 3 is a finished try', () => {
     expect(move(2, RIGHT, 6, 5.5)).toEqual({
-      result: 'You reached the treasure in 6 steps. The reward was 5.5.',
-      say: 'You reached the treasure in 6 steps, and the reward is 5.5. Look at the arrows you left behind. The best move depended on the tile you were on.',
+      result: 'You reached the treasure in 6 steps. The total was 5.5.',
+      say: 'You reached the treasure in 6 steps, and the total is 5.5. Look at the arrows you left behind. The best move depended on the tile you were on.',
     });
   });
-  it('falling into the pit from tile 15 is a finished try and says the state made the difference', () => {
-    const r = move(14, RIGHT, 3, -10.3);
-    expect(r.result).toBe('On tile 15, Right fell into the pit. The reward was \u221210.3.');
-    expect(r.say).toContain('The move is the same and the result is different, because the state is different. Now walk to the treasure.');
+  it('falling into the pit after the same move was safe earlier says the state made the difference', () => {
+    const r = afterMove({ from: 14, a: RIGHT, res: stepEnv(ROOM, 14, RIGHT), steps: 3, reward: -10.3, earlier: [RIGHT, RIGHT] });
+    expect(r.result).toBe('On tile 15, Right fell into the pit. The total was −10.3.');
+    expect(r.say).toContain('On the tiles before it, Right was a safe move. The move is the same and the result is different, because the state is different. Now walk to the treasure.');
+  });
+  it('falling into the pit with a move not used earlier does not call it a safe move', () => {
+    const r = afterMove({ from: 14, a: RIGHT, res: stepEnv(ROOM, 14, RIGHT), steps: 2, reward: -10.2, earlier: [UP] });
+    expect(r.say).toBe('On tile 15, Right falls into the pit. Now walk to the treasure.');
   });
 });
 

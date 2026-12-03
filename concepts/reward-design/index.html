@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 25: Reward design · Neural Arcade</title>
-<meta name="description" content="The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.">
+<meta name="description" content="The agent maximises the reward you wrote, not the goal you had in mind. Any loophole that pays better than what you meant becomes a behaviour.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/reward-design/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 25: Reward design · Neural Arcade">
-<meta property="og:description" content="The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.">
+<meta property="og:description" content="The agent maximises the reward you wrote, not the goal you had in mind. Any loophole that pays better than what you meant becomes a behaviour.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/reward-design/">
 <meta property="og:image" content="https://arcade.codewithnk.com/concepts/reward-design/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Reward design: a taxi that learns to cut across the park">
+<meta property="og:image:alt" content="Reward design: a taxi that learns to cut across the lawn">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 25: Reward design · Neural Arcade">
-<meta name="twitter:description" content="The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.">
+<meta name="twitter:description" content="The agent maximises the reward you wrote, not the goal you had in mind. Any loophole that pays better than what you meant becomes a behaviour.">
 <meta name="twitter:image" content="https://arcade.codewithnk.com/concepts/reward-design/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
@@ -32,7 +32,7 @@
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 9: In the real world</div>
   <h1>Lesson 25: Reward design</h1>
-  <p class="lead">The agent maximises the reward you wrote, not the goal you had in mind. Every loophole in the numbers becomes a behaviour.</p>
+  <p class="lead">The agent maximises the reward you wrote, not the goal you had in mind. Any loophole that pays better than what you meant becomes a behaviour.</p>
   <p class="learn">You'll learn why an agent does what your reward numbers say, not what you meant.</p>
   <p class="way"><span>1 of 1 in this part</span><span class="segs" aria-hidden="true"><i data-id="reward-design" class="cur"></i></span></p>
 </section>
@@ -59,29 +59,29 @@
     <div class="parts">
       <div class="part">
         <div class="letter">1</div>
-        <div><h3>Cutting across the park</h3><p>Pay only for speed and the shortest path wins, even over a lawn. The fix is a fine on the lawn, big enough that the longer road becomes the cheaper trip.</p></div>
-        <figure class="fig"><img src="fig-lawn.webp" width="960" height="248" loading="lazy" alt="The toy map: paid for speed alone, the courier drives straight across the lawn to the end."><figcaption>Paid for speed alone: straight across the lawn</figcaption></figure>
+        <div><h3>Cutting across the lawn</h3><p>On the toy map, pay only for speed and the shortest path wins, even over a lawn. The fix is a fine on the lawn, big enough that the longer road becomes the cheaper trip.</p></div>
+        <figure class="fig"><img src="fig-lawn.webp" width="960" height="248" loading="lazy" alt="The toy map: paid for speed alone, the taxi drives straight across the lawn to the end."><figcaption>Paid for speed alone: straight across the lawn</figcaption></figure>
       </div>
       <div class="part">
         <div class="letter">2</div>
-        <div><h3>Running red lights</h3><p>Once the park is fined, the next cheapest trick appears: a red light costs nothing, so the agent drives straight through. Each rule you add closes one loophole and shows you the next.</p></div>
+        <div><h3>Running red lights</h3><p>This one happens in Reward City, not on the toy map. Once driving off the road is fined, the next cheapest trick appears: a red light costs nothing, so the taxi drives straight through. Each rule you add closes one loophole and shows you the next.</p></div>
       </div>
       <div class="part">
         <div class="letter">3</div>
-        <div><h3>Driving the wrong way</h3><p>Fine the red lights too, and a one-way street is the next shortcut: going the wrong way down it saves a block and breaks no rule you wrote.</p></div>
+        <div><h3>Driving the wrong way</h3><p>This one also happens in Reward City. Fine the red lights too, and a one-way street is the next shortcut: going the wrong way down it saves a block and breaks no rule you wrote.</p></div>
       </div>
       <div class="part">
         <div class="letter">!</div>
-        <div><h3>Paying by the mile</h3><p>The cautionary end: pay for every tile driven and the best plan is to never finish. The agent loops for ever, collecting more than the fare would ever give it.</p></div>
-        <figure class="fig"><img src="fig-loop.webp" width="960" height="248" loading="lazy" alt="The toy map: paid by the tile, the courier shuttles back and forth by the start and never reaches the end."><figcaption>Paid by the tile: it shuttles by the start and never arrives</figcaption></figure>
+        <div><h3>Paying per tile</h3><p>The cautionary end. With a cost of 1 a second, a payment of 0.5 or 1 per tile still lets the taxi arrive, and 1.5 or 2 makes it loop. Pay more per tile than a second costs, and the best plan is to never finish: the taxi loops for ever, collecting more than the fare would ever give it.</p></div>
+        <figure class="fig"><img src="fig-loop.webp" width="960" height="248" loading="lazy" alt="The toy map: paid by the tile, the taxi shuttles back and forth by the start and never reaches the end."><figcaption>Paid by the tile: it shuttles by the start and never arrives</figcaption></figure>
       </div>
     </div>
     <h2>What to try</h2>
-    <p>Start with the clock only and watch it take the shortcut. Fine the shortcut and see the road win. Then pay by the mile and watch it stop arriving at all. Each time, ask what the slip really says, not what you meant.</p>
+    <p>Start with the clock only and watch it take the shortcut. Fine the shortcut and see the road win. Then pay per tile and watch it stop arriving at all. Each time, ask what the slip really says, not what you meant.</p>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">The agent maximises the reward you wrote, not the goal you had in mind, so every loophole in the numbers becomes a behaviour.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The agent maximises the reward you wrote, not the goal you had in mind, so any loophole that pays better than what you meant becomes a behaviour.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/dqn/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/dqn/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../reinforcement-learning/">Back to all lessons</a></div>
 </main>

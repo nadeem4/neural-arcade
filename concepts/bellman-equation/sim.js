@@ -44,6 +44,6 @@ export const CARDS = [
   { title: 'Check with 1,000 walks', body: () => {
     const a = f2(VAL[START]), b = f2(thousandWalks().avg);
     return `<p>The explorer made 1,000 walks from tile 21 on the slippery floor. Their average return is ${b}.</p>`
-      + res(a === b ? `The equation gave ${a} without a single walk.` : `The equation gave ${a} without a single walk. The walks only come near it, because every walk slips differently.`);
+      + res(`The equation gave ${a} without a single walk. ${a === b ? '' : 'The walks only come near it, because every walk slips differently. '}1,000 walks are a sample, so another 1,000 would land a little differently.`);
   } },
 ];

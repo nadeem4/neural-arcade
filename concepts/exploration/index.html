@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 4: Explore or exploit · Neural Arcade</title>
-<meta name="description" content="A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.">
+<meta name="description" content="A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/exploration/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 4: Explore or exploit · Neural Arcade">
-<meta property="og:description" content="A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.">
+<meta property="og:description" content="A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/exploration/">
 <meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <meta property="og:image:width" content="1280">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Lesson 4: Explore or exploit, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 4: Explore or exploit · Neural Arcade">
-<meta name="twitter:description" content="A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.">
+<meta name="twitter:description" content="A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.">
 <meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
@@ -56,9 +56,9 @@
       <span class="rs-chip rs-tr" data-cpb>Coins per bump 0.0</span>
     </div>
     <div class="rs-cols">
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block A</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block B</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block C</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Value</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block A</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block B</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
+      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block C</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
     </div>
     <div class="rs-acts">
       <button class="btn" type="button" data-step disabled>Step</button>
@@ -70,10 +70,10 @@
     <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
   </div>
 </div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Always taking the best so far gets you stuck on early luck. Take the best most of the time, and a random action now and then.</p><a class="btn primary" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Always taking the best so far can get you stuck on early luck. Take the best most of the time, and a random action now and then.</p><a class="btn primary" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
 </section>
 
-<section class="idea"><h2>The idea</h2><p>A hero that always takes the best block so far gets stuck on early luck. It should take the best block most of the time and a random block now and then.</p></section>
+<section class="idea"><h2>The idea</h2><p>A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.</p></section>
 
 <div class="side">
   <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 4: Explore or exploit"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 4: Explore or exploit</span></button></div></section>
@@ -111,7 +111,7 @@ block = <span class="tf">choose</span>(values)
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">Always taking the best so far gets you stuck on early luck. Take the best most of the time, and a random action now and then.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">Always taking the best so far can get you stuck on early luck. Take the best most of the time, and a random action now and then.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/bandit/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/bandit/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
 </main>

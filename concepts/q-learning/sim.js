@@ -28,16 +28,16 @@ const u16 = QL.w1.steps.at(-1).up, odd = QL.odd;
 
 export const CARDS = [
   { title: 'Walk once', body: () => `<p>Every Q-value is 0, so the explorer wanders. After ${QL.w1.steps.length} steps it lands on the treasure.</p>`
-    + `<p>The last step was ${NAMES[u16.a]} from ${tile(u16.s)}. The reward was 9.9, and nothing comes after the treasure.</p>`
+    + `<p>The last step was ${NAMES[u16.a]} from ${tile(u16.s)}. The reward for that step was 9.9, the treasure's 10 less 0.1 for the step, and nothing comes after the treasure.</p>`
     + sums([`The Q-value of ${NAMES[u16.a]} on ${tile(u16.s)} moves a tenth of the way to the target.`, `${num(u16.old)} + 0.1 x (${num(u16.r)} + 0.9 x 0 - ${num(u16.old)}) = ${num(u16.now)}`])
-    + res('One move on one tile now has a value. That is the first arrow in the room.') },
+    + res(`One move, the last one, now has a value above 0. Each other move the walk made dropped a little below 0, so arrows already show on ${arrowsOf(QL.q1).filter(a => a != null).length} tiles. On most of them the arrow points at a move the explorer has not tried yet, which is still at 0. Only the last tile's arrow points at a move that earned something.`) },
   { title: 'Walk 200 times', body: () => '<p>Each walk carries the values further back from the treasure. Here are the four moves on the start tile after 200 walks.</p>'
     + table(...NAMES.map((name, a) => [`The Q-value of ${name} on the start tile is`, num(QL.q200[START][a])]))
     + res('Every tile the explorer visits has a biggest move now, drawn as its arrow.') },
   { title: 'Watch one random move', body: () => `<p>${oddStep(odd)}</p>`
     + sums(['The target uses the best next move, not the random one.', `${num(odd.r)} + 0.9 x ${num(odd.best)} = ${num(odd.r + G * odd.best)}`], ['The Q-value moves a tenth of the way to the target.', `${num(odd.old)} + 0.1 x (${num(odd.r + G * odd.best)} - ${num(odd.old)}) = ${num(odd.now)}`])
     + res('The random move did not drag the value down. The explorer learns as if it will always make the best move next.') },
-  { title: `Walk ${many(WALKS)} times and check`, body: () => `<p>After ${many(WALKS)} walks the arrows lead from the start to the treasure in ${QL.path.length} steps. Lesson 9 found the best values of this dry room with the rulebook.</p>`
+  { title: `Walk ${many(WALKS)} times and check`, body: () => `<p>After ${many(WALKS)} walks the arrows lead from the start to the treasure in ${QL.path.length} steps. Lesson 9 walked the short path on this dry floor and it earned ${num(dryStart())}. With the rulebook, no path earns more.</p>`
     + res('The explorer found the best path by itself, while 2 of its moves in 10 were random.'),
   sums: () => table(['With the rulebook, the best move on the start tile is worth', num(dryStart())], [`From ${many(WALKS)} walks, the best move on the start tile is worth`, num(Math.max(...QL.q[START]))]) },
 ];

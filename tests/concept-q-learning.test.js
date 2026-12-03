@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mathHtml } from '../assets/tracks/math.js';
 import { ROOM } from '../concepts/mdp/sim.js';
-import { QL, CARDS } from '../concepts/q-learning/sim.js';
+import { QL, CARDS, arrowsOf } from '../concepts/q-learning/sim.js';
 const full = c => c.body() + (c.sums?.() ?? '');
 
 const start = ROOM.start, val = v => +v.toFixed(2);
@@ -31,10 +31,15 @@ describe('Q-learning on the dry floor with no arrows', () => {
 });
 
 describe('the four step cards', () => {
+  it('the card after walk 1 says how many arrows the room draws, not one', () => {
+    const drawn = arrowsOf(QL.q1).filter(a => a != null).length;
+    expect(drawn).toBeGreaterThan(1);
+    expect(full(CARDS[0])).toContain(`arrows already show on ${drawn} tiles`);
+  });
   it('show the first update, the random-move sums and the rulebook value beside the learned one', () => {
     expect(full(CARDS[0])).toContain(mathHtml('0 + 0.1 x (9.9 + 0.9 x 0 - 0) = 0.99'));
     expect(full(CARDS[2])).toContain(mathHtml('-0.1 + 0.9 x 8.81 = 7.83'));
     expect(full(CARDS[3]).split(mathHtml('6.15'))).toHaveLength(3);
-    expect(full(CARDS[3])).toContain('Lesson 9 found the best values of this dry room');
+    expect(full(CARDS[3])).toContain('Lesson 9 walked the short path on this dry floor and it earned 6.15. With the rulebook, no path earns more.');
   });
 });

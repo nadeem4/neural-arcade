@@ -3,7 +3,7 @@
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Function approximation</b><span>A small set of numbers that stands in for a huge table.</span></th><td>58 numbers stand in for 100,000,000 cells.</td></tr>
+        <tr><th scope="row"><b>Function approximation</b><span>A small set of numbers that stands in for a huge table.</span></th><td>58 numbers stand in for 200,000,000: 100,000,000 cells with 2 numbers each, one for each push.</td></tr>
         <tr><th scope="row"><b>Generalise</b><span>Use what was learned in one moment in moments like it.</span></th><td>An update at one pole angle also moves the value at the angle next to it.</td></tr>
       </tbody>
     </table>
@@ -19,10 +19,10 @@ def values(readings):
 left, right = values([position, speed, angle, spin])
 
 # one update, for the push that was made (0 is left, 1 is right)
-target = reward + 0.97 * max(values(next_readings))
+target = reward if fell else reward + 0.97 * max(values(next_readings))   # after a fall the target is the reward alone, -1; 0.97 is the cart's discount
 error = values(readings)[push] - target
 slopes = how_the_value_moves(readings, push)  # one slope for each of the 58 numbers
 numbers = [n - 0.2 * error * s for n, s in zip(numbers, slopes)]</code></pre>
-      <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one.</p>
+      <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same, apart from the 0.97 discount that lesson 19 explains. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one. On its own this update falls apart, and lesson 19 shows why.</p>
     </details>
   </section>

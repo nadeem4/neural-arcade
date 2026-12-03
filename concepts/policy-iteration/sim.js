@@ -17,7 +17,7 @@ const w = r => r.W[START].toFixed(2);
 export const CARDS = [
   { title: 'Score the short path', body: () => '<p>Start with any policy. To score it, find the value of every tile when the explorer follows its arrows.</p>'
     + table(['Under the short path, the start tile is worth', w(A)]) + res('This step is called evaluate. Lesson 9 averaged 1,000 walks of this path on the slippery floor and got a little more, because 1,000 walks are only a sample and this number is exact.') },
-  { title: 'Turn each arrow to its best neighbour', body: () => '<p>On each tile, look one step ahead with the new numbers. If another move is worth more, turn the arrow.</p>'
+  { title: 'Turn each arrow to the move with the best expected result', body: () => '<p>On each tile, look one step ahead with the new numbers, counting the slips. If another move is worth more, turn the arrow.</p>'
     + res(`The arrow on the start tile turns to ${NAMES[B.pol[START]]}. In all, ${A.turned.length} arrows turned. This step is called improve.`),
   sums: () => table(['On the start tile, Right is worth', worth(ROOM, A.W, START, 3).toFixed(2)], ['On the start tile, Up is worth', worth(ROOM, A.W, START, 0).toFixed(2)]) },
   { title: 'Score the new policy and turn again', body: () => '<p>The arrows changed, so the old numbers are out of date. Score the new policy, then look one step ahead again.</p>'

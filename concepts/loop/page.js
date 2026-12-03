@@ -35,7 +35,7 @@ function start() {
   el.moves.forEach(li => li.classList.remove('sent'));
   el.agent.removeAttribute('aria-current'); el.env.removeAttribute('aria-current');
   putHtml(el.ans, '');
-  put(el.say, 'The hero is at the start of the level. It follows one simple rule: keep running, and leap when the level says a pit, a wall or an enemy is close.');
+  put(el.say, 'The hero is at the start of the level. It follows a written rule and does not learn yet: keep running, and leap when the level says a pit, a wall or an enemy is close.');
   ui(); redraw();
 }
 

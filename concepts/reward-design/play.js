@@ -2,9 +2,9 @@
 import { MAP, DEFAULTS, trainToy } from './sim.js';
 
 export const presets = [
-  { label: 'Pay for speed', text: 'Only the clock costs money. The courier cuts straight across the lawn.', state: { time: 1, lawn: 0, perTile: 0 } },
-  { label: 'Fine the lawn', text: 'Fine the lawn 20 a tile. The courier takes the longer road instead.', state: { time: 1, lawn: 20, perTile: 0 } },
-  { label: 'Pay by the tile', text: 'Pay 2 for every tile driven. The courier loops and never delivers.', state: { time: 1, lawn: 20, perTile: 2 } },
+  { label: 'Pay for speed', text: 'Only the clock costs money. The taxi cuts straight across the lawn.', state: { time: 1, lawn: 0, perTile: 0 } },
+  { label: 'Fine the lawn', text: 'Fine the lawn 20 a tile. The taxi takes the longer road instead.', state: { time: 1, lawn: 20, perTile: 0 } },
+  { label: 'Pay by the tile', text: 'Pay 2 for every tile driven, with a cost of 1 a second. The taxi loops and never delivers.', state: { time: 1, lawn: 20, perTile: 2 } },
 ];
 
 export const RANGES = {
@@ -20,7 +20,7 @@ const SLIDERS = [
 ];
 const KEYS = SLIDERS.map(s => s.key);
 
-// Animate the courier's route unless the reader asked for reduced motion.
+// Animate the taxi's route unless the reader asked for reduced motion.
 export const shouldAnimate = mq => !(mq && mq.matches);
 
 // What the slip really paid for, in plain words.
@@ -46,9 +46,9 @@ export function receiptLines(pay, r) {
 
 export function playgroundHtml() {
   return `
-    <div class="stage-head"><span><b>Write the courier's pay slip</b></span><span>Fare for arriving <b class="num">${DEFAULTS.fare}</b></span></div>
+    <div class="stage-head"><span><b>Write the taxi's pay slip</b></span><span>Fare for arriving <b class="num">${DEFAULTS.fare}</b></span></div>
     <div class="views">
-      <canvas role="img" data-r="world" aria-label="A small map: a road around a wall, with a lawn along the bottom. The courier's route is drawn on it."></canvas>
+      <canvas role="img" data-r="world" aria-label="A small map: a road around a wall, with a lawn along the bottom. The taxi's route is drawn on it."></canvas>
       <div class="readout">
         <div><span class="who">Receipt</span><ul class="rd-lines" data-r="receipt"></ul></div>
         <div><span class="who">Verdict</span><p data-r="verdict" aria-live="polite"></p></div>
@@ -60,7 +60,7 @@ export function playgroundHtml() {
         <span class="say">${d.say}</span></div>`).join('')}
     </div>
     <div class="stage-foot">${presets.map((p, i) => `<button type="button" class="sbtn${i ? '' : ' primary'}" aria-pressed="${i ? 'false' : 'true'}" data-r="preset${i}">${p.label}</button>`).join('')}
-      <span class="hint">The courier retrains each time a slider moves.</span>
+      <span class="hint">The taxi retrains each time a slider moves.</span>
     </div>`;
 }
 

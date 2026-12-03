@@ -85,12 +85,14 @@ function grow(st, pts, from, to, old, done) {
 }
 
 // The try a card plays for a setting: its last try if the cart held the pole by the end, else its best.
-export const shownTry = key => (R[key].end > 15 ? R[key].last : R[key].best);
+const held = key => R[key].end > 15;
+export const shownTry = key => (held(key) ? R[key].last : R[key].best);
+export const tryLabel = key => `${held(key) ? 'Last' : 'Luckiest'} try: ${sec(shownTry(key).len)} s`;
 
 // A card that trains one setting: the curve grows, then the cart plays that setting's try.
 const cardPlay = ({ st, chips }, names, key) => done => {
   chips(names[key], '');
-  grow(st, R[key].curve, 0, R[key].curve.length, [], () => { const run = shownTry(key); chips(names[key], `This try: ${sec(run.len)} s`); st.play(run, done); });
+  grow(st, R[key].curve, 0, R[key].curve.length, [], () => { const run = shownTry(key); chips(names[key], tryLabel(key)); st.play(run, done); });
 };
 
 export const liveHtml = pickHtml => `${pickHtml}<div class="ms-pad">${btn('data-train', 'Train 300 tries')}${btn('data-clear', 'Start over')}</div><div class="cs-scroll"><table class="ms-table cs-score" data-score></table></div>`;
@@ -139,7 +141,7 @@ export function mountCartLesson(root, { CARDS, NAMES, COLS, HINT }, pick) {
   stepper(ctx, steps, phase => {
     const last = steps.slice(0, phase).reverse().find(s => s.key);
     if (phase === steps.length) return mountLive(ctx, NAMES, pick, COLS, HINT);
-    if (last) { const run = shownTry(last.key); st.pose(run.tr); st.curve(R[last.key].curve); chips(NAMES[last.key], `This try: ${sec(run.len)} s`); }
+    if (last) { const run = shownTry(last.key); st.pose(run.tr); st.curve(R[last.key].curve); chips(NAMES[last.key], tryLabel(last.key)); }
     else { st.pose(); st.curve([]); chips('Tries: 0', ''); }
   });
 }
