@@ -1,7 +1,7 @@
 // Lesson 2 stage: one walk of lesson 1's corridor, slowed to one turn at a time. The turn sentences live in ./sim.js.
 import { mountStage } from '../../games/maze/stage-view.js';
 import { makeCorridor } from '../../games/maze/corridor-view.js';
-import { stepper } from '../../games/maze/step-cards.js';
+import { stepper, res } from '../../games/maze/step-cards.js';
 import { GOOD, CUT, MOVES, START, DOOR, f1 } from '../learning-by-reward/sim.js';
 import { answer } from './sim.js';
 
@@ -28,8 +28,9 @@ async function playTurns(run, from, slow, blind, live, text) {
   }
 }
 
-const body = (tale, extra, means) => `<p>${tale}</p>${extra}<p class="ms-sum">${means}</p>`;
+const body = (tale, extra, means) => `<p>${tale}</p>${extra}${res(means)}`;
 const last = run => run.steps.at(-1);
+const standAt = (s, turns, score, fall = 0) => { place(s, 2, fall); chips(`Turn ${turns}`, 'Score ' + f1(score)); };
 
 const OPEN = {
   kicker: 'The story begins', title: 'One walk, slowed down',
@@ -50,7 +51,7 @@ const STEPS = [{
   title: 'The lantern goes out',
   body: () => body(`With no answer to go on, the explorer keeps making the move that was right on the first tile. After ${CUT.steps.length} turns it falls in a pit.`, turnHtml(last(CUT), 'env', true), 'Cut the answer and the loop is broken. The agent needs the answer of the environment to choose its next move.'),
   play: async (done, live) => {
-    scene.lantern = false; scene.darkGoal = 0.84; place(START); chips('Turn 0', 'Score 0');
+    scene.lantern = false; scene.darkGoal = 0.84; standAt(START, 0, 0);
     await wait(900);
     await playTurns(CUT, 0, false, true, live, 'The lantern is out. The temple still answers, but the explorer cannot see the answer.');
     done();
@@ -60,8 +61,8 @@ const STEPS = [{
 stepper(ctx, STEPS, p => {
   const q = p + 1;
   scene.lit = true; scene.badges = true; scene.found = new Set(); scene.trail = new Map(); scene.lantern = q < 4; scene.darkGoal = q < 4 ? 0.22 : 0.84;
-  if (q === 4) { place(last(CUT).s2, 2, 1); chips(`Turn ${CUT.steps.length}`, 'Score ' + f1(CUT.score)); }
-  else if (q === 3) { place(DOOR); chips(`Turn ${GOOD.steps.length}`, 'Score ' + f1(GOOD.score)); }
-  else if (q === 2) { place(GOOD.steps[0].s2); chips('Turn 1', 'Score ' + f1(GOOD.steps[0].r)); }
-  else { place(START); chips('Turn 0', 'Score 0'); }
+  if (q === 4) standAt(last(CUT).s2, CUT.steps.length, CUT.score, 1);
+  else if (q === 3) standAt(DOOR, GOOD.steps.length, GOOD.score);
+  else if (q === 2) standAt(GOOD.steps[0].s2, 1, GOOD.steps[0].r);
+  else standAt(START, 0, 0);
 }, { word: 'Scene', open: OPEN });

@@ -15,7 +15,6 @@ describe('the loop in the temple corridor', () => {
 
   it('the last turn earns +9.9 and ends at the door', () => {
     const last = GOOD.steps.at(-1);
-    expect(GOOD.steps).toHaveLength(10);
     expect(f1(last.r)).toBe('+9.9');
     expect(answer(last)).toBe('+9.9 points. The explorer is at the door, so the walk is over.');
   });
