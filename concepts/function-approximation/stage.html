@@ -6,7 +6,7 @@
       <p class="ms-eqline">value of a push = network(position, speed, angle, spin)</p>
       <p>The network is 58 numbers. It takes the four readings and gives a value for a push to the left and a value for a push to the right. One update changes the answer for every moment that looks alike.</p>
     </section>
-    <p class="ms-so">The cart gets a reward of 0 for every push that keeps the pole up and a reward of &minus;1 for the fall. A try ends when the pole falls or after 20 seconds.</p>
+    <p class="ms-so">The cart gets a reward of 0 for every push that keeps the pole up and a reward of &minus;1 for the fall. A try ends when the pole falls, when the cart runs off the rail, or after 20 seconds.</p>
   </div>
   <div class="ms-box ms-steps">
     <div class="cs-seen">
@@ -16,7 +16,7 @@
         <span class="ms-chip ms-tr" data-c2></span>
       </div>
       <div class="cs-curve">
-        <small>Seconds a try lasted, from try 1 to try 1,500. A try ends at 20 seconds.</small>
+        <small>Average seconds a try lasted, in groups of 15 tries, from try 1 to try 1,500. A try ends at 20 seconds.</small>
         <svg viewBox="0 0 300 96" role="img" aria-label="A curve of how many seconds each try lasted."></svg>
       </div>
     </div>
