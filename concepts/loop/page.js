@@ -59,10 +59,9 @@ const STEPS = [{
 }];
 
 stepper(ctx, STEPS, p => {
-  const q = p + 1;
-  scene.lit = true; scene.badges = true; scene.found = new Set(); scene.trail = new Map(); scene.lantern = q < 4; scene.darkGoal = q < 4 ? 0.22 : 0.84;
-  if (q === 4) standAt(last(CUT).s2, CUT.steps.length, CUT.score, 1);
-  else if (q === 3) standAt(DOOR, GOOD.steps.length, GOOD.score);
-  else if (q === 2) standAt(GOOD.steps[0].s2, 1, GOOD.steps[0].r);
+  scene.lit = true; scene.badges = true; scene.found = new Set(); scene.trail = new Map(); scene.lantern = p < 3; scene.darkGoal = p < 3 ? 0.22 : 0.84;
+  if (p === 3) standAt(last(CUT).s2, CUT.steps.length, CUT.score, 1);
+  else if (p === 2) standAt(DOOR, GOOD.steps.length, GOOD.score);
+  else if (p === 1) standAt(GOOD.steps[0].s2, 1, GOOD.steps[0].r);
   else standAt(START, 0, 0);
 }, { word: 'Scene', open: OPEN });

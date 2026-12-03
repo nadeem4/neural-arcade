@@ -150,10 +150,9 @@
 .runner-stage .rs-say { min-height: 3em; }
 .runner-stage .rs-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .runner-stage .rs-acts .btn { flex: 1 1 130px; }
-.runner-stage [data-go] { flex-basis: 200px; }
 .runner-stage .rs-quiet { justify-self: start; min-height: 44px; font-size: 14px; }
 .runner-stage .rs-acts .rs-quiet { flex: 0 0 auto; }
-.runner-stage [data-go], .runner-stage [data-step] { flex-basis: 200px; }
+.runner-stage [data-step] { flex-basis: 200px; }
 .runner-stage .rs-terms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
 .runner-stage .rs-terms li { padding: 8px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
 .runner-stage .rs-terms b { font-weight: 700; }
