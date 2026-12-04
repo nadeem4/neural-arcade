@@ -2,12 +2,11 @@
 import { mountStage } from '../../games/maze/stage-view.js';
 import { makeChestRoom, KEY, COIN } from '../../games/maze/chest-view.js';
 import { stepper } from '../../games/maze/step-cards.js';
-import { room4 } from '../bandit/sim.js';
-import { SEED, KEYS, ROOMS, SPEND, GREEDY, TENTH, hundred, stats, spendTale, spendMeans, keyLine, greedyTale, kindsTable, tenthTale, tenthMeans, roomsTale, roomsBody } from './sim.js';
+import { ROOM, KEYS, ROOMS, SPEND, GREEDY, TENTH, hundred, stats, spendTale, spendMeans, keyLine, greedyTale, kindsTable, tenthTale, tenthMeans, roomsTale, roomsBody } from './sim.js';
 
 const ctx = mountStage(document.querySelector('.maze-stage'), null, makeChestRoom);
 const { st: room, busy, $, $$ } = ctx;
-const ROOM = room4(SEED), TRIALS = hundred(), PAUSE = 850;
+const TRIALS = hundred(), PAUSE = 850;
 const buttons = $$('[data-open]'), infos = $$('[data-info]'), pad = $('[data-pad]'), chipEls = [$('[data-c1]'), $('[data-c2]')];
 
 let phase = 0, seen, left, mode, view, working = false;
@@ -22,7 +21,7 @@ const OPEN = {
   body: body('The explorer knows the three kinds of chest now. It does not know which chest in this room is which.', '', 'This time the keys run out, so every key matters.'),
 };
 
-const runView = run => () => { view = { run, k: KEYS }; setChips(`Key ${KEYS} of ${KEYS}`, `Gold ${run.gold}`); };
+const showRun = run => { view = { run, k: KEYS }; setChips(`Key ${KEYS} of ${KEYS}`, `Gold ${run.gold}`); };
 
 async function replay(run, during, done, live) {
   view = { run, k: 0 };
@@ -74,8 +73,8 @@ const paintPad = () => {
 const { refresh } = stepper(ctx, STEPS, p => {
   phase = p;
   if (!p) reset();
-  else if (p === 2) runView(GREEDY)();
-  else if (p === 3) runView(TENTH)();
+  else if (p === 2) showRun(GREEDY);
+  else if (p === 3) showRun(TENTH);
   else view = null;
   if (p === 4) setChips(`${ROOMS} rooms`, `${KEYS} keys each`);
   else if (p < 2) setChips(`Keys left ${left}`, `Gold ${gold()}`);

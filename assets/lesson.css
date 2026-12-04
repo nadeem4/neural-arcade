@@ -302,6 +302,7 @@
 @keyframes win { from { box-shadow: 0 0 0 0 rgba(245, 192, 74, .95); } to { box-shadow: 0 0 0 22px rgba(245, 192, 74, 0); } }
 
 /* control kit: .seg a pick of two to four, .sw a switch, .opts a grid for longer picks; stage buttons wear the same border */
+.maze-stage .btn { border: 1.5px solid var(--ctl); }
 .seg { display: flex; padding: 4px; border-radius: 999px; background: var(--track); }
 .maze-stage .seg .btn { flex: 1 1 0; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }
 .maze-stage .seg .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
