@@ -83,21 +83,21 @@ A track is a set of short lessons in order. Each lesson is one idea, played on o
       <h3><a href="https://arcade.codewithnk.com/neural-networks/">Neural networks</a></h3>
       <p>How a network learns: from examples, and by selection.</p>
       <p><sub>Plays on: Teach by Driving, Neural Racer</sub></p>
-      <a href="https://arcade.codewithnk.com/neural-networks/"><img src="https://img.shields.io/badge/Start_this_track-1a1a1a?style=for-the-badge" alt="Start this track" height="28"></a>
+      <a href="https://arcade.codewithnk.com/neural-networks/"><img src="https://img.shields.io/badge/Start_this_track-ff5a1f?style=for-the-badge" alt="Start this track" height="28"></a>
     </td>
     <td width="33%" valign="top">
       <sub><b>TRACK 2</b></sub>
       <h3><a href="https://arcade.codewithnk.com/reinforcement-learning/">Reinforcement learning</a></h3>
       <p>Learning by reward, in one room that grows: from one choice to deep RL.</p>
       <p><sub>Plays on: Treasure Maze, Coin Runner, Balance, Reward City</sub></p>
-      <a href="https://arcade.codewithnk.com/reinforcement-learning/"><img src="https://img.shields.io/badge/Start_this_track-1a1a1a?style=for-the-badge" alt="Start this track" height="28"></a>
+      <a href="https://arcade.codewithnk.com/reinforcement-learning/"><img src="https://img.shields.io/badge/Start_this_track-ff5a1f?style=for-the-badge" alt="Start this track" height="28"></a>
     </td>
     <td width="33%" valign="top">
       <sub><b>TRACK 3</b></sub>
       <h3><a href="https://arcade.codewithnk.com/physical-ai/">Physical AI</a></h3>
       <p>How robots learn to move, steer and stay upright.</p>
       <p><sub>Plays on: Balance</sub></p>
-      <a href="https://arcade.codewithnk.com/physical-ai/"><img src="https://img.shields.io/badge/Start_this_track-1a1a1a?style=for-the-badge" alt="Start this track" height="28"></a>
+      <a href="https://arcade.codewithnk.com/physical-ai/"><img src="https://img.shields.io/badge/Start_this_track-ff5a1f?style=for-the-badge" alt="Start this track" height="28"></a>
     </td>
   </tr>
 </table>
