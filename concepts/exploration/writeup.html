@@ -1,29 +1,23 @@
   <section id="writeup">
+    <div class="ch-pic" role="img" aria-label="Four bars of gold per key: Never 7.63, 1 in 10 8.18, 1 in 2 7.23, Always 5.65."><div class="ch-bar"><span>Never</span><i style="width:76.3%"></i><b>7.63</b></div><div class="ch-bar"><span>1 in 10</span><i style="width:81.8%"></i><b>8.18</b></div><div class="ch-bar"><span>1 in 2</span><i style="width:72.3%"></i><b>7.23</b></div><div class="ch-bar"><span>Always</span><i style="width:56.5%"></i><b>5.65</b></div><p>Gold per key, averaged over 100 rooms of 100 keys each, for four ways of choosing random keys.</p></div>
     <h2>In numbers</h2>
-    <table class="calc">
-      <tbody><tr><td>The greedy hero put 198 of its 200 bumps on block A and collected 1,001 coins, which is 5.0 per bump.</td></tr><tr><td>The hero that explores 1 bump in 10 put 158 of its 200 bumps on block B and collected 1,434 coins, which is 7.2 per bump.</td></tr></tbody>
-    </table>
-    <p>Once the hero knows B is best, 9 bumps in 10 go to B and 1 in 10 is random: <span data-math>0.9 x 8 + 0.1 x (5 + 8 + 3) / 3 = 7.7</span> coins per bump. The random bumps cost a little, and they are the price of finding B at all.</p>
+    <p>Here are the two explorers from the story room, key by key.</p><table class="calc"><caption>Greedy explorer</caption><tbody><tr><td>3 keys to try each chest once</td><td>9</td></tr><tr><td>97 keys to the best chest so far</td><td>465</td></tr></tbody><tfoot><tr><th scope="row">Gold</th><td>474</td></tr></tfoot></table><p>Gold per key: 474 / 100 = 4.74</p><table class="calc"><caption>One key in ten at random</caption><tbody><tr><td>3 keys to try each chest once</td><td>9</td></tr><tr><td>76 keys to the best chest so far</td><td>659</td></tr><tr><td>21 keys to a random chest</td><td>120</td></tr></tbody><tfoot><tr><th scope="row">Gold</th><td>788</td></tr></tfoot></table><p>Gold per key: 788 / 100 = 7.88</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Exploit</b><span>Exploiting means taking the action with the highest value so far.</span></th><td>The hero bumps the block with the highest value.</td></tr>
-        <tr><th scope="row"><b>Explore</b><span>Exploring means trying another action to learn more about it.</span></th><td>The hero bumps a random block.</td></tr>
-        <tr><th scope="row"><b>Epsilon</b><span>Epsilon is how often the agent explores.</span></th><td>In this game epsilon is 0.1, which means 1 bump in 10 is a random one.</td></tr>
+        <tr><th scope="row"><b>Exploit</b><span>Take the action that looks best so far.</span></th><td>Open the chest with the highest estimate.</td></tr>
+        <tr><th scope="row"><b>Explore</b><span>Take another action to learn more about it.</span></th><td>Open a chest at random, even if its estimate is low.</td></tr>
+        <tr><th scope="row"><b>Greedy</b><span>Always exploit and never explore.</span></th><td>The explorer that always opens the chest with the highest estimate.</td></tr>
       </tbody>
     </table>
+    <p>Taking a random action a small share of the time, and the best action the rest of the time, is called epsilon-greedy.</p>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>import random
-
-def choose(values, epsilon=0.1):
-    if random.random() &lt; epsilon:
-        return random.randrange(len(values))   # explore
-    return values.index(max(values))           # exploit
-
-block = choose(values)
-update(block, bump(block))</code></pre>
-      <p><code>update</code> and <code>values</code> are from lesson 3. <code>bump(block)</code> stands for the hero bumping that block and counting the coins.</p>
+      <pre class="code"><code><span class="tk">def</span> <span class="tf">pick</span>(value, epsilon):
+    <span class="tk">if</span> random.<span class="tf">random</span>() &lt; epsilon:
+        <span class="tk">return</span> random.<span class="tf">randrange</span>(<span class="tn">3</span>)
+    <span class="tk">return</span> value.<span class="tf">index</span>(<span class="tf">max</span>(value))</code></pre>
+      <p><code>value</code> holds the estimate of each chest. <code>epsilon</code> is the share of keys that go to a random chest. With <code>epsilon</code> at 0, this is the greedy explorer.</p>
     </details>
   </section>

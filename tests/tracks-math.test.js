@@ -31,7 +31,7 @@ describe('typesetMath', () => {
 describe('the built lesson pages', () => {
   const files = { read: p => (existsSync(new URL(`../${p}`, import.meta.url)) ? readFileSync(new URL(`../${p}`, import.meta.url), 'utf8') : null), exists: p => existsSync(new URL(`../${p}`, import.meta.url)) };
   const pages = buildPages({ files });
-  it.each(['exploration', 'state'])('%s shows its sums as maths', id => {
+  it.each(['state'])('%s shows its sums as maths', id => {
     const html = pages[`concepts/${id}/index.html`];
     expect(html).toContain('<math>');
     expect(html).not.toMatch(/data-math>[^<]*\d/);

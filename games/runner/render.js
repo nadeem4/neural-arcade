@@ -3,16 +3,16 @@
 import { W, GROUND, BLOCK, STEP, FLAG_X, HW, isPit } from './sim.js';
 
 export const TILE = 18, VIEW_W = 16, VIEW_H = 10; // a 288 × 180 view: the tray's 8:5
-export const CH = 24, BG = 24;                            // characters and backgrounds are 24 px tiles
-export const T = { grassL: 1, grass: 2, grassR: 3, dirtL: 121, dirt: 122, dirtR: 123, block: 10, spent: 9, crate: 26, coin: 151, flag: 111, flag2: 112 };
-export const HERO = [0, 1], ENEMY_WALK = [18, 19], ENEMY_FLAT = 20;
+const CH = 24, BG = 24;                            // characters and backgrounds are 24 px tiles
+const T = { grassL: 1, grass: 2, grassR: 3, dirtL: 121, dirt: 122, dirtR: 123, block: 10, spent: 9, crate: 26, coin: 151, flag: 111, flag2: 112 };
+const HERO = [0, 1], ENEMY_WALK = [18, 19], ENEMY_FLAT = 20;
 
 export function loadArt(base) {
   const load = name => new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = `${base}${name}.png`; });
   return Promise.all(['tiles', 'characters', 'backgrounds'].map(load)).then(([tiles, chars, bg]) => ({ tiles, chars, bg }));
 }
 
-export function sprite(ctx, img, size, cols, i, x, y) {
+function sprite(ctx, img, size, cols, i, x, y) {
   ctx.drawImage(img, (i % cols) * size, Math.floor(i / cols) * size, size, size, Math.round(x), Math.round(y), size, size);
 }
 
