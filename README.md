@@ -20,21 +20,21 @@ Each game teaches one machine learning idea. Nothing to install, and it works on
 <table>
   <tr>
     <td width="33%" valign="top">
-      <a href="https://arcade.codewithnk.com/games/racer/"><img src="games/racer/share.png" alt="Neural Racer"></a>
+      <a href="https://arcade.codewithnk.com/games/racer/"><img src="games/racer/shot.jpg" alt="Neural Racer"></a>
       <br><sub><b>NEURAL NETWORKS</b></sub>
       <h3><a href="https://arcade.codewithnk.com/games/racer/">Neural Racer</a></h3>
       <p>Ten cars with random brains learn to lap a track by breeding. Teaches fitness, selection, mutation and overfitting.</p>
       <p><a href="https://arcade.codewithnk.com/games/racer/"><b>Play</b></a> &nbsp;·&nbsp; <a href="https://arcade.codewithnk.com/games/racer/how-it-works/">How it works</a> &nbsp;·&nbsp; <a href="https://youtu.be/tG00TxTB8ns">Video</a></p>
     </td>
     <td width="33%" valign="top">
-      <a href="https://arcade.codewithnk.com/games/teach/"><img src="games/teach/share.png" alt="Teach by Driving"></a>
+      <a href="https://arcade.codewithnk.com/games/teach/"><img src="games/teach/shot.jpg" alt="Teach by Driving"></a>
       <br><sub><b>NEURAL NETWORKS</b></sub>
       <h3><a href="https://arcade.codewithnk.com/games/teach/">Teach by Driving</a></h3>
       <p>You drive one lap and a tiny network learns to steer like you. Teaches training data, loss, gradient descent and distribution shift.</p>
       <p><a href="https://arcade.codewithnk.com/games/teach/"><b>Play</b></a> &nbsp;·&nbsp; <a href="https://arcade.codewithnk.com/games/teach/how-it-works/">How it works</a> &nbsp;·&nbsp; <a href="https://youtu.be/qfzRiq3DoJo">Video</a></p>
     </td>
     <td width="33%" valign="top">
-      <a href="https://arcade.codewithnk.com/games/runner/"><img src="games/runner/share.png" alt="Coin Runner"></a>
+      <a href="https://arcade.codewithnk.com/games/runner/"><img src="games/runner/shot.jpg" alt="Coin Runner"></a>
       <br><sub><b>REINFORCEMENT LEARNING</b></sub>
       <h3><a href="https://arcade.codewithnk.com/games/runner/">Coin Runner</a></h3>
       <p>A hero learns a platformer level from points alone, and finds loopholes when the points are wrong. Teaches reward, exploration and reward hacking.</p>
@@ -43,21 +43,21 @@ Each game teaches one machine learning idea. Nothing to install, and it works on
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <a href="https://arcade.codewithnk.com/games/maze/"><img src="games/maze/share.png" alt="Treasure Maze"></a>
+      <a href="https://arcade.codewithnk.com/games/maze/"><img src="games/maze/shot.jpg" alt="Treasure Maze"></a>
       <br><sub><b>REINFORCEMENT LEARNING</b></sub>
       <h3><a href="https://arcade.codewithnk.com/games/maze/">Treasure Maze</a></h3>
       <p>An explorer learns a small grid by trial and error, and you set how much far-off reward counts. Teaches reward, value, the discount and exploring.</p>
       <p><a href="https://arcade.codewithnk.com/games/maze/"><b>Play</b></a> &nbsp;·&nbsp; <a href="https://arcade.codewithnk.com/games/maze/how-it-works/">How it works</a> &nbsp;·&nbsp; <a href="https://youtu.be/74Q8P1r7xeo">Video</a></p>
     </td>
     <td width="33%" valign="top">
-      <a href="https://arcade.codewithnk.com/games/city/"><img src="games/city/share.png" alt="Reward City"></a>
+      <a href="https://arcade.codewithnk.com/games/city/"><img src="games/city/shot.jpg" alt="Reward City"></a>
       <br><sub><b>REINFORCEMENT LEARNING</b></sub>
       <h3><a href="https://arcade.codewithnk.com/games/city/">Reward City</a></h3>
       <p>An AI taxi learns to cross downtown Chicago in 3D from the reward you write, and finds every loophole in it. Teaches reward design.</p>
       <p><a href="https://arcade.codewithnk.com/games/city/"><b>Play</b></a> &nbsp;·&nbsp; <a href="https://arcade.codewithnk.com/games/city/how-it-works/">How it works</a></p>
     </td>
     <td width="33%" valign="top">
-      <a href="https://arcade.codewithnk.com/games/balance/"><img src="games/balance/share.png" alt="Balance"></a>
+      <a href="https://arcade.codewithnk.com/games/balance/"><img src="games/balance/shot.jpg" alt="Balance"></a>
       <br><sub><b>PHYSICAL AI</b></sub>
       <h3><a href="https://arcade.codewithnk.com/games/balance/">Balance</a></h3>
       <p>A cart must keep a pole upright. You, a PID controller and a tiny evolving network all try. Teaches feedback control, PID and evolution.</p>
