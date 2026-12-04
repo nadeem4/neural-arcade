@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 4: Explore or exploit · Neural Arcade</title>
-<meta name="description" content="A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.">
+<meta name="description" content="A learner that always takes the best action so far can be trapped by early luck. It has to spend some tries on actions that look worse, and each of those tries costs a little.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/exploration/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 4: Explore or exploit · Neural Arcade">
-<meta property="og:description" content="A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.">
+<meta property="og:description" content="A learner that always takes the best action so far can be trapped by early luck. It has to spend some tries on actions that look worse, and each of those tries costs a little.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/exploration/">
-<meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta property="og:image:alt" content="Lesson 4: Explore or exploit, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 4: Explore or exploit · Neural Arcade">
-<meta name="twitter:description" content="A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<meta name="twitter:description" content="A learner that always takes the best action so far can be trapped by early luck. It has to spend some tries on actions that look worse, and each of those tries costs a little.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
@@ -32,86 +32,80 @@
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 2: One decision</div>
   <h1>Lesson 4: Explore or exploit</h1>
-  <p class="question">When should you stop trying the other blocks?</p>
-  <p class="learn">You'll learn why a learner must sometimes try an action that looks worse, and one simple way to do it.</p>
+  <p class="question">You have 20 keys. How do you get the most gold?</p>
+  <p class="learn">You'll learn why a learner must sometimes try an action that looks worse, and what that costs.</p>
   <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="bandit"></i><i data-id="exploration" class="cur"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="runner-stage">
-  <div class="rs-setup">
-    <p>In lesson 3 you chose which block to bump. Now the hero chooses. It keeps a value for each block, as you did, and it always bumps the block with the highest value. Always taking the best so far is called being greedy.</p>
-    <ul class="rs-terms">
-      <li>The <b>agent</b> is the hero.</li>
-      <li>The <b>environment</b> is three coin blocks.</li>
-      <li>An <b>action</b> is a bump on block A, B or C.</li>
-      <li>The <b>reward</b> is the coins that block pays.</li>
-    </ul>
-    <p class="rs-so">Press Play and watch what a greedy hero does with 200 bumps.</p>
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>The explorer goes deeper and finds a new room. It holds the same three kinds of chest, in a new order. The keys are limited, and the explorer wants as much gold as it can get.</p>
+    <section class="ms-idea" aria-label="Explore or exploit">
+      <p class="ms-head">Explore or exploit</p>
+      <p>Opening the chest that looks best uses what you know. That is exploiting. Opening another chest to learn more about it is exploring. Every key can do only one of the two.</p>
+    </section>
+    <p class="ms-so">Spend the keys yourself first, then watch two explorers spend theirs.</p>
   </div>
-  <div class="rs-box rs-stack">
-    <div class="rs-view">
-      <canvas class="rs-level" role="img" aria-label="Three coin blocks above the ground, with the hero standing below them"></canvas>
-      <span class="rs-chip rs-tl" data-bumps>Bump 0 of 200</span>
-      <span class="rs-chip rs-tr" data-cpb>Coins per bump 0.0</span>
+  <div class="ms-box ms-steps">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A small stone room with three wooden chests against the back wall, labelled Left, Middle and Right, and the explorer standing in front of them."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+      <div class="ch-pad" data-pad>
+        <div class="ch-col"><button class="btn" type="button" data-open="0">Open Left</button><div class="ch-info" data-info></div></div>
+        <div class="ch-col"><button class="btn" type="button" data-open="1">Open Middle</button><div class="ch-info" data-info></div></div>
+        <div class="ch-col"><button class="btn" type="button" data-open="2">Open Right</button><div class="ch-info" data-info></div></div>
+      </div>
     </div>
-    <div class="rs-cols">
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block A</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block B</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block C</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
+    <div class="ms-side">
+      <p class="ms-now" data-now aria-live="polite"></p>
+      <div class="ms-work" data-work></div>
+      <p class="ms-say" data-say aria-live="polite"></p>
+      <div class="ms-nav">
+        <button class="btn ms-back" type="button" data-back>Back</button>
+        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
+        <button class="btn primary ms-next" type="button" data-next></button>
+      </div>
     </div>
-    <div class="rs-acts">
-      <button class="btn" type="button" data-step disabled>Step</button>
-      <button class="btn primary" type="button" data-play disabled>Play</button>
-    </div>
-    <label class="sw"><input type="checkbox" data-explore> Explore: 1 bump in 10 goes to a random block</label>
-    <p class="rs-say" data-say aria-live="polite">The hero has never bumped these blocks. It will try each one once, then be greedy.</p>
-    <ul class="rs-results" data-results aria-label="Finished runs"></ul>
-    <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
   </div>
 </div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Always taking the best so far can get you stuck on early luck. Take the best most of the time, and a random action now and then.</p><a class="btn primary" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Using what you know is exploiting, and trying something else to learn more is exploring. Explore too little and early luck traps you. Explore too much and you waste tries on actions you already know are poor.</p><a class="btn primary" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
 </section>
-
-<section class="idea"><h2>The idea</h2><p>A hero that always takes the best block so far can get stuck on early luck. It should take the best block most of the time and a random block now and then.</p></section>
+<p class="own">In this game: Each key is one action: it opens one chest.</p>
+<section class="idea"><h2>The idea</h2><p>A learner that always takes the best action so far can be trapped by early luck. It has to spend some tries on actions that look worse, and each of those tries costs a little.</p></section>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 4: Explore or exploit"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 4: Explore or exploit</span></button></div></section>
-  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/maze/">Treasure Maze</a><span>The Exploration slider sets how often the explorer tries a random move instead of the best one it knows.</span></li></ul></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 4: Explore or exploit"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 4: Explore or exploit</span></button></div></section>
+  
 </div>
 <div id="read">
   <section id="writeup">
+    <div class="ch-pic" role="img" aria-label="Four bars of gold per key: Never 7.63, 1 in 10 8.18, 1 in 2 7.23, Always 5.65."><div class="ch-bar"><span>Never</span><i style="width:76.3%"></i><b>7.63</b></div><div class="ch-bar"><span>1 in 10</span><i style="width:81.8%"></i><b>8.18</b></div><div class="ch-bar"><span>1 in 2</span><i style="width:72.3%"></i><b>7.23</b></div><div class="ch-bar"><span>Always</span><i style="width:56.5%"></i><b>5.65</b></div><p>Gold per key, averaged over 100 rooms of 100 keys each, for four ways of choosing random keys.</p></div>
     <h2>In numbers</h2>
-    <table class="calc">
-      <tbody><tr><td>The greedy hero put 198 of its 200 bumps on block A and collected 1,001 coins, which is 5.0 per bump.</td></tr><tr><td>The hero that explores 1 bump in 10 put 158 of its 200 bumps on block B and collected 1,434 coins, which is 7.2 per bump.</td></tr></tbody>
-    </table>
-    <p>Once the hero knows B is best, 9 bumps in 10 go to B and 1 in 10 is random: <span data-math><math><mrow><mn>0.9</mn><mo>×</mo><mn>8</mn><mo>+</mo><mn>0.1</mn><mo>×</mo><mo>(</mo><mn>5</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>3</mn><mo>)</mo><mo>/</mo><mn>3</mn><mo>=</mo><mn>7.7</mn></mrow></math></span> coins per bump. The random bumps cost a little, and they are the price of finding B at all.</p>
+    <p>Here are the two explorers from the story room, key by key.</p><table class="calc"><caption>Greedy explorer</caption><tbody><tr><td>3 keys to try each chest once</td><td>9</td></tr><tr><td>97 keys to the best chest so far</td><td>465</td></tr></tbody><tfoot><tr><th scope="row">Gold</th><td>474</td></tr></tfoot></table><p>Gold per key: 474 / 100 = 4.74</p><table class="calc"><caption>One key in ten at random</caption><tbody><tr><td>3 keys to try each chest once</td><td>9</td></tr><tr><td>76 keys to the best chest so far</td><td>659</td></tr><tr><td>21 keys to a random chest</td><td>120</td></tr></tbody><tfoot><tr><th scope="row">Gold</th><td>788</td></tr></tfoot></table><p>Gold per key: 788 / 100 = 7.88</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Exploit</b><span>Exploiting means taking the action with the highest value so far.</span></th><td>The hero bumps the block with the highest value.</td></tr>
-        <tr><th scope="row"><b>Explore</b><span>Exploring means trying another action to learn more about it.</span></th><td>The hero bumps a random block.</td></tr>
-        <tr><th scope="row"><b>Epsilon</b><span>Epsilon is how often the agent explores.</span></th><td>In this game epsilon is 0.1, which means 1 bump in 10 is a random one.</td></tr>
+        <tr><th scope="row"><b>Exploit</b><span>Take the action that looks best so far.</span></th><td>Open the chest with the highest estimate.</td></tr>
+        <tr><th scope="row"><b>Explore</b><span>Take another action to learn more about it.</span></th><td>Open a chest at random, even if its estimate is low.</td></tr>
+        <tr><th scope="row"><b>Greedy</b><span>Always exploit and never explore.</span></th><td>The explorer that always opens the chest with the highest estimate.</td></tr>
       </tbody>
     </table>
+    <p>Taking a random action a small share of the time, and the best action the rest of the time, is called epsilon-greedy.</p>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">import</span> random
-
-<span class="tk">def</span> <span class="tf">choose</span>(values, epsilon=<span class="tn">0.1</span>):
-    <span class="tk">if</span> random.<span class="tf">random</span>() &lt; epsilon:
-        <span class="tk">return</span> random.<span class="tf">randrange</span>(<span class="tf">len</span>(values))   <span class="tc"># explore</span>
-    <span class="tk">return</span> values.<span class="tf">index</span>(<span class="tf">max</span>(values))           <span class="tc"># exploit</span>
-
-block = <span class="tf">choose</span>(values)
-<span class="tf">update</span>(block, <span class="tf">bump</span>(block))</code></pre>
-      <p><code>update</code> and <code>values</code> are from lesson 3. <code>bump(block)</code> stands for the hero bumping that block and counting the coins.</p>
+      <pre class="code"><code><span class=<span class="ts">"tk"</span>><span class="tk">def</span></span> <span class=<span class="ts">"tf"</span>>pick</span>(value, epsilon):
+    <span class=<span class="ts">"tk"</span>><span class="tk">if</span></span> random.<span class=<span class="ts">"tf"</span>>random</span>() &lt; epsilon:
+        <span class=<span class="ts">"tk"</span>><span class="tk">return</span></span> random.<span class=<span class="ts">"tf"</span>>randrange</span>(<span class=<span class="ts">"tn"</span>><span class="tn">3</span></span>)
+    <span class=<span class="ts">"tk"</span>><span class="tk">return</span></span> value.<span class=<span class="ts">"tf"</span>>index</span>(<span class=<span class="ts">"tf"</span>>max</span>(value))</code></pre>
+      <p><code>value</code> holds the estimate of each chest. <code>epsilon</code> is the share of keys that go to a random chest. With <code>epsilon</code> at 0, this is the greedy explorer.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">Always taking the best so far can get you stuck on early luck. Take the best most of the time, and a random action now and then.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">Using what you know is exploiting, and trying something else to learn more is exploring. Explore too little and early luck traps you. Explore too much and you waste tries on actions you already know are poor.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/bandit/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/bandit/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
 </main>

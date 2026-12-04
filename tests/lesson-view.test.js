@@ -121,7 +121,7 @@ describe('the lesson shape of every live lesson with a question', () => {
       expect(html.indexOf('<h2>The idea</h2>')).toBeGreaterThan(html.indexOf('id="play"'));
       expect(html.indexOf('class="learn"')).toBeLessThan(html.indexOf('id="play"'));
       expect(html.indexOf('class="takeaway"')).toBeGreaterThan(html.indexOf('<details class="incode">'));
-      const maze = (x.game === 'maze' || x.game === 'balance') && !['learning-by-reward', 'loop', 'bandit'].includes(x.id);
+      const maze = (x.game === 'maze' || x.game === 'balance') && !['learning-by-reward', 'loop', 'bandit', 'exploration'].includes(x.id);
       const at = (maze ? ['Key terms', '<details class="incode">'] : ['<h2>In numbers</h2>', '<table class="calc">', 'Key terms', '<details class="incode">']).map(s => w.indexOf(s));
       expect(at).not.toContain(-1);
       if (maze) expect(w).not.toContain('In numbers');
@@ -160,8 +160,8 @@ describe('whole-game lessons', () => {
     expect(ownLineHtml(rd)).toContain('The rate card is the reward design');
   });
   it('a lesson with its own stage puts it inside #play in place of the banner', () => {
-    const html = lessonBodyHtml(pid, { ...args, stageHtml: '<div class="runner-stage">S</div>' });
-    expect(html).toMatch(/<section class="play own-stage" id="play"[^>]*>\s*<div class="runner-stage">S<\/div>\s*<div class="finish"[\s\S]*?<\/section>/);
+    const html = lessonBodyHtml(pid, { ...args, stageHtml: '<div class="maze-stage">S</div>' });
+    expect(html).toMatch(/<section class="play own-stage" id="play"[^>]*>\s*<div class="maze-stage">S<\/div>\s*<div class="finish"[\s\S]*?<\/section>/);
     expect(html).not.toContain('class="banner"');
     expect(html).not.toContain('banner-stage');
   });
