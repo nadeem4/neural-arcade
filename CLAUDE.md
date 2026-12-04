@@ -25,10 +25,11 @@ Release targets:
 - Test: npm test (Vitest; runner-presets takes ~90 s)
 - Pages: `npm run pages` rewrites the generated pages (the three `<track id>/index.html` and `concepts/<id>/index.html` for every live lesson) from assets/tracks/; `node scripts/build-pages.mjs --check` exits 1 if any differ (a test also checks this)
 - Record the cart lessons' runs: `node games/balance/lesson-data.js` rewrites games/balance/lesson-runs.js (about 17 s; a test fails if it drifts)
-- Record Reward City footage: open `/games/city/?record=1&card=<preset id>&fps=<n>&cam=<default|map|auto>&endcard=1&maxms=<n>` (frame-stepped through `window.__rc`; see README)
+- README cards: `node scripts/readme-cards.mjs` redraws assets/readme/ (hero, one card per game and per track) with headless Chrome, from assets/games.js and the track configs; run it when a game or track is added or renamed, or a shot.jpg changes
+- Record Reward City footage: open `/games/city/?record=1&card=<preset id>&fps=<n>&cam=<default|map|auto>&endcard=1&maxms=<n>` (frame-stepped through `window.__rc`; see docs/internals.md)
 
 ## Layout
-- `docs/`: layout.md is the file-by-file map; keep it current when a file is added, moved or removed (two tests check it)
+- `docs/`: layout.md is the file-by-file map; keep it current when a file is added, moved or removed (two tests check it); internals.md is how each game works inside, deploying and adding a game; README.md is the public front page only (games, tracks, run locally)
 - `about/`: the About page; `index.html` is home and `games/index.html` browses all games
 - `category/`: a redirect stub, as is `concepts/index.html`
 - `concepts/`: one lesson page per live lesson in `concepts/<id>/` (index.html generated from config + writeup.html + page.js)
@@ -55,7 +56,7 @@ Release targets:
 - One optional narrated explainer video per game, hosted on YouTube, shown as a click-to-play facade (assets/video.js)
 - How it works figures come from a seeded run recorded by story-data.js; regenerate it when the sim changes
 - Lesson pages load studio.css, concept.css and lesson.css together, so a class added to lesson.css or a writeup.html takes a name neither of the other two defines, or is scoped under its own parent like `.rs-pair .rs-node` (a test in lesson-view.test.js lists the shared names)
-- When a heading, term or file is renamed or removed, grep README.md, DESIGN.md and docs/layout.md for the old name in the same commit; when a lesson moves off a game, drop that game's `wild` entry on the lesson in the same commit
-- When a lesson goes live, grep README.md, DESIGN.md, CLAUDE.md and docs/layout.md in the same commit for every range ending at the old last lesson number (`1 to N`, `5 to N`), the old live count (`N live`) and the old last lesson's folder id in each folder list
+- When a heading, term or file is renamed or removed, grep README.md, DESIGN.md, docs/internals.md and docs/layout.md for the old name in the same commit; when a lesson moves off a game, drop that game's `wild` entry on the lesson in the same commit
+- When a lesson goes live, grep docs/internals.md, DESIGN.md, CLAUDE.md and docs/layout.md in the same commit for every range ending at the old last lesson number (`1 to N`, `5 to N`), the old live count (`N live`) and the old last lesson's folder id in each folder list
 - One test per behaviour across all of tests/: before adding or moving a test of a function, grep tests/ for its name and drop the copy in the other file
-- Plans live in `.plan/` (local, not in git); Notion is the dashboard only. docs/ is git-ignored except docs/layout.md
+- Plans live in `.plan/` (local, not in git); Notion is the dashboard only. docs/ is git-ignored except docs/layout.md and docs/internals.md
