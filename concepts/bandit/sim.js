@@ -58,7 +58,7 @@ export function strip(vals, mean, trueMean) {
   const x = v => +(4 + v / 18 * 92).toFixed(1), stack = {};
   const dots = vals.map(v => { const k = stack[v] = (stack[v] ?? -1) + 1; return `<circle cx="${x(v)}" cy="${29 - 5.5 * Math.min(k, 5)}" r="2.6"/>`; }).join('');
   const tri = (v, cls) => `<polygon class="${cls}" points="${x(v) - 3},39.5 ${x(v) + 3},39.5 ${x(v)},34.5"/>`;
-  return `<svg class="ch-strip" viewBox="0 0 100 40" aria-hidden="true"><line x1="4" x2="96" y1="32" y2="32"/>${dots}${mean === null ? '' : tri(mean, 'ch-avg')}${trueMean === undefined ? '' : tri(trueMean, 'ch-true')}</svg>`;
+  return `<svg class="ch-strip" viewBox="0 0 100 40" aria-hidden="true"><line x1="4" x2="96" y1="32" y2="32"/>${dots}${tri(mean, 'ch-avg')}${trueMean === undefined ? '' : tri(trueMean, 'ch-true')}</svg>`;
 }
 
 // The line under a chest's Open button. `seen` is what each chest has paid; marked adds the true averages (scene 4).
@@ -82,7 +82,7 @@ export const tenTale = earned => `You spent all ${KEYS} keys and collected ${ear
 
 export function realTale(seen, kinds) {
   const off = seen.map((a, i) => Math.abs(avg(a) - MEAN(kinds[i]))), w = off.indexOf(Math.max(...off)), n = seen[w].length, mean = MEAN(kinds[w]);
-  return `Your estimate for the ${NAMES[w]} chest is furthest off. You estimated ${f1(avg(seen[w]))}, but it really pays ${mean} on average, and you opened it ${n === 1 ? 'only once' : n + ' times'}.${mean === 9 && n > 1 ? ' Its payouts are spread the widest in the room, so it needs more opens than the other chests before its estimate settles.' : ''}`;
+  return `Your estimate for the ${NAMES[w]} chest is furthest off. You estimated ${f1(avg(seen[w]))}, but it really pays ${mean} on average, and you opened it ${n === 1 ? 'only once' : n + ' times'}.${kinds[w] === 'wild' && n > 1 ? ' Its payouts are spread the widest in the room, so it needs more opens than the other chests before its estimate settles.' : ''}`;
 }
 
 export const realTable = (seen, kinds) => `<table class="ms-table"><tbody>${NAMES.map((n, i) => `<tr><th scope="row">${n}</th><td>Pays ${MEAN(kinds[i])} on average. Your estimate is ${f1(avg(seen[i]))}, from ${opens(seen[i].length)}.</td></tr>`).join('')}</tbody></table>`;

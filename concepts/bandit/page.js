@@ -1,6 +1,6 @@
 // Lesson 3 stage: four scenes in the chest room. The learner opens the chests; the payouts and every sentence come from ./sim.js.
 import { mountStage } from '../../games/maze/stage-view.js';
-import { makeChestRoom, chipHtml } from '../../games/maze/chest-view.js';
+import { makeChestRoom, KEY, COIN } from '../../games/maze/chest-view.js';
 import { stepper } from '../../games/maze/step-cards.js';
 import { SEED, KEYS, room3, tenTale, firstTale, againTale, againSum, realTale, realTable, info } from './sim.js';
 
@@ -45,8 +45,8 @@ const STEPS = [{
 
 const chips = () => {
   const gold = seen.flat().reduce((t, x) => t + x, 0);
-  chipEls[0].innerHTML = chipHtml(phase === 3 ? `Keys left ${KEYS - spent}` : `Opened ${seen.flat().length}`);
-  chipEls[1].innerHTML = chipHtml(`Gold ${gold}`);
+  chipEls[0].innerHTML = phase === 3 ? `${KEY}Keys left ${KEYS - spent}` : `Opened ${seen.flat().length}`;
+  chipEls[1].innerHTML = `${COIN}Gold ${gold}`;
 };
 
 const paintPad = () => {

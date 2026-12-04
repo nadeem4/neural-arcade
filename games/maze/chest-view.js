@@ -1,20 +1,12 @@
 // The chest room of lessons 3 and 4: three chests against the back wall of a stone room, the explorer in front.
 // makeChestRoom(canvas) returns `reset`, `showOpen(i, payout, ms)`, `wait(ms)` and `onTap`, which the page sets to take a tap on a chest (its index).
 import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './render.js';
+import { Q, mid, still, fit, glow } from './iso.js';
+import { NAMES } from '../../concepts/bandit/sim.js';
 
 const ART_URL = new URL('./art/', import.meta.url).href;
 const NR = 3, NC = 5, EW = 64, EH = 96, EK = 1.35, SPOT = [2, 4];
-const NAMES = ['Left', 'Middle', 'Right'];
-const Q = (r, c, h = 0) => [(c - r) * 64, (c + r) * 32 - h];
-const mid = (r, c) => Q(r + 0.5, c + 0.5);
 const chestSpot = i => Q(0.55, i + 1.5, 14);
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const fit = (b, a) => {
-  const v = { ...b };
-  if (v.w / v.h < a) { const w = v.h * a; v.x -= (w - v.w) / 2; v.w = w; } else { const h = v.w / a; v.y -= (h - v.h) / 2; v.h = h; }
-  return v;
-};
 const WORLD = (() => {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const [x, y] = mid(r, c); x0 = Math.min(x0, x - 64); x1 = Math.max(x1, x + 64); y0 = Math.min(y0, y - 150); y1 = Math.max(y1, y + 50); }
@@ -22,17 +14,8 @@ const WORLD = (() => {
 })();
 
 const ic = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
-const KEY = ic('<circle cx="4.8" cy="11.2" r="2.8"/><path d="M6.8 9.2 13.5 2.5M11 5l2 2M9 7l1.6 1.6"/>');
-const COIN = ic('<circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="2.4"/>');
-
-// A chip's text with its icon in front: a key before every key count, a coin before the gold.
-export const chipHtml = text => (/key/i.test(text) ? KEY : /^Gold/.test(text) ? COIN : '') + text;
-
-function glow(c, x, y, rad, inner) {
-  const g = c.createRadialGradient(x, y, 0, x, y, rad);
-  g.addColorStop(0, inner); g.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill();
-}
+export const KEY = ic('<circle cx="4.8" cy="11.2" r="2.8"/><path d="M6.8 9.2 13.5 2.5M11 5l2 2M9 7l1.6 1.6"/>');
+export const COIN = ic('<circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="2.4"/>');
 
 export function makeChestRoom(canvas) {
   const ctx = canvas.getContext('2d');
@@ -40,7 +23,7 @@ export function makeChestRoom(canvas) {
   const hero = { face: 0 }, lids = [0, 1, 2].map(() => ({ t0: -1e9, dur: 1 })), pops = [];
 
   const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, 3); W = canvas.clientWidth; H = canvas.clientHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight;
     const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     if (W) view = fit(WORLD, W / H);

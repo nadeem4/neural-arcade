@@ -1,30 +1,16 @@
 // The temple corridor of lessons 1 and 2, drawn across the box: the door lit, pits hidden in the dark until the explorer falls in one.
 // makeCorridor(canvas) returns the stage the lesson's scenes drive: `scene` (light, badges, arrows), `place`, `walk`, `tween`, `wait`, `reset`.
 import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './render.js';
+import { Q, mid, still, fit, glow } from './iso.js';
 import { NR, NC, START, DOOR, MOVES, PITS, rc } from '../../concepts/learning-by-reward/sim.js';
 
 const ART_URL = new URL('./art/', import.meta.url).href;
 const EW = 64, EH = 96, EK = 1.35;
-const Q = (r, c, h = 0) => [(c - r) * 64, (c + r) * 32 - h];
-const mid = (r, c) => Q(r + 0.5, c + 0.5);
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const fit = (b, a) => {
-  const v = { ...b };
-  if (v.w / v.h < a) { const w = v.h * a; v.x -= (w - v.w) / 2; v.w = w; } else { const h = v.w / a; v.y -= (h - v.h) / 2; v.h = h; }
-  return v;
-};
 const WORLD = (() => {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (let s = 0; s < NR * NC; s++) { const [x, y] = mid(...rc(s)); x0 = Math.min(x0, x - 64); x1 = Math.max(x1, x + 64); y0 = Math.min(y0, y - 130); y1 = Math.max(y1, y + 50); }
   return { x: x0 - 20, y: y0 - 20, w: x1 - x0 + 40, h: y1 - y0 + 40 };
 })();
-
-function glow(c, x, y, rad, inner) {
-  const g = c.createRadialGradient(x, y, 0, x, y, rad);
-  g.addColorStop(0, inner); g.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill();
-}
 
 export function makeCorridor(canvas) {
   const ctx = canvas.getContext('2d'), shade = document.createElement('canvas'), sctx = shade.getContext('2d');
