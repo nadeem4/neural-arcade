@@ -31,11 +31,14 @@ export default {
     {
       title: 'One decision',
       lessons: [
-        { id: 'bandit', title: 'Which block pays best', game: 'runner', video: null, status: 'live',
-          question: 'Three blocks pay by chance. Which one pays best?',
+        { id: 'bandit', title: 'What is a chest worth?', game: 'maze', video: null, status: 'live',
+          question: 'One chest paid nothing. Is it a bad chest?',
           learn: "You'll learn what the value of an action is, and why one payout is not enough to judge it.",
-          takeaway: 'The average of what an action has paid is your estimate of its value. One payout can be luck, so you update the estimate a little after every try.',
-          says: 'One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.' },
+          takeaway: 'The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and the estimate gets better with every try.',
+          says: 'One payout is luck. What an action is worth is what it pays on average, and you estimate that by averaging the payouts you have seen so far.',
+          wild: [
+            w('maze', 'Opening a chest is the action, and the gold it pays is the reward.'),
+          ] },
         { id: 'exploration', title: 'Explore or exploit', game: 'runner', video: null, status: 'live',
           question: 'When should you stop trying the other blocks?',
           learn: "You'll learn why a learner must sometimes try an action that looks worse, and one simple way to do it.",

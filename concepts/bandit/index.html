@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lesson 3: Which block pays best · Neural Arcade</title>
-<meta name="description" content="One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.">
+<title>Lesson 3: What is a chest worth? · Neural Arcade</title>
+<meta name="description" content="One payout is luck. What an action is worth is what it pays on average, and you estimate that by averaging the payouts you have seen so far.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/bandit/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
-<meta property="og:title" content="Lesson 3: Which block pays best · Neural Arcade">
-<meta property="og:description" content="One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.">
+<meta property="og:title" content="Lesson 3: What is a chest worth? · Neural Arcade">
+<meta property="og:description" content="One payout is luck. What an action is worth is what it pays on average, and you estimate that by averaging the payouts you have seen so far.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/bandit/">
-<meta property="og:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Lesson 3: Which block pays best, a Neural Arcade lesson">
+<meta property="og:image:alt" content="Lesson 3: What is a chest worth?, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Lesson 3: Which block pays best · Neural Arcade">
-<meta name="twitter:description" content="One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/games/runner/share.png">
+<meta name="twitter:title" content="Lesson 3: What is a chest worth? · Neural Arcade">
+<meta name="twitter:description" content="One payout is luck. What an action is worth is what it pays on average, and you estimate that by averaging the payouts you have seen so far.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
@@ -31,84 +31,96 @@
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 2: One decision</div>
-  <h1>Lesson 3: Which block pays best</h1>
-  <p class="question">Three blocks pay by chance. Which one pays best?</p>
+  <h1>Lesson 3: What is a chest worth?</h1>
+  <p class="question">One chest paid nothing. Is it a bad chest?</p>
   <p class="learn">You'll learn what the value of an action is, and why one payout is not enough to judge it.</p>
   <p class="way"><span>1 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="bandit" class="cur"></i><i data-id="exploration"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="runner-stage">
-  <div class="rs-setup">
-    <p>Lessons 1 and 2 used a whole level. This lesson uses the smallest problem there is: one choice, made again and again.</p>
-    <ul class="rs-terms">
-      <li>The <b>agent</b> is the hero.</li>
-      <li>The <b>environment</b> is three coin blocks.</li>
-      <li>An <b>action</b> is a bump on block A, B or C.</li>
-      <li>The <b>reward</b> is the coins that block pays.</li>
-    </ul>
-    <p class="rs-so">Each block pays a random number of coins each time. One block pays more on average than the others. Bump them and find out which.</p>
+  <div class="maze-stage">
+  <div class="ms-setup">
+    <p>Deeper in the temple, the explorer finds a small stone room. Three chests stand against the back wall. Each chest pays a different amount of gold every time it is opened, and then it fills up again. Opening a chest costs one key.</p>
+    <section class="ms-idea" aria-label="The value of an action">
+      <p class="ms-head">The value of an action</p>
+      <p>Each chest pays a different amount every time. What a chest is worth is what it pays on average over many opens. Nobody shows you that number. You can only estimate it from the payouts you have seen.</p>
+    </section>
+    <p class="ms-so">Follow the story scene by scene, and open the chests yourself, one key at a time.</p>
   </div>
-  <div class="rs-box rs-stack">
-    <div class="rs-view">
-      <canvas class="rs-level" role="img" aria-label="Three coin blocks above the ground, with the hero standing below them"></canvas>
-      <span class="rs-chip rs-tl" data-bumps>Bumps 0</span>
-      <span class="rs-chip rs-tr" data-coins>Coins 0</span>
+  <div class="ms-box ms-steps">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A small stone room with three wooden chests against the back wall, labelled Left, Middle and Right, and the explorer standing in front of them."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+      <div class="ch-pad" data-pad>
+        <div class="ch-col"><button class="btn" type="button" data-open="0">Open Left</button><div class="ch-info" data-info></div></div>
+        <div class="ch-col"><button class="btn" type="button" data-open="1">Open Middle</button><div class="ch-info" data-info></div></div>
+        <div class="ch-col"><button class="btn" type="button" data-open="2">Open Right</button><div class="ch-info" data-info></div></div>
+      </div>
     </div>
-    <div class="rs-cols">
-      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="0" disabled>Bump A</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="1" disabled>Bump B</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag">Best so far</span><button class="btn" type="button" data-bump="2" disabled>Bump C</button><dl><div><dt>Last payout</dt><dd data-last></dd></div><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
+    <div class="ms-side">
+      <p class="ms-now" data-now aria-live="polite"></p>
+      <div class="ms-work" data-work></div>
+      <p class="ms-say" data-say aria-live="polite"></p>
+      <div class="ms-nav">
+        <button class="btn ms-back" type="button" data-back>Back</button>
+        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
+        <button class="btn primary ms-next" type="button" data-next></button>
+      </div>
     </div>
-    <div class="rs-acts">
-      <button class="btn primary" type="button" data-all disabled>Bump each block 20 times</button>
-    </div>
-    <p class="rs-say" data-say aria-live="polite">The hero has never bumped these blocks. It knows nothing about them yet.</p>
-    <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
   </div>
 </div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The average of what an action has paid is your estimate of its value. One payout can be luck, so you update the estimate a little after every try.</p><a class="btn primary" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and the estimate gets better with every try.</p><a class="btn primary" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
 </section>
-
-<section class="idea"><h2>The idea</h2><p>One payout is luck. The average of what a block has paid is your estimate of its value, and you correct it after every bump.</p></section>
+<p class="own">In this game: Opening a chest is the action, and the gold it pays is the reward.</p>
+<section class="idea"><h2>The idea</h2><p>One payout is luck. What an action is worth is what it pays on average, and you estimate that by averaging the payouts you have seen so far.</p></section>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="K1I7QxfrgIk" data-title="Lesson 3: Which block pays best"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/K1I7QxfrgIk/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 3: Which block pays best</span></button></div></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 3: What is a chest worth?"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 3: What is a chest worth?</span></button></div></section>
   
 </div>
 <div id="read">
   <section id="writeup">
+    <div class="ch-pic" role="img" aria-label="A strip from 0 to 18 with one dot for each of 12 payouts of the Middle chest, a filled marker at their average, and a hollow marker at the true average.">
+      <svg class="ch-strip" viewBox="0 0 100 40" aria-hidden="true"><line x1="4" x2="96" y1="32" y2="32"/><circle cx="4" cy="29" r="2.6"/><circle cx="96" cy="29" r="2.6"/><circle cx="75.6" cy="29" r="2.6"/><circle cx="29.6" cy="29" r="2.6"/><circle cx="29.6" cy="23.5" r="2.6"/><circle cx="4" cy="23.5" r="2.6"/><circle cx="29.6" cy="18" r="2.6"/><circle cx="60.2" cy="29" r="2.6"/><circle cx="9.1" cy="29" r="2.6"/><circle cx="14.2" cy="29" r="2.6"/><circle cx="19.3" cy="29" r="2.6"/><circle cx="70.4" cy="29" r="2.6"/><polygon class="ch-avg" points="33.8,39.5 39.8,39.5 36.8,34.5"/><polygon class="ch-true" points="47,39.5 53,39.5 50,34.5"/></svg>
+      <div class="ch-axis"><span>0</span><span>6</span><span>12</span><span>18</span></div>
+      <p>The dots are the first 12 payouts of the Middle chest. The filled marker is their average, 6.4. The hollow marker is what the chest really pays on average, 9. Nobody shows you that one.</p>
+    </div>
     <h2>In numbers</h2>
-    <table class="calc"><caption>This is how block B's value changes after each bump.</caption>
-      <tbody><tr><td>The first bump pays 2.</td><td data-math><math><mrow><mn>2</mn></mrow></math></td></tr><tr><td>The second bump pays 13.</td><td data-math><math><mrow><mn>2</mn><mo>+</mo><mo>(</mo><mn>13</mn><mo>−</mo><mn>2</mn><mo>)</mo><mo>/</mo><mn>2</mn><mo>=</mo><mn>7.5</mn></mrow></math></td></tr><tr><td>The third bump pays 12.</td><td data-math><math><mrow><mn>7.5</mn><mo>+</mo><mo>(</mo><mn>12</mn><mo>−</mo><mn>7.5</mn><mo>)</mo><mo>/</mo><mn>3</mn><mo>=</mo><mn>9</mn></mrow></math></td></tr></tbody>
+    <p>You do not have to keep every payout. After each open, move the estimate a little toward the payout:</p>
+    <p><code>new estimate = old estimate + (payout &minus; old estimate) / opens</code></p>
+    <p>Here are the first four opens of the Middle chest.</p>
+    <table class="calc"><caption>Middle chest, estimate after each open</caption>
+      <tbody>
+        <tr><td>Open 1: payout 0</td><td>0.0 + (0 &minus; 0.0) / 1 = 0.0</td></tr>
+        <tr><td>Open 2: payout 18</td><td>0.0 + (18 &minus; 0.0) / 2 = 9.0</td></tr>
+        <tr><td>Open 3: payout 14</td><td>9.0 + (14 &minus; 9.0) / 3 = 10.7</td></tr>
+        <tr><td>Open 4: payout 5</td><td>10.7 + (5 &minus; 10.7) / 4 = 9.3</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">Average of the same 4 payouts</th><td>(0 + 18 + 14 + 5) / 4 = 9.3</td></tr></tfoot>
     </table>
-    <p>Each new payout pulls the value towards itself, and it pulls less every time, because it is one payout among more.</p>
+    <p>The update and the plain average give the same number.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Value</b><span>The value is what an action pays on average.</span></th><td>Block B's value is 8 coins.</td></tr>
-        <tr><th scope="row"><b>Estimate</b><span>An estimate is your current guess of a value, worked out from the payouts so far.</span></th><td>After three bumps your estimate for block B is 9.</td></tr>
+        <tr><th scope="row"><b>Action value</b><span>What an action pays on average over many tries.</span></th><td>What one chest pays on average over many opens.</td></tr>
+        <tr><th scope="row"><b>Estimate</b><span>Your best guess of an action value, worked out from the payouts you have seen.</span></th><td>The average of the payouts a chest has paid you so far.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>values = [<span class="tn">0.0</span>, <span class="tn">0.0</span>, <span class="tn">0.0</span>]
-counts = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn">0</span>]
-
-<span class="tk">def</span> <span class="tf">update</span>(block, payout):
-    counts[block] += <span class="tn">1</span>
-    values[block] += (payout - values[block]) / counts[block]
-
-<span class="tf">update</span>(<span class="tn">1</span>, <span class="tn">2</span>)     <span class="tc"># values[1] is 2.0</span>
-<span class="tf">update</span>(<span class="tn">1</span>, <span class="tn">13</span>)    <span class="tc"># values[1] is 7.5</span>
-<span class="tf">update</span>(<span class="tn">1</span>, <span class="tn">12</span>)    <span class="tc"># values[1] is 9.0</span></code></pre>
-      <p><code>values[block]</code> is the estimate. The last line of <code>update</code> is the same sum as in the table above.</p>
+      <pre class="code"><code>n = [<span class=<span class="ts">"tn"</span>><span class="tn">0</span></span>, <span class=<span class="ts">"tn"</span>><span class="tn">0</span></span>, <span class=<span class="ts">"tn"</span>><span class="tn">0</span></span>]
+value = [<span class=<span class="ts">"tn"</span>><span class="tn">0.0</span></span>, <span class=<span class="ts">"tn"</span>><span class="tn">0.0</span></span>, <span class=<span class="ts">"tn"</span>><span class="tn">0.0</span></span>]
+<span class=<span class="ts">"tk"</span>><span class="tk">def</span></span> <span class=<span class="ts">"tf"</span>>update</span>(chest, payout):
+    n[chest] += <span class=<span class="ts">"tn"</span>><span class="tn">1</span></span>
+    value[chest] += (payout - value[chest]) / n[chest]</code></pre>
+      <p><code>n</code> counts the opens of each chest and <code>value</code> holds its estimate. Each call moves the estimate a little toward the new payout, which gives the same number as averaging every payout.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">The average of what an action has paid is your estimate of its value. One payout can be luck, so you update the estimate a little after every try.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and the estimate gets better with every try.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/loop/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/loop/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
 </main>

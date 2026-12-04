@@ -6,8 +6,8 @@ function setup(steps, wide = false, opts) {
   const els = { '[data-next]': { focus: () => focused.push('next') }, '[data-back]': { focused: false, matches() { return this.focused; } }, '[data-now]': {}, '[data-work]': { innerHTML: '' }, '[data-dots]': { innerHTML: '' }, '[data-count]': {} };
   const said = [], phases = [], busy = [], seen = [], finished = [];
   const st = { reset() {} };
-  stepper({ $: q => els[q], st, say: t => said.push(t), busy: b => busy.push(b), wide: () => wide, finish: () => finished.push(1) }, steps, p => { phases.push(p); seen.push(els['[data-work]'].innerHTML); }, opts);
-  return { focused, now: els['[data-now]'], next: els['[data-next]'], back: els['[data-back]'], work: els['[data-work]'], dots: els['[data-dots]'], count: els['[data-count]'], said, phases, busy, seen, finished };
+  const { refresh } = stepper({ $: q => els[q], st, say: t => said.push(t), busy: b => busy.push(b), wide: () => wide, finish: () => finished.push(1) }, steps, p => { phases.push(p); seen.push(els['[data-work]'].innerHTML); }, opts);
+  return { refresh, focused, now: els['[data-now]'], next: els['[data-next]'], back: els['[data-back]'], work: els['[data-work]'], dots: els['[data-dots]'], count: els['[data-count]'], said, phases, busy, seen, finished };
 }
 const plain = [1, 2, 3].map(i => ({ title: 'T' + i, body: () => `<p>B${i}</p>` }));
 const cards = html => (html.match(/class="ms-card/g) ?? []).length;
@@ -136,5 +136,17 @@ describe('step slideshow', () => {
     expect(s.said.every(t => t === '')).toBe(true);
     expect(s.said).toHaveLength(2);
     expect(s.seen.at(-1)).toContain('<p>B1</p>');
+  });
+  it('a step with a task shows the task and keeps Next off until done() is true and refresh is called', () => {
+    let ok = false;
+    const s = setup([{ title: 'T', task: 'Open every chest.', done: () => ok, body: () => '<p>Done text</p>' }, ...plain]);
+    s.next.onclick();
+    expect(s.work.innerHTML).toContain('Open every chest.');
+    expect(s.work.innerHTML).not.toContain('Done text');
+    expect(s.next.disabled).toBe(true);
+    ok = true;
+    s.refresh();
+    expect(s.work.innerHTML).toContain('Done text');
+    expect(s.next.disabled).toBe(false);
   });
 });

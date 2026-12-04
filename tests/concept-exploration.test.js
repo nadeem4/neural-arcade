@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BUMPS, pick, createRun, say, resultRow } from '../concepts/exploration/sim.js';
-import { createBlocks, bump } from '../concepts/bandit/sim.js';
+import { BUMPS, pick, createRun, say, resultRow, createBlocks, bump } from '../concepts/exploration/sim.js';
 
 function play(run, n = BUMPS) {
   const log = [];

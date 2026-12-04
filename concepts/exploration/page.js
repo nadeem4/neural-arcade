@@ -3,9 +3,8 @@ import { makeTicker } from '../../engine/ticker.js';
 import { readTheme } from '../../assets/theme.js';
 import { blocksView, BLOCK_X } from '../../games/runner/blocks-view.js';
 import { put, putHtml } from '../../games/runner/stage-view.js';
-import { oneDecimal as f1 } from '../bandit/sim.js';
 import { finish } from '../../assets/finish.js';
-import { BUMPS, createRun, say, resultRow } from './sim.js';
+import { BUMPS, createRun, say, resultRow, oneDecimal as f1 } from './sim.js';
 
 const WALK = 12, HOP = 24, TOP = 12, POP = 30; // 60 Hz ticks
 const PER_FRAME = 2, ANIMATED = 3, START_AT = 1;

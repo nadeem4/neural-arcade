@@ -40,9 +40,9 @@ describe('lesson model', () => {
     expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 20, soon: 6 });
   });
   it('builds chips from live lessons only', () => {
-    expect(chipsForGame('maze').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa']);
+    expect(chipsForGame('maze').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
-    expect(chipsForGame('runner').map(c => c.id)).toEqual(['bandit', 'exploration', 'state', 'policy', 'reward-design']);
+    expect(chipsForGame('runner').map(c => c.id)).toEqual(['exploration', 'state', 'policy', 'reward-design']);
     expect(chipsForGame('maze').find(c => c.id === 'return')).toEqual({
       id: 'return', label: 'Lesson 6: Return', href: 'concepts/return/',
       says: null,
