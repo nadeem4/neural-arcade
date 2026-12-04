@@ -12,7 +12,8 @@ export const table = (...rows) => `<table class="ms-table"><tbody>${rows.map(([l
 // Rows of [sentence, sum]: the sentence, then its typeset sum on the next line.
 export const sums = (...rows) => rows.map(([l, m]) => `<p>${l}<br>${mathHtml(m)}</p>`).join('');
 
-// steps: [{ title, body(), sums?(), play?(done, live) }]; live(html) shows html in the card while it plays.
+// steps: [{ title, body(), sums?(), play?(done, live), task?, done?() }]; live(html) shows html in the card while it plays.
+// A step with a task shows the task and keeps Next off until done() is true; the returned refresh() paints the current step again.
 // One step shows at a time. body is the short part; sums is the working, folded behind "Show the sums" unless wide() is true.
 // sync(phase) sets the room for the number of finished steps; finish() fires when the last step is reached.
 // word replaces "Step" in the kicker and the now line; open is { kicker, title, body } for a card before the first step.
@@ -30,10 +31,15 @@ export function stepper({ $, st, say, busy, wide, finish }, steps, sync, { word 
       : card('Before you start', '', `<p>This lesson has ${n} steps. Press Start to see the first one.</p>`);
     work.scrollTop = 0;
   };
+  const paint = () => {
+    const s = steps[phase - 1], held = s?.task && !s.done();
+    show(phase, held ? `<p>${s.task}</p>` : s?.body(), held ? undefined : s?.sums?.());
+    $('[data-next]').disabled = !!held;
+  };
   const settle = () => {
     const s = steps[phase - 1];
     st.reset();
-    show(phase, s?.body(), s?.sums?.());
+    paint();
     const back = $('[data-back]');
     back.disabled = !phase;
     if (back.disabled && back.matches(':focus')) $('[data-next]').focus();
@@ -54,4 +60,5 @@ export function stepper({ $, st, say, busy, wide, finish }, steps, sync, { word 
     steps[phase].play(() => { busy(false); phase++; settle(); }, html => show(phase + 1, html));
   };
   settle();
+  return { refresh: paint };
 }

@@ -12,14 +12,14 @@ describe('track body', () => {
   const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
   it('shows progress and the continue button', () => {
     expect(html).toContain('2 of 20 lessons done');
-    expect(html).toContain('Continue: Lesson 3, Which block pays best');
+    expect(html).toContain('Continue: Lesson 3, What is a chest worth?');
     expect(html).toContain('class="btn primary"');
   });
   it('a row is one link to the lesson, with no icon links', () => {
     const row = html.slice(html.lastIndexOf('<li', html.indexOf('data-lesson="bandit"')), html.indexOf('</li>', html.indexOf('data-lesson="bandit"')));
     expect(row.match(/<a /g)).toHaveLength(1);
     expect(row).toContain('href="../concepts/bandit/"');
-    expect(row).toContain('Which block pays best');
+    expect(row).toContain('What is a chest worth?');
     for (const gone of ['#play', '#read', '#watch', 'class="do"', 'class="wild"', 'Also in']) expect(html).not.toContain(gone);
   });
   it('done shows a check, the Continue target a pill, other live rows nothing, soon rows Coming soon', () => {

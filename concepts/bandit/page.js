@@ -1,111 +1,81 @@
-// Lesson 3 stage: the hero bumps three coin blocks. The payouts and values live in ./sim.js; this file only shows them.
-import { makeTicker } from '../../engine/ticker.js';
-import { readTheme } from '../../assets/theme.js';
-import { blocksView, BLOCK_X } from '../../games/runner/blocks-view.js';
-import { put } from '../../games/runner/stage-view.js';
-import { finish } from '../../assets/finish.js';
-import { BLOCKS, EACH, createBlocks, bump, triedAll, sayAfter, oneDecimal as f1 } from './sim.js';
+// Lesson 3 stage: four scenes in the chest room. The learner opens the chests; the payouts and every sentence come from ./sim.js.
+import { mountStage } from '../../games/maze/stage-view.js';
+import { makeChestRoom, chipHtml } from '../../games/maze/chest-view.js';
+import { stepper } from '../../games/maze/step-cards.js';
+import { SEED, KEYS, room3, tenTale, firstTale, againTale, againSum, realTale, realTable, info } from './sim.js';
 
-const WALK = 12, HOP = 24, TOP = 12, POP = 30; // 60 Hz ticks
-const BATCH = 4, START_AT = 1;
-const DASH = '–';
-const START_SAY = 'The hero has never bumped these blocks. It knows nothing about them yet.';
-const root = document.querySelector('.runner-stage');
-const $ = s => root.querySelector(s);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const under = i => BLOCK_X[i] + 0.5;
-const cols = [...root.querySelectorAll('[data-col]')];
-const el = { bumps: $('[data-bumps]'), coins: $('[data-coins]'), say: $('[data-say]'), all: $('[data-all]'), reset: $('[data-reset]') };
-const view = blocksView($('.rs-level'), () => { ui(); redraw(); });
+const ctx = mountStage(document.querySelector('.maze-stage'), null, makeChestRoom);
+const { st: room, busy, $, $$ } = ctx;
+const ROOM = room3(SEED), PAUSE = 850;
+const buttons = $$('[data-open]'), infos = $$('[data-info]'), chipEls = [$('[data-c1]'), $('[data-c2]')];
 
-let b, scene, anim, batch, dark = readTheme().dark, dirty = false, ticker, raf = 0;
-const busy = () => !!anim || batch;
-const everyEach = () => b.n.every(k => k >= EACH);
+let phase = 0, seen, spent, earned, working = false;
+const reset = () => { seen = [[], [], []]; spent = 0; earned = 0; };
+reset();
 
-function wake() {
-  if (raf) return;
-  ticker = makeTicker();
-  raf = requestAnimationFrame(frame);
-}
-function redraw() { dirty = true; wake(); }
+const body = (tale, extra, means) => `<p>${tale}</p>${extra}<p class="ms-sum">${means}</p>`;
 
-function start() {
-  b = createBlocks(); anim = null; batch = false;
-  scene = { at: START_AT, hop: 0, walk: false, pop: null, frame: 0 };
-  put(el.say, START_SAY);
-  ui(); redraw();
-}
+const OPEN = {
+  kicker: 'The story continues', title: 'Three chests and no labels',
+  body: body('The room is quiet. Three chests stand against the back wall, and nothing says which one is worth opening.', '', 'The explorer has keys to spend, and nothing to go on but what the chests pay.'),
+};
 
-function ui() {
-  const best = b.bumps ? b.value.indexOf(Math.max(...b.value.map((v, i) => (b.n[i] ? v : -1)))) : -1;
-  cols.forEach((c, i) => {
-    c.classList.toggle('rs-lit', i === best);
-    put(c.querySelector('[data-last]'), b.last[i] === null ? DASH : String(b.last[i]));
-    put(c.querySelector('[data-n]'), b.n[i] ? String(b.n[i]) : DASH);
-    put(c.querySelector('[data-val]'), b.n[i] ? f1(b.value[i]) : DASH);
-    c.querySelector('[data-bump]').disabled = !view.art || busy();
-  });
-  put(el.bumps, `Bumps ${b.bumps}`);
-  put(el.coins, `Coins ${b.total}`);
-  put(el.all, everyEach() ? 'Done' : 'Bump each block 20 times');
-  el.all.disabled = !view.art || busy() || everyEach();
-  el.reset.hidden = !b.bumps;
-}
+const STEPS = [{
+  title: 'One key each',
+  task: 'Open each chest once. Tap a chest in the room, or press its button under the room.',
+  allowed: i => seen[i].length === 0,
+  done: () => seen.every(a => a.length),
+  body: () => body(firstTale(seen), '', 'Each chest has paid only once. Is that enough to judge it?'),
+}, {
+  title: 'The same chest again',
+  task: 'The Middle chest paid very little. Open it one more time.',
+  allowed: i => i === 1 && seen[1].length < 2,
+  done: () => seen[1].length >= 2,
+  body: () => body(againTale(seen), againSum(seen), 'One payout told you almost nothing about this chest.'),
+}, {
+  title: 'Ten keys, your choice',
+  task: `You have ${KEYS} keys. Open any chests you like, in any order. Under each chest, a strip shows every payout as a dot, and a marker shows the average.`,
+  allowed: () => spent < KEYS,
+  done: () => spent >= KEYS,
+  body: () => body(tenTale(earned), '', 'A chest you opened only a few times has an estimate you cannot trust yet.'),
+}, {
+  title: 'What the chests really pay',
+  body: () => body(realTale(seen, ROOM.kinds), realTable(seen, ROOM.kinds), 'With more opens, an estimate tends to move closer to what the chest really pays.'),
+}];
 
-function hit(i) {
-  const pay = bump(b, i);
-  scene.pop = reduce ? null : { i, t: 0 };
-  put(el.say, sayAfter(b, i, pay));
-  ui();
-  if (triedAll(b)) finish(root);
-}
+const chips = () => {
+  const gold = seen.flat().reduce((t, x) => t + x, 0);
+  chipEls[0].innerHTML = chipHtml(phase === 3 ? `Keys left ${KEYS - spent}` : `Opened ${seen.flat().length}`);
+  chipEls[1].innerHTML = chipHtml(`Gold ${gold}`);
+};
 
-function bumpBlock(i) {
-  if (reduce) { scene.at = under(i); hit(i); redraw(); return; }
-  anim = { i, k: 0, from: scene.at };
-  ui(); wake();
-}
+const paintPad = () => {
+  const s = STEPS[phase - 1];
+  buttons.forEach((b, i) => { b.disabled = !s?.allowed?.(i); });
+  infos.forEach((el, i) => { el.innerHTML = info(seen, i, { strips: phase >= 3, marked: phase === 4, kinds: ROOM.kinds }); });
+};
 
-function bumpAll() {
-  if (reduce) {
-    BLOCKS.forEach((_, i) => { while (b.n[i] < EACH) hit(i); });
-    scene.at = under(1); redraw(); return;
-  }
-  batch = true; scene.at = under(1);
-  ui(); wake();
-}
+const { refresh } = stepper(ctx, STEPS, p => {
+  phase = p;
+  if (!p) reset();
+  chips(); paintPad();
+}, { word: 'Scene', open: OPEN });
 
-function step() {
-  scene.frame++;
-  if (anim) {
-    anim.k++;
-    if (anim.k <= WALK) { scene.walk = true; scene.at = anim.from + (under(anim.i) - anim.from) * anim.k / WALK; }
-    else {
-      const h = anim.k - WALK;
-      scene.walk = false; scene.hop = h / HOP;
-      if (h === TOP) hit(anim.i);
-      if (h >= HOP) { scene.hop = 0; anim = null; ui(); }
-    }
-  } else if (batch) {
-    for (let n = 0; n < BATCH && !everyEach(); n++) {
-      const short = b.n.filter(k => k < EACH);
-      hit(b.n.indexOf(Math.min(...short)));
-    }
-    if (everyEach()) { batch = false; ui(); }
-  }
-  if (scene.pop && (scene.pop.t += 1 / POP) >= 1) scene.pop = null;
+async function open(i) {
+  const s = STEPS[phase - 1];
+  if (working || !s?.allowed?.(i)) return;
+  const was = document.activeElement;
+  working = true; busy(true);
+  const pay = ROOM.open(i, seen[i].length);
+  seen[i].push(pay);
+  if (phase === 3) { spent++; earned += pay; }
+  room.showOpen(i, pay, PAUSE + 50);
+  chips();
+  await room.wait(PAUSE);
+  working = false; busy(false);
+  refresh(); paintPad();
+  if (was?.disabled) $('[data-open]:not(:disabled)')?.focus();
 }
 
-function frame(now) {
-  const n = ticker(now);
-  for (let k = 0; k < n; k++) step();
-  if (n || dirty) { view.draw(scene, dark); dirty = false; }
-  raf = busy() || scene.pop ? requestAnimationFrame(frame) : 0;
-}
-
-root.querySelectorAll('[data-bump]').forEach(btn => { btn.onclick = () => bumpBlock(+btn.dataset.bump); });
-el.all.onclick = bumpAll;
-el.reset.onclick = start;
-document.addEventListener('na-theme', () => { dark = readTheme().dark; redraw(); });
-
-start();
+buttons.forEach((b, i) => { b.onclick = () => open(i); });
+room.onTap = open;

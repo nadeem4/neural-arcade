@@ -1,64 +1,45 @@
 import { describe, it, expect } from 'vitest';
-import { BLOCKS, createBlocks, bump, triedAll, oneDecimal, sayAfter } from '../concepts/bandit/sim.js';
+import { readFileSync } from 'node:fs';
+import { KIND, MEAN, SEED, room3, makeRoom, avg, f1 } from '../concepts/bandit/sim.js';
 
-const bumps = (b, order) => order.map(i => bump(b, i));
+const writeup = readFileSync(new URL('../concepts/bandit/writeup.html', import.meta.url), 'utf8').replaceAll('&minus;', '−');
 
-describe('the three coin blocks', () => {
-  it('are all tried once every block has been bumped', () => {
-    const b = createBlocks();
-    bump(b, 0); bump(b, 2);
-    expect(triedAll(b)).toBe(false);
-    bump(b, 1);
-    expect(triedAll(b)).toBe(true);
-  });
-  it('pay the same n-th payout whatever order they are bumped in', () => {
-    const b = createBlocks();
-    expect(bumps(b, [0, 1, 2])).toEqual([7, 2, 1]);
-    const c = createBlocks();
-    expect(bumps(c, [2, 1, 0])).toEqual([1, 2, 7]);
-    const d = createBlocks();
-    expect([0, 0, 0, 0, 0, 0].map(() => bump(d, 0))).toEqual([7, 3, 3, 7, 6, 5]);
-    const e = createBlocks();
-    expect([1, 1, 1, 1, 1, 1].map(() => bump(e, 1))).toEqual([2, 13, 12, 6, 7, 8]);
-    const f = createBlocks();
-    expect([2, 2, 2, 2, 2, 2].map(() => bump(f, 2))).toEqual([1, 5, 3, 4, 2, 2]);
+describe('the three chests of lesson 3', () => {
+  it('in the seed 40 room the first opens pay 6, 0 and 4, and the Middle chest pays 18 the second time', () => {
+    const room = room3(SEED);
+    expect(room.kinds).toEqual(['steady', 'wild', 'poor']);
+    expect([0, 1, 2].map(i => room.open(i, 0))).toEqual([6, 0, 4]);
+    expect(room.open(1, 1)).toBe(18);
   });
 
-  it("block B's value is 2, 7.5, 9 after one, two and three bumps", () => {
-    const b = createBlocks();
-    const v = [1, 1, 1].map(() => (bump(b, 1), b.value[1]));
-    expect(v).toEqual([2, 7.5, 9]);
-    expect(b.n[1]).toBe(3);
-    expect(b.last[1]).toBe(12);
+  it('a chest pays its n-th payout whatever order the chests are opened in', () => {
+    const late = room3(SEED), inOrder = room3(SEED);
+    late.open(2, 0); late.open(1, 3);
+    const first = [0, 1, 2, 3].map(n => inOrder.open(1, n));
+    expect([0, 1, 2, 3].map(n => late.open(1, n))).toEqual(first);
   });
 
-  it('after 20 bumps each the estimates are 5.2, 8.85 and 2.95 and the total is 340', () => {
-    const b = createBlocks();
-    for (let k = 0; k < 20; k++) bumps(b, [0, 1, 2]);
-    expect(b.value.map(v => v.toFixed(2))).toEqual(['5.20', '8.85', '2.95']);
-    expect(b.value.map(oneDecimal)).toEqual(['5.2', '8.9', '3.0']);
-    expect(b.total).toBe(340);
-    expect(b.bumps).toBe(60);
+  it('200 payouts of each kind are whole numbers inside its range', () => {
+    for (const kind of Object.keys(KIND)) {
+      const room = makeRoom(5, [kind, kind, kind]);
+      for (let n = 0; n < 200; n++) {
+        const p = room.open(0, n);
+        expect(Number.isInteger(p) && p >= KIND[kind].lo && p <= KIND[kind].hi).toBe(true);
+      }
+    }
   });
 
-  it('pay only whole numbers inside each block’s range', () => {
-    const b = createBlocks();
-    BLOCKS.forEach(({ lo, hi }, i) => {
-      for (let k = 0; k < 20; k++) { const p = bump(b, i); expect(Number.isInteger(p) && p >= lo && p <= hi).toBe(true); }
+  it('every number in the write-up is the number the sim gives', () => {
+    const room = room3(SEED), mid = Array.from({ length: 12 }, (_, n) => room.open(1, n)), four = mid.slice(0, 4);
+    expect(writeup).toContain(`their average, ${f1(avg(mid))}.`);
+    expect(writeup).toContain(`really pays on average, ${MEAN(room.kinds[1])}.`);
+    expect(writeup.match(/<circle /g)).toHaveLength(mid.length);
+    let est = 0;
+    four.forEach((p, k) => {
+      const next = est + (p - est) / (k + 1);
+      expect(writeup).toContain(`Open ${k + 1}: payout ${p}</td><td>${f1(est)} + (${p} − ${f1(est)}) / ${k + 1} = ${f1(next)}`);
+      est = next;
     });
-  });
-});
-
-describe('the line under the stage', () => {
-  it('tells the story of A, B, C, B again, then 20 each, and drops the 20-each line after one more bump', () => {
-    const b = createBlocks(), say = i => sayAfter(b, i, bump(b, i));
-    expect(say(0)).toBe('Block A paid 7 coins. Its estimate is the average of everything it has paid so far: 7.0.');
-    say(1);
-    expect(say(2)).toMatch(/^After one bump each, block A looks best with 7 coins\. Block B paid only 2/);
-    expect(say(1)).toMatch(/^Block B paid 13 this time\. Its estimate is now the average of 2 and 13, which is 7\.5\./);
-    let last;
-    while (!b.n.every(k => k >= 20)) last = say(b.n.indexOf(Math.min(...b.n)));
-    expect(last).toMatch(/^After 20 bumps each, the estimates are 5\.2, 8\.9 and 3\.0\./);
-    expect(say(0)).toMatch(/^Block A paid \d+ coins\./);
+    expect(writeup).toContain(`(${four.join(' + ')}) / 4 = ${f1(avg(four))}`);
   });
 });

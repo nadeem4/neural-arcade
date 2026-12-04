@@ -31,7 +31,7 @@ const PINNED = {
   'concepts/sarsa/index.html': 'games/maze/share.png',
   'concepts/function-approximation/index.html': 'games/balance/share.png',
   'concepts/dqn/index.html': 'games/balance/share.png',
-  'concepts/bandit/index.html': 'games/runner/share.png',
+  'concepts/bandit/index.html': 'games/maze/share.png',
   'concepts/exploration/index.html': 'games/runner/share.png',
 };
 const lessonImages = f => [PINNED[f] ?? 'assets/share.png'];
