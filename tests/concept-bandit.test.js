@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { KIND, MEAN, SEED, room3, makeRoom, avg, f1 } from '../concepts/bandit/sim.js';
+import { KIND, MEAN, SEED, room3, makeRoom, avg, f1, strip } from '../concepts/bandit/sim.js';
 
 const writeup = readFileSync(new URL('../concepts/bandit/writeup.html', import.meta.url), 'utf8').replaceAll('&minus;', '−');
 
@@ -33,7 +33,7 @@ describe('the three chests of lesson 3', () => {
     const room = room3(SEED), mid = Array.from({ length: 12 }, (_, n) => room.open(1, n)), four = mid.slice(0, 4);
     expect(writeup).toContain(`their average, ${f1(avg(mid))}.`);
     expect(writeup).toContain(`really pays on average, ${MEAN(room.kinds[1])}.`);
-    expect(writeup.match(/<circle /g)).toHaveLength(mid.length);
+    expect(writeup).toContain(strip(mid, avg(mid), MEAN(room.kinds[1])));
     let est = 0;
     four.forEach((p, k) => {
       const next = est + (p - est) / (k + 1);
