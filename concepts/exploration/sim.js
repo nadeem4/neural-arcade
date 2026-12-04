@@ -13,7 +13,7 @@ export const TENTH = explore(ROOM, KEYS, 0.1, SEED);
 
 const WILD = ROOM.kinds.indexOf('wild'), STEADY = ROOM.kinds.indexOf('steady'), POOR = ROOM.kinds.indexOf('poor');
 const HOW = { try: 'a first try', best: 'the best estimate', random: 'a random key' };
-export const per = run => (run.gold / KEYS).toFixed(2);
+const per = run => (run.gold / KEYS).toFixed(2);
 
 // For each way of choosing random keys, the rooms (seeds 1 to ROOMS) where the explorer ended with the wild chest as its best chest, and its gold per key.
 export function hundred() {
@@ -53,9 +53,8 @@ export const tenthMeans = () => `The exploring explorer made ${per(TENTH)} gold 
 export const roomsTale = `One room can fool a learner either way. Here are ${ROOMS} rooms for each explorer, with ${KEYS} keys in every room. A filled square is a room where the explorer ended with the wild chest as its best chest.`;
 
 const found = r => `${r.name}: found in ${r.n} of ${ROOMS} rooms, ${r.perKey.toFixed(2)} gold per key`;
-export const grid = r => `<div class="ch-grid" role="img" aria-label="${r.n} of ${ROOMS} rooms ended with the wild chest as the best chest">${r.found.map(f => `<i${f ? ' class="ch-on"' : ''}></i>`).join('')}</div>`;
+const grid = r => `<div class="ch-grid" role="img" aria-label="${r.n} of ${ROOMS} rooms ended with the wild chest as the best chest">${r.found.map(f => `<i${f ? ' class="ch-on"' : ''}></i>`).join('')}</div>`;
 
-// Scene 4: the Never strip, then the strip for the chosen way and the table of all four.
 export function roomsBody(trials, mode) {
   const t = trials[mode];
   return `<p class="ms-key">${found(trials[0])}</p>${grid(trials[0])}<p class="ms-key">Random keys</p>`
@@ -67,7 +66,7 @@ export function roomsBody(trials, mode) {
 // The write-up picture and numbers. writeup.html holds this text as the sim prints it for these seeds.
 export const picHtml = () => {
   const t = hundred();
-  return `<div class="ch-pic" role="img" aria-label="Four bars of gold per key: ${t.map(r => `${r.name} ${r.perKey.toFixed(2)}`).join(', ')}.">${t.map(r => `<div class="ch-bar"><span>${r.name}</span><i style="width:${r.perKey * 10}%"></i><b>${r.perKey.toFixed(2)}</b></div>`).join('')}<p>Gold per key, averaged over ${ROOMS} rooms of ${KEYS} keys each, for four ways of choosing random keys.</p></div>`;
+  return `<div class="ch-pic" role="img" aria-label="Four bars of gold per key: ${t.map(r => `${r.name} ${r.perKey.toFixed(2)}`).join(', ')}.">${t.map(r => `<div class="ch-bar"><span>${r.name}</span><i style="width:${(r.perKey * 10).toFixed(1)}%"></i><b>${r.perKey.toFixed(2)}</b></div>`).join('')}<p>Gold per key, averaged over ${ROOMS} rooms of ${KEYS} keys each, for four ways of choosing random keys.</p></div>`;
 };
 
 const group = (run, how) => { const x = run.picks.filter(p => p.how === how); return { n: x.length, g: x.reduce((t, p) => t + p.p, 0) }; };
