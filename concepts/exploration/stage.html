@@ -1,32 +1,32 @@
-<div class="runner-stage">
-  <div class="rs-setup">
-    <p>In lesson 3 you chose which block to bump. Now the hero chooses. It keeps a value for each block, as you did, and it always bumps the block with the highest value. Always taking the best so far is called being greedy.</p>
-    <ul class="rs-terms">
-      <li>The <b>agent</b> is the hero.</li>
-      <li>The <b>environment</b> is three coin blocks.</li>
-      <li>An <b>action</b> is a bump on block A, B or C.</li>
-      <li>The <b>reward</b> is the coins that block pays.</li>
-    </ul>
-    <p class="rs-so">Press Play and watch what a greedy hero does with 200 bumps.</p>
+<div class="maze-stage">
+  <div class="ms-setup">
+    <p>The explorer goes deeper and finds a new room. It holds the same three kinds of chest, in a new order. The keys are limited, and the explorer wants as much gold as it can get.</p>
+    <section class="ms-idea" aria-label="Explore or exploit">
+      <p class="ms-head">Explore or exploit</p>
+      <p>Opening the chest that looks best uses what you know. That is exploiting. Opening another chest to learn more about it is exploring. Every key can do only one of the two.</p>
+    </section>
+    <p class="ms-so">Spend the keys yourself first, then watch two explorers spend theirs.</p>
   </div>
-  <div class="rs-box rs-stack">
-    <div class="rs-view">
-      <canvas class="rs-level" role="img" aria-label="Three coin blocks above the ground, with the hero standing below them"></canvas>
-      <span class="rs-chip rs-tl" data-bumps>Bump 0 of 200</span>
-      <span class="rs-chip rs-tr" data-cpb>Coins per bump 0.0</span>
+  <div class="ms-box ms-steps">
+    <div class="ms-view">
+      <canvas class="ms-room" role="img" aria-label="A small stone room with three wooden chests against the back wall, labelled Left, Middle and Right, and the explorer standing in front of them."></canvas>
+      <span class="ms-chip ms-tl" data-c1></span>
+      <span class="ms-chip ms-tr" data-c2></span>
+      <div class="ch-pad" data-pad>
+        <div class="ch-col"><button class="btn" type="button" data-open="0">Open Left</button><div class="ch-info" data-info></div></div>
+        <div class="ch-col"><button class="btn" type="button" data-open="1">Open Middle</button><div class="ch-info" data-info></div></div>
+        <div class="ch-col"><button class="btn" type="button" data-open="2">Open Right</button><div class="ch-info" data-info></div></div>
+      </div>
     </div>
-    <div class="rs-cols">
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block A</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block B</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
-      <div class="rs-col" data-col><span class="rs-tag" data-tag></span><b>Block C</b><dl><div><dt>Bumps</dt><dd data-n></dd></div><div><dt>Estimate</dt><dd data-val></dd></div></dl></div>
+    <div class="ms-side">
+      <p class="ms-now" data-now aria-live="polite"></p>
+      <div class="ms-work" data-work></div>
+      <p class="ms-say" data-say aria-live="polite"></p>
+      <div class="ms-nav">
+        <button class="btn ms-back" type="button" data-back>Back</button>
+        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
+        <button class="btn primary ms-next" type="button" data-next></button>
+      </div>
     </div>
-    <div class="rs-acts">
-      <button class="btn" type="button" data-step disabled>Step</button>
-      <button class="btn primary" type="button" data-play disabled>Play</button>
-    </div>
-    <label class="sw"><input type="checkbox" data-explore> Explore: 1 bump in 10 goes to a random block</label>
-    <p class="rs-say" data-say aria-live="polite">The hero has never bumped these blocks. It will try each one once, then be greedy.</p>
-    <ul class="rs-results" data-results aria-label="Finished runs"></ul>
-    <button class="btn rs-quiet" type="button" data-reset hidden>Start over</button>
   </div>
 </div>

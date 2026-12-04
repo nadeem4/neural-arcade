@@ -1,56 +1,75 @@
-// Lesson 4: a hero that picks the block itself, on lesson 3's coin blocks. No DOM.
-import { mulberry32 } from '../../engine/rng.js';
-export const BLOCKS = [
-  { name: 'A', lo: 3, hi: 7, mean: 5 },
-  { name: 'B', lo: 2, hi: 14, mean: 8 },
-  { name: 'C', lo: 1, hi: 5, mean: 3 },
-];
+// Lesson 4: the same chests, with keys that run out, and the explorers that spend them. Rooms and explorers come from lesson 3's sim. No DOM.
+import { KIND, MEAN, NAMES, avg, f1, room4, explore, settledAt } from '../bandit/sim.js';
 
-export function createBlocks(seed = 44) {
-  return { rngs: BLOCKS.map((_, i) => mulberry32(seed + i)), n: [0, 0, 0], value: [0, 0, 0], last: [null, null, null], total: 0, bumps: 0 };
+export const SEED = 7;
+export const KEYS = 100;
+export const ROOMS = 100;
+export const SPEND = 20;
+export const MODES = [['Never', 0], ['1 in 10', 0.1], ['1 in 2', 0.5], ['Always', 1]];
+
+export const ROOM = room4(SEED);
+export const GREEDY = explore(ROOM, KEYS, 0, SEED);
+export const TENTH = explore(ROOM, KEYS, 0.1, SEED);
+
+const WILD = ROOM.kinds.indexOf('wild'), STEADY = ROOM.kinds.indexOf('steady'), POOR = ROOM.kinds.indexOf('poor');
+const HOW = { try: 'a first try', best: 'the best estimate', random: 'a random key' };
+export const per = run => (run.gold / KEYS).toFixed(2);
+
+// For each way of choosing random keys, the rooms (seeds 1 to ROOMS) where the explorer ended with the wild chest as its best chest, and its gold per key.
+export function hundred() {
+  return MODES.map(([name, eps]) => {
+    const found = [];
+    let gold = 0;
+    for (let r = 1; r <= ROOMS; r++) {
+      const room = room4(r), run = explore(room, KEYS, eps, r);
+      found.push(room.kinds[run.final] === 'wild'); gold += run.gold;
+    }
+    return { name, eps, found, n: found.filter(Boolean).length, perKey: gold / (ROOMS * KEYS) };
+  });
 }
 
-export function bump(b, i) {
-  const { lo, hi } = BLOCKS[i], pay = lo + Math.floor(b.rngs[i]() * (hi - lo + 1));
-  b.n[i]++;
-  b.value[i] += (pay - b.value[i]) / b.n[i];
-  b.last[i] = pay; b.total += pay; b.bumps++;
-  return pay;
+export const stats = a => (a.length ? `Opened ${a.length} ${a.length === 1 ? 'time' : 'times'}, estimate ${f1(avg(a))}` : 'Not opened yet');
+
+export function spendTale(seen) {
+  const total = seen.flat().reduce((t, x) => t + x, 0), other = SPEND - seen[WILD].length;
+  return `You collected ${total} gold. ${SPEND} keys on the best chest pay about ${SPEND * MEAN('wild')} on average. `
+    + (other ? `You spent ${other} keys on the other two chests. That was the price of finding out.` : 'You spent no keys on the other two chests, so you never tested them.');
 }
 
-// Rounds half up on the two-decimal value, so 8.85 shows as 8.9 and 2.95 as 3.0; toFixed(1) on the raw double gives 8.8 and 2.9.
-export const oneDecimal = v => (Math.round(Math.round(v * 100) / 10) / 10).toFixed(1);
+export const spendMeans = seen => (seen[WILD].length === SPEND
+  ? 'Guessing the best chest right away costs nothing, but a learner cannot count on a guess.'
+  : 'Finding out which chest is best took keys that could have gone to the best chest.');
 
-export const EPSILON = 0.1;
-export const BUMPS = 200;
+export const keyLine = (k, pick) => `<p>Key ${k}, ${HOW[pick.how]}: the ${NAMES[pick.i]} chest paid ${pick.p}.</p>`;
 
-export function pick(b, epsilon, rng) {
-  const untried = b.n.indexOf(0);
-  if (untried >= 0) return { i: untried, kind: 'try' };
-  if (epsilon > 0 && rng() < epsilon) return { i: Math.floor(rng() * BLOCKS.length), kind: 'random' };
-  return { i: b.value.indexOf(Math.max(...b.value)), kind: 'best' };
+export const greedyTale = () => `The ${NAMES[STEADY]} chest got ${GREEDY.counts[STEADY]} of the ${KEYS} keys, and the explorer made ${per(GREEDY)} gold per key. The ${NAMES[WILD]} chest paid only ${GREEDY.pays[WILD][0]} on its one try, so the explorer never opened it again. It never learned that this chest pays ${MEAN('wild')} on average.`;
+
+export const kindsTable = () => `<table class="ms-table"><tbody>${NAMES.map((n, i) => { const k = ROOM.kinds[i]; return `<tr><th scope="row">${n}</th><td>The ${k} chest pays ${KIND[k].lo} to ${KIND[k].hi}, ${MEAN(k)} on average.</td></tr>`; }).join('')}</tbody></table>`;
+
+export const tenthTale = () => `At key ${settledAt(TENTH)} the ${NAMES[WILD]} chest became this explorer's best chest, and it stayed the best chest. The explorer made ${per(TENTH)} gold per key. Random keys went to the ${NAMES[POOR]} chest ${TENTH.picks.filter(p => p.how === 'random' && p.i === POOR).length} times. That chest pays only ${MEAN('poor')} on average, so random keys cost gold too.`;
+
+export const tenthMeans = () => `The exploring explorer made ${per(TENTH)} gold per key here, and the greedy one made ${per(GREEDY)}.`;
+
+export const roomsTale = `One room can fool a learner either way. Here are ${ROOMS} rooms for each explorer, with ${KEYS} keys in every room. A filled square is a room where the explorer ended with the wild chest as its best chest.`;
+
+const found = r => `${r.name}: found in ${r.n} of ${ROOMS} rooms, ${r.perKey.toFixed(2)} gold per key`;
+export const grid = r => `<div class="ch-grid" role="img" aria-label="${r.n} of ${ROOMS} rooms ended with the wild chest as the best chest">${r.found.map(f => `<i${f ? ' class="ch-on"' : ''}></i>`).join('')}</div>`;
+
+// Scene 4: the Never strip, then the strip for the chosen way and the table of all four.
+export function roomsBody(trials, mode) {
+  const t = trials[mode];
+  return `<p class="ms-key">${found(trials[0])}</p>${grid(trials[0])}<p class="ms-key">Random keys</p>`
+    + `<div class="seg ch-choice" role="group" aria-label="Random keys">${trials.map((r, m) => `<button class="btn" type="button" data-m="${m}" aria-pressed="${m === mode}">${r.name}</button>`).join('')}</div>`
+    + `<p class="ms-key">${found(t)}</p>${grid(t)}`
+    + `<table class="ms-table"><tbody>${trials.map(r => `<tr><th scope="row">${r.name}</th><td>${r.n} of ${ROOMS} rooms, ${r.perKey.toFixed(2)} gold per key</td></tr>`).join('')}</tbody></table>`;
 }
 
-export function createRun(explore) {
-  const b = createBlocks(), rng = mulberry32(4), epsilon = explore ? EPSILON : 0;
-  return { b, explore, choose: () => pick(b, epsilon, rng), hit: c => bump(b, c.i) };
-}
+// The write-up picture and numbers. writeup.html holds this text as the sim prints it for these seeds.
+export const picHtml = () => {
+  const t = hundred();
+  return `<div class="ch-pic" role="img" aria-label="Four bars of gold per key: ${t.map(r => `${r.name} ${r.perKey.toFixed(2)}`).join(', ')}.">${t.map(r => `<div class="ch-bar"><span>${r.name}</span><i style="width:${r.perKey * 10}%"></i><b>${r.perKey.toFixed(2)}</b></div>`).join('')}<p>Gold per key, averaged over ${ROOMS} rooms of ${KEYS} keys each, for four ways of choosing random keys.</p></div>`;
+};
 
-const perBump = b => oneDecimal(b.total / b.bumps);
-const coins = n => n.toLocaleString('en-US');
-
-// shortcut: the explore-on end line tells the story of seed 44 (bump 31), so it is only true while the seeds stay 44 and 4, rewrite it from the run if they change.
-export function say(run, c, pay) {
-  const { b } = run;
-  if (!b.bumps) return `The hero has never bumped these blocks. It will try each one once, then ${run.explore ? 'take the best so far, with 1 bump in 10 at random' : 'be greedy'}.`;
-  if (b.bumps === BUMPS) {
-    if (run.explore) return `This time it collected ${coins(b.total)} coins, which is ${perBump(b)} per bump. Bump 31 was a random try of block B, and B paid 13. Its estimate jumped to 7.5, above A\u2019s, so the hero switched to B.`;
-    const top = b.n.indexOf(Math.max(...b.n));
-    return `${BUMPS} bumps, and ${b.n[top]} of them went to block ${BLOCKS[top].name}. It collected ${coins(b.total)} coins, which is ${perBump(b)} per bump. It never found out that block B pays 8 on average, because it never tried B again.`;
-  }
-  if (b.bumps === 3) return `It tried each block once. A paid ${b.last[0]}, B paid ${b.last[1]} and C paid ${b.last[2]}. A has the highest estimate${run.explore ? '' : ', so the greedy hero bumps A from now on'}.`;
-  if (c.kind === 'random') return `This bump was a random one. The hero tried block ${BLOCKS[c.i].name}.`;
-  return `Block ${BLOCKS[c.i].name} paid ${pay} coins. Its estimate is now ${oneDecimal(b.value[c.i])}.`;
-}
-
-export const resultRow = run => `${run.explore ? 'The hero that explores 1 bump in 10' : 'The greedy hero'} collected ${perBump(run.b)} coins per bump.`;
+const group = (run, how) => { const x = run.picks.filter(p => p.how === how); return { n: x.length, g: x.reduce((t, p) => t + p.p, 0) }; };
+const calc = (caption, run, rows) => `<table class="calc"><caption>${caption}</caption><tbody>${rows.map(([how, text]) => { const g = group(run, how); return `<tr><td>${g.n} keys ${text}</td><td>${g.g}</td></tr>`; }).join('')}</tbody><tfoot><tr><th scope="row">Gold</th><td>${run.gold}</td></tr></tfoot></table><p>Gold per key: ${run.gold} / ${KEYS} = ${per(run)}</p>`;
+export const numHtml = () => `<p>Here are the two explorers from the story room, key by key.</p>${calc('Greedy explorer', GREEDY, [['try', 'to try each chest once'], ['best', 'to the best chest so far']])}${calc('One key in ten at random', TENTH, [['try', 'to try each chest once'], ['best', 'to the best chest so far'], ['random', 'to a random chest']])}`;

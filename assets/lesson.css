@@ -133,42 +133,7 @@
 }
 
 
-/* Coin Runner lesson stage (concepts/<id>/stage.html): setup, the level, controls, chart. Own class names, all under .runner-stage; the write-up picture and link block have their own parents. */
 .lesson-page > section.own-stage { grid-template-columns: minmax(0, 1fr); }
-.runner-stage { container-type: inline-size; display: grid; gap: 16px; min-width: 0; }
-.runner-stage p { margin: 0; }
-.runner-stage .btn { min-height: 48px; height: auto; padding-block: 12px; justify-content: center; }
-.runner-stage .btn:disabled { opacity: .55; cursor: default; }
-.runner-stage .rs-setup { display: grid; gap: 10px; }
-.runner-stage .rs-so { font-weight: 600; }
-.runner-stage .rs-box { display: grid; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.runner-stage .rs-view { position: relative; align-self: start; min-width: 0; border-radius: 12px; overflow: hidden; background: var(--stage); }
-.runner-stage .rs-level { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; image-rendering: pixelated; }
-.runner-stage .rs-chip { position: absolute; top: 8px; padding: 7px 9px; border-radius: 6px; background: var(--stage); color: var(--stage-ink); font: 700 12px/1 var(--mono); font-variant-numeric: tabular-nums; opacity: .9; }
-.runner-stage .rs-tl { left: 8px; }
-.runner-stage .rs-tr { right: 8px; }
-.runner-stage .rs-say { min-height: 3em; }
-.runner-stage .rs-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.runner-stage .rs-acts .btn { flex: 1 1 130px; }
-.runner-stage .rs-quiet { justify-self: start; min-height: 44px; font-size: 14px; }
-.runner-stage .rs-acts .rs-quiet { flex: 0 0 auto; }
-.runner-stage [data-step] { flex-basis: 200px; }
-.runner-stage .rs-terms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
-.runner-stage .rs-terms li { padding: 8px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
-.runner-stage .rs-terms b { font-weight: 700; }
-.runner-stage .rs-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.runner-stage .rs-col { display: grid; gap: 8px; align-content: start; padding: 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); min-width: 0; }
-.runner-stage .rs-col.rs-lit { border-color: var(--signal-fill); background: var(--surface); }
-.runner-stage .rs-col .btn { width: 100%; padding-inline: 8px; }
-.runner-stage .rs-tag { font: 700 12px/1.2 var(--mono); color: var(--signal-text); min-height: 1.2em; visibility: hidden; }
-.runner-stage .rs-lit .rs-tag { visibility: visible; }
-.runner-stage .rs-col dl { margin: 0; display: grid; gap: 6px; }
-.runner-stage .rs-col dt { font-size: 14px; line-height: 1.2; color: var(--ink-2); }
-.runner-stage .rs-col dd { margin: 0; font: 700 17px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
-@container (min-width: 700px) {
-  .runner-stage .rs-box { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); padding: 16px; gap: 16px 20px; }
-  .runner-stage .rs-box.rs-stack { grid-template-columns: minmax(0, 1fr); }
-}
 
 /* a sum in a write-up: each part on its own row, the total under a rule */
 .calc { justify-self: start; border-collapse: collapse; min-width: min(100%, 300px); margin: 0 0 16px; }
@@ -178,7 +143,7 @@
 .calc math { font-size: 17px; }
 .calc tfoot th, .calc tfoot td { border-top: 2px solid var(--ink); padding-top: 8px; font-weight: 700; }
 
-/* write-up of a Coin Runner lesson: the picture and the link to the game */
+/* write-up pictures of lessons 1 and 2 */
 .rs-flow { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 28px; }
 .rs-flow .rs-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .rs-flow .rs-steps li { position: relative; display: grid; gap: 4px; align-content: start; padding: 14px 6px; border-radius: 12px; background: var(--track); text-align: center; }
@@ -207,10 +172,6 @@
   .rs-flow .rs-steps li + li::after { left: -9px; }
   .rs-flow .rs-again { margin-inline: calc((100% - 40px) / 6); }
 }
-.runner-stage .rs-col > b { display: block; font: 800 17px/1.2 var(--sans); }
-.runner-stage .rs-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 12px/1.3 var(--mono); }
-.runner-stage .rs-results:empty { display: none; }
-.runner-stage .rs-results li { padding: 8px 10px; border-radius: 6px; background: var(--track); }
 
 /* Treasure Maze lesson stage (concepts/<id>/stage.html): setup, the room, controls, the line it says. Own class names, all under .maze-stage. */
 .maze-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
@@ -283,6 +244,13 @@
 .maze-stage .ch-axis, #writeup .ch-axis { display: flex; justify-content: space-between; font: 500 12px var(--mono); color: var(--ink-2); }
 #writeup .ch-pic { display: grid; gap: 8px; max-width: 360px; }
 #writeup .ch-pic p { margin: 0; }
+.maze-stage .ch-pad[hidden] { display: none; }
+.maze-stage .ch-grid { display: grid; grid-template-columns: repeat(50, minmax(0, 1fr)); gap: 1px; }
+.maze-stage .ch-grid i { aspect-ratio: 1; background: var(--track); }
+.maze-stage .ch-grid i.ch-on { background: var(--signal-fill); }
+.maze-stage .ch-choice .btn { white-space: nowrap; padding-inline: 4px; }
+#writeup .ch-bar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font: 500 12px var(--mono); }
+#writeup .ch-bar i { height: 16px; border-radius: 6px; background: var(--signal-fill); }
 .maze-stage .ms-fold th, .maze-stage .ms-fold td { color: var(--ink-2); }
 .maze-stage .ms-fold th { border-left: 3px solid var(--signal-fill); padding-left: 8px; }
 .maze-stage .ms-eq { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; }
@@ -334,7 +302,6 @@
 @keyframes win { from { box-shadow: 0 0 0 0 rgba(245, 192, 74, .95); } to { box-shadow: 0 0 0 22px rgba(245, 192, 74, 0); } }
 
 /* control kit: .seg a pick of two to four, .sw a switch, .opts a grid for longer picks; stage buttons wear the same border */
-.runner-stage .btn, .maze-stage .btn { border: 1.5px solid var(--ctl); }
 .seg { display: flex; padding: 4px; border-radius: 999px; background: var(--track); }
 .maze-stage .seg .btn { flex: 1 1 0; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }
 .maze-stage .seg .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }

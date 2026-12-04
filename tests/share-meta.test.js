@@ -32,7 +32,7 @@ const PINNED = {
   'concepts/function-approximation/index.html': 'games/balance/share.png',
   'concepts/dqn/index.html': 'games/balance/share.png',
   'concepts/bandit/index.html': 'games/maze/share.png',
-  'concepts/exploration/index.html': 'games/runner/share.png',
+  'concepts/exploration/index.html': 'games/maze/share.png',
 };
 const lessonImages = f => [PINNED[f] ?? 'assets/share.png'];
 const GENERATED_PAGES = generated.map(f => [f, lessonImages(f)]);
