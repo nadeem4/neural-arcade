@@ -25,6 +25,7 @@ Release targets:
 - Test: npm test (Vitest; runner-presets takes ~90 s)
 - Pages: `npm run pages` rewrites the generated pages (the three `<track id>/index.html` and `concepts/<id>/index.html` for every live lesson) from assets/tracks/; `node scripts/build-pages.mjs --check` exits 1 if any differ (a test also checks this)
 - Record the cart lessons' runs: `node games/balance/lesson-data.js` rewrites games/balance/lesson-runs.js (about 17 s; a test fails if it drifts)
+- README cards: `node scripts/readme-cards.mjs` redraws assets/readme/ (hero, one card per game and per track) with headless Chrome, from assets/games.js and the track configs; run it when a game or track is added or renamed, or a shot.jpg changes
 - Record Reward City footage: open `/games/city/?record=1&card=<preset id>&fps=<n>&cam=<default|map|auto>&endcard=1&maxms=<n>` (frame-stepped through `window.__rc`; see docs/internals.md)
 
 ## Layout

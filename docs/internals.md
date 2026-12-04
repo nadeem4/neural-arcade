@@ -126,6 +126,8 @@ Custom domain: `arcade.codewithnk.com`, set under the Vercel project's Domains. 
 4. Add a `how-it-works/` folder (copy one, link `assets/story.css`) whose figures are drawn from a seeded, tested run, and a `shot.jpg` for the tiles.
 5. Add share tags: copy the `<link rel="canonical">`, `og:*` and `twitter:*` lines from another game page into the game page and its write-up, changing the URLs, title and description, and put a 1280x720 `share.png` in `games/<name>/`. `tests/share-meta.test.js` checks it.
 
+README cards: the README shows one card image per game and per track, in `assets/readme/` (kept out of the deployment by `.vercelignore`). After adding or renaming a game or track, or changing a `shot.jpg`, run `node scripts/readme-cards.mjs` (it draws them with headless Chrome; set `CHROME` if the browser is elsewhere), then add the new card to the grid in `README.md`.
+
 Add a lesson: add its entry to its track in `assets/tracks/`, its stage or game, and its write-up, then run `npm run pages`; CLAUDE.md Conventions has the rules for each shape. Lessons 1 and 2 play in the temple corridor of Treasure Maze's kit, lesson 3 in the temple's chest room, lesson 4 on Coin Runner and lessons 5 to 17 on Treasure Maze and lessons 18 and 19 on the cart, each through its own `concepts/<id>/stage.html` wired by `page.js`. Generated pages are committed and a test fails if they drift. Old `concepts/#<id>` links redirect to the lesson page through `assets/redirects.js`. The footer links All games on every page.
 
 Add a video: set `youtube` to the YouTube id in `assets/games.js`, and copy the video thumbnail to `games/<name>/share.png` for the share banner. A game without a video may use its `shot.jpg` as the banner instead.
