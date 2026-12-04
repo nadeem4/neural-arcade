@@ -27,7 +27,7 @@ body { font: 15px/1.45 G, sans-serif; color: #ECEFF3; -webkit-font-smoothing: an
 .tag { font: 500 10.5px M, monospace; letter-spacing: .08em; text-transform: uppercase; color: #FF5A1F; }
 h2 { font-size: 23px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; margin: 6px 0 8px; }
 p { color: #A0A9B4; }
-.foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 .pill { background: #FF5A1F; color: #fff; font-weight: 700; font-size: 14px; padding: 7px 16px; border-radius: 999px; white-space: nowrap; }
 .dim { font: 500 10.5px/1.4 M, monospace; color: #7D8794; text-align: right; }
 .hero { padding: 54px 56px; flex-direction: row; align-items: center; gap: 48px; }
