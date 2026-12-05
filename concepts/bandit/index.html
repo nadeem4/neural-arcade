@@ -80,10 +80,10 @@
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>n = [<span class=<span class="ts">"tn"</span>><span class="tn">0</span></span>, <span class=<span class="ts">"tn"</span>><span class="tn">0</span></span>, <span class=<span class="ts">"tn"</span>><span class="tn">0</span></span>]
-value = [<span class=<span class="ts">"tn"</span>><span class="tn">0.0</span></span>, <span class=<span class="ts">"tn"</span>><span class="tn">0.0</span></span>, <span class=<span class="ts">"tn"</span>><span class="tn">0.0</span></span>]
-<span class=<span class="ts">"tk"</span>><span class="tk">def</span></span> <span class=<span class="ts">"tf"</span>>update</span>(chest, payout):
-    n[chest] += <span class=<span class="ts">"tn"</span>><span class="tn">1</span></span>
+      <pre class="code"><code>n = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn">0</span>]
+value = [<span class="tn">0.0</span>, <span class="tn">0.0</span>, <span class="tn">0.0</span>]
+<span class="tk">def</span> <span class="tf">update</span>(chest, payout):
+    n[chest] += <span class="tn">1</span>
     value[chest] += (payout - value[chest]) / n[chest]</code></pre>
       <p><code>n</code> counts the opens of each chest and <code>value</code> holds its estimate. Each call moves the estimate a little toward the new payout, which gives the same number as averaging every payout.</p>
     </details>

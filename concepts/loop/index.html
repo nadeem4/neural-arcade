@@ -82,12 +82,12 @@
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>state, info = env.<span class=<span class="ts">"tf"</span>>reset</span>()
-done = <span class=<span class="ts">"tk"</span>><span class="tk">False</span></span>
-<span class=<span class="ts">"tk"</span>><span class="tk">while</span></span> <span class=<span class="ts">"tk"</span>><span class="tk">not</span></span> done:
-    action = agent.<span class=<span class="ts">"tf"</span>>act</span>(state)
-    state, reward, terminated, truncated, info = env.<span class=<span class="ts">"tf"</span>>step</span>(action)
-    done = terminated <span class=<span class="ts">"tk"</span>><span class="tk">or</span></span> truncated</code></pre>
+      <pre class="code"><code>state, info = env.<span class="tf">reset</span>()
+done = <span class="tk">False</span>
+<span class="tk">while</span> <span class="tk">not</span> done:
+    action = agent.<span class="tf">act</span>(state)
+    state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
+    done = terminated <span class="tk">or</span> truncated</code></pre>
       <p><code>env</code> is the temple and <code>agent</code> is the explorer. Each pass through the loop is one turn, the same as one turn of the walk above.</p>
     </details>
   </section>

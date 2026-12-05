@@ -28,17 +28,17 @@
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>scores = []
-<span class="tk">for</span> try_number <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">200</span>):
-    state, info = env.<span class="tf">reset</span>()
-    score, done = <span class="tn">0</span>, <span class="tk">False</span>
-    <span class="tk">while</span> <span class="tk">not</span> done:
-        action = agent.<span class="tf">act</span>(state)
-        next_state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
-        agent.<span class="tf">learn</span>(state, action, reward, next_state)
+for try_number in range(200):
+    state, info = env.reset()
+    score, done = 0, False
+    while not done:
+        action = agent.act(state)
+        next_state, reward, terminated, truncated, info = env.step(action)
+        agent.learn(state, action, reward, next_state)
         state = next_state
         score += reward
-        done = terminated <span class="tk">or</span> truncated
-    scores.<span class="tf">append</span>(score)</code></pre>
+        done = terminated or truncated
+    scores.append(score)</code></pre>
       <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> runs after every step. It is where the explorer makes a move more likely when the move was followed by more points than expected. Later lessons open it up and show how it works.</p>
     </details>
   </section>
