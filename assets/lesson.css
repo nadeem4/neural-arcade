@@ -251,8 +251,6 @@
 .maze-stage .ch-choice .btn { white-space: nowrap; padding-inline: 4px; }
 #writeup .ch-bar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font: 500 12px var(--mono); }
 #writeup .ch-bar i { height: 16px; border-radius: 6px; background: var(--signal-fill); }
-.maze-stage .ms-fold th, .maze-stage .ms-fold td { color: var(--ink-2); }
-.maze-stage .ms-fold th { border-left: 3px solid var(--signal-fill); padding-left: 8px; }
 .maze-stage .ms-eq { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; }
 .maze-stage .ms-card .ms-eq { padding: 12px; border: 1.5px solid var(--signal-fill); border-radius: 12px; }
 .maze-stage .ms-eq div { display: grid; gap: 4px; flex: 1 1 60px; text-align: center; }

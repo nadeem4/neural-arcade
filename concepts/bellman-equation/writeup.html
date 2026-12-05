@@ -1,24 +1,27 @@
   <section id="writeup">
-    <p>The value of tile 22, 6.72, was given to you here. It is what the safe path of lesson 9 earns from tile 22 on the slippery floor, and lesson 12 shows how to score a path exactly like that.</p>
+    <p>Lesson 8 scored the tiles by spreading numbers back from the chests. The rule behind that spreading has a name. The Bellman equation says a tile is worth one step plus the discounted value of the tile that step lands on. On a wet floor it takes the average over the landings.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Bellman equation</b><span>The Bellman equation says a value is the reward for one step plus the discount times the value of the next state.</span></th><td>Tile 21 is worth −0.1 plus 0.9 times the value of tile 22.</td></tr>
-        <tr><th scope="row"><b>Next state</b><span>The next state is the state the agent is in after one action.</span></th><td>From tile 21, Right leads to tile 22.</td></tr>
-        <tr><th scope="row"><b>Expected value</b><span>An expected value is an average in which each result counts by its odds.</span></th><td>On the slippery floor, tile 22 counts 8 parts in 10.</td></tr>
+        <tr><th scope="row"><b>Bellman equation</b><span>The value of a state, written as one step plus the discounted value of the next state.</span></th><td>The sum that scores a tile from the tile beside it.</td></tr>
+        <tr><th scope="row"><b>Model</b><span>The odds and the rewards of every move in every state.</span></th><td>The odds and rewards in the rulebook.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>gamma = 0.9
+      <pre class="code"><code>discount = 0.9
+value = {1: 0, 2: 0, 3: 0}
+# rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.
+rulebook = {2: {"right": [(0.8, 9.9, 3), (0.2, -0.1, 2)]}}
 
-# Value of each tile the move can land on, from the safe path of lesson 9.
-odds = [(0.8, 22), (0.1, 15), (0.1, 27)]    # Right, Up and Down from tile 21
-value = {22: 6.72, 15: 5.11, 27: 4.84}
+def value_of(tile, move):
+    total = 0
+    for odds, reward, landing in rulebook[tile][move]:
+        total += odds * (reward + discount * value[landing])
+    return total
 
-average = sum(p * value[tile] for p, tile in odds)
-print(round(-0.1 + gamma * average, 2))     # 5.63</code></pre>
-      <p>The tile numbers here start at 1, as on the page, and the values are rounded to two decimals. The reward for one step is −0.1, and the average stands in for the value of the next tile. No walk is needed to score tile 21.</p>
+print(value_of(2, "right"))</code></pre>
+      <p><code>rulebook</code> lists every landing of a move with its odds and its reward. On a dry floor there is one landing with odds of 1, and the sum is one step plus the discounted value of the next tile.</p>
     </details>
   </section>

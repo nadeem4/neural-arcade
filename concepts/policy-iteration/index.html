@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="policy-iteration">
@@ -38,37 +39,10 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>In lesson 11 the arrows were final after sweep 9, but the sweeps went on until sweep 23. This lesson watches the arrows, not the numbers.</p>
-    <section class="ms-idea" aria-label="Policy iteration">
-      <p class="ms-head">Policy iteration</p>
-      <p class="ms-eqline">Score the policy. Turn the arrows. Repeat.</p>
-      <p>It stops when no arrow turns. The steps below run it on the slippery room.</p>
-    </section>
-    <p class="ms-so">The room starts with the short path of lesson 9, which runs along the pits.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with an arrow on every tile. The arrows follow the short path along the pits."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
+  <div class="st-root" data-stage="temple"></div>
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Score the policy, fix the policy, and repeat. When no arrow turns, the policy is the best one.</p><a class="btn primary" href="../../concepts/monte-carlo/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 13: Monte Carlo</span></a></div>
 </section>
-
+<p class="own">In this lesson: Each round scores the arrows on the tiles, then turns them.</p>
 <section class="idea"><h2>The idea</h2><p>Score the current policy, then turn each arrow to the move that is worth the most one step ahead. Repeat until no arrow turns.</p></section>
 
 <div class="side">
@@ -77,33 +51,52 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>Both methods need the rulebook: the rewards and the odds of every move.</p>
+    <p>Value iteration polishes numbers and reads the arrows at the end. Policy iteration works on the arrows themselves. It scores the arrows it has, turns each one to a better move, and repeats. It stops as soon as no arrow turns.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Evaluate</b><span>To evaluate a policy is to find the value of every state under that policy.</span></th><td>Under the short path, the start tile is worth 1.22.</td></tr>
-        <tr><th scope="row"><b>Improve</b><span>To improve a policy is to turn each action to the one that is worth the most one step ahead.</span></th><td>The first round turns 8 arrows.</td></tr>
-        <tr><th scope="row"><b>Policy iteration</b><span>Policy iteration evaluates and improves in turn until the policy stops changing.</span></th><td>Here it stops after 3 rounds.</td></tr>
+        <tr><th scope="row"><b>Policy iteration</b><span>Score a policy, improve it, and repeat until it stops changing.</span></th><td>Pressing Score and Turn until no arrow turns.</td></tr>
+        <tr><th scope="row"><b>Policy evaluation</b><span>Working out the value of every state under one policy.</span></th><td>Score the arrows.</td></tr>
+        <tr><th scope="row"><b>Policy improvement</b><span>Turning each action to the one worth the most one step ahead.</span></th><td>Turn the arrows.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>actions = [<span class="ts">"up"</span>, <span class="ts">"down"</span>, <span class="ts">"left"</span>, <span class="ts">"right"</span>]
-policy = short_path                      <span class="tc"># the arrows of lesson 9</span>
+      <pre class="code"><code>discount = <span class="tn">0.9</span>
+MOVES = [<span class="ts">"left"</span>, <span class="ts">"right"</span>]
+floor_tiles = [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">2</span>]
+<span class="tc"># rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.</span>
+rulebook = {
+    tile: {
+        <span class="ts">"left"</span>: [(<span class="tn">0.8</span>, -<span class="tn">0.1</span>, <span class="tf">max</span>(tile - <span class="tn">1</span>, <span class="tn">0</span>)), (<span class="tn">0.2</span>, -<span class="tn">0.1</span>, tile)],
+        <span class="ts">"right"</span>: [(<span class="tn">0.8</span>, <span class="tn">9.9</span> <span class="tk">if</span> tile == <span class="tn">2</span> <span class="tk">else</span> -<span class="tn">0.1</span>, tile + <span class="tn">1</span>), (<span class="tn">0.2</span>, -<span class="tn">0.1</span>, tile)],
+    }
+    <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles
+}
 
+<span class="tk">def</span> <span class="tf">value_of</span>(tile, move, value):
+    total = <span class="tn">0</span>
+    <span class="tk">for</span> odds, reward, landing <span class="tk">in</span> rulebook[tile][move]:
+        total += odds * (reward + discount * value[landing])
+    <span class="tk">return</span> total
+
+<span class="tk">def</span> <span class="tf">score</span>(policy):
+    value = {tile: <span class="tn">0</span> <span class="tk">for</span> tile <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">4</span>)}
+    <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">200</span>):
+        value = {**{tile: <span class="tf">value_of</span>(tile, policy[tile], value) <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}, <span class="tn">3</span>: <span class="tn">0</span>}
+    <span class="tk">return</span> value
+
+policy = {tile: <span class="ts">"left"</span> <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}
 <span class="tk">while</span> <span class="tk">True</span>:
-    V = <span class="tf">evaluate</span>(policy)                 <span class="tc"># the value of every tile under these arrows</span>
-    new_policy = {}
-    <span class="tk">for</span> state <span class="tk">in</span> floor_tiles:
-        best = <span class="tf">max</span>(actions, key=<span class="tk">lambda</span> a: <span class="tf">expected</span>(V, state, a))
-        better = <span class="tf">expected</span>(V, state, best) &gt; <span class="tf">expected</span>(V, state, policy[state])
-        new_policy[state] = best <span class="tk">if</span> better <span class="tk">else</span> policy[state]
-    <span class="tk">if</span> new_policy == policy:             <span class="tc"># no arrow turned</span>
+    value = <span class="tf">score</span>(policy)
+    better = {tile: <span class="tf">max</span>(MOVES, key=<span class="tk">lambda</span> move: <span class="tf">value_of</span>(tile, move, value))
+              <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}
+    <span class="tk">if</span> better == policy:
         break
-    policy = new_policy
-<span class="tf">print</span>(<span class="tf">round</span>(V[<span class="tn">24</span>], <span class="tn">2</span>))    <span class="tc"># 3.42</span></code></pre>
-      <p><code>expected</code> is the one-step rule of lesson 11. <code>evaluate</code> sweeps that rule with the policy's own action on every tile, many times, until the numbers settle. An arrow turns only when another move is worth more, so a tie leaves it alone. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+    policy = better
+<span class="tf">print</span>(policy)</code></pre>
+      <p><code>score</code> gives every tile its value under the current arrows. <code>better</code> turns each arrow to the move worth the most one step ahead. When nothing turns, the loop ends.</p>
     </details>
   </section>
 </div>

@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="bellman-equation">
@@ -38,37 +39,10 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>In lesson 6 you added up every reward of a walk to get its return. In lesson 8 each tile stored that answer as its value. This lesson joins the two.</p>
-    <section class="ms-idea" aria-label="The Bellman equation">
-      <p class="ms-head">The Bellman equation</p>
-      <div class="ms-eqline"></div>
-      <p>It scores a tile from one step, without walking to the end. The steps below fill the two empty places and show why it is true.</p>
-    </section>
-    <p class="ms-so">The explorer stands on the tile marked Start. That tile is tile 21, and it is four steps from the treasure.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with an arrow on every tile. The explorer stands on tile 21, four steps from the treasure."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
+  <div class="st-root" data-stage="temple"></div>
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">You do not need to walk to the end to score a state. Its value is the reward for one step plus the discount times the value of the next state.</p><a class="btn primary" href="../../concepts/value-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 11: Value iteration</span></a></div>
 </section>
-
+<p class="own">In this lesson: The value of a tile is one step of oil plus 0.9 times the value of the tile the move lands on.</p>
 <section class="idea"><h2>The idea</h2><p>The value of a tile is the reward for one step plus the discount times the value of the next tile. The rest of the walk is already stored on the next tile, so one step ahead is enough.</p></section>
 
 <div class="side">
@@ -77,27 +51,30 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>The value of tile 22, 6.72, was given to you here. It is what the safe path of lesson 9 earns from tile 22 on the slippery floor, and lesson 12 shows how to score a path exactly like that.</p>
+    <p>Lesson 8 scored the tiles by spreading numbers back from the chests. The rule behind that spreading has a name. The Bellman equation says a tile is worth one step plus the discounted value of the tile that step lands on. On a wet floor it takes the average over the landings.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Bellman equation</b><span>The Bellman equation says a value is the reward for one step plus the discount times the value of the next state.</span></th><td>Tile 21 is worth −0.1 plus 0.9 times the value of tile 22.</td></tr>
-        <tr><th scope="row"><b>Next state</b><span>The next state is the state the agent is in after one action.</span></th><td>From tile 21, Right leads to tile 22.</td></tr>
-        <tr><th scope="row"><b>Expected value</b><span>An expected value is an average in which each result counts by its odds.</span></th><td>On the slippery floor, tile 22 counts 8 parts in 10.</td></tr>
+        <tr><th scope="row"><b>Bellman equation</b><span>The value of a state, written as one step plus the discounted value of the next state.</span></th><td>The sum that scores a tile from the tile beside it.</td></tr>
+        <tr><th scope="row"><b>Model</b><span>The odds and the rewards of every move in every state.</span></th><td>The odds and rewards in the rulebook.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>gamma = <span class="tn">0.9</span>
+      <pre class="code"><code>discount = <span class="tn">0.9</span>
+value = {<span class="tn">1</span>: <span class="tn">0</span>, <span class="tn">2</span>: <span class="tn">0</span>, <span class="tn">3</span>: <span class="tn">0</span>}
+<span class="tc"># rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.</span>
+rulebook = {<span class="tn">2</span>: {<span class="ts">"right"</span>: [(<span class="tn">0.8</span>, <span class="tn">9.9</span>, <span class="tn">3</span>), (<span class="tn">0.2</span>, -<span class="tn">0.1</span>, <span class="tn">2</span>)]}}
 
-<span class="tc"># Value of each tile the move can land on, from the safe path of lesson 9.</span>
-odds = [(<span class="tn">0.8</span>, <span class="tn">22</span>), (<span class="tn">0.1</span>, <span class="tn">15</span>), (<span class="tn">0.1</span>, <span class="tn">27</span>)]    <span class="tc"># Right, Up and Down from tile 21</span>
-value = {<span class="tn">22</span>: <span class="tn">6.72</span>, <span class="tn">15</span>: <span class="tn">5.11</span>, <span class="tn">27</span>: <span class="tn">4.84</span>}
+<span class="tk">def</span> <span class="tf">value_of</span>(tile, move):
+    total = <span class="tn">0</span>
+    <span class="tk">for</span> odds, reward, landing <span class="tk">in</span> rulebook[tile][move]:
+        total += odds * (reward + discount * value[landing])
+    <span class="tk">return</span> total
 
-average = <span class="tf">sum</span>(p * value[tile] <span class="tk">for</span> p, tile <span class="tk">in</span> odds)
-<span class="tf">print</span>(<span class="tf">round</span>(-<span class="tn">0.1</span> + gamma * average, <span class="tn">2</span>))     <span class="tc"># 5.63</span></code></pre>
-      <p>The tile numbers here start at 1, as on the page, and the values are rounded to two decimals. The reward for one step is −0.1, and the average stands in for the value of the next tile. No walk is needed to score tile 21.</p>
+<span class="tf">print</span>(<span class="tf">value_of</span>(<span class="tn">2</span>, <span class="ts">"right"</span>))</code></pre>
+      <p><code>rulebook</code> lists every landing of a move with its odds and its reward. On a dry floor there is one landing with odds of 1, and the sum is one step plus the discounted value of the next tile.</p>
     </details>
   </section>
 </div>

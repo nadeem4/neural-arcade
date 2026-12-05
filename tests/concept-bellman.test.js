@@ -1,36 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { mathHtml } from '../assets/tracks/math.js';
-import { START, DRY, DRY_NEXT, VAL, LANDS, AVG, thousandWalks, CARDS } from '../concepts/bellman-equation/sim.js';
-const full = c => c.body() + (c.sums?.() ?? '');
+import { X, NEXT, MOVE, STAR, DRY, DRY_NEXT, longRows, bellCells, wetRows, manyAvg, liveSum } from '../concepts/bellman-equation/sim.js';
 
-describe('scoring tile 21 the long way and the short way', () => {
-  it('the walk of four steps earns 6.95, and one step plus the stored 7.83 of tile 22 gives the same', () => {
-    expect(DRY.steps).toHaveLength(4);
-    expect(DRY.ret).toBeCloseTo(6.95, 2);
-    expect(DRY_NEXT).toBeCloseTo(7.83, 2);
-    expect(-0.1 + 0.9 * DRY_NEXT).toBeCloseTo(DRY.ret, 6);
+describe('lesson 10: scoring tile 27', () => {
+  it('the dry walk of 3 moves earns 7.83, and one step plus 0.9 times the 8.81 stored on tile 28 gives the same', () => {
+    expect([X + 1, NEXT + 1]).toEqual([27, 28]);
+    expect(DRY.steps).toHaveLength(3);
+    expect(longRows().map(r => r.slice(1))).toEqual([['\u22120.1', '1.00', '\u22120.10'], ['\u22120.1', '0.90', '\u22120.09'], ['9.9', '0.81', '8.02'], ['', '', '7.83']]);
+    expect(DRY_NEXT).toBeCloseTo(8.81, 2);
+    expect(bellCells().map(c => c[1]).filter(Boolean)).toEqual(['7.83', '\u22120.1', '0.9', '8.81']);
+    expect(liveSum(DRY.steps.slice(0, 2))).toBe('\u22120.10 \u2212 0.09 = \u22120.19');
   });
-});
 
-describe('the slippery floor', () => {
-  it('the move can land on three tiles, and tile 21 is the step plus 0.9 times their average value', () => {
-    expect(LANDS.map(o => o.s2 + 1)).toEqual([22, 15, 27]);
-    expect(LANDS.map(o => +VAL[o.s2].toFixed(2))).toEqual([6.72, 5.11, 4.84]);
-    expect(AVG).toBeCloseTo(6.37, 2);
-    expect(VAL[START]).toBeCloseTo(5.63, 2);
-    expect(-0.1 + 0.9 * AVG).toBeCloseTo(VAL[START], 6);
+  it('on the wet floor the best move on tile 27 is Up, with landings worth 5.00, 3.55 and 5.20 averaging 4.87', () => {
+    expect(MOVE).toBe(0);
+    expect(wetRows()).toEqual([['Tile 21', '0.8', '5.00'], ['Tile 26', '0.1', '3.55'], ['Tile 28', '0.1', '5.20'], ['Average', '', '4.87']]);
+    expect(STAR[X]).toBeCloseTo(4.87, 2);
   });
-  it('1,000 walks from tile 21 average near the value the equation gave', () => {
-    expect(thousandWalks().avg).toBeCloseTo(5.63, 1);
-  });
-});
 
-describe('the four step cards', () => {
-  it('show the long sum, the fold, the three landings and the check', () => {
-    expect(CARDS).toHaveLength(4);
-    expect(full(CARDS[0])).toContain('Tile 21 is worth 6.95.');
-    expect(full(CARDS[1])).toContain(mathHtml('0.9 x 7.83 = 7.05'));
-    expect(full(CARDS[2])).toContain('Tile 21 is worth 5.63 now.');
-    expect(full(CARDS[3])).toContain('The equation gave 5.63 without a single walk.');
+  it('1,000 seeded wet walks from tile 27 average 4.88', () => {
+    expect(manyAvg()).toBeCloseTo(4.88, 2);
   });
 });

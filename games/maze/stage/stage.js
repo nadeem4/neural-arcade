@@ -17,6 +17,8 @@ export const seg = (label, html) => `<div class="st-seg" role="group" aria-label
 
 export const sheetTable = (head, rows, win = -1) => `<table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${i === win ? ' class="st-win"' : ''}><th scope="row">${r[0]}</th>${r.slice(1).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
+export const bell = cells => `<div class="st-bell">${cells.map(c => (typeof c === 'string' ? `<i>${c}</i>` : `<div><small>${c[0]}</small><b>${c[1]}</b></div>`)).join('')}</div>`;
+
 const MARKUP = `<ol class="st-trail" data-st="trail" aria-label="Where this lesson is in the temple"></ol>
 <div class="st-box" data-st="box" aria-label="Play this lesson">
   <canvas data-st="cv" role="img"></canvas>

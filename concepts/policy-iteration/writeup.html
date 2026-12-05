@@ -1,30 +1,49 @@
   <section id="writeup">
-    <p>Both methods need the rulebook: the rewards and the odds of every move.</p>
+    <p>Value iteration polishes numbers and reads the arrows at the end. Policy iteration works on the arrows themselves. It scores the arrows it has, turns each one to a better move, and repeats. It stops as soon as no arrow turns.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Evaluate</b><span>To evaluate a policy is to find the value of every state under that policy.</span></th><td>Under the short path, the start tile is worth 1.22.</td></tr>
-        <tr><th scope="row"><b>Improve</b><span>To improve a policy is to turn each action to the one that is worth the most one step ahead.</span></th><td>The first round turns 8 arrows.</td></tr>
-        <tr><th scope="row"><b>Policy iteration</b><span>Policy iteration evaluates and improves in turn until the policy stops changing.</span></th><td>Here it stops after 3 rounds.</td></tr>
+        <tr><th scope="row"><b>Policy iteration</b><span>Score a policy, improve it, and repeat until it stops changing.</span></th><td>Pressing Score and Turn until no arrow turns.</td></tr>
+        <tr><th scope="row"><b>Policy evaluation</b><span>Working out the value of every state under one policy.</span></th><td>Score the arrows.</td></tr>
+        <tr><th scope="row"><b>Policy improvement</b><span>Turning each action to the one worth the most one step ahead.</span></th><td>Turn the arrows.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>actions = ["up", "down", "left", "right"]
-policy = short_path                      # the arrows of lesson 9
+      <pre class="code"><code>discount = 0.9
+MOVES = ["left", "right"]
+floor_tiles = [0, 1, 2]
+# rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.
+rulebook = {
+    tile: {
+        "left": [(0.8, -0.1, max(tile - 1, 0)), (0.2, -0.1, tile)],
+        "right": [(0.8, 9.9 if tile == 2 else -0.1, tile + 1), (0.2, -0.1, tile)],
+    }
+    for tile in floor_tiles
+}
 
+def value_of(tile, move, value):
+    total = 0
+    for odds, reward, landing in rulebook[tile][move]:
+        total += odds * (reward + discount * value[landing])
+    return total
+
+def score(policy):
+    value = {tile: 0 for tile in range(4)}
+    for _ in range(200):
+        value = {**{tile: value_of(tile, policy[tile], value) for tile in floor_tiles}, 3: 0}
+    return value
+
+policy = {tile: "left" for tile in floor_tiles}
 while True:
-    V = evaluate(policy)                 # the value of every tile under these arrows
-    new_policy = {}
-    for state in floor_tiles:
-        best = max(actions, key=lambda a: expected(V, state, a))
-        better = expected(V, state, best) &gt; expected(V, state, policy[state])
-        new_policy[state] = best if better else policy[state]
-    if new_policy == policy:             # no arrow turned
+    value = score(policy)
+    better = {tile: max(MOVES, key=lambda move: value_of(tile, move, value))
+              for tile in floor_tiles}
+    if better == policy:
         break
-    policy = new_policy
-print(round(V[24], 2))    # 3.42</code></pre>
-      <p><code>expected</code> is the one-step rule of lesson 11. <code>evaluate</code> sweeps that rule with the policy's own action on every tile, many times, until the numbers settle. An arrow turns only when another move is worth more, so a tie leaves it alone. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+    policy = better
+print(policy)</code></pre>
+      <p><code>score</code> gives every tile its value under the current arrows. <code>better</code> turns each arrow to the move worth the most one step ahead. When nothing turns, the loop ends.</p>
     </details>
   </section>

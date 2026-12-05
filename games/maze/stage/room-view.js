@@ -116,7 +116,8 @@ export function makeRoomView(MAP, label) {
       state.arrows.forEach((a, st) => {
         if (a == null) return;
         const { r, c } = turnCell(MAP, st), [dr, dc] = screenDir(a), pr = -dc, pc = dr;
-        outline(ARROW.map(([u, v]) => P(r + .5 + dr * u + pr * v, c + .5 + dc * u + pc * v)));
+        const both = state.labels[st] != null && st !== state.at, [ax, ay] = P(r + .5, c + .5);
+        outline(ARROW.map(([u, v]) => P(r + .5 + dr * u + pr * v, c + .5 + dc * u + pc * v)).map(([px, py]) => (both ? [ax + (px - ax) * .55, ay + (py - ay) * .55 - th * (flat ? .46 : .3)] : [px, py])));
         ctx.strokeStyle = 'rgba(20,12,4,.75)'; ctx.stroke(); ctx.fillStyle = '#fff0d2'; ctx.fill();
       });
 
@@ -129,7 +130,7 @@ export function makeRoomView(MAP, label) {
         if (MAP.cells[st] === '#') continue;
         const [x, y] = centre(st), ch = MAP.cells[st];
         if (state.nums) text(String(st + 1), x, y + th * (ch === '.' ? .3 : .46), Math.max(10, tw * .1), .8);
-        if (state.labels[st] != null && st !== state.at) text(state.labels[st], x, y - th * .02, Math.max(12, tw * .14));
+        if (state.labels[st] != null && st !== state.at) text(state.labels[st], x, y + th * (state.arrows[st] == null ? -.02 : flat ? .42 : .24), flat && state.arrows[st] != null ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
       }
       if (state.badges) for (let st = 0; st < MAP.nStates; st++) {
         const [x, y] = centre(st), ch = MAP.cells[st], b = BADGE[KIND[ch]];
