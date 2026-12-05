@@ -21,8 +21,8 @@
 .st-segs { display: flex; gap: 4px; }
 .st-segs i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .16); }
 .st-segs i.st-on { background: var(--gold); }
-.st-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.st-rt { display: flex; align-items: center; gap: 8px; }
+.st-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.st-rt { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .st-chip { display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1 var(--mono); padding: 8px 10px; border-radius: 6px; background: var(--glass); border: 1px solid var(--hair); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .st-chip:empty { display: none; }
 .st-chip svg { width: 14px; height: 14px; }
@@ -54,7 +54,7 @@
 .st-cap p:not(.st-k) { margin: 0; font-size: 14px; line-height: 1.45; color: var(--parch-2); }
 .st-ctl { grid-area: ctl; display: flex; flex-wrap: wrap; gap: 8px; }
 .st-ctl:empty { display: none; }
-.st-ctl .st-b { flex: 1 1 0; min-width: 0; padding: 6px 12px; white-space: normal; line-height: 1.15; font-size: 14px; }
+.st-ctl .st-b { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 6px 8px; white-space: normal; line-height: 1.15; font-size: 14px; }
 .st-nav { grid-area: nav; display: flex; align-items: center; gap: 8px; }
 .st-sp { flex: 1; }
 
@@ -99,7 +99,7 @@
   .st-how { font-size: 17px; }
   .st-intro p { font-size: 17px; }
   .st-bot { padding: 44px 20px 18px; grid-template: "cap cap" "ctl nav" / minmax(0, 1fr) auto; align-items: end; }
-  .st-ctl .st-b { flex: 0 1 auto; padding: 0 18px; font-size: 17px; white-space: nowrap; }
+  .st-ctl .st-b { flex: 0 1 auto; flex-direction: row; gap: 8px; padding: 0 18px; font-size: 17px; white-space: nowrap; }
   .st-fold { display: none; }
   .st-sheet { left: auto; right: 20px; top: calc(var(--ht, 70px) + 12px); bottom: auto; width: 372px; padding: 14px; gap: 10px; max-height: calc(100% - var(--ht, 70px) - var(--hb, 120px) - 30px); }
   .st-res { gap: 10px; }
