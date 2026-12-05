@@ -1,30 +1,25 @@
   <section id="writeup">
-    <p>Neither explorer is wrong. Q-learning learns the best path for an explorer that will stop exploring. SARSA learns the best path for the explorer as it is now.</p>
+    <p>Q-learning learned the shortest path, along the edge of the pits. That path is best for an explorer that never makes a random move. This explorer still makes 2 random moves in 10, and on that path a random move can be a fall. SARSA changes one thing in the update so that the random moves count.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>SARSA</b><span>SARSA updates a Q-value toward the reward plus the Q-value of the move really made next. Its name spells state, action, reward, state, action.</span></th><td>Its arrows run one row away from the pits.</td></tr>
-        <tr><th scope="row"><b>On-policy</b><span>An on-policy method learns the values of the way it really acts, random moves included.</span></th><td>It fell 18 times in its last 1,000 walks.</td></tr>
-        <tr><th scope="row"><b>Off-policy</b><span>An off-policy method learns the values of one way of acting while it acts in another way.</span></th><td>Q-learning fell 205 times in its last 1,000 walks.</td></tr>
+        <tr><th scope="row"><b>SARSA</b><span>Updating a Q-value toward the reward plus the discounted Q-value of the action really taken next.</span></th><td>The changed update.</td></tr>
+        <tr><th scope="row"><b>On-policy</b><span>Learning about the way of acting that is really used.</span></th><td>Learning the best path for an explorer with random moves.</td></tr>
+        <tr><th scope="row"><b>Off-policy</b><span>Learning about one way of acting while acting another way.</span></th><td>Q-learning in lesson 16.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>def choose(s):
-    if random() &lt; 0.2:
-        return choice(actions)
-    return max(actions, key=lambda a: q[(s, a)])
-
-for _ in range(2000):
-    s = start
-    a = choose(s)
-    while s not in ends:
-        reward, s2 = step(s, a)
-        a2 = choose(s2)                              # the move really made next
-        next_q = 0 if s2 in ends else q[(s2, a2)]
-        q[(s, a)] += alpha * (reward + 0.9 * next_q - q[(s, a)])
-        s, a = s2, a2</code></pre>
-      <p>This changes one line of lesson 16: the target uses <code>q[(s2, a2)]</code>, the move the explorer really makes next, in place of the biggest Q-value. The explorer picks that move before it updates, and then makes it.</p>
+      <pre class="code"><code>q = defaultdict(float)
+for walk in range(2000):
+    tile, move = start, choose(q, start)
+    while tile not in ends:
+        nxt, reward = step(tile, move)
+        nxt_move = choose(q, nxt)         # may be random
+        target = reward + 0.9 * q[nxt, nxt_move]
+        q[tile, move] += 0.1 * (target - q[tile, move])
+        tile, move = nxt, nxt_move</code></pre>
+      <p><code>choose</code> makes a random move 2 times in 10. The target uses <code>nxt_move</code>, the move really chosen, where Q-learning used the best one.</p>
     </details>
   </section>

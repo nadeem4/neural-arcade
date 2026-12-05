@@ -1,15 +1,8 @@
-// Step slideshow for the derivation lessons: one step shows at a time beside the room, with Back and Next. No DOM beyond what the lesson's stage.html holds.
-import { mathHtml } from '../../assets/tracks/math.js';
+// Step slideshow for the cart lessons 18 and 19: one step shows at a time, with Back and Next. No DOM beyond what the lesson's stage.html holds.
 
 const card = (kicker, title, body) => `<section class="ms-card"><p class="ms-kicker">${kicker}</p>${title && `<p class="ms-head">${title}</p>`}${body}</section>`;
 
 export const res = text => `<p class="ms-sum">${text}</p>`;
-
-// Rows of [label, sum]; each sum is typeset.
-export const table = (...rows) => `<table class="ms-table"><tbody>${rows.map(([l, m]) => `<tr><th scope="row">${l}</th><td>${mathHtml(m)}</td></tr>`).join('')}</tbody></table>`;
-
-// Rows of [sentence, sum]: the sentence, then its typeset sum on the next line.
-export const sums = (...rows) => rows.map(([l, m]) => `<p>${l}<br>${mathHtml(m)}</p>`).join('');
 
 // steps: [{ title, body(), sums?(), play?(done, live) }]; live(html) shows html in the card while it plays.
 // One step shows at a time. body is the short part; sums is the working, folded behind "Show the sums" unless wide() is true.

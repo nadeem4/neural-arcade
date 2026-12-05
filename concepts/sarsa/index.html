@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="sarsa">
@@ -38,37 +39,10 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>The explorer of lesson 16 learned the shortest path, right beside the pits. But it still makes a random move 2 times in 10, and beside the pits one random move is a fall.</p>
-    <section class="ms-idea" aria-label="SARSA">
-      <p class="ms-head">SARSA</p>
-      <p class="ms-eqline">new Q = old Q + 0.1 × (reward + 0.9 × Q of the next move really made − old Q)</p>
-      <p>SARSA is named after the five things one update uses: the state, the action, the reward, the next state and the next action. The state is the tile and the action is the move. It is the update of lesson 16 with one change: it looks at the move the explorer really makes next, not at the best one.</p>
-    </section>
-    <p class="ms-so">The room shows what lesson 16 learned. The arrows run along the row above the pits.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side, a start tile and a treasure."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
+  <div class="st-root" data-stage="temple"></div>
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Q-learning learns the best plan. SARSA learns the best plan for an explorer that still explores.</p><a class="btn primary" href="../../concepts/function-approximation/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 18: Function approximation</span></a></div>
 </section>
-
+<p class="own">In this lesson: The update aims at the move the explorer really made next.</p>
 <section class="idea"><h2>The idea</h2><p>Update each move toward the move the explorer really makes next. It learns the path that is best for an explorer that still makes random moves.</p></section>
 
 <div class="side">
@@ -77,33 +51,28 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>Neither explorer is wrong. Q-learning learns the best path for an explorer that will stop exploring. SARSA learns the best path for the explorer as it is now.</p>
+    <p>Q-learning learned the shortest path, along the edge of the pits. That path is best for an explorer that never makes a random move. This explorer still makes 2 random moves in 10, and on that path a random move can be a fall. SARSA changes one thing in the update so that the random moves count.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>SARSA</b><span>SARSA updates a Q-value toward the reward plus the Q-value of the move really made next. Its name spells state, action, reward, state, action.</span></th><td>Its arrows run one row away from the pits.</td></tr>
-        <tr><th scope="row"><b>On-policy</b><span>An on-policy method learns the values of the way it really acts, random moves included.</span></th><td>It fell 18 times in its last 1,000 walks.</td></tr>
-        <tr><th scope="row"><b>Off-policy</b><span>An off-policy method learns the values of one way of acting while it acts in another way.</span></th><td>Q-learning fell 205 times in its last 1,000 walks.</td></tr>
+        <tr><th scope="row"><b>SARSA</b><span>Updating a Q-value toward the reward plus the discounted Q-value of the action really taken next.</span></th><td>The changed update.</td></tr>
+        <tr><th scope="row"><b>On-policy</b><span>Learning about the way of acting that is really used.</span></th><td>Learning the best path for an explorer with random moves.</td></tr>
+        <tr><th scope="row"><b>Off-policy</b><span>Learning about one way of acting while acting another way.</span></th><td>Q-learning in lesson 16.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">choose</span>(s):
-    <span class="tk">if</span> <span class="tf">random</span>() &lt; <span class="tn">0.2</span>:
-        <span class="tk">return</span> <span class="tf">choice</span>(actions)
-    <span class="tk">return</span> <span class="tf">max</span>(actions, key=<span class="tk">lambda</span> a: q[(s, a)])
-
-<span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">2000</span>):
-    s = start
-    a = <span class="tf">choose</span>(s)
-    <span class="tk">while</span> s <span class="tk">not</span> <span class="tk">in</span> ends:
-        reward, s2 = <span class="tf">step</span>(s, a)
-        a2 = <span class="tf">choose</span>(s2)                              <span class="tc"># the move really made next</span>
-        next_q = <span class="tn">0</span> <span class="tk">if</span> s2 <span class="tk">in</span> ends <span class="tk">else</span> q[(s2, a2)]
-        q[(s, a)] += alpha * (reward + <span class="tn">0.9</span> * next_q - q[(s, a)])
-        s, a = s2, a2</code></pre>
-      <p>This changes one line of lesson 16: the target uses <code>q[(s2, a2)]</code>, the move the explorer really makes next, in place of the biggest Q-value. The explorer picks that move before it updates, and then makes it.</p>
+      <pre class="code"><code>q = <span class="tf">defaultdict</span>(float)
+<span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">2000</span>):
+    tile, move = start, <span class="tf">choose</span>(q, start)
+    <span class="tk">while</span> tile <span class="tk">not</span> <span class="tk">in</span> ends:
+        nxt, reward = <span class="tf">step</span>(tile, move)
+        nxt_move = <span class="tf">choose</span>(q, nxt)         <span class="tc"># may be random</span>
+        target = reward + <span class="tn">0.9</span> * q[nxt, nxt_move]
+        q[tile, move] += <span class="tn">0.1</span> * (target - q[tile, move])
+        tile, move = nxt, nxt_move</code></pre>
+      <p><code>choose</code> makes a random move 2 times in 10. The target uses <code>nxt_move</code>, the move really chosen, where Q-learning used the best one.</p>
     </details>
   </section>
 </div>

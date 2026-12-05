@@ -160,15 +160,18 @@ export default {
           question: 'Can the explorer learn the best path while it still moves at random?',
           learn: "You'll learn Q-learning: how the explorer finds the best move on every tile by itself, with no arrows to follow.",
           takeaway: 'Act curious, learn greedy. Q-learning finds the best path even while the explorer keeps trying random moves.',
-          says: 'Update each move toward the reward plus 0.9 times the best move available next, whatever the explorer really does next.',
+          says: 'Update each move toward the reward plus 0.9 times the value of the best move available next, whatever the explorer really does next.',
           wild: [
-            w('maze', 'The explorer learns the best move for each tile by trying them.', true),
+            w('maze', 'The explorer starts with every Q-value at 0 and learns them by walking.'),
           ] },
         { id: 'sarsa', title: 'SARSA: the safe path', game: 'maze', video: null, status: 'live',
           question: 'Is the best path the safest path?',
           learn: "You'll learn SARSA: how the explorer learns the path that is best for an explorer that still makes random moves.",
           takeaway: 'Q-learning learns the best plan. SARSA learns the best plan for an explorer that still explores.',
-          says: 'Update each move toward the move the explorer really makes next. It learns the path that is best for an explorer that still makes random moves.' },
+          says: 'Update each move toward the move the explorer really makes next. It learns the path that is best for an explorer that still makes random moves.',
+          wild: [
+            w('maze', 'The update aims at the move the explorer really made next.'),
+          ] },
       ],
     },
     {

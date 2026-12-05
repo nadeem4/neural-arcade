@@ -1,33 +1,25 @@
   <section id="writeup">
-    <p>This is the update of lesson 14 with two changes. It scores a move, not a tile. And it looks at the best next move, not at the next tile.</p>
-    <p>The explorer acts one way and learns about another way. It acts with random moves mixed in, and it learns the values of never making one. Unlike in lesson 15, a Q-value here assumes the explorer makes the best move after this one.</p>
+    <p>Lesson 15 scored moves, but it still leaned on arrows somebody had drawn. Q-learning starts with no arrows at all. It joins the two ideas of this part: it corrects a number after every step, like lesson 14, and the number belongs to a move, like lesson 15.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Q-learning</b><span>Q-learning updates a Q-value toward the reward plus the biggest Q-value on the next tile.</span></th><td>After 2,000 walks the best move on the start tile is worth 6.15.</td></tr>
-        <tr><th scope="row"><b>Off-policy</b><span>An off-policy method learns the values of one way of acting while it acts in another way. A policy is a way of acting, as in lesson 7.</span></th><td>The explorer makes random moves, but learns the path that makes none.</td></tr>
-        <tr><th scope="row"><b>Exploring</b><span>Exploring is trying a move that does not look best, to find out what it is worth.</span></th><td>The explorer tries a random move 2 times in 10.</td></tr>
+        <tr><th scope="row"><b>Q-learning</b><span>Updating a Q-value toward the reward plus the discounted best Q-value of the next state.</span></th><td>The update after every step.</td></tr>
+        <tr><th scope="row"><b>Exploration</b><span>Making a move that is not the best known one, to learn about it.</span></th><td>2 random moves in 10.</td></tr>
+        <tr><th scope="row"><b>Off-policy</b><span>Learning about one way of acting while acting another way.</span></th><td>Learning the best path while still making random moves.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>q = {(s, a): 0 for s in tiles for a in actions}
-alpha = 0.1
-
-def choose(s):
-    if random() &lt; 0.2:                              # 2 moves in 10 are random
-        return choice(actions)
-    return max(actions, key=lambda a: q[(s, a)])    # otherwise the biggest Q-value
-
-for _ in range(2000):
-    s = start
-    while s not in ends:
-        a = choose(s)
-        reward, s2 = step(s, a)
-        best_next = 0 if s2 in ends else max(q[(s2, b)] for b in actions)
-        q[(s, a)] += alpha * (reward + 0.9 * best_next - q[(s, a)])
-        s = s2</code></pre>
-      <p><code>step</code> makes the move on the dry floor and gives the reward and the next tile, and <code>ends</code> holds the treasure and the pits. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+      <pre class="code"><code>q = defaultdict(float)
+for walk in range(2000):
+    tile = start
+    while tile not in ends:
+        move = random_move() if random() &lt; 0.2 else best(q, tile)
+        nxt, reward = step(tile, move)
+        target = reward + 0.9 * max(q[nxt, m] for m in MOVES)
+        q[tile, move] += 0.1 * (target - q[tile, move])
+        tile = nxt</code></pre>
+      <p><code>max</code> picks the best next move for the target, even when the explorer then makes a random one. That one word is what makes this Q-learning.</p>
     </details>
   </section>
