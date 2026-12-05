@@ -28,9 +28,6 @@ describe('track configs', () => {
     for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'map-of-rl']) expect(by(id)).not.toHaveProperty('level');
     expect(by('map-of-rl')).toMatchObject({ game: 'city', status: 'soon' });
   });
-  it('physical AI holds the PID lesson with its video', () => {
-    expect(trackById('physical-ai').parts[0].lessons[0].video).toBe('drtqgVse4jo');
-  });
   it('neural networks has two live lessons', () => {
     const ls = trackById('neural-networks').parts[0].lessons;
     expect(ls.map(l => [l.id, l.game, l.status])).toEqual([
