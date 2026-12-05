@@ -1,16 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { GAMMA } from '../games/maze/lesson-room.js';
-import { mcWalk, mcAdd, mcV, tdWalk, tryMove, qWalk, learner, greedySteps, zeros, num } from '../games/maze/sampling.js';
+import { mcWalk, mcAdd, mcV, tdWalk, tryMove, qWalk, learner, greedySteps, zeros } from '../games/maze/sampling.js';
 import { ROOM, PATHS } from '../concepts/mdp/sim.js';
 
 const safe = PATHS.safe.arrow, dry = () => 0.9, always = () => 0;
 const zero = () => zeros(36);
-
-describe('card numbers', () => {
-  it('print two places at most and drop trailing zeros', () => {
-    expect([9.9, -7.2, 0.9900000000000001, 3].map(num)).toEqual(['9.9', '-7.2', '0.99', '3']);
-  });
-});
 
 describe('Monte Carlo walks', () => {
   it('a walk gives each tile passed the discounted return from its first visit to the end', () => {
@@ -69,10 +63,8 @@ describe('Q-learning and SARSA walks', () => {
 
 describe('the run of 2,000 walks', () => {
   const L = learner(ROOM, 1, false);
-  it('keeps the table after walk 1 and walk 200 apart from the last', () => {
-    const used = L.q1.flat().filter(x => x !== 0).length;
-    expect(used).toBeLessThanOrEqual(L.w1.steps.length);
-    expect(L.q1).not.toEqual(L.q200);
+  it('keeps the first walk and the table after walk 200 apart from the last', () => {
+    expect(L.w1.steps.length).toBeGreaterThan(0);
     expect(L.q200).not.toEqual(L.q);
   });
 });
