@@ -16,17 +16,17 @@ const fixed = (v, d) => v.toFixed(d).replace('-', '\u2212');
 export const f1 = v => fixed(v, 1);
 export const f2 = v => fixed(v, 2);
 
-// Follows `pol` (state to action) from the start. Ends on treasure, pit, a state seen before ('loop'), or the cap.
+// Follows `pol` (state to action) from `from`. Ends on treasure, pit, a state seen before ('loop'), or the cap.
 // With slip, a move turns to a side when `rng() < SLIP`, and then `rng() < 0.5` picks the side.
-export function run(map, pol, { g = GAMMA, slip = false, rng = Math.random, cap = 40 } = {}) {
-  let s = map.start, ret = 0, k = 1, outcome = null;
+export function run(map, pol, { from = map.start, g = GAMMA, slip = false, rng = Math.random, cap = 40 } = {}) {
+  let s = from, ret = 0, k = 1, outcome = null;
   const steps = [], seen = new Set([s]);
   while (!outcome) {
     let a = pol(s);
     if (a == null) { outcome = 'loop'; break; }
     if (slip && rng() < SLIP) a = SIDE[a][rng() < 0.5 ? 0 : 1];
     const res = stepEnv(map, s, a);
-    steps.push({ from: s, a, s2: res.s2, r: res.r, outcome: res.outcome });
+    steps.push({ from: s, s, a, s2: res.s2, r: res.r, outcome: res.outcome });
     ret += k * res.r; k *= g; s = res.s2;
     outcome = res.outcome || (steps.length >= cap ? 'cap' : !slip && seen.has(s) ? 'loop' : null);
     seen.add(s);

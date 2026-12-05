@@ -1,28 +1,20 @@
   <section id="writeup">
-    <p>The rewards in the room are the same in every walk. Each step further away is multiplied by the discount once more, so at 0.5 the big treasure counts for only a sixteenth.</p>
+    <p>A walk earns a reward on every step: a little oil burned on the way, and the gold of a chest at the end. Add them up and you have the return of the walk. The discount decides how much the later rewards count, and that can change which chest is the better choice.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Return</b><span>The return is every reward still to come, added up.</span></th><td>Here it is the step costs and the treasure of one walk.</td></tr>
-        <tr><th scope="row"><b>Discount</b><span>The discount is a number from 0 to 1 that shrinks later rewards.</span></th><td>At 0.5, a reward one step later counts half.</td></tr>
+        <tr><th scope="row"><b>Return</b><span>Every reward of a walk, added up.</span></th><td>The gold a walk collects, less the oil it burns.</td></tr>
+        <tr><th scope="row"><b>Discount</b><span>How much a reward counts for each step it arrives later.</span></th><td>At 0.5, each step later counts half as much.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>def walk_return(rewards, discount):
     total = 0
-    for k, reward in enumerate(rewards):
-        total += discount ** k * reward
-    return total
-
-near = [-0.1, 2.9]
-far = [-0.1, -0.1, -0.1, -0.1, 9.9]
-
-round(walk_return(near, 1), 2)      # 2.8
-round(walk_return(far, 1), 2)       # 9.5
-round(walk_return(near, 0.5), 2)    # 1.35
-round(walk_return(far, 0.5), 2)     # 0.43</code></pre>
-      <p>In lesson 5, <code>step</code> gave one reward. Here the code adds up the rewards of a whole walk. The reward that comes <code>k</code> steps later is multiplied by the discount <code>k</code> times.</p>
+    for step, reward in enumerate(rewards):
+        total += reward * discount ** step
+    return total</code></pre>
+      <p><code>rewards</code> holds the reward of each step in order. With <code>discount</code> at 1 every reward counts in full. Below 1, each step later counts for less.</p>
     </details>
   </section>

@@ -3,7 +3,7 @@
 //
 // mountTemple(root, build, makeView): `makeView(canvas)` returns the lesson's view. The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right) and the hooks onTap(tile) and
-// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, btn, addLine, resync })` (resync re-reads the current scene's sync()) returns the lesson:
+// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, btn, addLine, resync, paint })` (`btn(label, value, { off, on })`: `on` true or false makes a pressed or unpressed switch for `seg`; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, sync }, STEPS, reset, map, auto }. A step may carry
 // title, task, controls, act, tap, live, done, tale, extra, means, sync, during and play.
 import { finish } from '../../../assets/finish.js';
@@ -12,6 +12,8 @@ import { makeSound } from './sound.js';
 
 const STOPS = ['The corridor', 'The chest room', 'The tiled chamber', 'The great hall', 'The hall without the rulebook', 'The cavern'];
 const val = v => (typeof v === 'function' ? v() : v || '');
+
+export const seg = (label, html) => `<div class="st-seg" role="group" aria-label="${label}">${html}</div>`;
 
 export const sheetTable = (head, rows, win = -1) => `<table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${i === win ? ' class="st-win"' : ''}><th scope="row">${r[0]}</th>${r.slice(1).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
@@ -45,11 +47,11 @@ export function mountTemple(root, build, makeView) {
   const view = makeView($('cv')), audio = makeSound(), wide = () => matchMedia('(min-width: 861px)').matches;
   let ph = 0, busy = false, folded = false, rang = false, flat = false;
 
-  const btn = (label, value, { off = false } = {}) => `<button class="st-b st-act" type="button" data-act="${value}"${busy || off ? ' disabled' : ''}>${/^<svg/.test(label) ? '' : ICON.play}${label}</button>`;
+  const btn = (label, value, { off = false, on = null } = {}) => `<button class="st-b st-act" type="button" data-act="${value}"${on === null ? '' : ` aria-pressed="${on}"`}${busy || off ? ' disabled' : ''}>${on !== null || /^<svg/.test(label) ? '' : ICON.play}${label}</button>`;
   const chips = (l, r) => { $('chipL').innerHTML = l; $('chipR').innerHTML = r; };
   const addLine = html => $('res').querySelector('[data-st="extra"]').insertAdjacentHTML('beforeend', html);
   const resync = () => S().sync();
-  const L = build({ view, chips, btn, addLine, resync });
+  const L = build({ view, chips, btn, addLine, resync, paint });
   const S = () => L.STEPS[ph - 1], ready = () => ph === 0 || !S().task || S().done();
 
   const paintSound = () => {

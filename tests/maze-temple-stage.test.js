@@ -105,4 +105,10 @@ describe('mountTemple', () => {
     t.next(); t.back();
     expect(plays).toBe(1);
   });
+  it('a btn with on set is a pressed switch without a play icon', () => {
+    let html = '';
+    setup((_, api) => { html = api.btn('Discount 1', '1', { on: true }); return [{ title: 'S', task: 't', controls: () => html }]; });
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).not.toContain('<svg');
+  });
 });

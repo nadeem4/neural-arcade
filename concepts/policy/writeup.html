@@ -1,23 +1,18 @@
   <section id="writeup">
-    <p>All three are complete policies, because each has an arrow on every tile. The return is how you rank them.</p>
+    <p>A walk is one line through the chamber. A policy is more than that: it is one arrow for every tile, so it still has an answer after a wrong step. Two policies are compared by the return they earn.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Policy</b><span>A policy says which action to take in each state.</span></th><td>Here it is the arrow on each of the 14 floor tiles.</td></tr>
-        <tr><th scope="row"><b>Better policy</b><span>The better policy is the one that earns more return.</span></th><td>The short way beats the long way.</td></tr>
+        <tr><th scope="row"><b>Policy</b><span>One action for every state.</span></th><td>One arrow on every tile.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>short_way = {12: "up", 8: "up", 4: "up", 0: "right", 1: "right", 2: "right"}
+      <pre class="code"><code>policy = {1: "Right", 2: "Right", 3: "Right"}  # and so on, for every floor tile
 
-state, rewards = 12, []
-while state != 3:
-    state, reward = step(state, short_way[state])
-    rewards.append(reward)
-
-round(walk_return(rewards, 0.9), 2)    # 5.44</code></pre>
-      <p>A policy is a table from each state to an action, so the code only looks the action up. <code>step</code> is the room from lesson 5 and <code>walk_return</code> is the sum from lesson 6. The code counts tiles from 0, so state 12 is tile 13.</p>
+def act(state):
+    return policy[state]</code></pre>
+      <p><code>policy</code> has one entry for every floor tile. <code>act</code> never plans ahead. It reads the arrow for the tile the explorer stands on.</p>
     </details>
   </section>

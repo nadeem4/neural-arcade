@@ -34,7 +34,7 @@ function solve() {
 export const PLAIN = solve();
 
 const chestWord = o => (o === 'pit' ? 'the pit' : `the ${o} chest`);
-const words = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+export const words = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 export const bestNames = s => PLAIN.best[s].map(m => NAMES[m]).join(' or ');
 
 export const where = o => (o.outcome ? `reaches ${chestWord(o.outcome)}` : o.s2 === o.s ? `bumps the wall and stays on ${tile(o.s)}` : `lands on ${tile(o.s2)}`);
@@ -53,3 +53,17 @@ export const sameMoveTale = steps => {
   return `The same move, ${NAMES[RIGHT]}, was fine on ${fine.length > 1 ? 'tiles' : 'tile'} ${words(fine.map(c => c.s + 1))}: each press cost ${f1(-fine[0].r)} gold of lantern oil. On ${tile(bad.s)} it dropped the explorer into the pit and cost ${f1(-bad.r)} gold.`;
 };
 export const walkTale = (steps, reward) => `You sent the explorer ${steps.map(c => NAMES[c.a]).join(', ')}. It reached the ${steps.at(-1).outcome} chest on ${tile(steps.at(-1).s2)} and collected ${f1(reward)} gold.`;
+
+// One arrow per tile along the shortest walk to `chest`, never stepping on another chest or the pit; ties go to the lowest move.
+export function toward(chest) {
+  const next = (s, m) => stepEnv(CHAMBER, s, m).s2, floor = t => CHAMBER.cells[t] === '.';
+  const dist = Array(CHAMBER.nStates).fill(Infinity), queue = [];
+  for (const m of MOVES) { const t = next(chest, m); if (t !== chest && floor(t)) { dist[t] = 1; queue.push(t); } }
+  for (const s of queue) for (const m of MOVES) { const t = next(s, m); if (t !== s && floor(t) && dist[t] === Infinity) { dist[t] = dist[s] + 1; queue.push(t); } }
+  return CHAMBER.cells.map((c, s) => {
+    if (c !== '.') return null;
+    let best = [Infinity, null];
+    for (const m of MOVES) { const t = next(s, m), d = t === chest ? 0 : t !== s && floor(t) ? dist[t] : Infinity; if (d < best[0]) best = [d, m]; }
+    return best[1];
+  });
+}
