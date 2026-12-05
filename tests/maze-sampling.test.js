@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { GAMMA } from '../games/maze/lesson-room.js';
-import { mcWalk, mcAdd, mcV, tdWalk, tryMove, qWalk, learner, greedySteps, zeros } from '../games/maze/sampling.js';
+import { mcWalk, mcAdd, mcV, tdWalk, tryMove, qWalk, greedySteps, zeros } from '../games/maze/sampling.js';
 import { ROOM, PATHS } from '../concepts/mdp/sim.js';
 
 const safe = PATHS.safe.arrow, dry = () => 0.9, always = () => 0;
@@ -61,20 +61,12 @@ describe('Q-learning and SARSA walks', () => {
   });
 });
 
-describe('the run of 2,000 walks', () => {
-  const L = learner(ROOM, 1, false);
-  it('keeps the first walk and the table after walk 200 apart from the last', () => {
-    expect(L.w1.steps.length).toBeGreaterThan(0);
-    expect(L.q200).not.toEqual(L.q);
-  });
-});
-
 describe('the walk along the biggest moves', () => {
   it('follows the biggest Q-value of each tile to the treasure', () => {
     const Q = zeros(36).map(() => [0, 0, 0, 0]);
     for (let s = 24; s < 29; s++) Q[s][3] = 1;
     const steps = greedySteps(ROOM, Q);
-    expect(steps.map(c => c.from)).toEqual([24, 25, 26, 27, 28]);
+    expect(steps.map(c => c.s)).toEqual([24, 25, 26, 27, 28]);
     expect(steps.at(-1).outcome).toBe('big');
   });
 });

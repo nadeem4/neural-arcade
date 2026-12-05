@@ -1,4 +1,4 @@
-// Step slideshow for the derivation lessons: one step shows at a time beside the room, with Back and Next. No DOM beyond what the lesson's stage.html holds.
+// Step slideshow for the cart lessons 18 and 19: one step shows at a time, with Back and Next. No DOM beyond what the lesson's stage.html holds.
 
 const card = (kicker, title, body) => `<section class="ms-card"><p class="ms-kicker">${kicker}</p>${title && `<p class="ms-head">${title}</p>`}${body}</section>`;
 

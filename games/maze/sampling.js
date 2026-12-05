@@ -59,7 +59,7 @@ export function qWalk(map, Q, rng, sarsa) {
     const e = stepEnv(map, s, p.a), p2 = e.outcome ? null : pick(e.s2);
     const old = Q[s][p.a], best = e.outcome ? 0 : Math.max(...Q[e.s2]), taken = e.outcome ? 0 : Q[e.s2][p2.a];
     Q[s][p.a] = old + ALPHA * (e.r + GAMMA * (sarsa ? taken : best) - old);
-    steps.push({ from: s, s, a: p.a, s2: e.s2, r: e.r, outcome: e.outcome, up: { s, a: p.a, s2: e.s2, old, r: e.r, best, taken, a2: p2 && p2.a, rand2: !!p2 && p2.rand, now: Q[s][p.a] } });
+    steps.push({ s, a: p.a, s2: e.s2, r: e.r, outcome: e.outcome, up: { s, a: p.a, s2: e.s2, old, r: e.r, best, taken, a2: p2 && p2.a, rand2: !!p2 && p2.rand, now: Q[s][p.a] } });
     if (e.outcome) break;
     s = e.s2; p = p2;
   }
@@ -72,7 +72,7 @@ export function greedySteps(map, Q) {
   let s = map.start;
   for (let i = 0; i < 20; i++) {
     const a = argmax(Q[s]), e = stepEnv(map, s, a);
-    steps.push({ from: s, s, a, s2: e.s2, r: e.r, outcome: e.outcome });
+    steps.push({ s, a, s2: e.s2, r: e.r, outcome: e.outcome });
     if (e.outcome) break;
     s = e.s2;
   }
