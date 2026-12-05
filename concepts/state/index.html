@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 5: State · Neural Arcade</title>
-<meta name="description" content="The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.">
+<meta name="description" content="The best move depends on where the explorer stands. The same move can be right on one tile and a disaster on the next, so what the explorer needs to know is its state.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/state/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 5: State · Neural Arcade">
-<meta property="og:description" content="The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.">
+<meta property="og:description" content="The best move depends on where the explorer stands. The same move can be right on one tile and a disaster on the next, so what the explorer needs to know is its state.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/state/">
 <meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
@@ -17,12 +17,13 @@
 <meta property="og:image:alt" content="Lesson 5: State, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 5: State · Neural Arcade">
-<meta name="twitter:description" content="The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.">
+<meta name="twitter:description" content="The best move depends on where the explorer stands. The same move can be right on one tile and a disaster on the next, so what the explorer needs to know is its state.">
 <meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="state">
@@ -38,38 +39,11 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>In lessons 3 and 4 the hero stood in one place and chose a block. Now the hero is an explorer in a room, and every move puts it on a different tile.</p>
-    <section class="ms-idea" aria-label="State">
-      <p class="ms-head">State</p>
-      <p class="ms-eqline">The state is the tile the explorer stands on.</p>
-      <p>The best move depends on the state. Try it in the room below.</p>
-    </section>
-    <p class="ms-so">Press Right three times. Watch what the same move does on each tile.</p>
-  </div>
-  <div class="ms-box">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A stone room of 16 numbered tiles. The explorer stands on tile 13, the treasure is on tile 4 and a pit is on tile 16."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <p class="ms-ask">Pick the next move:</p>
-    <div class="ms-pad">
-      <button class="btn" type="button" data-a="0">Up</button>
-      <button class="btn" type="button" data-a="3">Right</button>
-      <button class="btn" type="button" data-a="2">Left</button>
-      <button class="btn" type="button" data-a="1">Down</button>
-    </div>
-    <button class="btn" type="button" data-back>Back to tile 13</button>
-    <p class="ms-say" data-say aria-live="polite"></p>
-    <ul class="ms-results" data-results aria-label="Finished tries"></ul>
-  </div>
-</div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.</p><a class="btn primary" href="../../concepts/return/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 6: Return</span></a></div>
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The state is what the explorer needs to know to choose a move. Here it is the tile. The best action belongs to the state, not to the walk.</p><a class="btn primary" href="../../concepts/return/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 6: Return</span></a></div>
 </section>
-
-<section class="idea"><h2>The idea</h2><p>The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.</p></section>
+<p class="own">In this lesson: The tile the explorer stands on is the state, and each move is an action.</p>
+<section class="idea"><h2>The idea</h2><p>The best move depends on where the explorer stands. The same move can be right on one tile and a disaster on the next, so what the explorer needs to know is its state.</p></section>
 
 <div class="side">
   <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 5: State"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 5: State</span></button></div></section>
@@ -77,28 +51,25 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>The move is the same and the result is opposite, because the state is different.</p><p>The room has 16 tiles, so there are 16 states. On 14 of them the explorer must choose one of 4 moves, which makes <span data-math><math><mrow><mn>14</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>56</mn></mrow></math></span> choices. In lesson 4 there were 3.</p>
+    <p>A move has no worth on its own. Right from the start tile costs one step of oil, and Right from tile 15 is a fall into the pit. Before it can choose, the explorer has to know its state, and in this chamber the state is the tile it stands on.</p>
     <h2>Key terms</h2>
     <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>State</b><span>The state is what the agent knows about where it is.</span></th><td>Here the state is the tile the explorer stands on, such as tile 13.</td></tr>
-        <tr><th scope="row"><b>Step</b><span>A step is one action and the new state that follows it.</span></th><td>From tile 13, Right puts the explorer on tile 14.</td></tr>
+        <tr><th scope="row"><b>State</b><span>What the explorer needs to know to choose a move.</span></th><td>The state is the tile the explorer stands on.</td></tr>
+        <tr><th scope="row"><b>Action</b><span>A move the explorer can make.</span></th><td>The explorer can move Up, Down, Left or Right.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">step</span>(state, action):
-    ...    <span class="tc"># the room: it gives back the new state and the reward</span>
-
-new_state, reward = <span class="tf">step</span>(<span class="tn">12</span>, <span class="ts">"right"</span>)    <span class="tc"># (13, -0.1)</span>
-new_state, reward = <span class="tf">step</span>(<span class="tn">14</span>, <span class="ts">"right"</span>)    <span class="tc"># (15, -10.1)</span></code></pre>
-      <p><code>step</code> stands for the room. The code counts tiles from 0, so state 12 is tile 13. In lesson 4 the choice was only a block. Now the same action gives a different result in a different state.</p>
+      <pre class="code"><code><span class="tk">def</span> <span class="tf">best_action</span>(state):
+    <span class="tk">return</span> arrow[state]</code></pre>
+      <p><code>state</code> is the number of the tile. The answer is looked up by state, so the same function can say Right on one tile and Up on the next.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The state is what the explorer needs to know to choose a move. Here it is the tile. The best action belongs to the state, not to the walk.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/exploration/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/exploration/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/return/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 6: Return</span></a></div>
 </main>

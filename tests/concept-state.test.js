@@ -1,33 +1,45 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { stepEnv } from '../games/maze/sim.js';
-import { ROOM, afterMove } from '../concepts/state/sim.js';
+import { START, LOST, TOUR, ALT, step, PLAIN, where, bestNames, tourLine, sameMoveTale, walkTale } from '../concepts/state/sim.js';
 
 const UP = 0, LEFT = 2, RIGHT = 3;
 
-describe('what the explorer says after one move you chose', () => {
-  const move = (from, a, steps = 3, reward = 9.7) => afterMove({ from, a, res: stepEnv(ROOM, from, a), steps, reward });
-  it('says the state, the action and the new state', () => {
-    expect(move(12, RIGHT).say).toBe('The state was tile 13. The action was Right. The new state is tile 14.');
-    expect(move(12, RIGHT).result).toBeNull();
+describe('lesson 5: the tiled chamber', () => {
+  it('has 16 tiles, an explorer on tile 13, two chests and a pit', () => {
+    expect(ALT).toBe('A tiled chamber of 16 numbered tiles. The explorer stands on tile 13, the big chest is on tile 4, the small chest is on tile 5 and a pit is on tile 16.');
   });
-  it('says a wall keeps the state and still costs a step', () => {
-    expect(move(12, LEFT).say).toBe('Left is a wall on tile 13. The state did not change, and the step still cost 0.1.');
+
+  it('settles on the best move for every tile, ties going to the lowest move', () => {
+    expect(PLAIN.pol).toEqual([3, 3, 3, null, null, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, null]);
+    expect(bestNames(START)).toBe('Up or Right');
+    expect(bestNames(LOST)).toBe('Up');
   });
-  it('reaching the treasure on tile 3 is a finished try', () => {
-    expect(move(2, RIGHT, 6, 5.5)).toEqual({
-      result: 'You reached the treasure in 6 steps. The total was 5.5.',
-      say: 'You reached the treasure in 6 steps, and the total is 5.5. Look at the arrows you left behind. The best move depended on the tile you were on.',
-    });
+
+  it('says where a move leads', () => {
+    expect(where(step(LOST, RIGHT))).toBe('reaches the pit');
+    expect(where(step(START, RIGHT))).toBe('lands on tile 14');
+    expect(where(step(START, LEFT))).toBe('bumps the wall and stays on tile 13');
   });
-  it('falling into the pit after the same move was safe earlier says the state made the difference', () => {
-    const r = afterMove({ from: 14, a: RIGHT, res: stepEnv(ROOM, 14, RIGHT), steps: 3, reward: -10.3, earlier: [RIGHT, RIGHT] });
-    expect(r.result).toBe('On tile 15, Right fell into the pit. The total was −10.3.');
-    expect(r.say).toContain('On the tiles before it, Right was a safe move. The move is the same and the result is different, because the state is different. Now walk to the treasure.');
+
+  it('lights three tiles and says why each best move is best', () => {
+    expect(TOUR).toEqual([14, 2, 8]);
+    expect(TOUR.map(tourLine)).toEqual([
+      '<p><b>On tile 15</b> the best move is Up. Up keeps the way open to the big chest. Right would drop the explorer into the pit and lose 10.1 gold.</p>',
+      '<p><b>On tile 3</b> the best move is Right. Right steps onto the big chest for 9.9 gold.</p>',
+      '<p><b>On tile 9</b> the best move is Right. Right keeps the way open to the big chest. Up reaches the small chest, but for only 2.9 gold.</p>',
+    ]);
   });
-  it('falling into the pit with a move not used earlier does not call it a safe move', () => {
-    const r = afterMove({ from: 14, a: RIGHT, res: stepEnv(ROOM, 14, RIGHT), steps: 2, reward: -10.2, earlier: [UP] });
-    expect(r.say).toBe('On tile 15, Right falls into the pit. Now walk to the treasure.');
+
+  it('the same move three times is fine twice and a fall on tile 15', () => {
+    const steps = [START, 13, LOST].map(s => step(s, RIGHT));
+    expect(sameMoveTale(steps)).toBe('The same move, Right, was fine on tiles 13 and 14: each press cost 0.1 gold of lantern oil. On tile 15 it dropped the explorer into the pit and cost 10.1 gold.');
+  });
+
+  it('tells the learner\'s walk to a chest', () => {
+    const moves = [RIGHT, UP, UP, UP, RIGHT, RIGHT];
+    let s = START, reward = 0;
+    const steps = moves.map(a => { const r = step(s, a); s = r.s2; reward += r.r; return r; });
+    expect(walkTale(steps, reward)).toBe('You sent the explorer Right, Up, Up, Up, Right, Right. It reached the big chest on tile 4 and collected 9.4 gold.');
   });
 });
 

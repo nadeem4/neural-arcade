@@ -43,7 +43,7 @@ export function lessonPageHtml(lesson, games, files) {
     description: lesson.says,
     path: `concepts/${lesson.id}/`,
     depth: 2,
-    styles: ['assets/concept.css', 'assets/lesson.css'],
+    styles: ['assets/concept.css', 'assets/lesson.css', ...(stageHtml?.includes('data-stage="temple"') ? ['assets/stage.css'] : [])],
     siteKey: lesson.trackId,
     bodyAttrs: `data-lesson="${lesson.id}"`,
     mainAttrs: 'class="wrap concept-page lesson-page"',

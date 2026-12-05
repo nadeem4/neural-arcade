@@ -92,3 +92,12 @@ describe('buildPages', () => {
     for (const path of Object.keys(out)) for (const id of soon) expect(path).not.toContain(`concepts/${id}/`);
   });
 });
+
+describe('a lesson on the temple stage', () => {
+  const stage = '<div class="st-root" data-stage="temple"></div>';
+  const build = html => buildPages({ files: { read: p => (p.endsWith('/stage.html') ? html : null), exists: () => false } })['concepts/state/index.html'];
+  it('links stage.css, and a lesson with another stage does not', () => {
+    expect(build(stage)).toContain('assets/stage.css');
+    expect(build('<div class="maze-stage"></div>')).not.toContain('assets/stage.css');
+  });
+});

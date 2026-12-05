@@ -1,23 +1,55 @@
-// Lesson 5: the explorer in a 4 by 4 room, and the lines it says. Pure, no DOM.
+// Lesson 5: the tiled chamber, the best move on every tile, and the lines the scenes print. Pure, no DOM.
+import { stepEnv } from '../../games/maze/sim.js';
 import { makeRoom, NAMES, tile, f1 } from '../../games/maze/lesson-room.js';
 
-export const ROOM = makeRoom(['...T', '....', '....', 'S..P']);
+export const CHAMBER = makeRoom(['...T', 'N...', '....', 'S..P']);
+export const START = CHAMBER.start;
+const at = ch => CHAMBER.cells.indexOf(ch);
+export const BIG = at('T'), SMALL = at('N'), PIT = at('P');
+export const LOST = PIT - 1;
+export const TOUR = [LOST, BIG - 1, SMALL + CHAMBER.nCols];
+export const CHEST_WORD = ['zero', 'one', 'two', 'three'][CHAMBER.cells.filter(c => c === 'T' || c === 'N').length];
+export const ALT = `A tiled chamber of ${CHAMBER.nStates} numbered tiles. The explorer stands on ${tile(START)}, the big chest is on ${tile(BIG)}, the small chest is on ${tile(SMALL)} and a pit is on ${tile(PIT)}.`;
 
-// What the explorer says after one move you chose; `earlier` lists the moves already made in this walk. `result` is the finished try to list, or null while the walk goes on.
-export function afterMove({ from, a, res, steps, reward, earlier }) {
-  const name = NAMES[a];
-  if (res.outcome === 'big') {
-    return {
-      result: `You reached the treasure in ${steps} steps. The total was ${f1(reward)}.`,
-      say: `You reached the treasure in ${steps} steps, and the total is ${f1(reward)}. Look at the arrows you left behind. The best move depended on the tile you were on.`,
-    };
+const MOVES = [0, 1, 2, 3];
+const RIGHT = 3;
+export const step = (s, a) => ({ s, a, ...stepEnv(CHAMBER, s, a) });
+
+// With no discount the best move on a tile is its best reward plus the best number next door; `best` lists every move within rounding of the top, `pol` takes the lowest.
+function solve() {
+  let V = CHAMBER.cells.map(() => 0);
+  for (let i = 0; i < 60; i++) {
+    V = V.map((_, s) => {
+      if (CHAMBER.cells[s] !== '.') return 0;
+      return Math.max(...MOVES.map(m => { const o = stepEnv(CHAMBER, s, m); return o.r + (o.done ? 0 : V[o.s2]); }));
+    });
   }
-  if (res.outcome === 'pit') {
-    return {
-      result: `On ${tile(from)}, ${name} fell into the pit. The total was ${f1(reward)}.`,
-      say: `On ${tile(from)}, ${name} falls into the pit.${earlier.includes(a) ? ` On the tiles before it, ${name} was a safe move. The move is the same and the result is different, because the state is different.` : ''} Now walk to the treasure.`,
-    };
-  }
-  if (res.s2 === from) return { result: null, say: `${name} is a wall on ${tile(from)}. The state did not change, and the step still cost 0.1.` };
-  return { result: null, say: `The state was ${tile(from)}. The action was ${name}. The new state is ${tile(res.s2)}.` };
+  const best = CHAMBER.cells.map((c, s) => {
+    if (c !== '.') return null;
+    const q = MOVES.map(m => { const o = stepEnv(CHAMBER, s, m); return o.r + (o.done ? 0 : V[o.s2]); });
+    return MOVES.filter(m => q[m] > Math.max(...q) - 1e-9);
+  });
+  return { V, best, pol: best.map(b => (b ? b[0] : null)) };
 }
+export const PLAIN = solve();
+
+const chestWord = o => (o === 'pit' ? 'the pit' : `the ${o} chest`);
+const words = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+export const bestNames = s => PLAIN.best[s].map(m => NAMES[m]).join(' or ');
+
+export const where = o => (o.outcome ? `reaches ${chestWord(o.outcome)}` : o.s2 === o.s ? `bumps the wall and stays on ${tile(o.s)}` : `lands on ${tile(o.s2)}`);
+
+const why = t => {
+  const b = PLAIN.pol[t], o = stepEnv(CHAMBER, t, b), into = k => MOVES.find(m => stepEnv(CHAMBER, t, m).outcome === k);
+  const head = o.outcome ? `${NAMES[b]} steps onto ${chestWord(o.outcome)} for ${f1(o.r)} gold.` : `${NAMES[b]} keeps the way open to the big chest.`;
+  const pit = into('pit'), small = into('small');
+  return `${head}${pit === undefined ? '' : ` ${NAMES[pit]} would drop the explorer into the pit and lose ${f1(-stepEnv(CHAMBER, t, pit).r)} gold.`}${small === undefined || o.outcome === 'small' ? '' : ` ${NAMES[small]} reaches the small chest, but for only ${f1(stepEnv(CHAMBER, t, small).r)} gold.`}`;
+};
+export const tourLine = t => `<p><b>On ${tile(t)}</b> the best move is ${NAMES[PLAIN.pol[t]]}. ${why(t)}</p>`;
+
+export const rightLine = c => `On ${tile(c.s)}, ${NAMES[RIGHT]} cost ${f1(-c.r)} gold.`;
+export const sameMoveTale = steps => {
+  const fine = steps.filter(c => !c.outcome), bad = steps.at(-1);
+  return `The same move, ${NAMES[RIGHT]}, was fine on ${fine.length > 1 ? 'tiles' : 'tile'} ${words(fine.map(c => c.s + 1))}: each press cost ${f1(-fine[0].r)} gold of lantern oil. On ${tile(bad.s)} it dropped the explorer into the pit and cost ${f1(-bad.r)} gold.`;
+};
+export const walkTale = (steps, reward) => `You sent the explorer ${steps.map(c => NAMES[c.a]).join(', ')}. It reached the ${steps.at(-1).outcome} chest on ${tile(steps.at(-1).s2)} and collected ${f1(reward)} gold.`;

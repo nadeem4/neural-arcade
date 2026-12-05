@@ -68,7 +68,7 @@
 </div>
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Act curious, learn greedy. Q-learning finds the best path even while the explorer keeps trying random moves.</p><a class="btn primary" href="../../concepts/sarsa/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 17: SARSA: the safe path</span></a></div>
 </section>
-<p class="own">In this game: The explorer learns the best move for each tile by trying them.</p>
+<p class="own">In this lesson: The explorer learns the best move for each tile by trying them.</p>
 <section class="idea"><h2>The idea</h2><p>Update each move toward the reward plus 0.9 times the best move available next, whatever the explorer really does next.</p></section>
 
 <div class="side">
@@ -81,7 +81,7 @@
     <p>The explorer acts one way and learns about another way. It acts with random moves mixed in, and it learns the values of never making one. Unlike in lesson 15, a Q-value here assumes the explorer makes the best move after this one.</p>
     <h2>Key terms</h2>
     <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
         <tr><th scope="row"><b>Q-learning</b><span>Q-learning updates a Q-value toward the reward plus the biggest Q-value on the next tile.</span></th><td>After 2,000 walks the best move on the start tile is worth 6.15.</td></tr>
         <tr><th scope="row"><b>Off-policy</b><span>An off-policy method learns the values of one way of acting while it acts in another way. A policy is a way of acting, as in lesson 7.</span></th><td>The explorer makes random moves, but learns the path that makes none.</td></tr>

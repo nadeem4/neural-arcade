@@ -2,9 +2,9 @@
 import { stepEnv } from '../../games/maze/sim.js';
 import { run, GAMMA, f2 } from '../../games/maze/lesson-room.js';
 import { res, table } from '../../games/maze/step-cards.js';
-import { ROOM } from '../state/sim.js';
+import { makeRoom } from '../../games/maze/lesson-room.js';
 
-export { ROOM };
+export const ROOM = makeRoom(['...T', '....', '....', 'S..P']);
 
 const MOVES = [0, 1, 2, 3];
 const worth = (V, s, a) => { const e = stepEnv(ROOM, s, a); return e.r + (e.done ? 0 : GAMMA * V[e.s2]); };

@@ -1,32 +1,124 @@
-// Lesson 5 stage: the explorer walks where you send it, one move at a time. The rules and the lines it says live in ./sim.js.
-import { stepEnv } from '../../games/maze/sim.js';
-import { tile, f1 } from '../../games/maze/lesson-room.js';
-import { mountStage, arrowSvg } from '../../games/maze/stage-view.js';
-import { ROOM, afterMove } from './sim.js';
+// Lesson 5 on the temple stage: four scenes in the tiled chamber. The rules and the lines they print live in ./sim.js.
+import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
+import { ICON } from '../../games/maze/stage/icons.js';
+import { makeRoomView, arrowSvg } from '../../games/maze/stage/room-view.js';
+import { NAMES, tile, f1 } from '../../games/maze/lesson-room.js';
+import { CHAMBER, ALT, START, LOST, TOUR, PLAIN, CHEST_WORD, step, where, bestNames, tourLine, rightLine, sameMoveTale, walkTale } from './sim.js';
 
-const START = 'The explorer stands on tile 13. The treasure is on tile 4.';
-const { $, $$, st, say, chips, result, busy, finish } = mountStage(document.querySelector('.maze-stage'), ROOM);
-let reward = 0, steps = 0, ended = false, moves = [];
+const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
+const MOVE_ORDER = [UP, RIGHT, LEFT, DOWN];
+const noteLine = text => (text ? `<p class="st-note">${text}</p>` : '');
 
-st.label = s => (ROOM.cells[s] === '.' ? s + 1 : null);
-const show = () => chips('State: ' + tile(st.s), 'Total ' + f1(reward));
-const fresh = () => { st.reset(); st.policy = Array(ROOM.nStates).fill(null); reward = 0; steps = 0; ended = false; moves = []; show(); };
-st.onStep = c => { st.policy[c.from] = c.a; reward += c.r; steps++; show(); };
-
-$('[data-back]').onclick = () => { fresh(); say(START); };
-$$('[data-a]').forEach(b => {
-  b.insertAdjacentHTML('afterbegin', arrowSvg(+b.dataset.a));
-  b.onclick = () => {
-    if (ended) fresh();
-    const a = +b.dataset.a, from = st.s, res = stepEnv(ROOM, from, a);
-    moves.push(a);
-    busy(true);
-    st.walk([{ from, a, s2: res.s2, r: res.r, outcome: res.outcome }], () => {
-      busy(false); ended = res.done;
-      const out = afterMove({ from, a, res, steps, reward, earlier: moves.slice(0, -1) });
-      if (out.result) { result(out.result); finish(); }
-      say(out.say);
-    });
+mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addLine, resync }) => {
+  const st = view.state, wait = ms => view.wait(ms);
+  const moveBtns = (off = () => false) => MOVE_ORDER.map(m => btn(arrowSvg(m) + NAMES[m], 'm' + m, { off: off(m) })).join('');
+  let one, mine, dark;
+  const reset = () => {
+    one = { steps: [] }; mine = { steps: [], arrows: [], reward: 0, ended: false, note: '' }; dark = { res: null };
+    for (const s of STEPS) s.seen = false;
   };
-});
-fresh(); say(START);
+  const gold = n => `${ICON.coin}Gold ${f1(n)}`;
+
+  const STEPS = [{
+    title: 'The same move, three times',
+    task: `Press ${NAMES[RIGHT]} three times, and watch what the same move does on each tile.`,
+    controls: () => moveBtns(m => m !== RIGHT || one.steps.length >= 3),
+    act: async v => { const res = step(st.at, +v.slice(1)); one.steps.push(res); await view.walk([res]); },
+    live: () => `<p class="st-line">${one.steps.map(rightLine).join('<br>')}</p>`,
+    done: () => one.steps.length >= 3,
+    tale: () => sameMoveTale(one.steps),
+    means: 'Where the explorer stands decides what a move does.',
+    sync() {
+      const n = one.steps.length;
+      view.set({ at: n ? one.steps.at(-1).s2 : START, face: RIGHT, outcome: n >= 3 ? 'pit' : null, e: n >= 3 ? .4 : 0 });
+      chips(`State: ${tile(st.at)}`, gold(one.steps.reduce((t, c) => t + c.r, 0)));
+    },
+  }, {
+    title: 'Your walk',
+    task: 'Walk the explorer to a chest with the four move buttons. Each tile it leaves keeps an arrow for the move it made there.',
+    controls: () => moveBtns(() => mine.ended),
+    live: () => noteLine(mine.note),
+    act: async v => {
+      const m = +v.slice(1), res = step(st.at, m);
+      mine.note = '';
+      mine.steps.push(res); mine.reward += res.r; mine.arrows[res.s] = m; st.arrows = mine.arrows.slice();
+      await view.walk([res]);
+      chips(`State: ${tile(st.at)}`, gold(mine.reward));
+      if (res.outcome === 'pit') {
+        mine.note = `The explorer fell into the pit on ${tile(res.s2)} and lost ${f1(-res.r)} gold. It starts again on ${tile(START)}.`;
+        await wait(900);
+        mine.steps = []; mine.arrows = []; mine.reward = 0;
+        resync();
+      } else if (res.outcome) mine.ended = true;
+    },
+    done: () => mine.ended,
+    tale: () => walkTale(mine.steps, mine.reward),
+    means: 'Each arrow shows the move the explorer made on that tile.',
+    sync() {
+      const last = mine.steps.at(-1);
+      view.set({ at: last ? last.s2 : START, arrows: mine.arrows.slice(), outcome: mine.ended ? last.outcome : null, e: mine.ended ? .4 : 0, face: last ? last.a : null });
+      chips(`State: ${tile(st.at)}`, gold(mine.reward));
+    },
+  }, {
+    title: 'Lantern out',
+    task: 'The lantern is out, and the tile numbers are gone. Press any move and see where it leads.',
+    controls: () => moveBtns(() => dark.res),
+    act: async v => {
+      const res = step(LOST, +v.slice(1));
+      dark.res = res;
+      await view.walk([res]);
+      await wait(500);
+      Object.assign(st, { dark: false, nums: true, badges: true });
+      chips(`State: ${tile(res.s2)}`, gold(res.r));
+    },
+    done: () => dark.res,
+    tale: () => `You pressed ${NAMES[dark.res.a]}. The explorer had been standing on ${tile(LOST)} all along.`,
+    extra: () => {
+      const r = dark.res, same = step(START, r.a);
+      return sheetTable(['The same press', 'Where it leads', 'Gold'], [[`From ${tile(LOST)}`, where(r), f1(r.r)], [`From ${tile(START)}`, where(same), f1(same.r)]])
+        + `<p>The best move on ${tile(LOST)} is ${bestNames(LOST)}. The best move on ${tile(START)} is ${bestNames(START)}.</p>`;
+    },
+    means: 'Without the tile, the explorer cannot tell which move is good. The tile is exactly what it needed to know.',
+    sync() {
+      if (!dark.res) { view.set({ at: LOST, dark: true, nums: false, badges: false }); chips('State: unknown', `${ICON.coin}Gold 0`); return; }
+      view.set({ at: dark.res.s2, face: dark.res.a, outcome: dark.res.outcome, e: dark.res.outcome ? .4 : 0 });
+      chips(`State: ${tile(dark.res.s2)}`, gold(dark.res.r));
+    },
+  }, {
+    title: 'One tile, one best move',
+    during: 'Three tiles light up in turn, each with the best move there.',
+    async play() {
+      const arrows = [];
+      for (const t of TOUR) {
+        arrows[t] = PLAIN.pol[t];
+        view.set({ at: START, lit: [t], arrows: arrows.slice() });
+        addLine(tourLine(t));
+        await wait(1600);
+      }
+      resync();
+    },
+    tale: 'Here is the best move on three tiles, and why.',
+    extra: () => TOUR.map(tourLine).join(''),
+    means: `The best move belongs to the tile, not to the walk. The chamber also holds ${CHEST_WORD} chests, and the next lesson asks which of them is worth walking to.`,
+    sync() {
+      view.set({ at: START, arrows: TOUR.reduce((a, t) => { a[t] = PLAIN.pol[t]; return a; }, []) });
+      chips(`${CHAMBER.nStates} states`, `${NAMES.length} moves`);
+    },
+  }];
+  reset();
+
+  return {
+    place: 2,
+    map: CHAMBER,
+    STEPS,
+    reset,
+    auto: { 2: async () => { await STEPS[1].act('m' + PLAIN.pol[st.at]); } },
+    OPEN: {
+      story: 'Behind the chest room',
+      title: 'A door behind the chests',
+      body: 'The explorer steps through the door into a tiled chamber. Every tile has a number, and every move puts the explorer on a different tile.',
+      rules: [['move', 'One press moves the explorer one tile: Up, Right, Left or Down.'], ['coin', 'The big chest pays 10 gold and the small chest pays 3.'], ['alert', 'The pit takes 10 gold, and every step burns 0.1 gold of lantern oil.']],
+      sync: () => view.set({ at: START }),
+    },
+  };
+}, makeRoomView(CHAMBER, ALT));

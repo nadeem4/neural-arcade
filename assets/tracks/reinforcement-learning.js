@@ -55,9 +55,10 @@ export default {
         { id: 'state', title: 'State', game: 'maze', video: null, status: 'live',
           question: 'Why is Right not always the best move?',
           learn: "You'll learn what a state is, and why the best action depends on it.",
-          takeaway: 'The state is what the agent knows about where it is. The best action depends on the state, and every action changes it.',
-          says: 'The state is what the agent knows about where it is. The best action depends on the state, and every action changes the state.',
+          takeaway: 'The state is what the explorer needs to know to choose a move. Here it is the tile. The best action belongs to the state, not to the walk.',
+          says: 'The best move depends on where the explorer stands. The same move can be right on one tile and a disaster on the next, so what the explorer needs to know is its state.',
           wild: [
+            w('maze', 'The tile the explorer stands on is the state, and each move is an action.'),
             w('runner', 'The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.'),
             w('city', 'Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.'),
           ] },
