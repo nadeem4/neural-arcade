@@ -4,6 +4,10 @@ vi.mock('../games/maze/stage/room-view.js', () => ({
   makeRoomView: () => () => ({ set() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {}, walk: async () => {} }),
 }));
 
+vi.mock('../games/maze/corridor-view.js', () => ({
+  makeCorridor: () => ({ scene: {}, place() {}, tween: async () => {}, wait: async () => {}, walk: async () => {}, reset() {}, resize() {}, setFlat() {}, setPad() {} }),
+}));
+
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, querySelector: () => null });
 const flush = () => new Promise(r => setTimeout(r, 0));
 
@@ -25,7 +29,7 @@ beforeEach(() => {
   globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
 });
 
-describe.each([['value', 5], ['mdp', 4], ['bellman-equation', 4], ['value-iteration', 5], ['policy-iteration', 5]])('Watch instead on lesson %s', (lesson, scenes) => {
+describe.each([['learning-by-reward', 4], ['loop', 4], ['value', 5], ['mdp', 4], ['bellman-equation', 4], ['value-iteration', 5], ['policy-iteration', 5]])('Watch instead on lesson %s', (lesson, scenes) => {
   it(`finishes all ${scenes} scenes without a tap`, async () => {
     const t = await open(lesson);
     t.els.start.onclick();

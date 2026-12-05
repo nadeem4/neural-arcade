@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { TRIES, GOOD, MEANS, TRAIN, f1 } from '../concepts/learning-by-reward/sim.js';
+import { TRIES, GOOD, MEANS, TRAIN, AUTO, CAP, env, START, arrowsAt, foundIn, f1 } from '../concepts/learning-by-reward/sim.js';
 
 const writeup = readFileSync(new URL('../concepts/learning-by-reward/writeup.html', import.meta.url), 'utf8').replaceAll('&minus;', '\u2212');
 
@@ -21,6 +21,30 @@ describe('learning by reward in the temple corridor', () => {
     expect(MEANS).toHaveLength(20);
     expect(f1(MEANS[0])).toBe('\u221211.4');
     expect(f1(MEANS.at(-1))).toBe('+6.8');
+  });
+
+  it('after the last try the arrow on every tile of the learned walk points along it', () => {
+    const arrows = arrowsAt(TRAIN - 1);
+    for (const st of GOOD.steps) expect(arrows.get(st.from)[0]).toBe(st.a);
+    expect(arrowsAt(0).size).toBe(0);
+  });
+
+  it('a pit is found by the try that falls in it, and not before', () => {
+    expect(foundIn(0).size).toBe(0);
+    expect([...foundIn(TRAIN)].sort()).toEqual([...new Set(TRIES.filter(t => t.out === 'pit').map(t => t.steps.at(-1).s2))].sort());
+  });
+
+  it('the walk Watch instead plays falls twice and then reaches the door', () => {
+    let s = START, moves = 0, score = 0;
+    const ends = [];
+    for (const a of AUTO) {
+      if (ends.at(-1)?.[0] === 'door') break;
+      const res = env(s, a);
+      moves++; score += res.r; s = res.s2;
+      const out = res.out || (moves >= CAP ? 'cap' : null);
+      if (out) { ends.push([out, moves, f1(score)]); s = START; moves = 0; score = 0; }
+    }
+    expect(ends).toEqual([['pit', 3, '−10.3'], ['pit', 7, '−10.7'], ['door', 10, '+9.0']]);
   });
 
   it('the numbers in the write-up are the numbers of the run', () => {

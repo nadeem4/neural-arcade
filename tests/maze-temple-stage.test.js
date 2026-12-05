@@ -3,8 +3,8 @@ import { mountTemple } from '../games/maze/stage/stage.js';
 
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}) {
-  const els = {}, events = [];
-  const root = { ...makeEl(), querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
+  const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
+  const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
   const calls = { sync: [], reset: 0, viewReset: 0 };
   const makeView = () => ({ reset() { calls.viewReset++; }, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} });
   mountTemple(root, api => ({
@@ -13,7 +13,7 @@ function setup(buildSteps, extra = {}) {
     STEPS: buildSteps(calls, api), ...extra,
   }), makeView);
   const tap = (name, key, value) => els[name].onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });
-  return { els, events, calls, start: () => els.start.onclick(), next: () => tap('nav', 'go', 'next'), back: () => tap('nav', 'go', 'back'), watch: () => tap('nav', 'go', 'watch'), again: () => tap('nav', 'go', 'again') };
+  return { els, events, calls, doc, start: () => els.start.onclick(), next: () => tap('nav', 'go', 'next'), back: () => tap('nav', 'go', 'back'), watch: () => tap('nav', 'go', 'watch'), again: () => tap('nav', 'go', 'again') };
 }
 const flush = () => new Promise(r => setTimeout(r, 0));
 const scenes = (n, gates = []) => calls => Array.from({ length: n }, (_, i) => ({ title: `T${i + 1}`, task: gates[i] ? 'Do it.' : undefined, done: gates[i] ? () => gates[i].ok : undefined, tale: `Tale ${i + 1}`, means: `Means ${i + 1}`, sync() { calls.sync.push(i + 1); } }));
@@ -105,6 +105,29 @@ describe('mountTemple', () => {
     t.next(); t.back();
     expect(plays).toBe(1);
   });
+  it('a key a scene names presses its enabled control, and is ignored while typing, outside the stage, or when the control is off', () => {
+    const pressed = [];
+    const t = setup(() => [{ title: 'Go', task: 'Walk.', done: () => false, keys: { ArrowUp: 'm0' }, sync() {}, act: async v => { pressed.push(v); } }]);
+    t.start();
+    const key = (k, target = {}) => t.doc.on.keydown({ key: k, target: { closest: () => null, inside: true, ...target }, preventDefault() {} });
+    t.els.ctl.querySelector = () => null;
+    key('ArrowUp');
+    t.els.ctl.querySelector = () => ({});
+    key('ArrowDown');
+    key('ArrowUp', { closest: () => ({}) });
+    key('ArrowUp', { inside: false });
+    key('ArrowUp');
+    expect(pressed).toEqual(['m0']);
+  });
+
+  it('an input in the sheet reaches the input handler of the scene', () => {
+    const seen = [];
+    const t = setup(() => [{ title: 'Drag', input: el => seen.push(el.value), sync() {} }]);
+    t.start();
+    t.els.res.oninput({ target: { value: '7' } });
+    expect(seen).toEqual(['7']);
+  });
+
   it('a btn with on set is a pressed switch without a play icon', () => {
     let html = '';
     setup((_, api) => { html = api.btn('Discount 1', '1', { on: true }); return [{ title: 'S', task: 't', controls: () => html }]; });
