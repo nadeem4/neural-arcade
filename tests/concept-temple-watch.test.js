@@ -1,0 +1,41 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+vi.mock('../games/maze/stage/room-view.js', () => ({
+  makeRoomView: () => () => ({ set() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {}, walk: async () => {} }),
+}));
+
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, querySelector: () => null });
+const flush = () => new Promise(r => setTimeout(r, 0));
+
+async function open(lesson) {
+  const els = {}, events = [];
+  const root = { ...makeEl(), querySelector: sel => (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()), dispatchEvent: e => events.push(e.type) };
+  const enabled = () => { const m = [...els.ctl.innerHTML.matchAll(/<button[^>]*data-act="([^"]+)"([^>]*)>/g)].find(b => !/disabled/.test(b[2])); return m && { dataset: { act: m[1] }, focus() {} }; };
+  globalThis.document = { querySelector: () => root };
+  vi.resetModules();
+  await import(`../concepts/${lesson}/page.js`);
+  els.ctl.querySelector = enabled;
+  const press = (name, key, value) => els[name].onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });
+  return { els, events, press };
+}
+
+beforeEach(() => {
+  globalThis.matchMedia = () => ({ matches: false });
+  globalThis.ResizeObserver = class { observe() {} };
+  globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
+});
+
+describe.each([['value', 5], ['mdp', 4]])('Watch instead on lesson %s', (lesson, scenes) => {
+  it(`finishes all ${scenes} scenes without a tap`, async () => {
+    const t = await open(lesson);
+    t.els.start.onclick();
+    for (let i = 1; i <= scenes; i++) {
+      t.press('nav', 'go', 'watch');
+      await flush();
+      expect(t.els.nav.innerHTML, `scene ${i}`).not.toContain('Watch instead');
+      if (i < scenes) { t.press('nav', 'go', 'next'); await flush(); }
+    }
+    expect(t.events).toEqual(['lesson-finish']);
+    expect(t.els.res.innerHTML).toContain('<p>');
+  });
+});

@@ -35,7 +35,7 @@ describe('lesson view builders', () => {
   });
   it('crumb links the track and names the part', () => {
     expect(crumbHtml(l, B)).toBe('<a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions');
-    expect(lessonBodyHtml(lessonById('mdp'), args)).toContain('<h1>Lesson 9: When moves slip: the MDP</h1>');
+    expect(lessonBodyHtml(lessonById('mdp'), args)).toContain('<h1>Lesson 9: The four rules of a task: the MDP</h1>');
   });
   it('way line counts the live lessons of the part and marks the current one', () => {
     const w = wayHtml(l);
@@ -52,7 +52,7 @@ describe('lesson view builders', () => {
     expect(f).toContain(esc(l.takeaway));
     expect(f).toContain('href="../../concepts/mdp/"');
     expect(f).toContain('Next lesson');
-    expect(f).toContain('Next: Lesson 9: When moves slip: the MDP');
+    expect(f).toContain('Next: Lesson 9: The four rules of a task: the MDP');
     expect(finishHtml(lessonById('reward-design'), B)).not.toContain('<a ');
   });
   it('a lesson with its own stage carries the finish block inside #play; a banner lesson does not', () => {

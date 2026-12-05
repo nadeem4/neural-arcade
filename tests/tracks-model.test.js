@@ -45,7 +45,7 @@ describe('lesson model', () => {
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['state', 'policy', 'reward-design']);
     expect(chipsForGame('maze').find(c => c.id === 'value')).toEqual({
       id: 'value', label: 'Lesson 8: Value', href: 'concepts/value/',
-      says: null,
+      says: 'The value of a tile is the return that waits for the explorer there.',
     });
     expect(chipsForGame('teach')).toEqual([{ id: 'learning-from-examples', label: 'Lesson 1: Learning from examples', href: 'concepts/learning-from-examples/', says: null }]);
     expect(chipsForGame('nothing')).toEqual([]);

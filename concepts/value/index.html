@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 8: Value · Neural Arcade</title>
-<meta name="description" content="A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.">
+<meta name="description" content="The value of a tile is the return the explorer can expect from there. It spreads back from the chests one tile at a time, and the number on a tile is what a walk from it really earns.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/value/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 8: Value · Neural Arcade">
-<meta property="og:description" content="A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.">
+<meta property="og:description" content="The value of a tile is the return the explorer can expect from there. It spreads back from the chests one tile at a time, and the number on a tile is what a walk from it really earns.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/value/">
 <meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
@@ -17,12 +17,13 @@
 <meta property="og:image:alt" content="Lesson 8: Value, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 8: Value · Neural Arcade">
-<meta name="twitter:description" content="A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.">
+<meta name="twitter:description" content="The value of a tile is the return the explorer can expect from there. It spreads back from the chests one tile at a time, and the number on a tile is what a walk from it really earns.">
 <meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="value">
@@ -33,43 +34,16 @@
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions</div>
   <h1>Lesson 8: Value</h1>
   <p class="question">How good is it to stand on this tile?</p>
-  <p class="learn">You'll learn what the value of a state is, and how it spreads back from the treasure.</p>
+  <p class="learn">You'll learn what the value of a state is, and how it spreads back from the chests.</p>
   <p class="way"><span>4 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="state"></i><i data-id="return"></i><i data-id="policy"></i><i data-id="value" class="cur"></i><i data-id="mdp"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>In lesson 7 you ran a whole walk to learn what a policy earns. A value stores that answer on the tile. The numbers here assume the explorer makes its best move on every tile, which is lesson 7's short way: it earns 5.44 from the start, where the long way earns 4.21.</p>
-    <section class="ms-idea" aria-label="Value">
-      <p class="ms-head">Value</p>
-      <p class="ms-eqline">The value of a tile is the return the explorer can expect from it.</p>
-      <p>Store it on the tile and nobody has to walk again. The steps below spread it back from the treasure.</p>
-    </section>
-    <p class="ms-so">The room starts dark. A tile lights up when it knows its value.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="The stone room of 16 tiles, dark at first. Tiles light up and show a number as value reaches them."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A state's value is the return the agent can expect from there. It spreads back from the treasure, one tile at a time.</p><a class="btn primary" href="../../concepts/mdp/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 9: When moves slip: the MDP</span></a></div>
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The value of a state is the return the explorer expects from it. Each tile needs only the number on its neighbour, and following the biggest numbers gives the best walk.</p><a class="btn primary" href="../../concepts/mdp/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 9: The four rules of a task: the MDP</span></a></div>
 </section>
-
-<section class="idea"><h2>The idea</h2><p>A state's value is the return you expect from there if you follow the policy. Store it on the tile and you never recount.</p></section>
+<p class="own">In this lesson: The value of a tile is the return that waits for the explorer there.</p>
+<section class="idea"><h2>The idea</h2><p>The value of a tile is the return the explorer can expect from there. It spreads back from the chests one tile at a time, and the number on a tile is what a walk from it really earns.</p></section>
 
 <div class="side">
   <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 8: Value"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 8: Value</span></button></div></section>
@@ -77,40 +51,30 @@
 </div>
 <div id="read">
   <section id="writeup">
+    <p>A policy says what to do. A value says how good it is to be somewhere: the return the explorer can expect from a tile. Values are worked out backward from the chests, and each tile needs only the number on the tile beside it.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Value</b><span>The value of a state is the return the agent can expect from it.</span></th><td>Here it is the number on a tile, such as 9.9 beside the treasure.</td></tr>
-        <tr><th scope="row"><b>Discount</b><span>The discount is a number from 0 to 1 that shrinks later rewards.</span></th><td>It is 0.9 here, so each step back is worth a little less.</td></tr>
+        <tr><th scope="row"><b>Value</b><span>The return expected from a state.</span></th><td>The number on a tile.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>gamma = <span class="tn">0.9</span>
-V = {state: <span class="tn">0</span> <span class="tk">for</span> state <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">16</span>)}    <span class="tc"># no tile knows its value yet</span>
-
-<span class="tk">def</span> <span class="tf">sweep</span>(V):
-    new_V = {}
-    <span class="tk">for</span> state <span class="tk">in</span> floor_tiles:            <span class="tc"># every tile except the treasure and the pit</span>
-        best = -<span class="tn">99</span>
-        <span class="tk">for</span> action <span class="tk">in</span> [<span class="ts">"up"</span>, <span class="ts">"down"</span>, <span class="ts">"left"</span>, <span class="ts">"right"</span>]:
-            new_state, reward, done = <span class="tf">step</span>(state, action)
-            best = <span class="tf">max</span>(best, reward + (<span class="tn">0</span> <span class="tk">if</span> done <span class="tk">else</span> gamma * V[new_state]))
-        new_V[state] = best
-    <span class="tk">return</span> new_V
-
-<span class="tk">for</span> press <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">6</span>):
-    V = <span class="tf">sweep</span>(V)
-<span class="tf">print</span>(<span class="tf">round</span>(V[<span class="tn">12</span>], <span class="tn">2</span>))    <span class="tc"># 5.44</span></code></pre>
-      <p><code>step</code> is the room of lesson 5, and here it also says whether the walk is over. The code counts tiles from 0, so state 12 is tile 13, the start. Lesson 7 ran a whole walk to learn a return. This code finds the same number by sweeping, and no walk is needed.</p>
+      <pre class="code"><code><span class="tk">def</span> <span class="tf">spread_once</span>(value):
+    new = <span class="tf">dict</span>(value)
+    <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles:
+        new[tile] = <span class="tf">max</span>(<span class="tf">reward</span>(tile, move) + discount * value[<span class="tf">landing</span>(tile, move)]
+                        <span class="tk">for</span> move <span class="tk">in</span> MOVES)
+    <span class="tk">return</span> new</code></pre>
+      <p>Each tile looks one move ahead and keeps the best result. Run <code>spread_once</code> until no number changes, and <code>value</code> holds the value of every tile.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">A state's value is the return the agent can expect from there. It spreads back from the treasure, one tile at a time.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The value of a state is the return the explorer expects from it. Each tile needs only the number on its neighbour, and following the biggest numbers gives the best walk.</p></section>
 
-<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/policy/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/policy/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/mdp/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 9: When moves slip: the MDP</span></a></div>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/policy/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/policy/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/mdp/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 9: The four rules of a task: the MDP</span></a></div>
 </main>
 
 <footer data-site></footer>
