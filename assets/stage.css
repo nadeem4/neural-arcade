@@ -1,4 +1,4 @@
-/* The temple stage (games/maze/stage/): one dark box in both themes, with the room, two chips, scene text, controls and a result sheet. */
+/* The stage (assets/stage/): one dark box in both themes, with the room, two chips, scene text, controls and a result sheet. */
 .st-root { --night: #07080d; --glass: rgba(16, 16, 24, .78); --hair: rgba(255, 255, 255, .14); --parch: #f4ecdc; --parch-2: #c9c0ae; --gold: #ffcf5a; --ember: #ff8a6b; }
 .st-root [hidden] { display: none !important; }
 

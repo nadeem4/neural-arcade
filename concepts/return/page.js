@@ -1,14 +1,14 @@
 // Lesson 6 on the temple stage: four scenes in the tiled chamber. The walks and every printed line live in ./sim.js.
-import { mountTemple, sheetTable, seg } from '../../games/maze/stage/stage.js';
-import { ICON } from '../../games/maze/stage/icons.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable, seg } from '../../assets/stage/stage.js';
+import { ICON } from '../../assets/stage/icons.js';
 import { f1 } from '../../games/maze/lesson-room.js';
 import { CHAMBER, ALT, START } from '../state/sim.js';
 import { WALKS, CHEST_TILE, RATES, LOW, total, other, sumHtml, firstTale, secondTale, returnsRows, discRows, lowTale, rateRows, flipTale, flipMeans } from './sim.js';
 
 const gold = n => `${ICON.coin}Gold ${f1(n)}`;
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let first, second, lowSet, tried, rate;
   const reset = () => { first = second = null; lowSet = false; tried = []; rate = 1; };
   const openSync = () => { view.set({ at: START }); chips('', ''); };
@@ -91,4 +91,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: openSync,
     },
   };
-}, makeRoomView(CHAMBER, ALT));
+}, 'chamber', ALT);

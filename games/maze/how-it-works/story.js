@@ -2,7 +2,7 @@
 // the pictures match the words on every visit. The figures are still, so they only redraw on resize and theme change.
 import { readTheme, wireLamp } from '../../../assets/theme.js';
 import { sizeCanvas } from '../../racer/track-view.js';
-import { shade } from '../render.js';
+import { shade } from '../../../worlds/temple/draw.js';
 
 const $ = id => document.getElementById(id);
 let theme = readTheme();

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const h = vi.hoisted(() => ({ gate: null, opens: 0, lab: [] }));
-vi.mock('../games/maze/chest-view.js', () => ({
+vi.mock('../worlds/temple/chest-view.js', () => ({
   makeChestRoom: () => ({
     walkTo: async () => { await h.gate; }, open: async () => { h.opens++; }, flick() {}, at() {}, lit() {}, reset() {}, resize() {}, setFlat() {}, setPad() {},
     wait: async () => { await h.gate; },

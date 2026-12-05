@@ -1,6 +1,6 @@
 // Lesson 15 on the temple stage: four scenes that try every move on tile 26 and then on every tile. The tries live in ./sim.js.
-import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable } from '../../assets/stage/stage.js';
 import { f2, tile, NAMES } from '../../games/maze/lesson-room.js';
 import { ROOM, ALT, cap } from '../mdp/sim.js';
 import { SAFE } from '../bellman-equation/sim.js';
@@ -8,7 +8,7 @@ import { X, UPT, RT, LT, TRIES, MOVES, V, Q, DEMO, ARROWS, BEST, CHANGED, FLOORS
 
 const TIMES = TRIES.toLocaleString('en');
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let seen, tried, pointed, all;
   const reset = () => { seen = pointed = all = false; tried = [false, false, false, false]; };
   const hall = patch => view.set({ at: X, lit: [X], nums: false, ...patch });
@@ -89,4 +89,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { hall({}); chips('', ''); },
     },
   };
-}, makeRoomView(ROOM, ALT));
+}, 'hall', ALT);

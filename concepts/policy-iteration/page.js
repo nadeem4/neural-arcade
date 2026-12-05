@@ -1,6 +1,6 @@
 // Lesson 12 on the temple stage: five scenes that score the short path, turn its arrows and compare with value iteration. The rounds live in ./sim.js.
-import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable } from '../../assets/stage/stage.js';
 import { f2, tile } from '../../games/maze/lesson-room.js';
 import { ROOM, ALT, SIDEWAYS, cap } from '../mdp/sim.js';
 import { tilesWord } from '../policy/sim.js';
@@ -10,7 +10,7 @@ import { SWEEPS } from '../value-iteration/sim.js';
 const R = ROUNDS;
 const nums = W => W.map((v, s) => (ROOM.cells[s] === '.' ? f2(v) : null));
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let p, compared;
   const reset = () => { p = 0; compared = false; };
   const hall = patch => view.set({ at: START, nums: false, ...patch });
@@ -77,4 +77,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { show(0); chips('', ''); },
     },
   };
-}, makeRoomView(ROOM, ALT));
+}, 'hall', ALT);

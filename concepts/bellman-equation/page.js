@@ -1,6 +1,6 @@
 // Lesson 10 on the temple stage: four scenes that score tile 27 the long way, the short way, on the wet floor and by 1,000 walks. The rows and sums live in ./sim.js.
-import { mountTemple, sheetTable, bell } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable, bell } from '../../assets/stage/stage.js';
 import { f1, f2, tile, NAMES, GAMMA } from '../../games/maze/lesson-room.js';
 import { REWARD } from '../../games/maze/sim.js';
 import { ROOM, ALT, STRAIGHT, SIDEWAYS, cap } from '../mdp/sim.js';
@@ -9,7 +9,7 @@ import { X, NEXT, MOVE, STAR, ARROWS, DRY, DRY_NEXT, LANDS, WALKS, returnOf, liv
 const TIMES = WALKS.toLocaleString('en');
 const HEAD = ['Move', 'Reward', 'Discount', 'Counts for'];
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, resync, paint }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, resync, paint }) => {
   let landed, walked, shortcut, wet, many;
   const reset = () => { landed = []; walked = shortcut = wet = false; many = null; };
   const hall = patch => view.set({ at: ROOM.start, nums: false, ...patch });
@@ -98,4 +98,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { hall({ lit: [X] }); chips('', ''); },
     },
   };
-}, makeRoomView(ROOM, ALT));
+}, 'hall', ALT);

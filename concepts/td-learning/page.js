@@ -1,6 +1,6 @@
 // Lesson 14 on the temple stage: four scenes that correct a tile after every step of a walk on the safe arrows. The walks live in ./sim.js.
-import { mountTemple, sheetTable, bell } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable, bell } from '../../assets/stage/stage.js';
 import { f1, f2, tile } from '../../games/maze/lesson-room.js';
 import { REWARD } from '../../games/maze/sim.js';
 import { labelsOf } from '../../games/maze/sampling.js';
@@ -12,7 +12,7 @@ import { TD, flash, targetCells, nudgeLine } from './sim.js';
 const START = ROOM.start, TIMES = MANY.toLocaleString('en'), VS = [null, TD.v1, TD.v2, TD.v3], { u1, u2 } = TD;
 const working = u => bell(targetCells(u)) + `<p>The value moves a tenth of the way to the target.</p><p class="st-line">${nudgeLine(u)}</p>`;
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let n, checked;
   const reset = () => { n = 0; checked = false; };
   const hall = patch => view.set({ at: START, arrows: SAFE.slice(), labels: n ? labelsOf(VS[n]) : [], nums: false, ...patch });
@@ -86,4 +86,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { n = 0; show(START); chips('', ''); },
     },
   };
-}, makeRoomView(ROOM, ALT));
+}, 'hall', ALT);

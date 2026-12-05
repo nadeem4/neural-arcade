@@ -1,6 +1,6 @@
 // Lesson 18 on the temple stage: four scenes in the cavern that learn three weights from two clues. The recorded run lives in ./sim.js.
-import { mountTemple, sheetTable, bell } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable, bell } from '../../assets/stage/stage.js';
 import { f2, tile, NAMES, GAMMA } from '../../games/maze/lesson-room.js';
 import { par } from '../../games/maze/sampling.js';
 import { greedyWalk, CAVERN_ALT } from '../../games/maze/cavern.js';
@@ -8,7 +8,7 @@ import { CAVERN, CFLOOR, CHEST, CLUE_WALKS, D, START, HALL_Q, CAV_Q, X, TOP, glo
 
 const GLOW = CAVERN.cells.map((c, s) => glowOf(s));
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let n;
   const reset = () => { n = 0; };
   const cave = patch => view.set({ at: START, nums: false, ...patch });
@@ -78,4 +78,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { cave({}); chips('', ''); },
     },
   };
-}, makeRoomView(CAVERN, CAVERN_ALT));
+}, 'cavern', CAVERN_ALT);

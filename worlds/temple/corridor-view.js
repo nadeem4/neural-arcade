@@ -1,10 +1,12 @@
 // The temple corridor of lessons 1 and 2, drawn across the stage box: the door lit, pits hidden in the dark until the explorer falls in one.
-// makeCorridor(canvas) is the view mountTemple drives: `scene` (light, badges, arrows, path, target, hint), `place`, `walk`, `tween`, `wait`,
+// makeCorridor(canvas) is the view mountStage drives: `scene` (light, badges, arrows, path, target, hint), `place`, `walk`, `tween`, `wait`,
 // reset(), resize(), setPad(top, bottom, right), and the hooks onTap(action) and onLand(move, { x, y, gain }) that the stage sets.
-import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './render.js';
+import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './draw.js';
 import { Q, mid, still, glow } from './iso.js';
-import { NR, NC, START, DOOR, MOVES, PITS, rc } from '../../concepts/learning-by-reward/sim.js';
+import { ROOMS } from './rooms.js';
 
+const { nR: NR, nC: NC, start: START, door: DOOR, pits: PITS, steps: MOVES } = ROOMS.corridor;
+const rc = s => [Math.floor(s / NC), s % NC];
 const ART_URL = new URL('./art/', import.meta.url).href;
 const EW = 64, EH = 96, EK = 1.35;
 const WORLD = (() => {

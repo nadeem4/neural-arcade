@@ -1,6 +1,6 @@
 // Lesson 8 on the temple stage: five scenes of numbers spreading back from the chests across the tiled chamber. The sweeps, sums and tales live in ./sim.js.
-import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable } from '../../assets/stage/stage.js';
 import { f2, tile } from '../../games/maze/lesson-room.js';
 import { CHAMBER, ALT, START, BIG } from '../state/sim.js';
 import { SP, LAST, CAPS, V, GREEDY, labelsAt, changed, sumsAt, walkSum, checkWalk, checkRows, FLOORS, tales } from './sim.js';
@@ -8,7 +8,7 @@ import { SP, LAST, CAPS, V, GREEDY, labelsAt, changed, sumsAt, walkSum, checkWal
 const CHECK_HEAD = ['Tile', 'Number on the tile', 'Gold the walk collected'];
 const startNum = k => (SP[k][START] === null ? 'no number yet' : f2(SP[k][START]));
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let idx, checks;
   const reset = () => { idx = 0; checks = []; for (const s of STEPS) s.seen = false; };
   const showNums = (k, lit = true) => view.set({ at: START, labels: labelsAt(k), lit: k && lit ? changed(k) : [] });
@@ -90,4 +90,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { view.set({ at: START }); chips('', ''); },
     },
   };
-}, makeRoomView(CHAMBER, ALT));
+}, 'chamber', ALT);

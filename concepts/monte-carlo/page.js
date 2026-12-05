@@ -1,6 +1,6 @@
 // Lesson 13 on the temple stage: four scenes that score the start tile by walking the safe arrows and averaging the returns. The walks live in ./sim.js.
-import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable } from '../../assets/stage/stage.js';
 import { f2, tile } from '../../games/maze/lesson-room.js';
 import { REWARD } from '../../games/maze/sim.js';
 import { labelsOf } from '../../games/maze/sampling.js';
@@ -11,7 +11,7 @@ import { START, BIG, MANY, MC, flash, returnLines } from './sim.js';
 const TIMES = MANY.toLocaleString('en'), VS = [null, MC.v1, MC.v2, MC.v3], R1 = MC.w1.ret, R2 = MC.w2.ret;
 const lines = a => a.map(l => `<p class="st-line">${l}</p>`).join('');
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let n, checked;
   const reset = () => { n = 0; checked = false; };
   const hall = patch => view.set({ at: START, arrows: SAFE.slice(), labels: n ? labelsOf(VS[n]) : [], nums: false, ...patch });
@@ -81,4 +81,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { n = 0; show(START); chips('', ''); },
     },
   };
-}, makeRoomView(ROOM, ALT));
+}, 'hall', ALT);

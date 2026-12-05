@@ -4,8 +4,9 @@ import { stepEnv, ACTIONS, REWARD } from '../../games/maze/sim.js';
 import { makeRoom, run, f1, f2, tile, SIDE, SLIP } from '../../games/maze/lesson-room.js';
 import { landings } from '../../games/maze/planning.js';
 import { words } from '../state/sim.js';
+import { ROOMS } from '../../worlds/temple/rooms.js';
 
-export const ROOM = makeRoom(['......', '......', '......', '......', 'S....T', '.PPPP.']);
+export const ROOM = makeRoom(ROOMS.hall.rows);
 
 const lastColumn = s => (s % 6 === 5 ? (s < 24 ? 1 : 0) : null);
 export const PATHS = {

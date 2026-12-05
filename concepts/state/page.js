@@ -1,7 +1,7 @@
 // Lesson 5 on the temple stage: four scenes in the tiled chamber. The rules and the lines they print live in ./sim.js.
-import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
-import { ICON } from '../../games/maze/stage/icons.js';
-import { makeRoomView, arrowSvg } from '../../games/maze/stage/room-view.js';
+import { mount, arrowSvg } from '../../worlds/temple/index.js';
+import { sheetTable } from '../../assets/stage/stage.js';
+import { ICON } from '../../assets/stage/icons.js';
 import { NAMES, tile, f1 } from '../../games/maze/lesson-room.js';
 import { CHAMBER, ALT, START, LOST, TOUR, PLAIN, CHEST_WORD, step, where, bestNames, tourLine, rightLine, sameMoveTale, walkTale } from './sim.js';
 
@@ -9,7 +9,7 @@ const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
 const MOVE_ORDER = [UP, RIGHT, LEFT, DOWN];
 const noteLine = text => (text ? `<p class="st-note">${text}</p>` : '');
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addLine, resync }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addLine, resync }) => {
   const st = view.state, wait = ms => view.wait(ms);
   const moveBtns = (off = () => false) => MOVE_ORDER.map(m => btn(arrowSvg(m) + NAMES[m], 'm' + m, { off: off(m) })).join('');
   let one, mine, dark;
@@ -121,4 +121,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => view.set({ at: START }),
     },
   };
-}, makeRoomView(CHAMBER, ALT));
+}, 'chamber', ALT);

@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../games/maze/stage/room-view.js', () => ({
-  makeRoomView: () => () => ({ set() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {}, walk: async () => {} }),
+vi.mock('../worlds/temple/room-view.js', () => ({
+  arrowSvg: () => '', makeRoomView: () => () => ({ set() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {}, walk: async () => {} }),
 }));
 
-vi.mock('../games/maze/corridor-view.js', () => ({
+vi.mock('../worlds/temple/corridor-view.js', () => ({
   makeCorridor: () => ({ scene: {}, place() {}, tween: async () => {}, wait: async () => {}, walk: async () => {}, reset() {}, resize() {}, setFlat() {}, setPad() {} }),
 }));
 
-vi.mock('../games/maze/chest-view.js', () => ({
+vi.mock('../worlds/temple/chest-view.js', () => ({
   makeChestRoom: () => ({ walkTo: async () => {}, open: async () => {}, flick() {}, at() {}, lit() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} }),
 }));
 

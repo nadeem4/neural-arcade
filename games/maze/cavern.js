@@ -3,8 +3,9 @@ import { makeRoom, GAMMA } from './lesson-room.js';
 import { stepEnv, ACTIONS } from './sim.js';
 import { EPS, argmax } from './sampling.js';
 import { mulberry32 } from '../../engine/rng.js';
+import { ROOMS } from '../../worlds/temple/rooms.js';
 
-export const CAVERN = makeRoom(['S...........', '............', '............', '.....P....P.', '...P........', '...........P', '.....P......', '......P.....', '.........P..', '....P.......', '......P.....', '...........T']);
+export const CAVERN = makeRoom(ROOMS.cavern.rows);
 export const CAVERN_ALT = 'A cavern of 12 rows of 12 tiles, seen from above. The explorer starts in the top left corner and the chest glows in the bottom right corner. Nine pits are scattered across the floor.';
 const CN = CAVERN.nCols;
 export const CHEST = CAVERN.cells.indexOf('T');

@@ -1,7 +1,6 @@
 // Lesson 1 on the temple stage: four scenes in the corridor. The seeded learner, its snapshots and every number live in ./sim.js.
-import { mountTemple } from '../../games/maze/stage/stage.js';
-import { ICON } from '../../games/maze/stage/icons.js';
-import { makeCorridor } from '../../games/maze/corridor-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { ICON } from '../../assets/stage/icons.js';
 import { START, DOOR, CAP, TRAIN, TRIES, GOOD, MEANS, AUTO, WHAT, env, arrowsAt, foundIn, f1 } from './sim.js';
 
 const PAD = [[2, 'up and left', -153.4], [0, 'up and right', -26.6], [1, 'down and left', 153.4], [3, 'down and right', 26.6]];
@@ -29,7 +28,7 @@ const tapeHtml = (label, list) => {
   return list.length ? `<em>${label}${more ? ` (${more} earlier)` : ''}</em>${show.map(t => `<span class="${t.out}">${f1(t.score)}</span>`).join('')}` : '';
 };
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn, resync, paint }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn, resync, paint }) => {
   const sc = view.scene;
   let you, d1, d2, d3, d4, cursor, running;
   const reset = () => {
@@ -165,4 +164,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
       sync() { base(); view.place(START); chips('', ''); },
     },
   };
-}, makeCorridor);
+}, 'corridor');

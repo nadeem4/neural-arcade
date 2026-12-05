@@ -1,10 +1,11 @@
 // Lessons 3 and 4: three chests that pay a random amount of gold, and the two explorers that open them. No DOM.
 // Lesson 4 reads its rooms and explorers from here.
 import { mulberry32 } from '../../engine/rng.js';
+import { ROOMS } from '../../worlds/temple/rooms.js';
 
 export const KIND = { steady: { lo: 4, hi: 6 }, wild: { lo: 0, hi: 18 }, poor: { lo: 0, hi: 6 } };
 export const MEAN = k => (KIND[k].lo + KIND[k].hi) / 2;
-export const NAMES = ['Left', 'Middle', 'Right'];
+export const NAMES = ROOMS['chest-room'].names;
 export const SEED = 40;
 export const KEYS = 10;
 

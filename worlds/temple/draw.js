@@ -1,6 +1,6 @@
 // Draws Treasure Maze as an isometric stone dungeon (Kenney's Isometric Miniature Dungeon, CC0): the room is dark and
 // each tile is lit by its value. Pure helpers are exported for tests.
-import { ACTIONS, tileKind } from './sim.js';
+import { ACTIONS, tileKind } from '../../games/maze/sim.js';
 
 // A value as opacity: 0 at or below zero, 1 at vmax.
 export const shade = (v, vmax = 10) => Math.min(1, Math.max(0, v / vmax));

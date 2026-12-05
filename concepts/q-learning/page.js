@@ -1,6 +1,6 @@
 // Lesson 16 on the temple stage: four scenes that learn Q-values on the dry hall with no arrows. The learner lives in ./sim.js.
-import { mountTemple, sheetTable, bell } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable, bell } from '../../assets/stage/stage.js';
 import { f2, tile, NAMES, GAMMA } from '../../games/maze/lesson-room.js';
 import { ALPHA, WALKS, argmax, par } from '../../games/maze/sampling.js';
 import { ROOM } from '../mdp/sim.js';
@@ -10,7 +10,7 @@ import { QL, DRY_BEST, DRY_ALT, arrowsOf, oddStep } from './sim.js';
 const S = ROOM.start, TIMES = WALKS.toLocaleString('en'), u1 = QL.w1.steps.at(-1).up, odd = QL.odd, target = odd.r + GAMMA * odd.best;
 const startTable = Q => sheetTable(['Move on the start tile', 'Q-value'], [0, 3, 2, 1].map(a => [NAMES[a], f2(Q[S][a])]), [0, 3, 2, 1].indexOf(argmax(Q[S])));
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let n, shown;
   const reset = () => { n = 0; shown = false; };
   const hall = patch => view.set({ at: S, nums: false, ...patch });
@@ -86,4 +86,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { hall({}); chips('', ''); },
     },
   };
-}, makeRoomView(ROOM, DRY_ALT));
+}, 'hall', DRY_ALT);
