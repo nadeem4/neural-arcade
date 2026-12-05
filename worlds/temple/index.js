@@ -18,7 +18,6 @@ export { cardsHtml } from './chest-pad.js';
 //   chests:   lit, walkTo, open, flick, at
 //   grid:     state, set, walk
 // tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js.
-export const NAME = 'The Sunken Temple';
 export const STOPS = ['The corridor', 'The chest room', 'The tiled chamber', 'The great hall', 'The hall without the rulebook', 'The cavern'];
 
 export const VIEWS = {
