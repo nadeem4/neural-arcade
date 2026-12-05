@@ -22,7 +22,7 @@ export function batch(path, slip, room = ROOM) {
 }
 
 export const ALT = `A wide hall of ${ROOM.nStates} tiles. The explorer enters at the lower left, the big chest is at the right end of the same row, and a row of four pits lies along the floor below the straight path.`;
-const cap = t => t[0].toUpperCase() + t.slice(1);
+export const cap = t => t[0].toUpperCase() + t.slice(1);
 export const dry = id => run(ROOM, PATHS[id].arrow);
 export const arrowsFor = steps => steps.reduce((a, c) => { a[c.s] = c.a; return a; }, []);
 
@@ -39,7 +39,7 @@ export const RULES = [
 ];
 
 // The first seed, counting up from 1, whose first SHOWN tries of Right on X include a slide into the pit below and whose counts sit within 3 of the rule (80, 10 and 10 in 100).
-export const TRY_SEED = 3;
+const TRY_SEED = 3;
 export const LANDS = landings(ROOM, X, RIGHT);
 const draw = rng => { const a = rng() < SLIP ? SIDE[RIGHT][rng() < 0.5 ? 0 : 1] : RIGHT; return { s: X, a, want: RIGHT, ...stepEnv(ROOM, X, a) }; };
 const seeded = mulberry32(TRY_SEED);

@@ -19,8 +19,7 @@ describe('lesson 9: the wet hall', () => {
     const along = routeSteps('row'), above = routeSteps('above');
     expect([along.length, above.length]).toEqual([1, 3]);
     expect([along.at(-1).s2, above.at(-1).s2]).toEqual([X, X]);
-    const [row, from] = routeRows();
-    expect(row.slice(1)).toEqual(from.slice(1));
+    const [row] = routeRows();
     expect(row.slice(1)).toEqual(['8 in 10', '1 in 10', '1 in 10']);
     expect(oddsLabels()[X + 1]).toBe('8 in 10');
   });

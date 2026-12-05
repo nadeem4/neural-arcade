@@ -34,5 +34,3 @@ export function run(map, pol, { from = map.start, g = GAMMA, slip = false, rng =
   return { steps, ret, outcome };
 }
 
-// The inside of a `.ms-table`: a header row, then one row per [label, ...cells].
-export const scoreTable = (head, rows) => `<thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([label, ...cells]) => `<tr><th scope="row">${label}</th>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;

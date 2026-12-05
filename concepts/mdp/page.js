@@ -1,12 +1,10 @@
 // Lesson 9 on the temple stage: four scenes in the wet hall. The rules, the seeded tries and every printed row live in ./sim.js.
 import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
 import { makeRoomView } from '../../games/maze/stage/room-view.js';
-import { f2 } from '../../games/maze/lesson-room.js';
-import { ROOM, ALT, PATHS, PATH_IDS, ROUTES, ROUTE_IDS, LANDS, TRY, TRIES, SHOWN, STRAIGHT, HALL_RUNS, X, RULES, batch, dry, arrowsFor, arrowAtX, oddsLabels, routeSteps, routeRows, tryRows, pathRows, manyRows, count } from './sim.js';
+import { f2, tile as tileName } from '../../games/maze/lesson-room.js';
+import { ROOM, ALT, PATHS, PATH_IDS, ROUTES, ROUTE_IDS, LANDS, TRY, TRIES, SHOWN, STRAIGHT, HALL_RUNS, X, RULES, batch, cap, dry, arrowsFor, arrowAtX, oddsLabels, routeSteps, routeRows, tryRows, pathRows, manyRows, count } from './sim.js';
 
 const RUNS = HALL_RUNS.toLocaleString('en');
-const cap = t => t[0].toUpperCase() + t.slice(1);
-const tileName = s => `tile ${s + 1}`;
 const label = id => PATHS[id].name;
 const ruleCards = n => `<div class="st-rules">${RULES.slice(0, n).map(([h, t]) => `<p><b>${h}</b> ${t}</p>`).join('')}</div>`;
 const times = n => `${n} ${n === 1 ? 'move' : 'moves'}`;

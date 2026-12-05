@@ -63,17 +63,17 @@
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>hall = {
+      <pre class="code"><code><span class="tk">def</span> <span class="tf">odds</span>(tile, move):
+    <span class="tk">return</span> [(<span class="tn">0.8</span>, <span class="tf">land</span>(tile, move)),
+            (<span class="tn">0.1</span>, <span class="tf">land</span>(tile, SIDES[move][<span class="tn">0</span>])),
+            (<span class="tn">0.1</span>, <span class="tf">land</span>(tile, SIDES[move][<span class="tn">1</span>]))]
+
+hall = {
     <span class="ts">"states"</span>: tiles,
     <span class="ts">"actions"</span>: [UP, DOWN, LEFT, RIGHT],
     <span class="ts">"reward"</span>: reward,
     <span class="ts">"odds"</span>: odds,
-}
-
-<span class="tk">def</span> <span class="tf">odds</span>(tile, move):
-    <span class="tk">return</span> [(<span class="tn">0.8</span>, <span class="tf">land</span>(tile, move)),
-            (<span class="tn">0.1</span>, <span class="tf">land</span>(tile, SIDES[move][<span class="tn">0</span>])),
-            (<span class="tn">0.1</span>, <span class="tf">land</span>(tile, SIDES[move][<span class="tn">1</span>]))]</code></pre>
+}</code></pre>
       <p>The whole task is four things. <code>odds</code> takes only the tile and the move, so the past cannot change what happens next. On a dry floor the first number would be 1 and the other two would be 0.</p>
     </details>
   </section>

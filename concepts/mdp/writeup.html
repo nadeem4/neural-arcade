@@ -11,17 +11,17 @@
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>hall = {
+      <pre class="code"><code>def odds(tile, move):
+    return [(0.8, land(tile, move)),
+            (0.1, land(tile, SIDES[move][0])),
+            (0.1, land(tile, SIDES[move][1]))]
+
+hall = {
     "states": tiles,
     "actions": [UP, DOWN, LEFT, RIGHT],
     "reward": reward,
     "odds": odds,
-}
-
-def odds(tile, move):
-    return [(0.8, land(tile, move)),
-            (0.1, land(tile, SIDES[move][0])),
-            (0.1, land(tile, SIDES[move][1]))]</code></pre>
+}</code></pre>
       <p>The whole task is four things. <code>odds</code> takes only the tile and the move, so the past cannot change what happens next. On a dry floor the first number would be 1 and the other two would be 0.</p>
     </details>
   </section>

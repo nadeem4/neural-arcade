@@ -59,8 +59,8 @@ const sumLine = (k, s) => {
 export const sumsAt = k => changed(k).map(s => sumLine(k, s)).join('');
 
 const nextTo = (s, t) => MOVES.some(m => { const n = stepEnv(CHAMBER, s, m).s2; return n === t && n !== s; });
-export const nextToSmall = changed(1).filter(s => nextTo(s, SMALL));
-export const passes = GREEDY.steps.find(c => !c.outcome && nextTo(c.s2, SMALL));
+const nextToSmall = changed(1).filter(s => nextTo(s, SMALL));
+const passes = GREEDY.steps.find(c => !c.outcome && nextTo(c.s2, SMALL));
 const signed = terms => terms.map((t, i) => (i ? (t < 0 ? ` \u2212 ${f2(-t)}` : ` + ${f2(t)}`) : f2(t))).join('');
 export const walkSum = r => signed(r.steps.map((c, k) => c.r * GAMMA ** k));
 
