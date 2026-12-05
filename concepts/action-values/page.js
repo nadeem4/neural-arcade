@@ -68,7 +68,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     title: 'Do it for every tile',
     task: 'Press the button to try every move on every tile the same way.',
     controls: () => btn('Try every tile', 'e', { off: all }),
-    act: async () => { await view.wait(60); all = true; STEPS[3].sync(); await view.wait(300); },
+    act: async () => { all = true; STEPS[3].sync(); await view.wait(300); },
     done: () => all,
     tale: () => `The explorer now holds ${FLOORS * 4} Q-values, four on each of ${FLOORS} tiles, and has drawn the biggest move of each tile as an arrow. Where a different move had a bigger average than the old arrow, the arrow turned. This is the Turn of lesson 12, done without the book. It took ${(FLOORS * 4 * TRIES).toLocaleString('en')} tries.`,
     extra: () => sheetTable(['', 'Count'], [['Q-values the explorer holds', FLOORS * 4], ['Tiles where the new arrow is not the old one', CHANGED]]),

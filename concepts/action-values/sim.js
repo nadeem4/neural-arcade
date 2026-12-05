@@ -5,7 +5,6 @@ import { ROOM } from '../mdp/sim.js';
 import { SAFE } from '../bellman-equation/sim.js';
 import { TD } from '../td-learning/sim.js';
 
-export { ROOM };
 export const X = ROOM.start + 1, UPT = X - ROOM.nCols, RT = X + 1, LT = X - 1, TRIES = 1000, MOVES = [0, 3, 2, 1];
 export const V = TD.v3, FLOORS = ROOM.cells.filter(c => c === '.').length;
 const SEED = 7, arrow = s => SAFE[s];

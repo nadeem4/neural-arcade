@@ -257,7 +257,7 @@
 .cart-stage .cs-score th[scope="col"] { font-weight: 600; padding-right: 8px; }
 .cart-stage .cs-score td { white-space: nowrap; }
 
-/* Maze stage: the line under the room fades in when its text changes, the room rings gold when a walk ends on the treasure, and the arrow-key hint shows where a keyboard is likely. */
+/* Maze stage: the line under the room fades in when its text changes, and the room rings gold when a walk ends on the treasure. */
 .maze-stage .ms-fade { animation: say-in .25s ease-out; }
 .maze-stage .ms-win { animation: win .6s ease-out; }
 @keyframes say-in { from { opacity: .15; } to { opacity: 1; } }
