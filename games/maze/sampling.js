@@ -4,7 +4,7 @@ import { stepEnv } from './sim.js';
 import { mulberry32 } from '../../engine/rng.js';
 
 export const ALPHA = 0.1;
-const EPS = 0.2;
+export const EPS = 0.2;
 export const WALKS = 2000;
 
 export const zeros = n => Array(n).fill(0);

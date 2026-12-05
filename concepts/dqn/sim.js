@@ -1,30 +1,22 @@
-// Lesson 19: the network alone, one push updated with and without the frozen copy, and the two switches, as three step cards. Pure, no DOM.
-// Every number comes from the recorded runs in games/balance/lesson-runs.js.
-import data from '../../games/balance/lesson-runs.js';
-import { res } from '../../games/maze/step-cards.js';
-import { R, rows, f1, f3, sec, liveHtml, switchHtml } from '../../games/balance/stage-view.js';
+// Lesson 19: the four recorded networks, the corner the two clues of lesson 18 cannot read, and the lines the scenes print. Pure, no DOM.
+import runs from '../../games/maze/cavern-runs.js';
+import { CAVERN, CFLOOR, greedyWalk, NET } from '../../games/maze/cavern.js';
+import { f1 } from '../../games/maze/lesson-room.js';
+import { D } from '../function-approximation/sim.js';
 
-const S = data.sum;
-const gap = r => Math.abs(r.q - r.target).toFixed(3);
+export const RUN = runs.dqn;
+export const TRAP = D.lost.at(-1);
+export const STUCK = greedyWalk(s => D.act[s], TRAP).slice(0, 6);
 
-export const NAMES = { plain: 'The network alone', mem: 'With the memory', frz: 'With the frozen copy', both: 'With the memory and the frozen copy' };
-export const COLS = [];
-export const HINT = 'Both switches are off. Turn one on, or press Train 300 tries.';
-const PICK_HTML = switchHtml([['data-mem', 'Memory: off'], ['data-frz', 'Frozen copy: off']], () => false);
-export const settingKey = (mem, frz) => (mem && frz ? 'both' : mem ? 'mem' : frz ? 'frz' : 'plain');
+export const arrowsOf = r => CAVERN.cells.map((c, s) => (c === '.' ? r.act[s] : null));
+export const runRow = (name, r) => [name, `${f1(r.mean)} of ${CFLOOR.length}`, `${r.worst} of ${CFLOOR.length}`];
 
-export const CARDS = [
-  { title: 'Train the network alone', key: 'plain',
-    body: () => '<p>After every push the network learns from that one push, as Q-learning did in the maze. The curve shows how many seconds each try lasted.</p>'
-      + res('In this run the cart never got better. A try lasted about 0.6 seconds at the start and about 0.3 seconds at the end.'),
-    sums: () => rows(['The best try lasted', `${sec(R.plain.best.len)} seconds`], ['It was try number', R.plain.best.ep], ['The last 150 tries lasted on average', `${f1(R.plain.end)} seconds`]) },
-  { title: 'Update one push 50 times',
-    body: () => '<p>Take one push to the right. Its target is 0.97 times the best value of the next moment, and the same network gives both numbers.</p>'
-      + `<p>The value moved toward the target, and the target moved away from it. They are still ${gap(S.plain.end)} apart.</p>`
-      + res(`With the frozen copy the target held still, and the value came within ${gap(S.frozen.end)} of it.`),
-    sums: () => rows(['At the start the push is worth', f3(S.plain.start.q)], ['At the start the target is', f3(S.plain.start.target)], ['After 50 updates the push is worth', f3(S.plain.end.q)], ['After 50 updates the target is', f3(S.plain.end.target)])
-      + '<p>Do the same 50 updates with the target read from a frozen copy of the network.</p>'
-      + rows(['After 50 updates the push is worth', f3(S.frozen.end.q)], ['After 50 updates the target is', f3(S.frozen.end.target)]) },
-  { title: 'Try the two fixes',
-    body: () => '<p>The memory keeps the last 10,000 pushes, and each update learns from 32 of them picked at random. The frozen copy gives the targets and is refreshed once every 500 pushes.</p><p>In this run the memory alone did not help. It helps only once the target holds still.</p>' + liveHtml(PICK_HTML) },
-];
+export const curveSvg = (runs, names) => {
+  const W = 300, H = 96, n = runs[0].curve.length, x = i => 4 + i * (W - 8) / (n - 1), y = v => H - 6 - (v / CFLOOR.length) * (H - 12);
+  const label = names.map((nm, k) => `${nm}: tiles that reach the chest at each of ${n} checks, ending at ${runs[k].curve.at(-1)} of ${CFLOOR.length}.`).join(' ');
+  const lines = runs.map((r, k) => {
+    const last = k === runs.length - 1;
+    return `<polyline points="${r.curve.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="${last ? 2 : 1.2}" stroke-opacity="${last ? 1 : .4}"${last ? '' : ' stroke-dasharray="3 3"'}/>`;
+  }).join('');
+  return `<svg class="st-curve" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><path d="M4 ${y(CFLOOR.length)}H${W - 4}M4 ${y(0)}H${W - 4}" stroke="currentColor" stroke-opacity=".25" fill="none"/>${lines}</svg><p class="st-line">${names.length > 1 ? `Dashed: ${names[0].toLowerCase()}. Solid: ${names.at(-1).toLowerCase()}. ` : ''}Top line: all ${CFLOOR.length} tiles reach the chest. One check every ${NET.every} walks.</p>`;
+};

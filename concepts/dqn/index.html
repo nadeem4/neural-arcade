@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lesson 19: DQN: the deep Q-network · Neural Arcade</title>
-<meta name="description" content="Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.">
+<title>Lesson 19: DQN: a network that finds its own clues · Neural Arcade</title>
+<meta name="description" content="Let a network learn the Q-values from what the explorer senses. Learn from a journal of old steps, and aim at an older copy of the network, so that the learning stays steady.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/dqn/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
-<meta property="og:title" content="Lesson 19: DQN: the deep Q-network · Neural Arcade">
-<meta property="og:description" content="Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.">
+<meta property="og:title" content="Lesson 19: DQN: a network that finds its own clues · Neural Arcade">
+<meta property="og:description" content="Let a network learn the Q-values from what the explorer senses. Learn from a journal of old steps, and aim at an older copy of the network, so that the learning stays steady.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/dqn/">
-<meta property="og:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Lesson 19: DQN: the deep Q-network, a Neural Arcade lesson">
+<meta property="og:image:alt" content="Lesson 19: DQN: a network that finds its own clues, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Lesson 19: DQN: the deep Q-network · Neural Arcade">
-<meta name="twitter:description" content="Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<meta name="twitter:title" content="Lesson 19: DQN: a network that finds its own clues · Neural Arcade">
+<meta name="twitter:description" content="Let a network learn the Q-values from what the explorer senses. Learn from a journal of old steps, and aim at an older copy of the network, so that the learning stays steady.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="dqn">
@@ -31,93 +32,57 @@
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 6: Too big for a table</div>
-  <h1>Lesson 19: DQN: the deep Q-network</h1>
-  <p class="question">Why does Q-learning with a network fall apart?</p>
-  <p class="learn">You'll learn the two fixes that make Q-learning work with a network: a memory of old moves and a frozen copy of the network.</p>
+  <h1>Lesson 19: DQN: a network that finds its own clues</h1>
+  <p class="question">What if the clues you chose are the wrong ones?</p>
+  <p class="learn">You'll learn DQN: how a network learns Q-values from what the explorer senses, and the two habits DQN adds to keep it steady.</p>
   <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="function-approximation"></i><i data-id="dqn" class="cur"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage cart-stage">
-  <div class="ms-setup">
-    <p>In lesson 18 a network of 58 numbers held the pole for 20 seconds. It learned with two fixes. This lesson takes them away to show why the network needs them.</p>
-    <section class="ms-idea" aria-label="The deep Q-network">
-      <p class="ms-head">The deep Q-network</p>
-      <p class="ms-eqline">target = reward + 0.97 &times; best next value, read from the frozen copy</p>
-      <p>A Q-network is a network that gives Q-values, the values of moves from lesson 15. The one that learned Atari games from the screen in 2013 had several layers, so it was named the deep Q-network, DQN for short. It learns from 32 old pushes picked at random from a memory. Its targets come from a frozen copy of itself, so they hold still while it learns.</p>
-    </section>
-    <p class="ms-so">The rewards are the same as in lesson 18. A value near 0 means the pole is safe. A value near &minus;1 means a fall is close. The discount here is 0.97, not the maze's 0.9. The cart decides 15 times a second, so a fall 2 seconds ahead is 30 decisions away. At 0.97 that fall still counts about 0.4. At 0.9 it would count only about 0.04.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="cs-seen">
-      <div class="ms-view">
-        <canvas class="cs-room" role="img" aria-label="A cart on a rail with a pole standing on it. The cart pushes left or right to keep the pole up."></canvas>
-        <span class="ms-chip ms-tl" data-c1></span>
-        <span class="ms-chip ms-tr" data-c2></span>
-      </div>
-      <div class="cs-curve">
-        <small>Average seconds a try lasted, in groups of 15 tries, from try 1 to try 1,500. A try ends at 20 seconds.</small>
-        <svg viewBox="0 0 300 96" role="img" aria-label="A curve of how many seconds each try lasted."></svg>
-      </div>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Steady the data, steady the target.</p><a class="btn primary" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A network finds its own clues. A journal of old steps keeps it from forgetting, and an older copy keeps its targets still.</p><a class="btn primary" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
 </section>
-
-<section class="idea"><h2>The idea</h2><p>Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.</p></section>
+<p class="own">In this lesson: a journal of old steps keeps the network from forgetting, and an older copy keeps its targets still.</p>
+<section class="idea"><h2>The idea</h2><p>Let a network learn the Q-values from what the explorer senses. Learn from a journal of old steps, and aim at an older copy of the network, so that the learning stays steady.</p></section>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="ui3l3xSUZ4U" data-title="Lesson 19: DQN: the deep Q-network"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/ui3l3xSUZ4U/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 19: DQN: the deep Q-network</span></button></div></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 19: DQN: a network that finds its own clues"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 19: DQN: a network that finds its own clues</span></button></div></section>
   
 </div>
 <div id="read">
   <section id="writeup">
+    <p>Lesson 18 worked because somebody picked two good clues. In one corner of the cavern those clues fail. A network can find its own clues, but a network that learns from one step at a time keeps forgetting what it knew.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Replay memory</b><span>A store of old moves to learn from again.</span></th><td>The last 10,000 pushes. Each update reads 32 of them.</td></tr>
-        <tr><th scope="row"><b>Target network</b><span>A frozen copy that gives the targets.</span></th><td>A copy of the 58 numbers, refreshed every 500 pushes.</td></tr>
+        <tr><th scope="row"><b>Deep Q-network</b><span>Q-learning where a network gives the Q-values.</span></th><td>The network that reads 10 numbers and gives four Q-values.</td></tr>
+        <tr><th scope="row"><b>Experience replay</b><span>Learning from stored steps picked at random.</span></th><td>The journal.</td></tr>
+        <tr><th scope="row"><b>Target network</b><span>An older copy of the network that sets the targets.</span></th><td>The older copy.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">import</span> random
-
-memory = []        <span class="tc"># the last 10,000 pushes</span>
-frozen = <span class="tf">copy</span>(all_58_numbers)
-
-<span class="tc"># after every push</span>
-memory.<span class="tf">append</span>((readings, push, reward, next_readings, fell))
-memory = memory[-<span class="tn">10000</span>:]
-steps = [<span class="tn">0.0</span>] * <span class="tn">58</span>
-<span class="tk">for</span> readings, push, reward, next_readings, fell <span class="tk">in</span> random.<span class="tf">sample</span>(memory, <span class="tn">32</span>):
-    target = reward <span class="tk">if</span> fell <span class="tk">else</span> reward + <span class="tn">0.97</span> * <span class="tf">max</span>(<span class="tf">values</span>(next_readings, frozen))   <span class="tc"># read from the frozen copy</span>
-    error = <span class="tf">values</span>(readings)[push] - target
-    slopes = <span class="tf">how_the_value_moves</span>(readings, push)
-    <span class="tk">for</span> i <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">58</span>):
-        steps[i] += error * slopes[i] / <span class="tn">32</span>   <span class="tc"># the average over the 32 pushes</span>
-all_58_numbers = [n - <span class="tn">0.2</span> * s <span class="tk">for</span> n, s <span class="tk">in</span> <span class="tf">zip</span>(all_58_numbers, steps)]   <span class="tc"># then one step</span>
-
-<span class="tc"># once every 500 pushes</span>
-frozen = <span class="tf">copy</span>(all_58_numbers)</code></pre>
-      <p>This is the update of lesson 18 with two changes. The 32 pushes are picked at random from the memory, so they no longer arrive in the order they happened. The target is read from the frozen copy, so it does not move while the network learns.</p>
+      <pre class="code"><code>journal, old, steps = <span class="tf">deque</span>(maxlen=<span class="tn">5000</span>), <span class="tf">copy</span>(net), <span class="tn">0</span>
+<span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1500</span>):
+    tile = <span class="tf">random_tile</span>()
+    <span class="tk">while</span> tile <span class="tk">not</span> <span class="tk">in</span> ends:
+        move = <span class="tf">choose</span>(net, tile)
+        nxt, reward = <span class="tf">step</span>(tile, move)
+        journal.<span class="tf">append</span>((tile, move, reward, nxt))
+        <span class="tk">for</span> t, m, r, n <span class="tk">in</span> <span class="tf">sample</span>(journal, <span class="tn">8</span>):
+            target = r <span class="tk">if</span> n <span class="tk">in</span> ends <span class="tk">else</span> r + <span class="tn">0.9</span> * <span class="tf">max</span>(<span class="tf">old</span>(n))
+            net.<span class="tf">nudge</span>(t, m, target)
+        steps += <span class="tn">1</span>
+        <span class="tk">if</span> steps % <span class="tn">150</span> == <span class="tn">0</span>:
+            old = <span class="tf">copy</span>(net)
+        tile = nxt</code></pre>
+      <p>The journal keeps the last 5,000 steps, and <code>sample</code> picks 8 of them at random. <code>old</code> is the copy that sets the targets, and it is refreshed every 150 steps.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">Steady the data, steady the target.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">A network finds its own clues. A journal of old steps keeps it from forgetting, and an older copy keeps its targets still.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/function-approximation/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/function-approximation/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
 </main>

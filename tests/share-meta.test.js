@@ -29,8 +29,8 @@ const PINNED = {
   'concepts/action-values/index.html': 'games/maze/share.png',
   'concepts/q-learning/index.html': 'games/maze/share.png',
   'concepts/sarsa/index.html': 'games/maze/share.png',
-  'concepts/function-approximation/index.html': 'games/balance/share.png',
-  'concepts/dqn/index.html': 'games/balance/share.png',
+  'concepts/function-approximation/index.html': 'games/maze/share.png',
+  'concepts/dqn/index.html': 'games/maze/share.png',
   'concepts/bandit/index.html': 'games/maze/share.png',
   'concepts/exploration/index.html': 'games/maze/share.png',
 };

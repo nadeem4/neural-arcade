@@ -85,6 +85,7 @@
 .st-sheet tr.st-win > * { color: var(--gold); font-weight: 700; }
 .st-line { font: 500 12px/1.7 var(--mono); color: var(--parch-2); font-variant-numeric: tabular-nums; }
 .st-line:empty { display: none; }
+.st-curve { display: block; width: 100%; max-width: 420px; height: auto; }
 .st-note { font: 600 14px/1.45 var(--sans); color: var(--ember); }
 .st-bell { display: flex; align-items: stretch; gap: 4px; }
 .st-bell div { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; align-content: space-between; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(255, 255, 255, .05); text-align: center; }
