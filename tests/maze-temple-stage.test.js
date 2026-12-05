@@ -11,7 +11,7 @@ function setup(buildSteps, extra = {}) {
     place: 2, map: null, reset() { calls.reset++; },
     OPEN: { story: 'Behind the chest room', title: 'A door', body: () => 'Step through.', rules: [['coin', 'Chests pay gold.']], sync() { calls.sync.push('open'); } },
     STEPS: buildSteps(calls, api), ...extra,
-  }), { name: 'The Temple', stops: ['One', 'Two', 'Three'], makeView });
+  }), { where: 'the temple', stops: ['One', 'Two', 'Three'], makeView });
   const tap = (name, key, value) => els[name].onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });
   return { els, events, calls, doc, start: () => els.start.onclick(), next: () => tap('nav', 'go', 'next'), back: () => tap('nav', 'go', 'back'), watch: () => tap('nav', 'go', 'watch'), again: () => tap('nav', 'go', 'again') };
 }

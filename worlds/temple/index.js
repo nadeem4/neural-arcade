@@ -20,5 +20,5 @@ const VIEWS = {
 
 export const mount = (root, build, roomName, alt) => {
   const room = ROOMS[roomName];
-  mountStage(root, build, { name: NAME, stops: STOPS, makeView: VIEWS[room.view](room, alt) });
+  mountStage(root, build, { where: 'the temple', stops: STOPS, makeView: VIEWS[room.view](room, alt) });
 };

@@ -1,7 +1,7 @@
 // The stage: one dark box with a room, two chips, an opening card, scenes with a task, a result sheet,
 // Back and Next, "Watch instead", a sound switch and (when the lesson has a map) a room and map switch.
 //
-// mountStage(root, build, world): `world` is { name, stops, makeView }; `makeView(canvas)` returns the lesson's view. The stage uses its
+// mountStage(root, build, world): `world` is { where, stops, makeView } (`where` ends the trail's spoken label, e.g. "the temple"); `makeView(canvas)` returns the lesson's view. The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right) and the hooks onTap(tile) and
 // onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
@@ -18,7 +18,7 @@ export const sheetTable = (head, rows, win = -1) => `<table><thead><tr>${head.ma
 
 export const bell = cells => `<div class="st-bell">${cells.map(c => (typeof c === 'string' ? `<i>${c}</i>` : `<div><small>${c[0]}</small><b>${c[1]}</b></div>`)).join('')}</div>`;
 
-const markup = name => `<ol class="st-trail" data-st="trail" aria-label="Where this lesson is in ${name.toLowerCase()}"></ol>
+const markup = where => `<ol class="st-trail" data-st="trail" aria-label="Where this lesson is in ${where}"></ol>
 <div class="st-box" data-st="box" aria-label="Play this lesson">
   <canvas data-st="cv" role="img"></canvas>
   <div class="st-floats" data-st="floats" aria-hidden="true"></div>
@@ -42,8 +42,8 @@ const markup = name => `<ol class="st-trail" data-st="trail" aria-label="Where t
   </div>
 </div>`;
 
-export function mountStage(root, build, { name, stops, makeView }) {
-  root.innerHTML = markup(name);
+export function mountStage(root, build, { where, stops, makeView }) {
+  root.innerHTML = markup(where);
   const $ = name => root.querySelector(`[data-st="${name}"]`);
   const [box, sheet, bot, top, intro, nav, ctl] = ['box', 'sheet', 'bot', 'top', 'intro', 'nav', 'ctl'].map($);
   const view = makeView($('cv')), audio = makeSound(), wide = () => matchMedia('(min-width: 861px)').matches;

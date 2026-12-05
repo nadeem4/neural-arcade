@@ -16,6 +16,7 @@ describe('worlds', () => {
       .filter(m => !/\/worlds\/[^/]+\/(index|rooms)\.js$/.test(m[1])).map(m => `${relative(root, f)} imports ${m[1]}`));
     expect(bad).toEqual([]);
 
+    expect(readFileSync(join(root, 'worlds/temple/rooms.js'), 'utf8')).not.toMatch(/\bimport\b/);
     const { ROOMS } = await import('../worlds/temple/rooms.js');
     const grids = Object.entries(ROOMS).filter(([, r]) => r.rows).map(([name, r]) => [name, r.rows.map(row => `'${row}'`).join(', ')]);
     expect(grids.length).toBeGreaterThan(0);
