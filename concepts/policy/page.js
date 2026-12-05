@@ -2,15 +2,14 @@
 import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
 import { makeRoomView } from '../../games/maze/stage/room-view.js';
 import { f2, GAMMA } from '../../games/maze/lesson-room.js';
-import { CHAMBER, ALT, START, BIG, PIT } from '../state/sim.js';
-import { polById, nameOf, runPolicy, arrowsOf, turnArrow, offWalk, refuseProbe, refuseTurn, retRows, endText, tilesWord } from './sim.js';
+import { CHAMBER, ALT, START, BIG, PIT, words } from '../state/sim.js';
+import { polById, nameOf, runPolicy, arrowsOf, turnArrow, OFF, refuseProbe, refuseTurn, retRows, endText, tilesWord } from './sim.js';
 
-const words = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 const noteLine = text => (text ? `<p class="st-note">${text}</p>` : '');
 
 mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let ran, hits, mine, note;
-  const reset = () => { ran = {}; hits = []; mine = { pol: polById('right').pol.slice(), won: false }; note = ''; for (const s of STEPS) s.seen = false; };
+  const reset = () => { ran = {}; hits = []; mine = { pol: polById('right').pol.slice(), won: false }; note = ''; };
   const table = () => { const { rows, win } = retRows(ran); return sheetTable(['Arrows', 'Walk', 'Return'], rows, win); };
   const ret = id => (ran[id] ? `Return ${f2(ran[id].ret)}` : '');
   async function play(id, pol, from = START) {
@@ -21,7 +20,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     return r;
   }
   const big = polById('big').pol;
-  const off = offWalk();
+  const off = OFF;
 
   const STEPS = [{
     title: 'Always Right',
@@ -87,8 +86,8 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     STEPS,
     reset,
     auto: {
-      3: async () => { for (const t of off.slice(0, 3)) { await STEPS[2].tap(t); await view.wait(300); } },
-      4: async () => { mine.pol = big.slice(); view.set({ at: START, arrows: arrowsOf(mine.pol) }); await view.wait(700); await STEPS[3].act(); },
+      3: async () => { for (const t of off.slice(0, 3)) { await STEPS[2].tap(t); paint(); await view.wait(300); } },
+      4: async () => { mine.pol = big.slice(); view.set({ at: START, arrows: arrowsOf(mine.pol) }); await view.wait(700); await STEPS[3].act(); paint(); },
     },
     OPEN: {
       story: 'The explorer carves arrows',

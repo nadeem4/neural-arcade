@@ -1,11 +1,10 @@
 // Lesson 7: three ready sets of arrows on the tiled chamber, turning an arrow, the taps the scenes refuse, and the returns table. Pure, no DOM.
 import { run, f2, tile } from '../../games/maze/lesson-room.js';
-import { CHAMBER, START, BIG, SMALL, toward } from '../state/sim.js';
+import { CHAMBER, START, BIG, SMALL, toward, words } from '../state/sim.js';
 
 const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
 const ARROW_ORDER = [UP, RIGHT, DOWN, LEFT];
 const floor = s => CHAMBER.cells[s] === '.';
-const words = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 export const tilesWord = ss => `${ss.length > 1 ? 'tiles' : 'tile'} ${words(ss.map(s => s + 1))}`;
 
 export const POLICIES = [
@@ -23,8 +22,7 @@ export const chestWord = o => (o === 'pit' ? 'the pit' : `the ${o} chest`);
 export const endText = r => (r.outcome === 'loop' ? 'went in a circle' : `ended at ${chestWord(r.outcome)}`);
 
 const BIG_WALK = runPolicy(polById('big').pol).steps;
-const OFF = CHAMBER.cells.flatMap((c, s) => (c === '.' && s !== START && !BIG_WALK.some(w => w.s === s) ? [s] : []));
-export const offWalk = () => OFF;
+export const OFF = CHAMBER.cells.flatMap((c, s) => (c === '.' && s !== START && !BIG_WALK.some(w => w.s === s) ? [s] : []));
 
 const Tile = t => `Tile ${t + 1}`;
 export function refuseProbe(t, hits) {

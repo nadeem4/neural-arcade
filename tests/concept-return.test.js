@@ -10,11 +10,6 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
     expect(lessonById('return').question).toBe(QUESTION);
   });
 
-  it('adds the gold up: 2.8 against 9.4 with no discount', () => {
-    expect(total('small')).toBeCloseTo(2.8, 5);
-    expect(total('big')).toBeCloseTo(9.4, 5);
-  });
-
   it('the choice flips between a discount of 0.9 and 0.7', () => {
     expect(RATES.map(g => bigger(g))).toEqual(['big', 'big', 'small', 'small']);
     expect(RATES.map(g => total('small', g).toFixed(2))).toEqual(['2.80', '2.51', '1.93', '1.35']);

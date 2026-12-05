@@ -34,7 +34,7 @@ function solve() {
 export const PLAIN = solve();
 
 const chestWord = o => (o === 'pit' ? 'the pit' : `the ${o} chest`);
-const words = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+export const words = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 export const bestNames = s => PLAIN.best[s].map(m => NAMES[m]).join(' or ');
 
 export const where = o => (o.outcome ? `reaches ${chestWord(o.outcome)}` : o.s2 === o.s ? `bumps the wall and stays on ${tile(o.s)}` : `lands on ${tile(o.s2)}`);

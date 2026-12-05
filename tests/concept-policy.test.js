@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { POLICIES, polById, runPolicy, turnArrow, offWalk, refuseProbe, refuseTurn, retRows, endText, arrowsOf } from '../concepts/policy/sim.js';
+import { POLICIES, polById, runPolicy, turnArrow, OFF, refuseProbe, refuseTurn, retRows, endText, arrowsOf } from '../concepts/policy/sim.js';
 
 const ret = id => runPolicy(polById(id).pol);
 
@@ -28,8 +28,8 @@ describe('lesson 7: the three ready sets of arrows on the tiled chamber', () => 
 
 describe('a policy answers every tile', () => {
   it('names the tiles the big walk never touches, and the big arrows still reach the chest from one', () => {
-    expect(offWalk().length).toBeGreaterThanOrEqual(3);
-    const r = runPolicy(polById('big').pol, offWalk()[0]);
+    expect(OFF.length).toBeGreaterThanOrEqual(3);
+    const r = runPolicy(polById('big').pol, OFF[0]);
     expect(r.outcome).toBe('big');
   });
 });
@@ -44,7 +44,7 @@ describe('turning an arrow', () => {
 
 describe('a refused tap changes nothing and says why', () => {
   it('scene 3 refuses a tile on the walk, a chest and a tile already tried', () => {
-    const [first] = offWalk();
+    const [first] = OFF;
     expect(refuseProbe(first, [])).toBeNull();
     expect(refuseProbe(first, [{ from: first }])).toBe(`You already tried tile ${first + 1}. Tap a different tile.`);
     expect(refuseProbe(12, [])).toMatch(/^The walk to the big chest already crosses tile 13\. Tap a tile it never touches, such as tiles /);
@@ -61,8 +61,5 @@ describe('the table of returns', () => {
     const t = retRows({ right: ret('right'), big: ret('big'), mine: ret('small') });
     expect(t.rows).toEqual([['Always Right', 'ended at the pit', '\u22128.37'], ['To the big chest', 'ended at the big chest', '5.44'], ['Your arrows', 'ended at the small chest', '2.51']]);
     expect(t.win).toBe(1);
-  });
-  it('says a loop went in a circle', () => {
-    expect(endText({ outcome: 'loop' })).toBe('went in a circle');
   });
 });

@@ -10,7 +10,7 @@ const gold = n => `${ICON.coin}Gold ${f1(n)}`;
 
 mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let first, second, lowSet, tried, rate;
-  const reset = () => { first = second = null; lowSet = false; tried = []; rate = 1; for (const s of STEPS) s.seen = false; };
+  const reset = () => { first = second = null; lowSet = false; tried = []; rate = 1; };
   const openSync = () => { view.set({ at: START }); chips('', ''); };
   const endView = id => { view.set({ at: CHEST_TILE[id], outcome: id, e: .4 }); chips(`Step ${WALKS[id].length}`, gold(total(id))); };
   const pick = done => ['small', 'big'].map(id => btn(`Walk to the ${id} chest`, id, { off: done.includes(id) })).join('');
@@ -82,7 +82,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     map: CHAMBER,
     STEPS,
     reset,
-    auto: { 4: async () => { for (const g of RATES) { await STEPS[3].act('g' + g); await view.wait(520); } } },
+    auto: { 4: async () => { for (const g of RATES) { await STEPS[3].act('g' + g); paint(); await view.wait(520); } } },
     OPEN: {
       story: 'The lantern burns oil',
       title: 'Two chests in one room',

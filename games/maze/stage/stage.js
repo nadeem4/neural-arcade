@@ -3,7 +3,7 @@
 //
 // mountTemple(root, build, makeView): `makeView(canvas)` returns the lesson's view. The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right) and the hooks onTap(tile) and
-// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, btn, addLine, resync })` (`btn(label, value, { off, on })`: `on` true or false makes a pressed or unpressed switch for `seg`; resync re-reads the current scene's sync()) returns the lesson:
+// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, btn, addLine, resync, paint })` (`btn(label, value, { off, on })`: `on` true or false makes a pressed or unpressed switch for `seg`; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, sync }, STEPS, reset, map, auto }. A step may carry
 // title, task, controls, act, tap, live, done, tale, extra, means, sync, during and play.
 import { finish } from '../../../assets/finish.js';
@@ -51,7 +51,7 @@ export function mountTemple(root, build, makeView) {
   const chips = (l, r) => { $('chipL').innerHTML = l; $('chipR').innerHTML = r; };
   const addLine = html => $('res').querySelector('[data-st="extra"]').insertAdjacentHTML('beforeend', html);
   const resync = () => S().sync();
-  const L = build({ view, chips, btn, addLine, resync });
+  const L = build({ view, chips, btn, addLine, resync, paint });
   const S = () => L.STEPS[ph - 1], ready = () => ph === 0 || !S().task || S().done();
 
   const paintSound = () => {
