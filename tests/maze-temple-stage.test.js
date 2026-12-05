@@ -6,7 +6,7 @@ function setup(buildSteps, extra = {}) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
   const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
   const calls = { sync: [], reset: 0, viewReset: 0 };
-  const makeView = () => (calls.view = { reset() { calls.viewReset++; }, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} });
+  const makeView = () => (calls.view = { reset() { calls.viewReset++; }, resize() {}, setFlat(on) { (calls.flat ??= []).push(on); }, setPad() {}, wait: async () => {} });
   mountTemple(root, api => ({
     place: 2, map: null, reset() { calls.reset++; },
     OPEN: { story: 'Behind the chest room', title: 'A door', body: () => 'Step through.', rules: [['coin', 'Chests pay gold.']], sync() { calls.sync.push('open'); } },
@@ -45,6 +45,20 @@ describe('mountTemple', () => {
     expect(t.els.intro.hidden).toBe(true);
     expect(t.els.cap.innerHTML).toContain('Scene 1 of 2');
     expect(t.els.res.innerHTML).toContain('Tale 1');
+  });
+
+  it('a scene with flat opens the map view, and leaving it returns to the last choice of the learner', () => {
+    const t = setup(calls => [{ title: 'A', tale: 'a', means: 'a', sync() {} }, { title: 'B', flat: true, tale: 'b', means: 'b', sync() {} }, { title: 'C', tale: 'c', means: 'c', sync() {} }]);
+    t.start();
+    t.next();
+    expect(t.calls.flat).toEqual([true]);
+    t.next();
+    expect(t.calls.flat).toEqual([true, false]);
+    t.els.viewSeg.onclick({ target: { closest: () => ({ dataset: { view: 'map' } }) } });
+    expect(t.calls.flat).toEqual([true, false, true]);
+    t.back();
+    t.next();
+    expect(t.calls.flat).toEqual([true, false, true]);
   });
 
   it('holds Next back while a scene is not done, and offers it once done()', () => {

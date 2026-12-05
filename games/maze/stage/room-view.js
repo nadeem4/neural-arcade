@@ -1,5 +1,5 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, tile numbers and price badges. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountTemple.
+// arrows, tile numbers, a gold tint per tile (`tint`, 0 to 1) and price badges. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountTemple.
 import { REWARD } from '../sim.js';
 import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from '../render.js';
 import { glow, still } from '../iso.js';
@@ -8,7 +8,7 @@ const EW = 64, EH = 96;
 const ART = new URL('../art/', import.meta.url).href;
 const KIND = { T: 'big', N: 'small', P: 'pit' };
 const BADGE = { big: ['+' + REWARD.big, '#ffcf5a', '#2a1a00'], small: ['+' + REWARD.small, '#ffe3a3', '#2a1a00'], pit: ['−' + -REWARD.pit, 'rgba(255,120,90,.92)', '#2a0700'] };
-const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], labels: [], dim: [], lit: [], nums: true, dark: false, badges: true };
+const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], labels: [], dim: [], tint: [], lit: [], nums: true, dark: false, badges: true };
 const ARROW = [[-.2, .06], [.04, .06], [.04, .15], [.24, 0], [.04, -.15], [.04, -.06], [-.2, -.06]];
 
 export const arrowSvg = a => {
@@ -110,6 +110,7 @@ export function makeRoomView(MAP, label) {
 
       const quad = st => { const { r, c } = turnCell(MAP, st); outline([P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)]); };
       for (let st = 0; st < MAP.nStates; st++) if (state.dim[st] > 0) { quad(st); ctx.fillStyle = `rgba(7,8,15,${state.dim[st]})`; ctx.fill(); }
+      for (let st = 0; st < MAP.nStates; st++) if (state.tint[st] > 0) { quad(st); ctx.fillStyle = `rgba(255,207,90,${(0.45 * state.tint[st]).toFixed(3)})`; ctx.fill(); }
       ctx.lineJoin = 'round';
       for (const st of state.lit) { quad(st); ctx.fillStyle = 'rgba(255,207,90,.2)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,207,90,.95)'; ctx.stroke(); }
       ctx.lineWidth = 3;

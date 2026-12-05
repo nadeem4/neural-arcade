@@ -37,7 +37,7 @@
   <div class="card">
     <div class="prog"><span class="count">0 of 20 lessons done</span><div class="bar" role="img" aria-label="0 of 20 lessons done"><i style="width:0%"></i></div></div>
     <p>Played in Treasure Maze</p>
-    <p class="needs">Before Lesson 18: Function approximation, you will want <a href="../neural-networks/">Neural networks</a>.</p>
+    <p class="needs">Before Lesson 19: DQN: a network that finds its own clues, you will want <a href="../neural-networks/">Neural networks</a>.</p>
     <a class="btn primary" href="../concepts/learning-by-reward/">Start: Lesson 1, Learning by reward<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></a>
   </div>
   <nav class="outline" aria-label="Parts of this track">
@@ -117,9 +117,9 @@
   <h2><span class="num">Part 6</span> Too big for a table</h2>
   <ol class="rows">
 <li data-lesson="function-approximation" data-state=""><a class="lrow" href="../concepts/function-approximation/"><span class="num">18</span>
-  <span class="what"><b>Function approximation</b><span class="says">Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.</span></span></a></li>
+  <span class="what"><b>Function approximation: learning from clues</b><span class="says">Score a move from clues about where it leads, not from a table. What is learned on some tiles then applies to every tile, because every tile has clues.</span></span></a></li>
 <li data-lesson="dqn" data-state=""><a class="lrow" href="../concepts/dqn/"><span class="num">19</span>
-  <span class="what"><b>DQN: the deep Q-network</b><span class="says">Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.</span></span></a></li>
+  <span class="what"><b>DQN: a network that finds its own clues</b><span class="says">Let a network learn the Q-values from what the explorer senses. Learn from a journal of old steps, and aim at an older copy of the network, so that the learning stays steady.</span></span></a></li>
   </ol>
 </section>
 <section class="part" id="part-7">

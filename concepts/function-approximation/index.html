@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lesson 18: Function approximation · Neural Arcade</title>
-<meta name="description" content="Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.">
+<title>Lesson 18: Function approximation: learning from clues · Neural Arcade</title>
+<meta name="description" content="Score a move from clues about where it leads, not from a table. What is learned on some tiles then applies to every tile, because every tile has clues.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/function-approximation/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
-<meta property="og:title" content="Lesson 18: Function approximation · Neural Arcade">
-<meta property="og:description" content="Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.">
+<meta property="og:title" content="Lesson 18: Function approximation: learning from clues · Neural Arcade">
+<meta property="og:description" content="Score a move from clues about where it leads, not from a table. What is learned on some tiles then applies to every tile, because every tile has clues.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/function-approximation/">
-<meta property="og:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Lesson 18: Function approximation, a Neural Arcade lesson">
+<meta property="og:image:alt" content="Lesson 18: Function approximation: learning from clues, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Lesson 18: Function approximation · Neural Arcade">
-<meta name="twitter:description" content="Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<meta name="twitter:title" content="Lesson 18: Function approximation: learning from clues · Neural Arcade">
+<meta name="twitter:description" content="Score a move from clues about where it leads, not from a table. What is learned on some tiles then applies to every tile, because every tile has clues.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="function-approximation">
@@ -31,90 +32,56 @@
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 6: Too big for a table</div>
-  <h1>Lesson 18: Function approximation</h1>
-  <p class="question">What if the state is not a tile?</p>
-  <p class="learn">You'll learn function approximation: how a small network stands in for a table that would be far too big to fill.</p>
+  <h1>Lesson 18: Function approximation: learning from clues</h1>
+  <p class="question">How do you score a tile you have never stood on?</p>
+  <p class="learn">You'll learn function approximation: how the explorer scores every move from a few clues, so that it needs no table.</p>
   <p class="way"><span>1 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="function-approximation" class="cur"></i><i data-id="dqn"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage cart-stage">
-  <div class="ms-setup">
-    <p>In the maze the explorer stood on one of 36 tiles, so a table with one row for each tile was enough. The cart has no tiles. It reads four decimals: the cart position, the cart speed, the pole angle and the pole spin.</p>
-    <section class="ms-idea" aria-label="Function approximation">
-      <p class="ms-head">Function approximation</p>
-      <p class="ms-eqline">value of a push = network(position, speed, angle, spin)</p>
-      <p>The network is 58 numbers. It takes the four readings and gives a value for a push to the left and a value for a push to the right. One update changes the answer for every moment that looks alike.</p>
-    </section>
-    <p class="ms-so">The cart gets a reward of 0 for every push that keeps the pole up and a reward of &minus;1 for the fall. A try ends when the pole falls, when the cart runs off the rail, or after 20 seconds.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="cs-seen">
-      <div class="ms-view">
-        <canvas class="cs-room" role="img" aria-label="A cart on a rail with a pole standing on it. The cart pushes left or right to keep the pole up."></canvas>
-        <span class="ms-chip ms-tl" data-c1></span>
-        <span class="ms-chip ms-tr" data-c2></span>
-      </div>
-      <div class="cs-curve">
-        <small>Average seconds a try lasted, in groups of 15 tries, from try 1 to try 1,500. A try ends at 20 seconds.</small>
-        <svg viewBox="0 0 300 96" role="img" aria-label="A curve of how many seconds each try lasted."></svg>
-      </div>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A network generalises where a table can only memorise.</p><a class="btn primary" href="../../concepts/dqn/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 19: DQN: the deep Q-network</span></a></div>
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A few weights learned on some tiles give a value to every tile, even one the explorer has never seen.</p><a class="btn primary" href="../../concepts/dqn/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 19: DQN: a network that finds its own clues</span></a></div>
 </section>
-
-<section class="idea"><h2>The idea</h2><p>Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.</p></section>
+<p class="own">In this lesson: three weights do the work of 536 Q-values.</p>
+<section class="idea"><h2>The idea</h2><p>Score a move from clues about where it leads, not from a table. What is learned on some tiles then applies to every tile, because every tile has clues.</p></section>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="ui3l3xSUZ4U" data-title="Lesson 18: Function approximation"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/ui3l3xSUZ4U/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 18: Function approximation</span></button></div></section>
+  <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 18: Function approximation: learning from clues"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 18: Function approximation: learning from clues</span></button></div></section>
   
 </div>
 <div id="read">
   <section id="writeup">
+    <p>In the great hall the explorer kept one Q-value for every move on every tile, and it had to try each of them many times. The cavern is far bigger. The explorer needs a way to know something about a tile before it has ever stood there.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Function approximation</b><span>A small set of numbers that stands in for a huge table.</span></th><td>58 numbers stand in for 200,000,000: 100,000,000 cells with 2 numbers each, one for each push.</td></tr>
-        <tr><th scope="row"><b>Generalise</b><span>Use what was learned in one moment in moments like it.</span></th><td>An update at one pole angle also moves the value at the angle next to it.</td></tr>
+        <tr><th scope="row"><b>Feature</b><span>A number that describes a state or a move.</span></th><td>The glow of a tile, and whether it is a pit.</td></tr>
+        <tr><th scope="row"><b>Weight</b><span>A number that says how much a feature counts.</span></th><td>The three numbers the explorer learns.</td></tr>
+        <tr><th scope="row"><b>Function approximation</b><span>Working values out from features and weights in place of a table.</span></th><td>The sum that scores a move.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">from</span> math <span class="tk">import</span> tanh
-
-<span class="tk">def</span> <span class="tf">values</span>(readings):
-    hidden = [<span class="tf">tanh</span>(<span class="tf">sum</span>(w * r <span class="tk">for</span> w, r <span class="tk">in</span> <span class="tf">zip</span>(row, readings)) + b) <span class="tk">for</span> row, b <span class="tk">in</span> <span class="tf">zip</span>(w1, b1)]
-    <span class="tk">return</span> [<span class="tf">tanh</span>(<span class="tf">sum</span>(w * h <span class="tk">for</span> w, h <span class="tk">in</span> <span class="tf">zip</span>(row, hidden)) + b) <span class="tk">for</span> row, b <span class="tk">in</span> <span class="tf">zip</span>(w2, b2)]
-
-<span class="tc"># 8 x 4 + 8 + 2 x 8 + 2 = 58 numbers: w1, b1, w2, b2</span>
-left, right = <span class="tf">values</span>([position, speed, angle, spin])
-
-<span class="tc"># one update, for the push that was made (0 is left, 1 is right)</span>
-target = reward <span class="tk">if</span> fell <span class="tk">else</span> reward + <span class="tn">0.97</span> * <span class="tf">max</span>(<span class="tf">values</span>(next_readings))   <span class="tc"># after a fall the target is the reward alone, -1; 0.97 is the cart's discount</span>
-error = <span class="tf">values</span>(readings)[push] - target
-slopes = <span class="tf">how_the_value_moves</span>(readings, push)  <span class="tc"># one slope for each of the 58 numbers</span>
-numbers = [n - <span class="tn">0.2</span> * error * s <span class="tk">for</span> n, s <span class="tk">in</span> <span class="tf">zip</span>(numbers, slopes)]</code></pre>
-      <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same, apart from the 0.97 discount that lesson 19 explains. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one. On its own this update falls apart, and lesson 19 shows why.</p>
+      <pre class="code"><code>w = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn">0</span>]
+<span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">40</span>):
+    tile = <span class="tf">random_tile</span>()
+    <span class="tk">while</span> tile <span class="tk">not</span> <span class="tk">in</span> ends:
+        move = <span class="tf">choose</span>(w, tile)             <span class="tc"># 2 in 10 random</span>
+        nxt, reward = <span class="tf">step</span>(tile, move)
+        target = reward <span class="tk">if</span> nxt <span class="tk">in</span> ends <span class="tk">else</span> reward + <span class="tn">0.9</span> * <span class="tf">best</span>(w, nxt)
+        error = target - <span class="tf">score</span>(w, tile, move)
+        <span class="tk">for</span> i, clue <span class="tk">in</span> <span class="tf">enumerate</span>(<span class="tf">clues</span>(tile, move)):
+            w[i] += <span class="tn">0.05</span> * error * clue
+        tile = nxt</code></pre>
+      <p><code>score</code> adds up each clue times its weight. <code>clues</code> returns 1, the glow of the tile the move leads to, and 1 if that tile is a pit, else 0. One error corrects all three weights.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">A network generalises where a table can only memorise.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">A few weights learned on some tiles give a value to every tile, even one the explorer has never seen.</p></section>
 
-<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/sarsa/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/sarsa/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/dqn/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 19: DQN: the deep Q-network</span></a></div>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/sarsa/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/sarsa/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/dqn/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 19: DQN: a network that finds its own clues</span></a></div>
 </main>
 
 <footer data-site></footer>

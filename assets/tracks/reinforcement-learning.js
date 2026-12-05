@@ -7,7 +7,7 @@ export default {
   title: 'Reinforcement learning',
   blurb: 'Learning by reward, in one room that grows: from one choice to deep RL.',
   game: 'maze',
-  needs: [{ track: 'neural-networks', before: 'function-approximation' }],
+  needs: [{ track: 'neural-networks', before: 'dqn' }],
   parts: [
     {
       title: 'What is reinforcement learning?',
@@ -177,16 +177,22 @@ export default {
     {
       title: 'Too big for a table',
       lessons: [
-        { id: 'function-approximation', title: 'Function approximation', game: 'balance', video: null, status: 'live',
-          question: 'What if the state is not a tile?',
-          learn: "You'll learn function approximation: how a small network stands in for a table that would be far too big to fill.",
-          takeaway: 'A network generalises where a table can only memorise.',
-          says: 'Replace the table with a network that takes the state and guesses the values. What it learns in one moment helps in moments like it.' },
-        { id: 'dqn', title: 'DQN: the deep Q-network', game: 'balance', video: null, status: 'live',
-          question: 'Why does Q-learning with a network fall apart?',
-          learn: "You'll learn the two fixes that make Q-learning work with a network: a memory of old moves and a frozen copy of the network.",
-          takeaway: 'Steady the data, steady the target.',
-          says: 'Learn from a shuffled memory of old moves, and aim at a frozen copy of the network that is refreshed only now and then.' },
+        { id: 'function-approximation', title: 'Function approximation: learning from clues', game: 'maze', video: null, status: 'live',
+          question: 'How do you score a tile you have never stood on?',
+          learn: "You'll learn function approximation: how the explorer scores every move from a few clues, so that it needs no table.",
+          takeaway: 'A few weights learned on some tiles give a value to every tile, even one the explorer has never seen.',
+          says: 'Score a move from clues about where it leads, not from a table. What is learned on some tiles then applies to every tile, because every tile has clues.',
+          wild: [
+            w('maze', 'three weights do the work of 536 Q-values.'),
+          ] },
+        { id: 'dqn', title: 'DQN: a network that finds its own clues', game: 'maze', video: null, status: 'live',
+          question: 'What if the clues you chose are the wrong ones?',
+          learn: "You'll learn DQN: how a network learns Q-values from what the explorer senses, and the two habits DQN adds to keep it steady.",
+          takeaway: 'A network finds its own clues. A journal of old steps keeps it from forgetting, and an older copy keeps its targets still.',
+          says: 'Let a network learn the Q-values from what the explorer senses. Learn from a journal of old steps, and aim at an older copy of the network, so that the learning stays steady.',
+          wild: [
+            w('maze', 'a journal of old steps keeps the network from forgetting, and an older copy keeps its targets still.'),
+          ] },
       ],
     },
     {

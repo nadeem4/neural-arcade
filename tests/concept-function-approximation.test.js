@@ -1,25 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { CARDS, COLS } from '../concepts/function-approximation/sim.js';
-import { shownTry, R } from '../games/balance/stage-view.js';
-const full = c => c.body() + (c.sums?.() ?? '');
+import { HALL_Q, X, TOP, glowOf, START, startSteps, glowLabels } from '../concepts/function-approximation/sim.js';
+import { f2, tile, NAMES } from '../games/maze/lesson-room.js';
 
-describe('lesson 18 cards', () => {
-  it('card 1 trains the table of 100 slices and shows its cells and its 0.7 seconds', () => {
-    expect(CARDS[0].key).toBe('t100');
-    const b = full(CARDS[0]);
-    for (const s of ['100,000,000 cells', '6,034', '4,401', '0.7 seconds']) expect(b).toContain(s);
+describe('lesson 18: three weights in the cavern', () => {
+  it('the hall table holds 124 Q-values', () => {
+    expect(HALL_Q).toBe(124);
   });
-  it('a card plays the last try when the cart held the pole, else the best try', () => {
-    expect(shownTry('t100')).toBe(R.t100.best);
-    expect(shownTry('both')).toBe(R.both.last);
+  it('the glow is 0.10 on the start tile, 22 steps from the chest, and shows on floor tiles only', () => {
+    expect([startSteps, f2(glowOf(START))]).toEqual([22, '0.10']);
+    const g = glowLabels();
+    expect(g[START]).toBe('0.10');
+    expect(g.filter(x => x != null)).toHaveLength(134);
   });
-  it('card 2 shows the taught moment and the moment next to it move together', () => {
-    const b = full(CARDS[1]);
-    for (const s of ['\u22120.820', '\u22120.893', '\u22120.819']) expect(b).toContain(s);
+  it('the sum scores Down on tile 19, the first tile never stood on, at 2.31 with a glow of 0.23 ahead and no pit', () => {
+    expect([tile(X), NAMES[TOP.a], f2(TOP.q), f2(TOP.f[1]), TOP.f[2]]).toEqual(['tile 19', 'Down', '2.31', '0.23', 0]);
   });
-  it('the live table keeps 58 numbers for the network and 2 per cell for a table', () => {
-    const cols = Object.fromEntries(COLS.map(([h, f]) => [h, f]));
-    expect(cols['Numbers it keeps']('both')).toBe(58);
-    expect(cols['Numbers it keeps']('t10')).toBe('20,000');
-    expect(cols['Numbers it keeps']('t100')).toBe('200,000,000');  });
 });

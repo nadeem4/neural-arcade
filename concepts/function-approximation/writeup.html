@@ -1,28 +1,27 @@
   <section id="writeup">
+    <p>In the great hall the explorer kept one Q-value for every move on every tile, and it had to try each of them many times. The cavern is far bigger. The explorer needs a way to know something about a tile before it has ever stood there.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Function approximation</b><span>A small set of numbers that stands in for a huge table.</span></th><td>58 numbers stand in for 200,000,000: 100,000,000 cells with 2 numbers each, one for each push.</td></tr>
-        <tr><th scope="row"><b>Generalise</b><span>Use what was learned in one moment in moments like it.</span></th><td>An update at one pole angle also moves the value at the angle next to it.</td></tr>
+        <tr><th scope="row"><b>Feature</b><span>A number that describes a state or a move.</span></th><td>The glow of a tile, and whether it is a pit.</td></tr>
+        <tr><th scope="row"><b>Weight</b><span>A number that says how much a feature counts.</span></th><td>The three numbers the explorer learns.</td></tr>
+        <tr><th scope="row"><b>Function approximation</b><span>Working values out from features and weights in place of a table.</span></th><td>The sum that scores a move.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>from math import tanh
-
-def values(readings):
-    hidden = [tanh(sum(w * r for w, r in zip(row, readings)) + b) for row, b in zip(w1, b1)]
-    return [tanh(sum(w * h for w, h in zip(row, hidden)) + b) for row, b in zip(w2, b2)]
-
-# 8 x 4 + 8 + 2 x 8 + 2 = 58 numbers: w1, b1, w2, b2
-left, right = values([position, speed, angle, spin])
-
-# one update, for the push that was made (0 is left, 1 is right)
-target = reward if fell else reward + 0.97 * max(values(next_readings))   # after a fall the target is the reward alone, -1; 0.97 is the cart's discount
-error = values(readings)[push] - target
-slopes = how_the_value_moves(readings, push)  # one slope for each of the 58 numbers
-numbers = [n - 0.2 * error * s for n, s in zip(numbers, slopes)]</code></pre>
-      <p>This is the update of lesson 16 with the table row replaced by a network. The target is the same, apart from the 0.97 discount that lesson 19 explains. The nudge is not: it changes all 58 numbers, so it also changes the value at every moment that looks like this one. On its own this update falls apart, and lesson 19 shows why.</p>
+      <pre class="code"><code>w = [0, 0, 0]
+for walk in range(40):
+    tile = random_tile()
+    while tile not in ends:
+        move = choose(w, tile)             # 2 in 10 random
+        nxt, reward = step(tile, move)
+        target = reward if nxt in ends else reward + 0.9 * best(w, nxt)
+        error = target - score(w, tile, move)
+        for i, clue in enumerate(clues(tile, move)):
+            w[i] += 0.05 * error * clue
+        tile = nxt</code></pre>
+      <p><code>score</code> adds up each clue times its weight. <code>clues</code> returns 1, the glow of the tile the move leads to, and 1 if that tile is a pit, else 0. One error corrects all three weights.</p>
     </details>
   </section>

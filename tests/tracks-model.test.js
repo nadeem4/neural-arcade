@@ -40,7 +40,7 @@ describe('lesson model', () => {
     expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 20, soon: 6 });
   });
   it('builds chips from live lessons only', () => {
-    expect(chipsForGame('maze').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa']);
+    expect(chipsForGame('maze').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['state', 'policy', 'reward-design']);
     expect(chipsForGame('maze').find(c => c.id === 'value')).toEqual({
@@ -112,7 +112,7 @@ describe('validateTracks', () => {
 describe('moreGames', () => {
   const ids = (g, max) => moreGames(gameById(g), GAMES, TRACKS, max).map(x => x.id);
   it('lists other games that share a track, newest first, at most 3', () => {
-    expect(ids('city')).toEqual(['maze', 'balance', 'runner']);
+    expect(ids('city')).toEqual(['maze', 'runner', 'balance']);
     expect(ids('city')).not.toContain('city');
     expect(ids('city', 2)).toHaveLength(2);
   });

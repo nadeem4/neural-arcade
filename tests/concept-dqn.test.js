@@ -1,26 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { CARDS, settingKey } from '../concepts/dqn/sim.js';
-import { tryLabel } from '../games/balance/stage-view.js';
-const full = c => c.body() + (c.sums?.() ?? '');
+import { RUN, TRAP, STUCK, runRow, curveSvg } from '../concepts/dqn/sim.js';
+import { tile } from '../games/maze/lesson-room.js';
 
-describe('lesson 19 cards', () => {
-  it('card 1 trains the network alone and shows its best try and its 0.3 seconds', () => {
-    expect(CARDS[0].key).toBe('plain');
-    const b = full(CARDS[0]);
-    for (const s of ['3.0 seconds', '279', '0.3 seconds']) expect(b).toContain(s);
+describe('lesson 19: a network in the cavern', () => {
+  it('the table rows give the mean and the worst of the last 15 checks of each way of training', () => {
+    expect(runRow('One step at a time', RUN.plain)).toEqual(['One step at a time', '120.7 of 134', '69 of 134']);
+    expect(runRow('Journal', RUN.mem)).toEqual(['Journal', '130.9 of 134', '112 of 134']);
+    expect(runRow('Older copy', RUN.frz)).toEqual(['Older copy', '120.2 of 134', '83 of 134']);
+    expect(runRow('Journal and older copy', RUN.both)).toEqual(['Journal and older copy', '130.5 of 134', '107 of 134']);
   });
-  it('the try label says luckiest for the plain run and last for both', () => {
-    expect(tryLabel('plain')).toBe('Luckiest try: 3.0 s');
-    expect(tryLabel('both')).toBe('Last try: 20.0 s');
+  it('the opening corner is tile 60 and the hand-picked clues bump the wall six times', () => {
+    expect(tile(TRAP)).toBe('tile 60');
+    expect(STUCK).toHaveLength(6);
+    expect(STUCK.every(c => c.s2 === TRAP)).toBe(true);
   });
-  it('card 2 shows the push and its target with and without the frozen copy', () => {
-    const b = full(CARDS[1]);
-    for (const s of ['\u22120.820', '\u22120.725', '\u22120.712', '\u22120.699', '\u22120.728', '0.012 apart', 'within 0.003']) expect(b).toContain(s);
-  });
-  it('the two switches pick one of the four recorded settings', () => {
-    expect(settingKey(false, false)).toBe('plain');
-    expect(settingKey(true, false)).toBe('mem');
-    expect(settingKey(false, true)).toBe('frz');
-    expect(settingKey(true, true)).toBe('both');
+  it('a curve states where each run ends, and names the dashed and solid lines', () => {
+    const svg = curveSvg([RUN.plain, RUN.mem], ['One step at a time', 'With the journal']);
+    expect(svg).toContain('One step at a time: tiles that reach the chest at each of 30 checks, ending at 128 of 134.');
+    expect(svg).toContain('With the journal: tiles that reach the chest at each of 30 checks, ending at 134 of 134.');
+    expect(svg).toContain('Dashed: one step at a time. Solid: with the journal.');
   });
 });

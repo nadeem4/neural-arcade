@@ -1,33 +1,30 @@
   <section id="writeup">
+    <p>Lesson 18 worked because somebody picked two good clues. In one corner of the cavern those clues fail. A network can find its own clues, but a network that learns from one step at a time keeps forgetting what it knew.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Replay memory</b><span>A store of old moves to learn from again.</span></th><td>The last 10,000 pushes. Each update reads 32 of them.</td></tr>
-        <tr><th scope="row"><b>Target network</b><span>A frozen copy that gives the targets.</span></th><td>A copy of the 58 numbers, refreshed every 500 pushes.</td></tr>
+        <tr><th scope="row"><b>Deep Q-network</b><span>Q-learning where a network gives the Q-values.</span></th><td>The network that reads 10 numbers and gives four Q-values.</td></tr>
+        <tr><th scope="row"><b>Experience replay</b><span>Learning from stored steps picked at random.</span></th><td>The journal.</td></tr>
+        <tr><th scope="row"><b>Target network</b><span>An older copy of the network that sets the targets.</span></th><td>The older copy.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>import random
-
-memory = []        # the last 10,000 pushes
-frozen = copy(all_58_numbers)
-
-# after every push
-memory.append((readings, push, reward, next_readings, fell))
-memory = memory[-10000:]
-steps = [0.0] * 58
-for readings, push, reward, next_readings, fell in random.sample(memory, 32):
-    target = reward if fell else reward + 0.97 * max(values(next_readings, frozen))   # read from the frozen copy
-    error = values(readings)[push] - target
-    slopes = how_the_value_moves(readings, push)
-    for i in range(58):
-        steps[i] += error * slopes[i] / 32   # the average over the 32 pushes
-all_58_numbers = [n - 0.2 * s for n, s in zip(all_58_numbers, steps)]   # then one step
-
-# once every 500 pushes
-frozen = copy(all_58_numbers)</code></pre>
-      <p>This is the update of lesson 18 with two changes. The 32 pushes are picked at random from the memory, so they no longer arrive in the order they happened. The target is read from the frozen copy, so it does not move while the network learns.</p>
+      <pre class="code"><code>journal, old, steps = deque(maxlen=5000), copy(net), 0
+for walk in range(1500):
+    tile = random_tile()
+    while tile not in ends:
+        move = choose(net, tile)
+        nxt, reward = step(tile, move)
+        journal.append((tile, move, reward, nxt))
+        for t, m, r, n in sample(journal, 8):
+            target = r if n in ends else r + 0.9 * max(old(n))
+            net.nudge(t, m, target)
+        steps += 1
+        if steps % 150 == 0:
+            old = copy(net)
+        tile = nxt</code></pre>
+      <p>The journal keeps the last 5,000 steps, and <code>sample</code> picks 8 of them at random. <code>old</code> is the copy that sets the targets, and it is refreshed every 150 steps.</p>
     </details>
   </section>

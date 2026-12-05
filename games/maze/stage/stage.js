@@ -5,7 +5,7 @@
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right) and the hooks onTap(tile) and
 // onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
-// title, task, controls, act, tap, keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, sync, during and play.
+// title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, sync, during and play.
 import { finish } from '../../../assets/finish.js';
 import { ICON } from './icons.js';
 import { makeSound } from './sound.js';
@@ -48,7 +48,7 @@ export function mountTemple(root, build, makeView) {
   const $ = name => root.querySelector(`[data-st="${name}"]`);
   const [box, sheet, bot, top, intro, nav, ctl] = ['box', 'sheet', 'bot', 'top', 'intro', 'nav', 'ctl'].map($);
   const view = makeView($('cv')), audio = makeSound(), wide = () => matchMedia('(min-width: 861px)').matches;
-  let ph = 0, busy = false, folded = false, rang = false, flat = false;
+  let ph = 0, busy = false, folded = false, rang = false, flat = false, picked = false;
 
   const btn = (label, value, { off = false, on = null, aria = '' } = {}) => `<button class="st-b st-act" type="button" data-act="${value}"${aria ? ` aria-label="${aria}"` : ''}${on === null ? '' : ` aria-pressed="${on}"`}${busy || off ? ' disabled' : ''}>${on !== null || /^<svg/.test(label) ? '' : ICON.play}${label}</button>`;
   const chips = (l, r) => { $('chipL').innerHTML = l; $('chipR').innerHTML = r; };
@@ -67,6 +67,8 @@ export function mountTemple(root, build, makeView) {
     const one = (name, icon, label, on) => `<button type="button" data-view="${name}" aria-label="${label} view" aria-pressed="${on}">${icon}<span class="st-lb">${label}</span></button>`;
     $('viewSeg').innerHTML = one('room', ICON.room, 'Room', !flat) + one('map', ICON.grid, 'Map', flat);
   };
+
+  const show = on => { if (on === flat) return; flat = on; view.setFlat(on); paintView(); };
 
   let q = 0, lastHt, lastHb;
   const fit = () => q ||= requestAnimationFrame(() => {
@@ -115,6 +117,7 @@ export function mountTemple(root, build, makeView) {
 
   function go(n, forward) {
     ph = n; folded = false;
+    show(!!(n && S().flat) || picked);
     if (!n) { L.OPEN.sync(); return paint(); }
     const s = S();
     if (!(s.play && forward && !s.seen)) { s.sync(); return paint(); }
@@ -178,7 +181,7 @@ export function mountTemple(root, build, makeView) {
   $('viewSeg').onclick = e => {
     const b = e.target.closest('[data-view]');
     if (!b) return;
-    flat = b.dataset.view === 'map'; view.setFlat(flat); paintView(); audio.play('tick');
+    picked = b.dataset.view === 'map'; show(picked); audio.play('tick');
   };
 
   new ResizeObserver(() => view.resize()).observe($('cv'));
