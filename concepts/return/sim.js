@@ -1,31 +1,50 @@
-// Lesson 6: the two walks on the near-or-far room, and the lines the explorer says. Pure, no DOM.
-import { loadMap } from '../../games/maze/sim.js';
+// Lesson 6: the walks to the two chests of the tiled chamber, how a discount shrinks their gold, and the lines the scenes print. Pure, no DOM.
 import { mathHtml } from '../../assets/tracks/math.js';
-import { run, f2, scoreTable } from '../../games/maze/lesson-room.js';
+import { run, f1, f2, GAMMA } from '../../games/maze/lesson-room.js';
+import { CHAMBER, SMALL, BIG, toward } from '../state/sim.js';
 
-export const ROOM = loadMap('near-or-far');
+const walk = chest => { const pol = toward(chest); return run(CHAMBER, s => pol[s], { g: 1 }).steps; };
+export const WALKS = { small: walk(SMALL), big: walk(BIG) };
+export const CHEST_TILE = { small: SMALL, big: BIG };
+export const RATES = [1, GAMMA, 0.7, 0.5];
+export const LOW = RATES.at(-1);
+export const QUESTION = `Would you take a small chest ${WALKS.small.length} steps away, or a big one ${WALKS.big.length} steps away?`;
 
-const MOVE = { near: 3, far: 0 };
+export const total = (id, g = 1) => WALKS[id].reduce((t, c, k) => t + c.r * g ** k, 0);
+export const bigger = (g = 1) => (total('big', g) > total('small', g) ? 'big' : 'small');
+export const other = id => (id === 'small' ? 'big' : 'small');
+export const label = id => `${id[0].toUpperCase()}${id.slice(1)} chest`;
 
-export const walkTo = (which, g) => run(ROOM, () => MOVE[which], { g });
+const num = v => String(+v.toFixed(2));
 
-const SUM = { '1near': '-0.1 + 2.9', '1far': '4 x -0.1 + 9.9', '0.5near': '-0.1 + 0.5 x 2.9', '0.5far': '-0.19 + 0.5^4 x 9.9' };
+// The gold of each step, added up, typeset: "-0.1 + 2.9 = 2.8".
+export const sumHtml = terms => {
+  const body = terms.map((t, i) => (i ? `${t < 0 ? '-' : '+'} ${num(Math.abs(t))}` : num(t))).join(' ');
+  return mathHtml(`${body} = ${num(terms.reduce((a, b) => a + b, 0))}`);
+};
 
-export const sumHtml = (which, g, ret) => `The ${which} walk at discount ${g} earns ${mathHtml(`${SUM[g + which]} = ${ret.toFixed(2)}`)}`;
+export const firstTale = id => `The explorer took ${WALKS[id].length} steps to the ${id} chest. The gold it collected, added up: ${sumHtml(WALKS[id].map(c => c.r))}.`;
+export const secondTale = first => `You chose the ${first} chest first. The ${bigger()} chest is worth more: ${f1(total('big'))} gold against ${f1(total('small'))}.`;
+export const returnsRows = g => ({ rows: ['small', 'big'].map(id => [label(id), WALKS[id].length, f2(total(id, g))]), win: ['small', 'big'].indexOf(bigger(g)) });
 
-// `seen` holds the returns walked so far, keyed by discount then 'near' or 'far' (such as '1near').
-export function returnTable(seen) {
-  const cell = (d, w) => {
-    const v = seen[d + w], other = seen[d + (w === 'near' ? 'far' : 'near')];
-    return v == null ? 'Not walked yet' : f2(v) + (other != null && v > other ? ' (larger)' : '');
-  };
-  return scoreTable(['Return', 'Near treasure', 'Far treasure'], [1, 0.5].map(d => [`At discount ${d}`, cell(d, 'near'), cell(d, 'far')]));
+export function discRows(g) {
+  const rows = Array.from({ length: Math.max(WALKS.small.length, WALKS.big.length) }, (_, k) => {
+    const cell = id => (WALKS[id][k] ? f2(WALKS[id][k].r * g ** k) : '');
+    return [`Step ${k + 1}`, f2(g ** k), cell('small'), cell('big')];
+  });
+  rows.push(['Return', '', f2(total('small', g)), f2(total('big', g))]);
+  return { rows, win: rows.length - 1 };
 }
 
-// `near` and `far` are the returns already walked at this discount, or null.
-export function sayWalk({ which, g, r, near, far }) {
-  if (near == null || far == null) return `The walk to the ${which} treasure took ${r.steps.length} steps, and its return is ${f2(r.ret)}. Now walk to the other one.`;
-  const win = near > far ? 'near' : 'far';
-  return `At discount ${g}, the ${win} treasure gives the larger return: ${f2(Math.max(near, far))} against ${f2(Math.min(near, far))}.`
-    + (win === 'near' ? ' The rewards did not change. Only the discount did, and the choice flipped.' : ' Now set the discount to 0.5 and walk to both again.');
+export function lowTale() {
+  const w = bigger(LOW), last = WALKS.big.at(-1), k = WALKS.big.length - 1;
+  return `With the discount at ${LOW}, the ${w} chest wins: ${f2(total(w, LOW))} gold against ${f2(total(other(w), LOW))}. The big chest's ${f1(last.r)} gold arrives on step ${WALKS.big.length}, so it counts for ${f2(LOW ** k)} of its worth, about one part in ${Math.round(1 / LOW ** k)}.`;
 }
+
+export const rateRows = tried => RATES.map(g => {
+  const on = tried.includes(g);
+  return [`Discount ${g}`, on ? f2(total('small', g)) : 'not tried', on ? f2(total('big', g)) : 'not tried', on ? label(bigger(g)) : ''];
+});
+
+export const flipTale = () => `The winner changes with the discount: ${RATES.map(g => `at ${g} the ${bigger(g)} chest`).join(', ')}. The return of a walk is not a fact about the room alone. It also depends on how much the explorer cares about later gold.`;
+export const flipMeans = `From here on the temple uses ${GAMMA}. Next the explorer stops choosing walk by walk and carves a set of arrows for the whole chamber.`;

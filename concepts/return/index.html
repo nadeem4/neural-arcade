@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson 6: Return · Neural Arcade</title>
-<meta name="description" content="The return is every reward still to come, added up. The discount makes rewards further away count a little less.">
+<meta name="description" content="The return is every reward of a walk added up. A discount makes gold that arrives later count for less, so a far-off big prize can lose to a near one.">
 <link rel="canonical" href="https://arcade.codewithnk.com/concepts/return/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neural Arcade">
 <meta property="og:title" content="Lesson 6: Return · Neural Arcade">
-<meta property="og:description" content="The return is every reward still to come, added up. The discount makes rewards further away count a little less.">
+<meta property="og:description" content="The return is every reward of a walk added up. A discount makes gold that arrives later count for less, so a far-off big prize can lose to a near one.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/return/">
 <meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <meta property="og:image:width" content="1280">
@@ -17,12 +17,13 @@
 <meta property="og:image:alt" content="Lesson 6: Return, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 6: Return · Neural Arcade">
-<meta name="twitter:description" content="The return is every reward still to come, added up. The discount makes rewards further away count a little less.">
+<meta name="twitter:description" content="The return is every reward of a walk added up. A discount makes gold that arrives later count for less, so a far-off big prize can lose to a near one.">
 <meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="return">
@@ -32,46 +33,17 @@
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions</div>
   <h1>Lesson 6: Return</h1>
-  <p class="question">Would you take a small treasure 2 steps away, or a big one 5 steps away?</p>
+  <p class="question">Would you take a small chest 2 steps away, or a big one 6 steps away?</p>
   <p class="learn">You'll learn what the return is, and how the discount changes what the explorer chooses.</p>
   <p class="way"><span>2 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="state"></i><i data-id="return" class="cur"></i><i data-id="policy"></i><i data-id="value"></i><i data-id="mdp"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>In lesson 5 one move changed the state. A walk is many moves, and each one hands back a reward.</p>
-    <section class="ms-idea" aria-label="Return">
-      <p class="ms-head">Return</p>
-      <p class="ms-eqline">The return is every reward of the walk, added up.</p>
-      <p>The discount says how much a later reward counts.</p>
-    </section>
-    <p class="ms-so">Walk to each treasure and watch the return add up. The step onto a treasure pays its prize and costs the usual 0.1, so the +10 treasure gives 9.9 and the +3 treasure gives 2.9. Then lower the discount.</p>
-  </div>
-  <div class="ms-box">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles. A small treasure is 2 steps from the start and a big treasure is 5 steps away."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <p class="ms-ask">Choose the discount:</p>
-    <div class="seg">
-      <button class="btn" type="button" data-g="1" aria-pressed="true">1</button>
-      <button class="btn" type="button" data-g="0.5" aria-pressed="false">0.5</button>
-    </div>
-    <div class="ms-pad">
-      <button class="btn" type="button" data-go="near">Walk to the near treasure</button>
-      <button class="btn" type="button" data-go="far">Walk to the far treasure</button>
-    </div>
-    <p data-sum></p>
-    <table class="ms-table" data-score></table>
-    <p class="ms-say" data-say aria-live="polite"></p>
-  </div>
-</div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The return adds up what is still to come. The discount decides how far ahead the explorer cares, and that can change what it chooses.</p><a class="btn primary" href="../../concepts/policy/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 7: Policy</span></a></div>
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The return of a walk adds up its rewards, and the discount says how much later rewards count. What is best depends on how much the explorer cares about later gold.</p><a class="btn primary" href="../../concepts/policy/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 7: Policy</span></a></div>
 </section>
-
-<section class="idea"><h2>The idea</h2><p>The return is every reward still to come, added up. The discount makes rewards further away count a little less.</p></section>
+<p class="own">In this lesson: The return of a walk is the sum of the rewards on its steps.</p>
+<section class="idea"><h2>The idea</h2><p>The return is every reward of a walk added up. A discount makes gold that arrives later count for less, so a far-off big prize can lose to a near one.</p></section>
 
 <div class="side">
   <section id="watch" aria-label="Watch"><div class="video" data-youtube="74Q8P1r7xeo" data-title="Lesson 6: Return"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/74Q8P1r7xeo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 6: Return</span></button></div></section>
@@ -79,36 +51,28 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>The rewards in the room are the same in every walk. Each step further away is multiplied by the discount once more, so at 0.5 the big treasure counts for only a sixteenth.</p>
+    <p>A walk earns a reward on every step: a little oil burned on the way, and the gold of a chest at the end. Add them up and you have the return of the walk. The discount decides how much the later rewards count, and that can change which chest is the better choice.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Return</b><span>The return is every reward still to come, added up.</span></th><td>Here it is the step costs and the treasure of one walk.</td></tr>
-        <tr><th scope="row"><b>Discount</b><span>The discount is a number from 0 to 1 that shrinks later rewards.</span></th><td>At 0.5, a reward one step later counts half.</td></tr>
+        <tr><th scope="row"><b>Return</b><span>Every reward of a walk, added up.</span></th><td>The gold a walk collects, less the oil it burns.</td></tr>
+        <tr><th scope="row"><b>Discount</b><span>How much a reward counts for each step it arrives later.</span></th><td>At 0.5, each step later counts half as much.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code><span class="tk">def</span> <span class="tf">walk_return</span>(rewards, discount):
     total = <span class="tn">0</span>
-    <span class="tk">for</span> k, reward <span class="tk">in</span> <span class="tf">enumerate</span>(rewards):
-        total += discount ** k * reward
-    <span class="tk">return</span> total
-
-near = [-<span class="tn">0.1</span>, <span class="tn">2.9</span>]
-far = [-<span class="tn">0.1</span>, -<span class="tn">0.1</span>, -<span class="tn">0.1</span>, -<span class="tn">0.1</span>, <span class="tn">9.9</span>]
-
-<span class="tf">round</span>(<span class="tf">walk_return</span>(near, <span class="tn">1</span>), <span class="tn">2</span>)      <span class="tc"># 2.8</span>
-<span class="tf">round</span>(<span class="tf">walk_return</span>(far, <span class="tn">1</span>), <span class="tn">2</span>)       <span class="tc"># 9.5</span>
-<span class="tf">round</span>(<span class="tf">walk_return</span>(near, <span class="tn">0.5</span>), <span class="tn">2</span>)    <span class="tc"># 1.35</span>
-<span class="tf">round</span>(<span class="tf">walk_return</span>(far, <span class="tn">0.5</span>), <span class="tn">2</span>)     <span class="tc"># 0.43</span></code></pre>
-      <p>In lesson 5, <code>step</code> gave one reward. Here the code adds up the rewards of a whole walk. The reward that comes <code>k</code> steps later is multiplied by the discount <code>k</code> times.</p>
+    <span class="tk">for</span> step, reward <span class="tk">in</span> <span class="tf">enumerate</span>(rewards):
+        total += reward * discount ** step
+    <span class="tk">return</span> total</code></pre>
+      <p><code>rewards</code> holds the reward of each step in order. With <code>discount</code> at 1 every reward counts in full. Below 1, each step later counts for less.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">The return adds up what is still to come. The discount decides how far ahead the explorer cares, and that can change what it chooses.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The return of a walk adds up its rewards, and the discount says how much later rewards count. What is best depends on how much the explorer cares about later gold.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/state/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/state/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/policy/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 7: Policy</span></a></div>
 </main>

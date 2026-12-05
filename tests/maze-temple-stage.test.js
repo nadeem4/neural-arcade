@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mountTemple } from '../games/maze/stage/stage.js';
+import { mountTemple, seg } from '../games/maze/stage/stage.js';
 
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}) {
@@ -104,5 +104,12 @@ describe('mountTemple', () => {
     expect(t.els.res.innerHTML).toContain('Done tour');
     t.next(); t.back();
     expect(plays).toBe(1);
+  });
+  it('a btn with on set is a pressed switch without a play icon, and seg groups them', () => {
+    let html = '';
+    setup((_, api) => { html = api.btn('Discount 1', '1', { on: true }); return [{ title: 'S', task: 't', controls: () => html }]; });
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).not.toContain('<svg');
+    expect(seg('Discount', html)).toBe(`<div class="st-seg" role="group" aria-label="Discount">${html}</div>`);
   });
 });

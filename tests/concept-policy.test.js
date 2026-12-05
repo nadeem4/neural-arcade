@@ -1,54 +1,68 @@
 import { describe, it, expect } from 'vitest';
-import { READY, runPolicy, turn, sayRun, policyTable } from '../concepts/policy/sim.js';
+import { POLICIES, polById, runPolicy, turnArrow, offWalk, refuseProbe, refuseTurn, retRows, endText, arrowsOf } from '../concepts/policy/sim.js';
 
-const ret = key => runPolicy(READY[key][1]);
+const ret = id => runPolicy(polById(id).pol);
 
-describe('the three ready policies', () => {
+describe('lesson 7: the three ready sets of arrows on the tiled chamber', () => {
   it('Always Right falls into the pit in 3 steps, returning -8.37', () => {
     const r = ret('right');
     expect([r.outcome, r.steps.length]).toEqual(['pit', 3]);
     expect(r.ret).toBeCloseTo(-8.37, 2);
   });
-  it('the long way reaches the treasure in 8 steps, returning 4.21', () => {
-    const r = ret('long');
-    expect([r.outcome, r.steps.length]).toEqual(['big', 8]);
-    expect(r.ret).toBeCloseTo(4.21, 2);
+  it('the walk to the small chest takes 2 steps, returning 2.51', () => {
+    const r = ret('small');
+    expect([r.outcome, r.steps.length]).toEqual(['small', 2]);
+    expect(r.ret).toBeCloseTo(2.51, 2);
   });
-  it('the short way reaches the treasure in 6 steps, returning 5.44', () => {
-    const r = ret('short');
+  it('the walk to the big chest takes 6 steps, returning 5.44', () => {
+    const r = ret('big');
     expect([r.outcome, r.steps.length]).toEqual(['big', 6]);
     expect(r.ret).toBeCloseTo(5.44, 2);
+  });
+  it('puts an arrow on every floor tile and none on chests or the pit', () => {
+    const a = arrowsOf(polById('big').pol);
+    expect(a.filter(m => m != null)).toHaveLength(13);
+    expect([a[3], a[4], a[15]]).toEqual([null, null, null]);
+  });
+});
+
+describe('a policy answers every tile', () => {
+  it('names the tiles the big walk never touches, and the big arrows still reach the chest from one', () => {
+    expect(offWalk().length).toBeGreaterThanOrEqual(3);
+    const r = runPolicy(polById('big').pol, offWalk()[0]);
+    expect(r.outcome).toBe('big');
   });
 });
 
 describe('turning an arrow', () => {
   it('goes Up, Right, Down, Left and back to Up', () => {
     let a = 0; const seen = [];
-    for (let i = 0; i < 5; i++) { seen.push(a); a = turn(a); }
+    for (let i = 0; i < 5; i++) { seen.push(a); a = turnArrow(a); }
     expect(seen).toEqual([0, 3, 1, 2, 0]);
   });
 });
 
-describe('what the page says', () => {
-  it('says what each outcome teaches', () => {
-    expect(sayRun('The short way', ret('short'), 0)).toContain('No policy in this room earns more.');
-    expect(sayRun('The long way', ret('long'), 0)).toContain('Fewer steps would earn more.');
-    expect(sayRun('Always Right', ret('right'), 0)).toContain('A policy can be complete and still be bad.');
+describe('a refused tap changes nothing and says why', () => {
+  it('scene 3 refuses a tile on the walk, a chest and a tile already tried', () => {
+    const [first] = offWalk();
+    expect(refuseProbe(first, [])).toBeNull();
+    expect(refuseProbe(first, [{ from: first }])).toBe(`You already tried tile ${first + 1}. Tap a different tile.`);
+    expect(refuseProbe(12, [])).toMatch(/^The walk to the big chest already crosses tile 13\. Tap a tile it never touches, such as tiles /);
+    expect(refuseProbe(3, [])).toBe('Tile 4 is not floor. Tap a floor tile that the walk never touches.');
   });
-  it('asks for another ready policy while some are not run, then for your own', () => {
-    expect(sayRun('Always Right', ret('right'), 2)).toMatch(/ Now choose another policy and run it\.$/);
-    expect(sayRun('The short way', ret('short'), 0)).toMatch(/ Now tap a tile to turn its arrow, and run your own policy\.$/);
+  it('scene 4 refuses a tile that is not floor', () => {
+    expect(refuseTurn(3)).toBe('Tile 4 is not floor, so it has no arrow to turn. Tap a floor tile.');
+    expect(refuseTurn(5)).toBeNull();
   });
 });
 
-describe('the table of policies', () => {
-  it('lists the four rows, and marks the largest return once two have run', () => {
-    const one = policyTable({ 'Always Right': ret('right') });
-    expect(one).toContain('It fell into the pit after 3 steps.');
-    expect(one).not.toContain('(largest)');
-    const two = policyTable({ 'Always Right': ret('right'), 'The short way': ret('short') });
-    expect(two).toContain('5.44 (largest)');
-    expect(two).toContain('Your own policy');
-    expect(two).toContain('Not run yet');
+describe('the table of returns', () => {
+  it('lists each run and marks the largest return', () => {
+    const t = retRows({ right: ret('right'), big: ret('big'), mine: ret('small') });
+    expect(t.rows).toEqual([['Always Right', 'ended at the pit', '\u22128.37'], ['To the big chest', 'ended at the big chest', '5.44'], ['Your arrows', 'ended at the small chest', '2.51']]);
+    expect(t.win).toBe(1);
+  });
+  it('says a loop went in a circle', () => {
+    expect(endText({ outcome: 'loop' })).toBe('went in a circle');
   });
 });
