@@ -3,9 +3,9 @@
 //
 // mountTemple(root, build, makeView): `makeView(canvas)` returns the lesson's view. The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right) and the hooks onTap(tile) and
-// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, btn, addLine, resync, paint })` (`btn(label, value, { off, on })`: `on` true or false makes a pressed or unpressed switch for `seg`; resync re-reads the current scene's sync()) returns the lesson:
-// { place, OPEN: { story, rules, title, body, sync }, STEPS, reset, map, auto }. A step may carry
-// title, task, controls, act, tap, live, done, tale, extra, means, sync, during and play.
+// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, resync, paint })` (`tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
+// { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
+// title, task, controls, act, tap, keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, sync, during and play.
 import { finish } from '../../../assets/finish.js';
 import { ICON } from './icons.js';
 import { makeSound } from './sound.js';
@@ -26,6 +26,7 @@ const MARKUP = `<ol class="st-trail" data-st="trail" aria-label="Where this less
   <div class="st-top" data-st="top">
     <div class="st-segs" data-st="segs" aria-hidden="true"></div>
     <div class="st-row"><span class="st-chip" data-st="chipL"></span><span class="st-rt"><span class="st-chip" data-st="chipR"></span><span class="st-vs" data-st="viewSeg" role="group" aria-label="View" hidden></span><button class="st-snd" data-st="snd" type="button"></button></span></div>
+    <div class="st-tape" data-st="tape"></div>
   </div>
   <div class="st-sheet" data-st="sheet" hidden><button class="st-fold" data-st="fold" type="button"></button><div class="st-res" data-st="res" aria-live="polite"></div></div>
   <div class="st-bot" data-st="bot" hidden>
@@ -49,11 +50,12 @@ export function mountTemple(root, build, makeView) {
   const view = makeView($('cv')), audio = makeSound(), wide = () => matchMedia('(min-width: 861px)').matches;
   let ph = 0, busy = false, folded = false, rang = false, flat = false;
 
-  const btn = (label, value, { off = false, on = null } = {}) => `<button class="st-b st-act" type="button" data-act="${value}"${on === null ? '' : ` aria-pressed="${on}"`}${busy || off ? ' disabled' : ''}>${on !== null || /^<svg/.test(label) ? '' : ICON.play}${label}</button>`;
+  const btn = (label, value, { off = false, on = null, aria = '' } = {}) => `<button class="st-b st-act" type="button" data-act="${value}"${aria ? ` aria-label="${aria}"` : ''}${on === null ? '' : ` aria-pressed="${on}"`}${busy || off ? ' disabled' : ''}>${on !== null || /^<svg/.test(label) ? '' : ICON.play}${label}</button>`;
   const chips = (l, r) => { $('chipL').innerHTML = l; $('chipR').innerHTML = r; };
+  const tape = html => { $('tape').innerHTML = html; };
   const addLine = html => $('res').querySelector('[data-st="extra"]').insertAdjacentHTML('beforeend', html);
   const resync = () => S().sync();
-  const L = build({ view, chips, btn, addLine, resync, paint });
+  const L = build({ view, chips, tape, btn, addLine, resync, paint });
   const S = () => L.STEPS[ph - 1], ready = () => ph === 0 || !S().task || S().done();
 
   const paintSound = () => {
@@ -151,7 +153,14 @@ export function mountTemple(root, build, makeView) {
   view.onTap = t => { if (ph && S()?.tap) guarded(() => S().tap(t)); };
 
   $('fold').onclick = () => { folded = !folded; audio.play('tick'); paint(); };
-  ctl.onclick = e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && S()?.act) guarded(() => S().act(b.dataset.act)); };
+  const press = v => { if (S()?.act) guarded(() => S().act(v)); };
+  ctl.onclick = e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) press(b.dataset.act); };
+  $('res').oninput = e => S()?.input?.(e.target);
+  root.ownerDocument?.addEventListener('keydown', e => {
+    const v = ph && !busy && S().keys?.[e.key];
+    if (!v || e.target.closest?.('input, textarea, select') || !ctl.querySelector(`[data-act="${v}"]:enabled`)) return;
+    e.preventDefault(); press(v);
+  });
   nav.onclick = e => {
     const b = e.target.closest('[data-go]');
     if (!b || b.disabled) return;
@@ -176,6 +185,7 @@ export function mountTemple(root, build, makeView) {
 
   const { OPEN } = L;
   $('trail').innerHTML = STOPS.map((s, i) => `<li class="${i < L.place ? 'st-past' : i === L.place ? 'st-here' : ''}"${i === L.place ? ' aria-current="step"' : ''}><span>${s}</span></li>`).join('');
+  if (OPEN.start) $('start').innerHTML = ICON.play + OPEN.start;
   $('ik').textContent = OPEN.story;
   $('how').innerHTML = OPEN.rules.map(([i, t]) => `<li>${ICON[i]}${t}</li>`).join('');
   $('ih').textContent = OPEN.title; $('ip').textContent = val(OPEN.body);

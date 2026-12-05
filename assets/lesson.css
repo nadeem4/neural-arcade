@@ -274,21 +274,6 @@
 .cart-stage .cs-score td { white-space: nowrap; }
 
 /* Maze stage: the line under the room fades in when its text changes, the room rings gold when a walk ends on the treasure, and the arrow-key hint shows where a keyboard is likely. */
-.maze-stage .tc-chart { display: block; width: 100%; height: auto; }
-.maze-stage .tc-chart polyline { fill: none; stroke: var(--signal-fill); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.maze-stage .tc-chart line { stroke: var(--line); }
-.maze-stage .tc-chart text { font: 500 12px var(--mono); fill: var(--ink-2); }
-.maze-stage .tc-neg { color: var(--red); }
-.maze-stage .tc-who { display: grid; gap: 8px; }
-@media (min-width: 861px) { .maze-stage .tc-who { grid-template-columns: 1fr 1fr; } }
-.maze-stage .tc-who div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; }
-.maze-stage .tc-who b { display: block; font-size: 17px; }
-.maze-stage .tc-half { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 2px solid var(--line); }
-.maze-stage .tc-half[aria-current] { border-color: var(--signal-fill); }
-.maze-stage .tc-half > span { font: 600 14px/1.2 var(--sans); color: var(--ink-2); }
-.maze-stage .tc-moves { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
-.maze-stage .tc-moves li { font: 700 12px/1 var(--mono); padding: 7px 9px; border-radius: 6px; background: var(--track); color: var(--ink-2); }
-.maze-stage .tc-moves li.tc-sent { background: var(--signal-fill); color: var(--signal-ink); }
 .maze-stage .ms-fade { animation: say-in .25s ease-out; }
 .maze-stage .ms-win { animation: win .6s ease-out; }
 .maze-stage .ms-keys { display: none; font-size: 14px; color: var(--ink-2); }

@@ -2,7 +2,7 @@
 // . floor, P pit, S start, T the door
 const ROWS = ['......P..', 'S..P....T'];
 export const NR = 2, NC = 9, START = NC, DOOR = 2 * NC - 1, TRAIN = 200, SEED = 2444;
-const CAP = 40;
+export const CAP = 40;
 export const MOVES = [['Up', -1, 0, 'up'], ['Down', 1, 0, 'down'], ['Left', 0, -1, 'to the left'], ['Right', 0, 1, 'to the right']];
 export const rc = s => [Math.floor(s / NC), s % NC];
 const kind = s => ROWS[Math.floor(s / NC)][s % NC];
@@ -27,7 +27,7 @@ function learner(seed) {
     const ties = [0, 1, 2, 3].filter(a => q[s * 4 + a] === top(s));
     return ties[Math.floor(rng() * ties.length)];
   };
-  return (eps, learn) => {
+  const run = (eps, learn) => {
     let s = START, score = 0, out = null;
     const steps = [];
     while (!out) {
@@ -38,24 +38,33 @@ function learner(seed) {
     }
     return { steps, score, out };
   };
+  run.q = q;
+  return run;
 }
 
 const attempt = learner(SEED);
-export const TRIES = Array.from({ length: TRAIN }, () => attempt(0.2, true));
+const SNAP = [];
+export const TRIES = Array.from({ length: TRAIN }, () => { const t = attempt(0.2, true); SNAP.push(attempt.q.slice()); return t; });
 export const GOOD = attempt(0, false);
 export const MEANS = Array.from({ length: TRAIN / 10 }, (_, i) => TRIES.slice(i * 10, i * 10 + 10).reduce((t, x) => t + x.score, 0) / 10);
 
-// The learned first move, repeated on every turn.
-export const CUT = (() => {
-  let s = START, score = 0, out = null;
-  const steps = [];
-  while (!out) {
-    const res = env(s, GOOD.steps[0].a);
-    steps.push({ from: s, a: GOOD.steps[0].a, ...res }); score += res.r; s = res.s2;
-    out = res.out || (steps.length >= CAP ? 'cap' : null);
+// What the explorer prefers after try i: one arrow per tile, stronger where one move is clearly ahead of the rest.
+export function arrowsAt(i) {
+  const m = new Map(), v = SNAP[i];
+  for (let s = 0; s < NR * NC; s++) {
+    if (kind(s) === 'P' || kind(s) === 'T') continue;
+    const x = [...v.slice(s * 4, s * 4 + 4)], hi = Math.max(...x), rest = x.filter((_, a) => a !== x.indexOf(hi));
+    if (hi - Math.min(...x) < 0.05 || rest.includes(hi)) continue;
+    m.set(s, [x.indexOf(hi), Math.min(1, 0.3 + (hi - Math.max(...rest)) / 3)]);
   }
-  return { steps, score, out };
-})();
+  return m;
+}
+
+// The pits the explorer has fallen into by the end of its first n tries.
+export const foundIn = n => new Set(TRIES.slice(0, n).filter(t => t.out === 'pit').map(t => t.steps.at(-1).s2));
+
+// The walk "Watch instead" plays on scene 1: blind, two falls, then the door.
+export const AUTO = [3, 3, 3, 3, 3, 0, 3, 3, 3, 3, 3, 3, 0, 3, 3, 3, 1, 3, 3, 3];
 
 export const f1 = v => (Math.abs(v) < 0.05 ? '0' : (v < 0 ? '\u2212' : '+') + Math.abs(v).toFixed(1));
 export const WHAT = { pit: 'fell in a pit', door: 'reached the door', cap: 'ran out of moves' };

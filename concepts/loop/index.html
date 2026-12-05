@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="loop">
@@ -38,33 +39,7 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>In lesson 1 the explorer walked this corridor 200 times and learned its way to the door. Now the torches are lit, and one walk is slowed right down.</p>
-    <section class="ms-idea" aria-label="The loop">
-      <p class="ms-head">The loop</p>
-      <p>On every turn the explorer, called the agent, picks one move. The temple, called the environment, answers with the points that move earned and where the explorer stands now. Then the next turn begins.</p>
-    </section>
-    <p class="ms-so">Follow one walk turn by turn, and watch who decides and who answers.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A torch-lit stone corridor two tiles wide, with two pits in the floor, the explorer at one end and a door at the other."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn primary ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
+  <div class="st-root" data-stage="temple"></div>
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Everything in reinforcement learning is this one loop: the agent acts, the environment answers, and the next turn begins.</p><a class="btn primary" href="../../concepts/bandit/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 3: What is a chest worth?</span></a></div>
 </section>
 <p class="own">In this lesson: The explorer is the agent and the temple, with its corridor, pits and door, is the environment.</p>
