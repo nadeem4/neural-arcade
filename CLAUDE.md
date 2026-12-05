@@ -43,6 +43,15 @@ Release targets:
 - `scripts/`: build-pages.mjs writes the generated pages; city/ makes chicago.json; check_pr.py, with .githooks/pre-push and .github/workflows/check.yml, is the PR check
 - `tests/`: Vitest tests, flat, named `<game>-*.test.js`
 
+## Building a series
+- A series is one world folder `worlds/<name>/` with `index.js` (`NAME`, `STOPS`, `mount`), `rooms.js`, its views and `art/`
+- The stage shell is `assets/stage/` and `assets/stage.css`; a world never copies a button, chip, sheet or sound from it
+- A lesson's `stage.html` is one `<div class="st-root" data-stage="<world>">` and its `page.js` calls `mount(root, build, '<room>')`
+- A lesson's `sim.js` holds its sentences, seeds and numbers only
+- A new room is one entry in `rooms.js`
+- A change of look touches files under `worlds/<name>/` and nothing else; `tests/world-rules.test.js` enforces this
+- Art is CC0 and its licence file sits in `art/`
+
 ## Conventions
 - Adding a lesson is one config entry in its track, its stage or game, one write-up, then `npm run pages`. Generated pages are committed; a test fails on drift. A game's chips and track crumb come from the track configs, so adding a game to a lesson (`game` or a `wild` entry) is all a game page needs; the game's own HTML carries only the empty `#uses` and `#moreFrom` sections
 - Adding a whole-game lesson: add it to its track config with its `game`; the page shows the game banner (`concepts/<id>/share.png` if it exists, else `games/<game>/share.png`) with Play, the lesson's own `video` (else "Video coming soon"; a lesson never shows its game's video), Same idea in other games and Mark as done, and loads only studio.css, concept.css and lesson.css. Add `concepts/<id>/writeup.html` and `page.js` for a write-up and playground; without them Read links to the game's How it works. A lesson may instead bring `concepts/<id>/stage.html`, shown inside `#play` in place of the banner and wired by its `page.js`
