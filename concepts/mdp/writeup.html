@@ -1,36 +1,27 @@
   <section id="writeup">
-    <p>Beside a pit, 1 move in 10 slides into it. Without slip the short path is better. With slip its average falls, because many of its walks end in a pit.</p><p>Each average is an estimate of the value of the start tile when the explorer follows that path, made from 1,000 walks.</p><p>The rooms of lessons 5 to 8 were MDPs too. Their odds were 10 in 10 for every move.</p>
+    <p>Lessons 5 to 8 used three rules without naming them: the tiles, the moves and the rewards. On a wet floor a move can slide sideways, so a fourth rule is needed: the odds of where a move lands. The four rules together are a Markov decision process. The odds depend only on the tile and the move, never on the walk that came before.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Odds</b><span>The odds say how likely each next state is, for a state and an action.</span></th><td>Right works 8 times in 10, and it slips up or down once each.</td></tr>
-        <tr><th scope="row"><b>Markov</b><span>Markov means the next state depends only on the current state and the action.</span></th><td>The tile and the move decide the odds. The path behind the explorer does not.</td></tr>
-        <tr><th scope="row"><b>Markov decision process (MDP)</b><span>An MDP is the states, actions, rewards and odds: the whole problem.</span></th><td>Here it is this room, its four moves, its rewards and its slip odds.</td></tr>
+        <tr><th scope="row"><b>MDP</b><span>The states, the actions, the rewards and the odds of a task, together.</span></th><td>The four rules of the wet hall.</td></tr>
+        <tr><th scope="row"><b>Odds of a move</b><span>How often a move from a state lands on each next state.</span></th><td>8 in 10 as sent, 1 in 10 to each side.</td></tr>
+        <tr><th scope="row"><b>Markov</b><span>What happens next depends only on the state and the action, not on the past.</span></th><td>The odds on a tile are the same however the explorer got there.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>import random
+      <pre class="code"><code>hall = {
+    "states": tiles,
+    "actions": [UP, DOWN, LEFT, RIGHT],
+    "reward": reward,
+    "odds": odds,
+}
 
-SIDES = {"up": ["left", "right"], "down": ["left", "right"],
-         "left": ["up", "down"], "right": ["up", "down"]}
-
-def slippery_step(state, action):
-    if random.random() &lt; 0.2:             # 2 moves in 10 slide to a side
-        action = random.choice(SIDES[action])
-    return step(state, action)           # the room above
-
-def run_once(policy):
-    state, total, discount = 24, 0, 1
-    while True:
-        state, reward, done = slippery_step(state, policy[state])
-        total += discount * reward
-        discount *= 0.9
-        if done:
-            return total
-
-average = sum(run_once(short_path) for _ in range(1000)) / 1000</code></pre>
-      <p>Lesson 8 found a value by sweeping. Here the value of the start tile is found by averaging many walks, because each move now has odds. <code>short_path</code> is the arrow on every tile, as in lesson 7. The average lands near 1.2 (the exact value is 1.22). A run of 1,000 walks usually lands within about 0.3 of that, so the last digits change with the random numbers.</p>
+def odds(tile, move):
+    return [(0.8, land(tile, move)),
+            (0.1, land(tile, SIDES[move][0])),
+            (0.1, land(tile, SIDES[move][1]))]</code></pre>
+      <p>The whole task is four things. <code>odds</code> takes only the tile and the move, so the past cannot change what happens next. On a dry floor the first number would be 1 and the other two would be 0.</p>
     </details>
   </section>

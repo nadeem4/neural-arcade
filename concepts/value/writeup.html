@@ -1,30 +1,20 @@
   <section id="writeup">
+    <p>A policy says what to do. A value says how good it is to be somewhere: the return the explorer can expect from a tile. Values are worked out backward from the chests, and each tile needs only the number on the tile beside it.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Value</b><span>The value of a state is the return the agent can expect from it.</span></th><td>Here it is the number on a tile, such as 9.9 beside the treasure.</td></tr>
-        <tr><th scope="row"><b>Discount</b><span>The discount is a number from 0 to 1 that shrinks later rewards.</span></th><td>It is 0.9 here, so each step back is worth a little less.</td></tr>
+        <tr><th scope="row"><b>Value</b><span>The return expected from a state.</span></th><td>The number on a tile.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>gamma = 0.9
-V = {state: 0 for state in range(16)}    # no tile knows its value yet
-
-def sweep(V):
-    new_V = {}
-    for state in floor_tiles:            # every tile except the treasure and the pit
-        best = -99
-        for action in ["up", "down", "left", "right"]:
-            new_state, reward, done = step(state, action)
-            best = max(best, reward + (0 if done else gamma * V[new_state]))
-        new_V[state] = best
-    return new_V
-
-for press in range(6):
-    V = sweep(V)
-print(round(V[12], 2))    # 5.44</code></pre>
-      <p><code>step</code> is the room of lesson 5, and here it also says whether the walk is over. The code counts tiles from 0, so state 12 is tile 13, the start. Lesson 7 ran a whole walk to learn a return. This code finds the same number by sweeping, and no walk is needed.</p>
+      <pre class="code"><code>def spread_once(value):
+    new = dict(value)
+    for tile in floor_tiles:
+        new[tile] = max(reward(tile, move) + discount * value[landing(tile, move)]
+                        for move in MOVES)
+    return new</code></pre>
+      <p>Each tile looks one move ahead and keeps the best result. Run <code>spread_once</code> until no number changes, and <code>value</code> holds the value of every tile.</p>
     </details>
   </section>

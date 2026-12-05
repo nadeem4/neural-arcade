@@ -1,41 +1,77 @@
-// Lesson 8: value spread back from the treasure on the 4 by 4 room, and the five step cards. Pure, no DOM.
-import { stepEnv } from '../../games/maze/sim.js';
-import { run, GAMMA, f2 } from '../../games/maze/lesson-room.js';
-import { res, table } from '../../games/maze/step-cards.js';
-import { makeRoom } from '../../games/maze/lesson-room.js';
-
-export const ROOM = makeRoom(['...T', '....', '....', 'S..P']);
+// Lesson 8: value spread back from the chests on the tiled chamber, the walk that follows the biggest numbers, and the lines the scenes print. Pure, no DOM.
+import { stepEnv, REWARD } from '../../games/maze/sim.js';
+import { run, f1, f2, tile, NAMES, GAMMA } from '../../games/maze/lesson-room.js';
+import { CHAMBER, START, BIG, SMALL } from '../state/sim.js';
+import { tilesWord } from '../policy/sim.js';
 
 const MOVES = [0, 1, 2, 3];
-const worth = (V, s, a) => { const e = stepEnv(ROOM, s, a); return e.r + (e.done ? 0 : GAMMA * V[e.s2]); };
+const cap = t => t[0].toUpperCase() + t.slice(1);
 
-// One sweep: every floor tile takes the best move's step cost plus the discounted value of the tile it reaches.
-const sweep = V => V.map((_, s) => (ROOM.cells[s] === '.' ? Math.max(...MOVES.map(a => worth(V, s, a))) : 0));
-
-export function valuesAfter(n) {
-  let V = Array(ROOM.nStates).fill(0);
-  while (n--) V = sweep(V);
-  return V;
+// A tile has a number once one of its moves reaches a chest or a tile that has one; its number is its best move's reward plus the discount times the next number.
+// Tiles with no number yet are null. Pit moves count only once a tile has a number.
+function sweep(V) {
+  return V.map((_, s) => {
+    if (CHAMBER.cells[s] !== '.') return null;
+    let best = -Infinity, known = false;
+    for (const m of MOVES) {
+      const o = stepEnv(CHAMBER, s, m);
+      if (o.s2 === s) continue;
+      const v = o.done ? o.r : V[o.s2] === null ? null : o.r + GAMMA * V[o.s2];
+      if (v === null) continue;
+      if (!o.done || o.outcome !== 'pit') known = true;
+      best = Math.max(best, v);
+    }
+    return known ? best : null;
+  });
 }
 
-// Sweeps shown after 0 to 5 finished steps.
-export const PRESSES = [0, 1, 2, 3, 6, 6];
+// Every sweep from none-known to none-changing; the last entry equals the one before it.
+function spread() {
+  const all = [Array(CHAMBER.nStates).fill(null)];
+  for (;;) {
+    const next = sweep(all.at(-1));
+    all.push(next);
+    if (next.every((v, s) => v === all.at(-2)[s])) return all;
+  }
+}
+export const SP = spread();
+export const LAST = SP.length - 1;
+export const CAPS = [1, 2, LAST];
+export const V = SP[LAST];
 
-// Ties go to the lowest move, so the walk is always the same.
-export const bestWalk = V => run(ROOM, s => MOVES.map(a => [worth(V, s, a), a]).sort((x, y) => y[0] - x[0])[0][1]);
+// One arrow per floor tile: the lowest move whose reward plus discounted next number is within rounding of the top.
+const worth = (s, m) => { const o = stepEnv(CHAMBER, s, m); return o.r + (o.done ? 0 : GAMMA * V[o.s2]); };
+export const POL = CHAMBER.cells.map((c, s) => (c === '.' ? MOVES.find(m => worth(s, m) > Math.max(...MOVES.map(k => worth(s, k))) - 1e-9) : null));
+export const GREEDY = run(CHAMBER, s => POL[s]);
 
-const V6 = valuesAfter(6), BEST = bestWalk(V6), START = V6[ROOM.start];
-export const BEST_STEPS = BEST.steps;
+export const labelsAt = k => SP[k].map(v => (v === null ? null : f2(v)));
+export const changed = k => SP[k].map((v, s) => (v !== null && v !== SP[k - 1][s] ? s : -1)).filter(s => s >= 0);
 
-export const CARDS = [
-  { title: 'Spread the value one step', body: () => '<p>Value starts at the treasure. One step from it, the explorer pays a step and gets the treasure.</p>'
-    + table(['A tile one step from the treasure is worth', '-0.1 + 10 = 9.9']) + res('The two tiles beside the treasure know their value now.') },
-  { title: 'Spread the value a second step', body: () => '<p>The next tile pays a step and gets 0.9 times the value beside it.</p>'
-    + table(['A tile two steps away is worth', `-0.1 + 0.9 x 9.9 = ${V6[1].toFixed(2)}`]) + res('Each new tile needs only the value of the tile next to it.') },
-  { title: 'Spread the value a third step', body: () => '<p>The same sum runs one tile further back.</p>'
-    + table(['A tile three steps away is worth', `-0.1 + 0.9 x ${V6[1].toFixed(2)} = ${V6[0].toFixed(2)}`]) + res('One step moves the numbers exactly one tile further from the treasure.') },
-  { title: 'Spread until the start tile has a value', body: () => '<p>Three more steps reach the start tile.</p>'
-    + table(['The start tile, six steps away, is worth', `-0.1 + 0.9 x ${V6[BEST.steps[0].s2].toFixed(2)} = ${START.toFixed(2)}`]) + res(`The start tile is worth ${f2(START)}. That is the return of the best walk, and nobody walked it.`) },
-  { title: 'Check by walking the best way', body: () => '<p>On each tile the explorer takes the move where the reward for the step plus 0.9 times the value of the next tile is largest.</p>'
-    + res(`The walk earned a return of ${f2(BEST.ret)}, the same number the start tile showed.`) },
-];
+function best(prev, s) {
+  const o = MOVES.map(a => ({ a, ...stepEnv(CHAMBER, s, a) })).filter(x => x.s2 !== s && (x.done ? x.outcome !== 'pit' : prev[x.s2] !== null));
+  return o.reduce((b, x) => { const v = x.done ? x.r : x.r + GAMMA * prev[x.s2]; return !b || v > b.v ? { v, x } : b; }, null);
+}
+const sumLine = (k, s) => {
+  const { v, x } = best(SP[k - 1], s);
+  const sum = x.done ? `${REWARD[x.outcome]} \u2212 ${f1(-REWARD.step)}` : `${f1(x.r)} + ${GAMMA} \u00d7 ${f2(SP[k - 1][x.s2])}`;
+  return `<p><b>${cap(tile(s))}</b>, move ${NAMES[x.a]}: ${sum} = ${f2(v)}.</p>`;
+};
+export const sumsAt = k => changed(k).map(s => sumLine(k, s)).join('');
+
+const nextTo = (s, t) => MOVES.some(m => { const n = stepEnv(CHAMBER, s, m).s2; return n === t && n !== s; });
+export const nextToSmall = changed(1).filter(s => nextTo(s, SMALL));
+export const passes = GREEDY.steps.find(c => !c.outcome && nextTo(c.s2, SMALL));
+const signed = terms => terms.map((t, i) => (i ? (t < 0 ? ` \u2212 ${f2(-t)}` : ` + ${f2(t)}`) : f2(t))).join('');
+export const walkSum = r => signed(r.steps.map((c, k) => c.r * GAMMA ** k));
+
+export const FLOORS = CHAMBER.cells.flatMap((c, s) => (c === '.' && s !== START ? [s] : []));
+export const checkWalk = t => run(CHAMBER, s => POL[s], { from: t });
+export const checkRows = checks => checks.map(c => [cap(tile(c.from)), f2(V[c.from]), f2(c.r.ret)]);
+
+export const tales = {
+  first: () => `${cap(tilesWord(changed(1)))} now have numbers, each from the best chest one move away.`,
+  second: () => `${cap(tilesWord(changed(2)))} gained numbers this time.`,
+  third: () => `Press ${LAST} changed nothing, so the numbers had settled. The start tile, ${tile(START)}, has the number ${f2(V[START])}. The tile beside the small chest, ${tile(nextToSmall[0])}, first showed ${f2(SP[1][nextToSmall[0]])}, then rose to ${f2(V[nextToSmall[0]])} once the big chest's number reached it.`,
+  walk: () => `The explorer walked through ${tilesWord(GREEDY.steps.map(c => c.s2))}. It passed beside the small chest on ${tile(passes.s2)} and did not step on it.`,
+  checks: checks => `On ${tilesWord(checks.map(c => c.from))} the number matched the gold of the walk every time.`,
+};

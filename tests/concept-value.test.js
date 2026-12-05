@@ -1,32 +1,45 @@
 import { describe, it, expect } from 'vitest';
-import { mathHtml } from '../assets/tracks/math.js';
-import { ROOM, valuesAfter, bestWalk, CARDS } from '../concepts/value/sim.js';
-const full = c => c.body() + (c.sums?.() ?? '');
+import { SP, LAST, V, POL, GREEDY, changed, sumsAt, checkWalk, checkRows, FLOORS, tales, labelsAt } from '../concepts/value/sim.js';
+import { START } from '../concepts/state/sim.js';
 
-describe('spreading value from the treasure', () => {
-  it('one, two and three sweeps reach tiles one, two and three steps away', () => {
-    for (const [n, tile, value] of [[1, 2, 9.9], [2, 1, 8.81], [3, 0, 7.83]]) expect(valuesAfter(n)[tile]).toBeCloseTo(value, 2);
+describe('lesson 8: value spreads back from the chests', () => {
+  it('the first press numbers the five tiles one move from a chest, 9.90 beside the big chest and 2.90 beside the small one', () => {
+    expect(changed(1).map(s => s + 1)).toEqual([1, 3, 6, 8, 9]);
+    expect(labelsAt(1).filter(Boolean)).toEqual(['2.90', '9.90', '2.90', '9.90', '2.90']);
   });
-  it('the start tile knows its value after six sweeps and not before', () => {
-    expect(valuesAfter(5)[ROOM.start]).toBeLessThan(0);
-    expect(valuesAfter(6)[ROOM.start]).toBeCloseTo(5.44, 2);
-  });
-  it('treasure and pit tiles stay at zero', () => {
-    expect(valuesAfter(6)[3]).toBe(0);
-    expect(valuesAfter(6)[15]).toBe(0);
-  });
-});
 
-describe('walking the best way', () => {
-  it('earns the number the start tile showed', () => {
-    const V = valuesAfter(6), r = bestWalk(V);
-    expect(r.outcome).toBe('big');
-    expect(r.ret).toBeCloseTo(V[ROOM.start], 6);
+  it('the second press gives the start tile 2.51, and later presses raise it to 5.44', () => {
+    expect(changed(2).map(s => s + 1)).toEqual([2, 7, 10, 12, 13]);
+    expect(SP[2][START]).toBeCloseTo(2.51, 2);
+    expect(V[START]).toBeCloseTo(5.44, 2);
   });
-});
 
-describe('the five step cards', () => {
-  it('the fourth shows the start tile as -0.1 + 0.9 x 6.15 = 5.44', () => {
-    expect(full(CARDS[3])).toContain(mathHtml('-0.1 + 0.9 x 6.15 = 5.44'));
+  it('the seventh press changes nothing, so the numbers have settled', () => {
+    expect(LAST).toBe(7);
+    expect(SP[LAST]).toEqual(SP[LAST - 1]);
+    expect(SP[LAST - 1]).not.toEqual(SP[LAST - 2]);
+  });
+
+  it('prints the sum behind each new number', () => {
+    expect(sumsAt(1)).toContain('<b>Tile 3</b>, move Right: 10 \u2212 0.1 = 9.90.');
+    expect(sumsAt(2)).toContain('<b>Tile 2</b>, move Right: \u22120.1 + 0.9 \u00d7 9.90 = 8.81.');
+  });
+
+  it('the walk toward the biggest numbers passes beside the small chest and earns the number on the start tile', () => {
+    expect(GREEDY.outcome).toBe('big');
+    expect(GREEDY.steps.map(c => c.s2 + 1)).toEqual([9, 10, 6, 2, 3, 4]);
+    expect(GREEDY.ret).toBeCloseTo(V[START], 6);
+    expect(tales.walk()).toBe('The explorer walked through tiles 9, 10, 6, 2, 3 and 4. It passed beside the small chest on tile 9 and did not step on it.');
+  });
+
+  it('the settled tale says how the tile beside the small chest rose from 2.90 to 7.83', () => {
+    expect(tales.third()).toContain('tile 1, first showed 2.90, then rose to 7.83');
+  });
+
+  it('every tile checked matches the gold of the walk from it', () => {
+    const checks = FLOORS.map(t => ({ from: t, r: checkWalk(t) }));
+    for (const c of checks) expect(c.r.ret).toBeCloseTo(V[c.from], 6);
+    expect(checkRows(checks.slice(0, 1))).toEqual([['Tile 1', '7.83', '7.83']]);
+    expect(POL.filter(m => m != null)).toHaveLength(13);
   });
 });
