@@ -63,9 +63,9 @@
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>discount = <span class="tn">0.9</span>
-value = {<span class="tn">1</span>: <span class="tn">0</span>, <span class="tn">2</span>: <span class="tn">9.9</span>, <span class="tn">3</span>: <span class="tn">0</span>}
+value = {<span class="tn">1</span>: <span class="tn">0</span>, <span class="tn">2</span>: <span class="tn">0</span>, <span class="tn">3</span>: <span class="tn">0</span>}
 <span class="tc"># rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.</span>
-rulebook = {<span class="tn">1</span>: {<span class="ts">"right"</span>: [(<span class="tn">0.8</span>, -<span class="tn">0.1</span>, <span class="tn">2</span>), (<span class="tn">0.2</span>, -<span class="tn">0.1</span>, <span class="tn">1</span>)]}}
+rulebook = {<span class="tn">2</span>: {<span class="ts">"right"</span>: [(<span class="tn">0.8</span>, <span class="tn">9.9</span>, <span class="tn">3</span>), (<span class="tn">0.2</span>, -<span class="tn">0.1</span>, <span class="tn">2</span>)]}}
 
 <span class="tk">def</span> <span class="tf">value_of</span>(tile, move):
     total = <span class="tn">0</span>
@@ -73,7 +73,7 @@ rulebook = {<span class="tn">1</span>: {<span class="ts">"right"</span>: [(<span
         total += odds * (reward + discount * value[landing])
     <span class="tk">return</span> total
 
-<span class="tf">print</span>(<span class="tf">value_of</span>(<span class="tn">1</span>, <span class="ts">"right"</span>))</code></pre>
+<span class="tf">print</span>(<span class="tf">value_of</span>(<span class="tn">2</span>, <span class="ts">"right"</span>))</code></pre>
       <p><code>rulebook</code> lists every landing of a move with its odds and its reward. On a dry floor there is one landing with odds of 1, and the sum is one step plus the discounted value of the next tile.</p>
     </details>
   </section>

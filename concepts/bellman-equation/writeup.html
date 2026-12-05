@@ -11,9 +11,9 @@
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>discount = 0.9
-value = {1: 0, 2: 9.9, 3: 0}
+value = {1: 0, 2: 0, 3: 0}
 # rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.
-rulebook = {1: {"right": [(0.8, -0.1, 2), (0.2, -0.1, 1)]}}
+rulebook = {2: {"right": [(0.8, 9.9, 3), (0.2, -0.1, 2)]}}
 
 def value_of(tile, move):
     total = 0
@@ -21,7 +21,7 @@ def value_of(tile, move):
         total += odds * (reward + discount * value[landing])
     return total
 
-print(value_of(1, "right"))</code></pre>
+print(value_of(2, "right"))</code></pre>
       <p><code>rulebook</code> lists every landing of a move with its odds and its reward. On a dry floor there is one landing with odds of 1, and the sum is one step plus the discounted value of the next tile.</p>
     </details>
   </section>

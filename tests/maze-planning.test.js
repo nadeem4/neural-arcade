@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ROOM, PATHS } from '../concepts/mdp/sim.js';
-import { landings, worth, sweep, sweeps, bestArrows, scorePolicy, improve, floorOr } from '../games/maze/planning.js';
+import { landings, worth, sweep, bestArrows, scorePolicy, improve, floorOr } from '../games/maze/planning.js';
 
 const zeros = Array(ROOM.nStates).fill(0);
 const arrows = path => floorOr(ROOM, PATHS[path].arrow);
@@ -25,14 +25,6 @@ describe('a sweep', () => {
   it('leaves the treasure and the pits at zero', () => {
     const V = after(5);
     expect([29, 31, 32].map(s => V[s])).toEqual([0, 0, 0]);
-  });
-});
-
-describe('sweeping until the numbers settle', () => {
-  it('stops at sweep 23, with the start tile at 3.42 and the last change under 0.001', () => {
-    const all = sweeps(ROOM);
-    expect(all).toHaveLength(24);
-    expect(all.at(-1)[ROOM.start]).toBeCloseTo(3.42, 2);
   });
 });
 

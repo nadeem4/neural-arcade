@@ -70,10 +70,10 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     STEPS,
     reset,
     OPEN: {
-      story: 'Arrows first',
+      story: 'The short path, again',
       title: 'Arrows first',
       body: 'In the last lesson the arrows were right long before the numbers settled. This time the explorer works on the arrows themselves, starting from the short path.',
-      rules: [['arrow', 'Score the arrows: write on every tile what it earns under them.'], ['again', 'Turn the arrows: point each one at its best move.'], ['coin', 'Stop when a turn changes nothing.']],
+      rules: [['book', 'The rulebook lists the odds and the reward of every move on every tile.'], ['arrow', 'The arrows start as the short path, which runs beside the pits.'], ['coin', 'The chest pays 10 gold, a pit takes 10, a step costs 0.1, and the discount is 0.9.']],
       sync: () => { show(0); chips('', ''); },
     },
   };
