@@ -213,7 +213,6 @@ The rules every series follows, written in the three shell stylesheets (`assets/
 - **One breakpoint:** `min-width: 861px` or `max-width: 860px`, nothing else. Below 861 px one column; at 861 px and wider the lesson page has a 360 px side column and the track page a sticky card.
 - **Targets:** every button, link row and summary is at least 44 px high.
 - **Contrast:** text on its ground at least 4.5 to 1 in light and dark (`ink` and `ink-2` on `bg` and `surface`, `signal-text` on `bg`, `signal-ink` on `signal-fill`, `stage-ink` on `stage`).
-- **Control kit** (lesson.css): `.seg` (a trough of two to four buttons, the pressed one filled; stage `.btn` inside it wear it), `.sw` (a label whose checkbox is drawn as a 52 by 32 switch, text on the left), `.opts` (a two-column grid of buttons, four across at 861 px and wider). Stage `.btn` carry the `--ctl` border without a class. `--ctl` is the one control-border token. A new series adds a track config and lessons; it adds no stylesheet rule that breaks the list above.
 
 ## Elevation & Depth
 

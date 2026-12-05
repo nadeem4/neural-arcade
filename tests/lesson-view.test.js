@@ -56,7 +56,7 @@ describe('lesson view builders', () => {
     expect(finishHtml(lessonById('reward-design'), B)).not.toContain('<a ');
   });
   it('a lesson with its own stage carries the finish block inside #play; a banner lesson does not', () => {
-    const own = lessonBodyHtml(l, { ...args, stageHtml: '<div class="maze-stage">S</div>' });
+    const own = lessonBodyHtml(l, { ...args, stageHtml: '<div class="own-stage">S</div>' });
     const play = own.slice(own.indexOf('id="play"'), own.indexOf('</section>', own.indexOf('id="play"')));
     expect(play).toContain('id="finish"');
     expect(lessonBodyHtml(l, args)).not.toContain('id="finish"');
@@ -161,8 +161,8 @@ describe('whole-game lessons', () => {
     expect(ownLineHtml(rd)).toContain('The rate card is the reward design');
   });
   it('a lesson with its own stage puts it inside #play in place of the banner', () => {
-    const html = lessonBodyHtml(pid, { ...args, stageHtml: '<div class="maze-stage">S</div>' });
-    expect(html).toMatch(/<section class="play own-stage" id="play"[^>]*>\s*<div class="maze-stage">S<\/div>\s*<div class="finish"[\s\S]*?<\/section>/);
+    const html = lessonBodyHtml(pid, { ...args, stageHtml: '<div class="own-stage">S</div>' });
+    expect(html).toMatch(/<section class="play own-stage" id="play"[^>]*>\s*<div class="own-stage">S<\/div>\s*<div class="finish"[\s\S]*?<\/section>/);
     expect(html).not.toContain('class="banner"');
     expect(html).not.toContain('banner-stage');
   });
