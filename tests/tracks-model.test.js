@@ -11,11 +11,11 @@ const bad = edit => { const t = structuredClone(TRACKS); edit(t); return validat
 describe('lesson model', () => {
   it('numbers lessons within their track and resolves the game', () => {
     const all = flatLessons();
-    expect(all).toHaveLength(2 + 26 + 1);
+    expect(all).toHaveLength(2 + 26 + 29);
     const ret = lessonById('return');
     expect(ret).toMatchObject({ trackId: 'reinforcement-learning', partTitle: 'A chain of decisions', partIndex: 2, n: 6, total: 26, game: 'maze' });
     expect(lessonById('reward-design')).toMatchObject({ n: 25, game: 'city' });
-    expect(lessonById('pid')).toMatchObject({ n: 1, total: 1, game: 'balance' });
+    expect(lessonById('pid')).toMatchObject({ partTitle: 'Feedback', partIndex: 1, n: 4, total: 29, game: 'balance', video: 'drtqgVse4jo' });
     expect(lessonById('nope')).toBeUndefined();
   });
   it('formats labels and links', () => {

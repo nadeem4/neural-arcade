@@ -112,7 +112,9 @@ describe('track and lesson page guards', () => {
     ];
     for (const page of pages) {
       // a track row prints the number in its own cell right before the title
-      const html = page.replace(/<span class="num">\d+<\/span>\s*<span class="what"><b>[^<]*<\/b>/g, '');
+      const html = page.replace(/<span class="num">\d+<\/span>\s*<span class="what"><b>[^<]*<\/b>/g, '')
+        // a part heading, outline entry or crumb names a part, which may share its title with a lesson
+        .replace(/<span class="num">Part \d+<\/span>[^<]*/g, '').replace(/Part \d+: [^<]*/g, '');
       const bare = [];
       for (const m of html.matchAll(/>([^<>]+)</g)) {
         // a lesson's description or a track blurb is prose, not a label
