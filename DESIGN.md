@@ -262,7 +262,7 @@ White, hairline, 18px. The panel stacks sections split by hairlines; each has a 
 
 **Cavern (lessons 18 and 19, on the temple stage):** the same `.st-root` shell, with `.st-curve` (a block SVG, 100% wide, 420px at most) for lesson 19's curves of tiles that reach the chest, drawn in `currentColor` with earlier runs dashed at lower strength. The room view tints a tile gold in proportion to its glow (`tint`, alpha at most 0.45) under the numbers and arrows.
 
-**Typeset sums (`math`, inside `.calc` or a paragraph):** a sum marked `data-math` in a write-up is built into MathML, so numbers use the maths font at 17px, the minus is a true minus sign and multiplication is the multiplication sign. A sum sits in the right-hand cell of a `.calc` or `.ms-table` row, after a plain-sentence row header; it never carries its own colour.
+**Typeset sums (`math`, inside `.calc` or a paragraph):** a sum marked `data-math` in a write-up is built into MathML, so numbers use the maths font at 17px, the minus is a true minus sign and multiplication is the multiplication sign. A sum sits in the right-hand cell of a `.calc` row, after a plain-sentence row header; it never carries its own colour.
 
 ### (i) buttons
 A 28px round, transparent icon button (a 40 by 44px tap area around it, so it does not cover buttons in the 8px gaps beside it) beside a heading or readout label; it toggles a short explanation in a track-coloured 8px box (stage-2 on the stage). An opened readout explanation spans the full row.
