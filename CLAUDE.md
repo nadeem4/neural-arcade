@@ -8,7 +8,7 @@ Small browser games where tiny neural networks learn in front of you; each game 
 - One game teaches one ML idea; brief, (i) buttons, How it works, no tours or quizzes
 - Phone first: playable at 390 px wide; 3D keeps frame rate on a mid phone
 - Art and models CC0 only; three.js r160 pinned in assets/vendor
-- Generated files (track/lesson pages, story.json, lesson-runs.js, cavern-runs.js, chicago.json) never hand-edited
+- Generated files (track/lesson pages, story.json, cavern-runs.js, chicago.json) never hand-edited
 - Tests: Vitest only; full suite stays under ~3 minutes
 
 ## Check and release
@@ -25,7 +25,6 @@ Release targets:
 - Test: npm test (Vitest; runner-presets takes ~90 s)
 - Pages: `npm run pages` rewrites the generated pages (the three `<track id>/index.html` and `concepts/<id>/index.html` for every live lesson) from assets/tracks/; `node scripts/build-pages.mjs --check` exits 1 if any differ (a test also checks this)
 - Record the cavern lessons' runs: `node games/maze/cavern-data.js` rewrites games/maze/cavern-runs.js (about 2 s; a test fails if it drifts)
-- Record the cart runs: `node games/balance/lesson-data.js` rewrites games/balance/lesson-runs.js (about 17 s; a test fails if it drifts); no lesson reads it now and the cart code goes in SR10
 - README cards: `node scripts/readme-cards.mjs` redraws assets/readme/ (hero, one card per game and per track) with headless Chrome, from assets/games.js and the track configs; run it when a game or track is added or renamed, or a shot.jpg changes
 - Record Reward City footage: open `/games/city/?record=1&card=<preset id>&fps=<n>&cam=<default|map|auto>&endcard=1&maxms=<n>` (frame-stepped through `window.__rc`; see docs/internals.md)
 
