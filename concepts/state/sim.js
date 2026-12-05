@@ -1,8 +1,9 @@
 // Lesson 5: the tiled chamber, the best move on every tile, and the lines the scenes print. Pure, no DOM.
 import { stepEnv } from '../../games/maze/sim.js';
 import { makeRoom, NAMES, tile, f1 } from '../../games/maze/lesson-room.js';
+import { ROOMS } from '../../worlds/temple/rooms.js';
 
-export const CHAMBER = makeRoom(['...T', 'N...', '....', 'S..P']);
+export const CHAMBER = makeRoom(ROOMS.chamber.rows);
 export const START = CHAMBER.start;
 const at = ch => CHAMBER.cells.indexOf(ch);
 export const BIG = at('T'), SMALL = at('N'), PIT = at('P');

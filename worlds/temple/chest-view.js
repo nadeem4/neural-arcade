@@ -1,13 +1,13 @@
 // The chest room of lessons 3 and 4, drawn across the temple stage's box: three chests against the back wall, the explorer in front.
-// makeChestRoom(canvas) is the view mountTemple drives: reset(), resize(), wait(ms), setPad(top, bottom, right) and the hooks onTap(i)
+// makeChestRoom(canvas) is the view mountStage drives: reset(), resize(), wait(ms), setPad(top, bottom, right) and the hooks onTap(i)
 // and onLand(move, { x, y, gain }) that the stage sets. The lessons add lit([...]) (the chests that may be opened wear a gold label),
 // walkTo(i), open(i, payout), flick(i, coins) (a quick lid and coins) and at(i) (stand in front of a chest).
-import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './render.js';
+import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './draw.js';
 import { Q, still, glow } from './iso.js';
-import { NAMES } from '../../concepts/bandit/sim.js';
+import { ROOMS } from './rooms.js';
 
 const ART_URL = new URL('./art/', import.meta.url).href;
-const EW = 64, EH = 96, EK = 1.35, NR = 3, NC = 5;
+const EW = 64, EH = 96, EK = 1.35, { nR: NR, nC: NC, names: NAMES } = ROOMS['chest-room'];
 const CR = 0.62, CC = [0.95, 2.5, 4.05], STAND = 1.72;
 const WORLD = { x: -NR * 64 - 8, y: -124, w: (NR + NC) * 64 + 16, h: (NR + NC) * 32 + 168 };
 

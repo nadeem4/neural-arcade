@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const h = vi.hoisted(() => ({ scene: {}, gate: null }));
-vi.mock('../games/maze/corridor-view.js', () => ({
+vi.mock('../worlds/temple/corridor-view.js', () => ({
   makeCorridor: () => ({ scene: h.scene, place() {}, tween: async () => {}, wait: async () => {}, walk: async () => { await h.gate; }, reset() {}, resize() {}, setFlat() {}, setPad() {} }),
 }));
 

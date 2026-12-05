@@ -1,13 +1,13 @@
 // Lesson 7 on the temple stage: four scenes of arrows on the tiled chamber. The policies, refusals and returns table live in ./sim.js.
-import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable } from '../../assets/stage/stage.js';
 import { f2, GAMMA } from '../../games/maze/lesson-room.js';
 import { CHAMBER, ALT, START, BIG, PIT, words } from '../state/sim.js';
 import { polById, nameOf, runPolicy, arrowsOf, turnArrow, OFF, refuseProbe, refuseTurn, retRows, endText, tilesWord } from './sim.js';
 
 const noteLine = text => (text ? `<p class="st-note">${text}</p>` : '');
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let ran, hits, mine, note;
   const reset = () => { ran = {}; hits = []; mine = { pol: polById('right').pol.slice(), won: false }; note = ''; };
   const table = () => { const { rows, win } = retRows(ran); return sheetTable(['Arrows', 'Walk', 'Return'], rows, win); };
@@ -97,4 +97,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { view.set({ at: START, arrows: arrowsOf(polById('right').pol) }); chips('', ''); },
     },
   };
-}, makeRoomView(CHAMBER, ALT));
+}, 'chamber', ALT);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { shade, arrowFor, lightOf, turnCell, isoLayout, screenDir, facingFor, actionBetween, floorTile, paintOrder, explorerPose, walkAt, drawMaze, smooth, curvePoints } from '../games/maze/render.js';
+import { shade, arrowFor, lightOf, turnCell, isoLayout, screenDir, facingFor, actionBetween, floorTile, paintOrder, explorerPose, walkAt, drawMaze, smooth, curvePoints } from '../worlds/temple/draw.js';
 import { loadMap, ACTIONS, tileKind } from '../games/maze/sim.js';
 
 const theme = { tray: '#111', ink: '#ink', red: '#f00', amber: '#fa0', 'amber-ink': '#320', rule: '#555', ground: '#ground', car: '#car', body: 'sans-serif' };

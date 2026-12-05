@@ -1,9 +1,7 @@
 // Lesson 4 on the temple stage: four scenes in the chest room. The learner spends 20 keys, two seeded explorers are replayed, and 100 explorers show how often to explore.
-import { mountTemple } from '../../games/maze/stage/stage.js';
-import { ICON } from '../../games/maze/stage/icons.js';
-import { makeChestRoom } from '../../games/maze/chest-view.js';
-import { cardsHtml } from '../../games/maze/chest-pad.js';
-import { MEAN, NAMES } from '../bandit/sim.js';
+import { mount, cardsHtml } from '../../worlds/temple/index.js';
+import { ICON } from '../../assets/stage/icons.js';
+import { MEAN, NAMES, avg, f1, opens } from '../bandit/sim.js';
 import {
   ROOM, KEYS, ROOMS, SPEND, MODES, GREEDY, TENTH, hundred, gold, howOf, keyLine, spendTask, spendTale, spendMeans, greedyTask, tenthTask, labTask,
   greedyTale, greedyEq, greedyMeans, tenthTale, tenthEq, tenthMeans, labQuestion, labFound, labNote, labMeans,
@@ -37,9 +35,9 @@ function lab() {
     + `<p class="st-foot">${labNote}</p></div>`;
 }
 
-mountTemple(root, ({ view, chips, btn, said, resync }) => {
+mount(root, ({ view, chips, btn, said, resync }) => {
   const can = () => [0, 1, 2].map(() => !working && cur === 0 && !d[0]);
-  const pad = () => cardsHtml([0, 1, 2].map(i => tape().filter(p => p.i === i).map(p => p.p)), { can: can(), hit, swatch: true, means: cur > 0 || d[0] ? REAL : null });
+  const pad = () => cardsHtml([0, 1, 2].map(i => tape().filter(p => p.i === i).map(p => p.p)), { avg, f1, opens, can: can(), hit, swatch: true, means: cur > 0 || d[0] ? REAL : null });
   const chip = () => {
     if (cur === 3) return chips(`${ICON.people}${ROOMS} explorers`, `${ICON.key}${KEYS} keys each`);
     const t = tape();
@@ -138,4 +136,4 @@ mountTemple(root, ({ view, chips, btn, said, resync }) => {
       sync() { cur = -1; chips('', ''); view.lit([false, false, false]); },
     },
   };
-}, makeChestRoom);
+}, 'chest-room');

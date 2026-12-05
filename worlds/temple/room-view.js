@@ -1,11 +1,11 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, tile numbers, a gold tint per tile (`tint`, 0 to 1) and price badges. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountTemple.
-import { REWARD } from '../sim.js';
-import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from '../render.js';
-import { glow, still } from '../iso.js';
+// arrows, tile numbers, a gold tint per tile (`tint`, 0 to 1) and price badges. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
+import { REWARD } from '../../games/maze/sim.js';
+import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from './draw.js';
+import { glow, still } from './iso.js';
 
 const EW = 64, EH = 96;
-const ART = new URL('../art/', import.meta.url).href;
+const ART = new URL('./art/', import.meta.url).href;
 const KIND = { T: 'big', N: 'small', P: 'pit' };
 const BADGE = { big: ['+' + REWARD.big, '#ffcf5a', '#2a1a00'], small: ['+' + REWARD.small, '#ffe3a3', '#2a1a00'], pit: ['−' + -REWARD.pit, 'rgba(255,120,90,.92)', '#2a0700'] };
 const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], labels: [], dim: [], tint: [], lit: [], nums: true, dark: false, badges: true };

@@ -1,8 +1,6 @@
 // Lesson 2 on the temple stage: one learned walk slowed to a turn at a time, in the corridor of lesson 1. The turns and the cut walk live in ./sim.js.
-import { mountTemple } from '../../games/maze/stage/stage.js';
-import { ICON } from '../../games/maze/stage/icons.js';
-import { makeCorridor } from '../../games/maze/corridor-view.js';
-import { still } from '../../games/maze/iso.js';
+import { mount, still } from '../../worlds/temple/index.js';
+import { ICON } from '../../assets/stage/icons.js';
 import { START, MOVES, GOOD, f1 } from '../learning-by-reward/sim.js';
 import { LEN, ansOf, cutWalk } from './sim.js';
 
@@ -34,7 +32,7 @@ const cutRead = n => `The lantern goes out after turn ${n}. Drag to choose anoth
 const tapeHtml = cuts => (cuts.length ? `<em>Lantern out</em>${cuts.slice(-3).map(c => `<span class="${c.out}">after turn ${c.n}: ${f1(c.score)}</span>`).join('')}` : '');
 const DEFS = [['Agent', 'The explorer. It picks each move.'], ['Environment', 'The temple. It answers each move.'], ['Action', 'The move the agent picks.'], ['Reward', 'The points the temple gives back.']];
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn, resync, paint }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn, resync, paint }) => {
   const sc = view.scene;
   let half, d1, d2, d3, score, cursor, cutN, cutRun, cuts, ring, loopId, running, ringLast;
   const reset = () => {
@@ -179,4 +177,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
       sync() { base(); chips('', ''); },
     },
   };
-}, makeCorridor);
+}, 'corridor');

@@ -1,9 +1,7 @@
 // Lesson 3 on the temple stage: four scenes in the chest room. The learner opens the chests; the payouts and every sentence come from ./sim.js.
-import { mountTemple } from '../../games/maze/stage/stage.js';
-import { ICON } from '../../games/maze/stage/icons.js';
-import { makeChestRoom } from '../../games/maze/chest-view.js';
-import { cardsHtml } from '../../games/maze/chest-pad.js';
-import { SEED, KEYS, MORE, AUTO, MEAN, NAMES, room3, total, firstTale, againTale, againEq, tenTale, realPre, realTale } from './sim.js';
+import { mount, cardsHtml } from '../../worlds/temple/index.js';
+import { ICON } from '../../assets/stage/icons.js';
+import { avg, f1, opens, SEED, KEYS, MORE, AUTO, MEAN, NAMES, room3, total, firstTale, againTale, againEq, tenTale, realPre, realTale } from './sim.js';
 
 const root = document.querySelector('[data-stage="temple"]');
 const ROOM = room3(SEED), KINDS = ROOM.kinds;
@@ -16,9 +14,9 @@ const spent = () => count(seen) - count(base(2));
 const reset = () => { seen = fresh(); d = [false, false, false, false]; after = []; hit = -1; cur = -1; };
 reset();
 
-mountTemple(root, ({ view, chips, btn, said, resync }) => {
+mount(root, ({ view, chips, btn, said, resync }) => {
   const can = () => [0, 1, 2].map(i => !working && cur >= 0 && cur < 3 && !d[cur] && RULES[cur](i));
-  const padNow = () => cardsHtml(seen, { can: can(), hit, plain: !(cur >= 2 || (cur === 1 && d[1])), means: cur === 3 ? KINDS.map(MEAN) : null });
+  const padNow = () => cardsHtml(seen, { avg, f1, opens, can: can(), hit, plain: !(cur >= 2 || (cur === 1 && d[1])), means: cur === 3 ? KINDS.map(MEAN) : null });
   const chip = () => chips(cur === 2 ? `${ICON.key}Keys ${KEYS - spent()}` : `${ICON.chest}Opened ${count(seen)}`, `${ICON.coin}Gold ${total(seen)}`);
   const show = () => { view.lit(can()); const el = root.querySelector('[data-pad]'); if (el) el.outerHTML = padNow(); };
   const run = async fn => { working = true; show(); try { await fn(); } finally { working = false; show(); } };
@@ -100,4 +98,4 @@ mountTemple(root, ({ view, chips, btn, said, resync }) => {
       sync() { cur = -1; chips('', ''); view.lit([false, false, false]); },
     },
   };
-}, makeChestRoom);
+}, 'chest-room');

@@ -1,6 +1,5 @@
 // Lesson 11 on the temple stage: five scenes that sweep the Bellman equation over the wet hall. The sweeps live in ./sim.js.
-import { mountTemple } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
 import { f2, tile, NAMES } from '../../games/maze/lesson-room.js';
 import { REWARD } from '../../games/maze/sim.js';
 import { SETTLED } from '../../games/maze/planning.js';
@@ -8,7 +7,7 @@ import { ROOM, ALT, cap } from '../mdp/sim.js';
 import { tilesWord } from '../policy/sim.js';
 import { START, SWEEPS, LAST, REACH, ARROWS, FINAL, CAPS, moved, numbers, front } from './sim.js';
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let idx, shown;
   const reset = () => { idx = 0; shown = false; };
   const hall = patch => view.set({ at: START, nums: false, ...patch });
@@ -76,4 +75,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { hall({ labels: numbers(0) }); chips('', ''); },
     },
   };
-}, makeRoomView(ROOM, ALT));
+}, 'hall', ALT);

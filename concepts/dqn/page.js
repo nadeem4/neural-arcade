@@ -1,6 +1,6 @@
 // Lesson 19 on the temple stage: four scenes in the cavern that replay a network trained alone, with a journal and with an older copy. The recorded runs live in ./sim.js.
-import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable } from '../../assets/stage/stage.js';
 import { tile } from '../../games/maze/lesson-room.js';
 import { greedyWalk, NET, CAVERN, CAVERN_ALT, CFLOOR, CHEST, CLUE_WALKS } from '../../games/maze/cavern.js';
 import { D, START } from '../function-approximation/sim.js';
@@ -8,7 +8,7 @@ import { RUN, TRAP, STUCK, arrowsOf, runRow, curveSvg } from './sim.js';
 
 const many = n => n.toLocaleString('en');
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let n;
   const reset = () => { n = 0; };
   const cave = patch => view.set({ at: START, nums: false, ...patch });
@@ -82,4 +82,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { cave({ at: TRAP, lit: D.lost }); chips('', ''); },
     },
   };
-}, makeRoomView(CAVERN, CAVERN_ALT));
+}, 'cavern', CAVERN_ALT);

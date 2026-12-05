@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mountTemple } from '../games/maze/stage/stage.js';
+import { mountStage } from '../assets/stage/stage.js';
 
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}) {
@@ -7,11 +7,11 @@ function setup(buildSteps, extra = {}) {
   const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
   const calls = { sync: [], reset: 0, viewReset: 0 };
   const makeView = () => (calls.view = { reset() { calls.viewReset++; }, resize() {}, setFlat(on) { (calls.flat ??= []).push(on); }, setPad() {}, wait: async () => {} });
-  mountTemple(root, api => ({
+  mountStage(root, api => ({
     place: 2, map: null, reset() { calls.reset++; },
     OPEN: { story: 'Behind the chest room', title: 'A door', body: () => 'Step through.', rules: [['coin', 'Chests pay gold.']], sync() { calls.sync.push('open'); } },
     STEPS: buildSteps(calls, api), ...extra,
-  }), makeView);
+  }), { where: 'the temple', stops: ['One', 'Two', 'Three'], makeView });
   const tap = (name, key, value) => els[name].onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });
   return { els, events, calls, doc, start: () => els.start.onclick(), next: () => tap('nav', 'go', 'next'), back: () => tap('nav', 'go', 'back'), watch: () => tap('nav', 'go', 'watch'), again: () => tap('nav', 'go', 'again') };
 }
@@ -24,7 +24,7 @@ beforeEach(() => {
   globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
 });
 
-describe('mountTemple', () => {
+describe('mountStage', () => {
   it('a landing with no gain floats nothing, but a pit landing with none floats a 0', () => {
     const t = setup(scenes(1));
     t.calls.view.onLand({ outcome: null }, { x: 1, y: 2, gain: 0 });

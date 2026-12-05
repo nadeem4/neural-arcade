@@ -97,7 +97,7 @@ describe('maze main.js', () => {
   it('drives the sim, the words and the curve', () => {
     for (const n of ['createAgent', 'runEpisode', 'stepEpisode', 'startEpisode', 'valueGrid', 'policyGrid', 'DEFAULTS']) expect(main, n).toMatch(new RegExp(String.raw`import \{[^}]*\b${n}\b[^}]*\} from`));
     expect(main).toMatch(/import \{[^}]*drawLine[^}]*\} from '..\/..\/engine\/curve\.js'/);
-    expect(main).toMatch(/import \{[^}]*\bcurvePoints\b[^}]*\} from '.\/render\.js'/);
+    expect(main).toMatch(/import \{[^}]*\bcurvePoints\b[^}]*\} from '..\/..\/worlds\/temple\/draw\.js'/);
     expect(main).toContain('first: `Episode ${');
     expect(main).toContain('No episode yet.');
   });

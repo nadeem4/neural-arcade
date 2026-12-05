@@ -5,7 +5,7 @@ import { readTheme, wireLamp } from '../../assets/theme.js';
 import { sizeCanvas } from '../racer/track-view.js';
 import { createAgent, startEpisode, stepEpisode, runEpisode, greedyWalk, valueGrid, policyGrid, DEFAULTS } from './sim.js';
 import { gammaHint, epsilonHint, episodeNote, learnedNote, INFO } from './words.js';
-import { drawMaze, curvePoints, loadArt, actionBetween, walkAt } from './render.js';
+import { drawMaze, curvePoints, loadArt, actionBetween, walkAt } from '../../worlds/temple/draw.js';
 
 const $ = id => document.getElementById(id);
 const stageCanvas = $('stage'), chartCanvas = $('chart');
@@ -127,7 +127,7 @@ document.querySelectorAll('.info').forEach(btn => btn.addEventListener('click', 
 wireLamp($('lamp'), () => { theme = readTheme(); drawChart(); });
 new ResizeObserver(resize).observe(document.body);
 
-loadArt('art/').then(a => { art = a; }).catch(() => {}); // without the art the stage stays dark, with its glows and arrows
+loadArt(new URL('../../worlds/temple/art/', import.meta.url).href).then(a => { art = a; }).catch(() => {}); // without the art the stage stays dark, with its glows and arrows
 newBrain();
 showSliders();
 resize();

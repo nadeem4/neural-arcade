@@ -1,6 +1,6 @@
 // Lesson 17 on the temple stage: four scenes that set SARSA against Q-learning on the dry hall. The learners live in ./sim.js and ../q-learning/sim.js.
-import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
-import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { mount } from '../../worlds/temple/index.js';
+import { sheetTable } from '../../assets/stage/stage.js';
 import { f2, tile, NAMES, GAMMA } from '../../games/maze/lesson-room.js';
 import { WALKS, par } from '../../games/maze/sampling.js';
 import { ROOM } from '../mdp/sim.js';
@@ -11,7 +11,7 @@ import { SA, FALL, SARSA_TARGET, SARSA_NOW } from './sim.js';
 
 const S = ROOM.start, TIMES = WALKS.toLocaleString('en'), odd = QL.odd;
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
   let n;
   const reset = () => { n = 0; };
   const hall = patch => view.set({ at: S, nums: false, ...patch });
@@ -78,4 +78,4 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       sync: () => { hall({ arrows: arrowsOf(QL.q) }); chips('', ''); },
     },
   };
-}, makeRoomView(ROOM, DRY_ALT));
+}, 'hall', DRY_ALT);
