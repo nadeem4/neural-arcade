@@ -1,27 +1,18 @@
 // Lesson 1 on the temple stage: four scenes in the corridor. The seeded learner, its snapshots and every number live in ./sim.js.
-import { mount } from '../../worlds/temple/index.js';
+import { mount, PAY_ICONS, chartInner, VB } from '../../worlds/temple/index.js';
 import { ICON } from '../../assets/stage/icons.js';
 import { START, DOOR, CAP, TRAIN, TRIES, GOOD, MEANS, AUTO, WHAT, env, arrowsAt, foundIn, f1 } from './sim.js';
 
+const PAYS = [
+  [PAY_ICONS[0], 'Reaching the door gives points.', '+10', 'st-gain'],
+  [PAY_ICONS[1], 'Falling in a pit costs points.', '−10', 'st-loss'],
+  [PAY_ICONS[2], 'Each step costs a little.', '−0.1', 'st-loss'],
+];
 const PAD = [[2, 'up and left', -153.4], [0, 'up and right', -26.6], [1, 'down and left', 153.4], [3, 'down and right', 26.6]];
 const dirSvg = deg => `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path transform="rotate(${deg})" d="M-9-3h8v-5l10 8-10 8v-5h-8z" fill="currentColor"/></svg>`;
-const PAYS = [
-  ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V9a6 6 0 0 1 12 0v12z" fill="#ffcf5a"/><circle cx="14.5" cy="14" r="1.2" fill="#2a1a00"/></svg>', 'Reaching the door gives points.', '+10', 'st-gain'],
-  ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l10 6-10 6L2 12z" fill="#000" stroke="#ff8a6b" stroke-width="1.6"/></svg>', 'Falling in a pit costs points.', '−10', 'st-loss'],
-  ['<svg viewBox="0 0 24 24" fill="#c9c0ae" aria-hidden="true"><ellipse cx="9" cy="9" rx="3" ry="4.5"/><ellipse cx="9" cy="17" rx="2.2" ry="2"/><ellipse cx="16" cy="11" rx="3" ry="4.5"/><ellipse cx="16" cy="19" rx="2.2" ry="2"/></svg>', 'Each step costs a little.', '−0.1', 'st-loss'],
-];
-const VB = { w: 336, h: 150 };
-const TONE = { door: '#ffcf5a', pit: '#ff8a6b', cap: '#8a8478' };
-const cx = i => 34 + i / (TRAIN - 1) * (VB.w - 46), cy = v => 8 + (10 - v) / 24 * (VB.h - 26);
 const readLine = i => `Try ${i + 1}: the explorer ${WHAT[TRIES[i].out]} and scored ${f1(TRIES[i].score)}.`;
-const chartInner = (n, cur) => `<line x1="34" x2="${VB.w - 12}" y1="${cy(0)}" y2="${cy(0)}" stroke="rgba(255,255,255,.2)"/>
-  <text x="28" y="${cy(9) + 4}" text-anchor="end">+9</text><text x="28" y="${cy(0) + 4}" text-anchor="end">0</text><text x="28" y="${cy(-10) + 4}" text-anchor="end">−10</text>
-  <text x="34" y="${VB.h - 2}">Try 1</text><text x="${VB.w - 12}" y="${VB.h - 2}" text-anchor="end">Try ${TRAIN}</text>
-  ${TRIES.slice(0, n).map((t, i) => `<circle cx="${cx(i).toFixed(1)}" cy="${cy(t.score).toFixed(1)}" r="2" fill="${TONE[t.out]}" opacity=".75"/>`).join('')}
-  <polyline fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" points="${MEANS.slice(0, Math.floor(n / 10)).map((v, i) => `${cx(i * 10 + 4.5).toFixed(1)},${cy(v).toFixed(1)}`).join(' ')}"/>
-  ${n ? `<line x1="${cx(cur)}" x2="${cx(cur)}" y1="4" y2="${VB.h - 16}" stroke="#fff" stroke-width="1.5"/><circle cx="${cx(cur)}" cy="${cy(TRIES[cur].score)}" r="5" fill="${TONE[TRIES[cur].out]}" stroke="#fff" stroke-width="2"/>` : ''}`;
 const timeline = (n, cur, on) => `<div class="st-tlw"><div class="st-tlh"><b>The score of every try</b><span class="st-lg"><span><i class="st-door"></i>Reached the door</span><span><i class="st-pit"></i>Fell in a pit</span><span><i class="st-mean"></i>Mean of 10 tries</span></span></div>
-  <div class="st-tl"><svg viewBox="0 0 ${VB.w} ${VB.h}" role="img" aria-label="Score of each try, with the mean of every 10 tries rising from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}">${chartInner(n, cur)}</svg><input type="range" min="1" max="${TRAIN}" value="${cur + 1}" aria-label="Try to show"${on ? '' : ' disabled'}></div>
+  <div class="st-tl"><svg viewBox="0 0 ${VB.w} ${VB.h}" role="img" aria-label="Score of each try, with the mean of every 10 tries rising from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}">${chartInner(TRIES, MEANS, n, cur)}</svg><input type="range" min="1" max="${TRAIN}" value="${cur + 1}" aria-label="Try to show"${on ? '' : ' disabled'}></div>
   <p class="st-read">${n ? readLine(cur) : ''}</p></div>`;
 const tapeHtml = (label, list) => {
   const show = list.slice(-5), more = list.length - show.length;
@@ -42,7 +33,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
   const paintChart = (n, cur) => {
     const wrap = document.querySelector('.st-tlw');
     if (!wrap) return;
-    wrap.querySelector('svg').innerHTML = chartInner(n, cur); wrap.querySelector('.st-read').textContent = readLine(cur); wrap.querySelector('input').value = cur + 1;
+    wrap.querySelector('svg').innerHTML = chartInner(TRIES, MEANS, n, cur); wrap.querySelector('.st-read').textContent = readLine(cur); wrap.querySelector('input').value = cur + 1;
   };
   const falls = () => you.tries.filter(t => t.out === 'pit').length;
 

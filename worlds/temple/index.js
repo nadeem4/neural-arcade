@@ -7,12 +7,21 @@ import { ROOMS } from './rooms.js';
 
 export { arrowSvg } from './room-view.js';
 export { still } from './iso.js';
+export { PAY_ICONS, chartInner, VB } from './score-art.js';
 export { cardsHtml } from './chest-pad.js';
 
+// The view interface: mountStage calls makeView(canvas) and drives what comes back. Every view offers
+//   resize(), setPad(top, bottom, right), setFlat(on), wait(ms), reset()
+// and has two hooks the stage assigns, onTap(what) and onLand(move, { x, y, gain }). setFlat opens the map view in a grid room and does nothing elsewhere.
+// Each view also keeps its own verbs, and a new renderer for a room kind offers the same ones:
+//   corridor: scene, place, walk, tween
+//   chests:   lit, walkTo, open, flick, at
+//   grid:     state, set, walk
+// tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js.
 export const NAME = 'The Sunken Temple';
 export const STOPS = ['The corridor', 'The chest room', 'The tiled chamber', 'The great hall', 'The hall without the rulebook', 'The cavern'];
 
-const VIEWS = {
+export const VIEWS = {
   corridor: () => makeCorridor,
   chests: () => makeChestRoom,
   grid: (room, alt) => makeRoomView(makeRoom(room.rows), alt),

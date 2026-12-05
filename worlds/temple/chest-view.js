@@ -1,6 +1,5 @@
 // The chest room of lessons 3 and 4, drawn across the temple stage's box: three chests against the back wall, the explorer in front.
-// makeChestRoom(canvas) is the view mountStage drives: reset(), resize(), wait(ms), setPad(top, bottom, right) and the hooks onTap(i)
-// and onLand(move, { x, y, gain }) that the stage sets. The lessons add lit([...]) (the chests that may be opened wear a gold label),
+// makeChestRoom(canvas) is the view mountStage drives (the interface is in index.js). The lessons add lit([...]) (the chests that may be opened wear a gold label),
 // walkTo(i), open(i, payout), flick(i, coins) (a quick lid and coins) and at(i) (stand in front of a chest).
 import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './draw.js';
 import { Q, still, glow } from './iso.js';
@@ -36,7 +35,7 @@ export function makeChestRoom(canvas) {
     for (let k = 0; k < n; k++) coins.push({ x, y, vx: (Math.random() - 0.5) * 150, vy: -260 - Math.random() * 130, t0: now + k * 18, spin: Math.random() * 6 });
   };
   const view = {
-    onTap: null, onLand: null, wait, resize: size,
+    onTap: null, onLand: null, wait, resize: size, setFlat() {},
     setPad(t, b, r) { want.t = t; want.b = b; want.r = r; },
     lit(a) { lit = a; },
     at(i) { hero.c = CC[i]; hero.col = 0; hero.face = 0; },

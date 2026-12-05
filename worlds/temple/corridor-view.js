@@ -1,6 +1,5 @@
 // The temple corridor of lessons 1 and 2, drawn across the stage box: the door lit, pits hidden in the dark until the explorer falls in one.
-// makeCorridor(canvas) is the view mountStage drives: `scene` (light, badges, arrows, path, target, hint), `place`, `walk`, `tween`, `wait`,
-// reset(), resize(), setPad(top, bottom, right), and the hooks onTap(action) and onLand(move, { x, y, gain }) that the stage sets.
+// makeCorridor(canvas) is the view mountStage drives (the interface is in index.js): `scene` (light, badges, arrows, path, target, hint), `place`, `walk`, `tween`.
 import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './draw.js';
 import { Q, mid, still, glow } from './iso.js';
 import { ROOMS } from './rooms.js';
@@ -157,6 +156,6 @@ export function makeCorridor(canvas) {
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(canvas);
   loadArt(ART_URL).then(a => { art = a; });
   requestAnimationFrame(frame);
-  const view = { scene, place, walk, tween, wait, onTap: null, onLand: null, reset: () => place(START), resize: size, setPad(t, b, r) { want.t = t; want.b = b; want.r = r; } };
+  const view = { scene, place, walk, tween, wait, onTap: null, onLand: null, reset: () => place(START), resize: size, setFlat() {}, setPad(t, b, r) { want.t = t; want.b = b; want.r = r; } };
   return view;
 }
