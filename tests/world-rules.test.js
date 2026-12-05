@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,8 @@ const jsUnder = dir => readdirSync(join(root, dir), { withFileTypes: true, recur
   .map(e => join(e.parentPath, e.name));
 
 describe('worlds', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it('a lesson reaches its world only through index.js and rooms.js', async () => {
     const lessons = jsUnder('concepts');
     const reach = /(?:from|import\()\s*['"]([^'"]*\/worlds\/[^'"]*)['"]/g;
@@ -43,14 +45,13 @@ describe('worlds', () => {
     for (const [name, room] of Object.entries(ROOMS)) {
       const view = VIEWS[room.view](room)(fakeCanvas());
       for (const fn of ['resize', 'setPad', 'setFlat', 'wait', 'reset']) expect(view[fn], `${name} view ${fn}`).toBeTypeOf('function');
-      view.onTap = () => {}; view.onLand = () => {};
       expect(() => { view.setFlat(true); view.setPad(0, 0, 0); view.reset(); }, name).not.toThrow();
     }
   });
 
   it('colours and fonts live in a world or a stylesheet', () => {
     const exempt = ['concepts/pid/play.js', 'concepts/reward-design/play.js'];
-    const literal = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|font-family|\.font\s*=|\b(?:monospace|sans-serif|serif)\b/;
+    const literal = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|font-family|fontFamily|\.font\s*=|\b(?:monospace|sans-serif|serif)\b/;
     const files = [...jsUnder('concepts'), ...jsUnder('assets/stage'), ...readdirSync(join(root, 'games/maze')).filter(n => n.endsWith('.js')).map(n => join(root, 'games/maze', n))];
     const bad = files.map(f => relative(root, f).split(sep).join('/')).filter(f => !exempt.includes(f))
       .flatMap(f => readFileSync(join(root, f), 'utf8').split('\n').flatMap((l, i) => (literal.test(l) ? [`${f}:${i + 1}`] : [])));
