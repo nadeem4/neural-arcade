@@ -136,7 +136,7 @@
 .lesson-page > section.own-stage { grid-template-columns: minmax(0, 1fr); }
 
 /* a sum in a write-up: each part on its own row, the total under a rule */
-.calc { justify-self: start; border-collapse: collapse; min-width: min(100%, 300px); margin: 0 0 16px; }
+.calc { display: block; max-width: 100%; overflow-x: auto; justify-self: start; border-collapse: collapse; min-width: min(100%, 300px); margin: 0 0 16px; }
 .calc caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 .calc td, .calc th { padding: 4px 0; text-align: left; font-weight: 400; }
 .calc td:last-child:not(:first-child) { text-align: right; padding-left: 24px; font-family: var(--mono); white-space: nowrap; }
@@ -229,26 +229,16 @@
 .maze-stage .ms-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .maze-stage .ms-pad .btn { display: flex; align-items: center; gap: 8px; }
 .maze-stage .ms-say { min-height: 4.5em; }
-.maze-stage .ms-chip svg { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
 
-/* Chest stage (lessons 3 and 4): three Open buttons in one row under the room, each with the line the chest has earned; a payout strip draws a dot per payout. */
-.maze-stage .ch-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px; background: var(--surface); color: var(--ink); }
-.maze-stage .ch-col { display: grid; gap: 6px; align-content: start; min-width: 0; }
-.maze-stage .ch-col .btn { width: 100%; justify-content: center; padding-inline: 4px; font-size: 14px; }
-.maze-stage .ch-info { font: 500 12px/1.35 var(--mono); color: var(--ink-2); min-height: 2.7em; }
-.maze-stage .ch-strip, #writeup .ch-strip { display: block; width: 100%; height: auto; }
-.maze-stage .ch-strip line, #writeup .ch-strip line { stroke: var(--ink-2); stroke-width: 1.5; }
-.maze-stage .ch-strip circle, #writeup .ch-strip circle { fill: var(--signal-fill); }
-.maze-stage .ch-avg, #writeup .ch-avg { fill: var(--ink); }
-.maze-stage .ch-true, #writeup .ch-true { fill: none; stroke: var(--ink); stroke-width: 1.2; }
-.maze-stage .ch-axis, #writeup .ch-axis { display: flex; justify-content: space-between; font: 500 12px var(--mono); color: var(--ink-2); }
+/* Write-up pictures of lessons 3 and 4 */
+#writeup .ch-strip { display: block; width: 100%; height: auto; }
+#writeup .ch-strip line { stroke: var(--ink-2); stroke-width: 1.5; }
+#writeup .ch-strip circle { fill: var(--signal-fill); }
+#writeup .ch-avg { fill: var(--ink); }
+#writeup .ch-true { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+#writeup .ch-axis { display: flex; justify-content: space-between; font: 500 12px var(--mono); color: var(--ink-2); }
 #writeup .ch-pic { display: grid; gap: 8px; max-width: 360px; }
 #writeup .ch-pic p { margin: 0; }
-.maze-stage .ch-pad[hidden] { display: none; }
-.maze-stage .ch-grid { display: grid; grid-template-columns: repeat(50, minmax(0, 1fr)); gap: 1px; }
-.maze-stage .ch-grid i { aspect-ratio: 1; background: var(--track); }
-.maze-stage .ch-grid i.ch-on { background: var(--signal-fill); }
-.maze-stage .ch-choice .btn { white-space: nowrap; padding-inline: 4px; }
 #writeup .ch-bar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font: 500 12px var(--mono); }
 #writeup .ch-bar i { height: 16px; border-radius: 6px; background: var(--signal-fill); }
 .maze-stage .ms-eq { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; }

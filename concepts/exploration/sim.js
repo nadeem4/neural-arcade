@@ -1,5 +1,5 @@
 // Lesson 4: the same chests, with keys that run out, and the explorers that spend them. Rooms and explorers come from lesson 3's sim. No DOM.
-import { KIND, MEAN, NAMES, avg, f1, room4, explore, settledAt } from '../bandit/sim.js';
+import { MEAN, NAMES, avg, room4, explore, settledAt } from '../bandit/sim.js';
 
 export const SEED = 7;
 export const KEYS = 100;
@@ -11,9 +11,10 @@ export const ROOM = room4(SEED);
 export const GREEDY = explore(ROOM, KEYS, 0, SEED);
 export const TENTH = explore(ROOM, KEYS, 0.1, SEED);
 
-const WILD = ROOM.kinds.indexOf('wild'), STEADY = ROOM.kinds.indexOf('steady'), POOR = ROOM.kinds.indexOf('poor');
+const WILD = ROOM.kinds.indexOf('wild');
+const POOR = ROOM.kinds.indexOf('poor');
 const HOW = { try: 'a first try', best: 'the best estimate', random: 'a random key' };
-const per = run => (run.gold / KEYS).toFixed(2);
+export const per = run => (run.gold / KEYS).toFixed(2);
 
 // For each way of choosing random keys, the rooms (seeds 1 to ROOMS) where the explorer ended with the wild chest as its best chest, and its gold per key.
 export function hundred() {
@@ -28,47 +29,63 @@ export function hundred() {
   });
 }
 
-export const stats = a => (a.length ? `Opened ${a.length} ${a.length === 1 ? 'time' : 'times'}, estimate ${f1(avg(a))}` : 'Not opened yet');
+export const gold = tape => tape.reduce((t, p) => t + p.p, 0);
 
-export function spendTale(seen) {
-  const total = seen.flat().reduce((t, x) => t + x, 0), other = SPEND - seen[WILD].length;
-  return `You collected ${total} gold. ${SPEND} keys on the best chest pay about ${SPEND * MEAN('wild')} on average. `
-    + (other ? `You spent ${other} keys on the other two chests. That was the price of finding out.` : 'You spent no keys on the other two chests, so you never tested them.');
+// How a learner's key counts: it exploits when its estimate is the highest one it has.
+export const howOf = (seen, i) => { const est = seen.map(a => (a.length ? avg(a) : -1)); return est[i] >= 0 && est[i] === Math.max(...est) ? 'best' : 'explore'; };
+
+export function spendTask(seen, left) {
+  const est = seen.map(a => (a.length ? avg(a) : -1)), top = Math.max(...est);
+  return top < 0 ? `You have ${SPEND} keys. Collect as much gold as you can. Open any chest marked Open, or press Watch instead.`
+    : `The ${NAMES[est.indexOf(top)]} chest looks best so far. You have ${left} keys left. Open it again to exploit, or open another chest to explore.`;
 }
 
-export const spendMeans = seen => (seen[WILD].length === SPEND
-  ? 'Guessing the best chest right away costs nothing, but a learner cannot count on a guess.'
-  : 'Finding out which chest is best took keys that could have gone to the best chest.');
-
-export const keyLine = (k, pick) => `<p>Key ${k}, ${HOW[pick.how]}: the ${NAMES[pick.i]} chest paid ${pick.p}.</p>`;
-
-export const greedyTale = () => `The ${NAMES[STEADY]} chest got ${GREEDY.counts[STEADY]} of the ${KEYS} keys, and the explorer made ${per(GREEDY)} gold per key. The ${NAMES[WILD]} chest paid only ${GREEDY.pays[WILD][0]} on its one try, so the explorer never opened it again. It never learned that this chest pays ${MEAN('wild')} on average.`;
-
-export const kindsTable = () => `<table class="ms-table"><tbody>${NAMES.map((n, i) => { const k = ROOM.kinds[i]; return `<tr><th scope="row">${n}</th><td>The ${k} chest pays ${KIND[k].lo} to ${KIND[k].hi}, ${MEAN(k)} on average.</td></tr>`; }).join('')}</tbody></table>`;
-
-export const tenthTale = () => `At key ${settledAt(TENTH)} the ${NAMES[WILD]} chest became this explorer's best chest, and it stayed the best chest. The explorer made ${per(TENTH)} gold per key. Random keys went to the ${NAMES[POOR]} chest ${TENTH.picks.filter(p => p.how === 'random' && p.i === POOR).length} times. That chest pays only ${MEAN('poor')} on average, so random keys cost gold too.`;
-
-export const tenthMeans = () => `The exploring explorer made ${per(TENTH)} gold per key here, and the greedy one made ${per(GREEDY)}.`;
-
-export const roomsTale = `One room can fool a learner either way. Here are ${ROOMS} rooms for each explorer, with ${KEYS} keys in every room. A filled square is a room where the explorer ended with the wild chest as its best chest.`;
-
-const found = r => `${r.name}: found in ${r.n} of ${ROOMS} rooms, ${r.perKey.toFixed(2)} gold per key`;
-const grid = r => `<div class="ch-grid" role="img" aria-label="${r.n} of ${ROOMS} rooms ended with the wild chest as the best chest">${r.found.map(f => `<i${f ? ' class="ch-on"' : ''}></i>`).join('')}</div>`;
-
-export function roomsBody(trials, mode) {
-  const t = trials[mode];
-  return `<p class="ms-key">${found(trials[0])}</p>${grid(trials[0])}<p class="ms-key">Random keys</p>`
-    + `<div class="seg ch-choice" role="group" aria-label="Random keys">${trials.map((r, m) => `<button class="btn" type="button" data-m="${m}" aria-pressed="${m === mode}">${r.name}</button>`).join('')}</div>`
-    + `<p class="ms-key">${found(t)}</p>${grid(t)}`
-    + `<table class="ms-table"><tbody>${trials.map(r => `<tr><th scope="row">${r.name}</th><td>${r.n} of ${ROOMS} rooms, ${r.perKey.toFixed(2)} gold per key</td></tr>`).join('')}</tbody></table>`;
+export function spendTale(seen, order, byMe) {
+  const n = seen[WILD].length, who = byMe ? ['You collected', 'you gave it', 'You', 'you'] : ['The explorer spent your keys and collected', 'it got', 'The explorer', 'it'];
+  const tail = n === SPEND ? `${who[2]} never opened the other two chests, so ${who[3]} could not know it was the best. That was a lucky guess.`
+    : n === 0 ? `${who[2]} never opened it, so ${who[3]} never found out what it pays.`
+    : avg(seen[WILD]) < Math.max(...seen.map(a => (a.length ? avg(a) : 0))) ? 'Its payouts on those keys were low, so it looked worse than it is. That is early luck.'
+    : `${SPEND - n} keys went to the other two chests. That was the price of finding out.`;
+  const ex = order.filter(k => k.how !== 'best').length;
+  return `${who[0]} ${gold(order)} gold. ${who[2]} spent ${SPEND - ex} keys exploiting and ${ex} exploring. The ${NAMES[WILD]} chest was the best one in this room. It pays ${MEAN('wild')} on average, and ${who[1]} ${n || 'none'} of the ${SPEND} keys. ${tail}`;
 }
 
-// The write-up picture and numbers. writeup.html holds this text as the sim prints it for these seeds.
+export const spendMeans = 'Opening the chest that looks best so far is exploiting. Opening a chest that looks worse, to learn more about it, is exploring.';
+
+export const greedyTask = 'This explorer opens each chest once. After that it always opens the chest with the highest estimate.';
+export const tenthTask = 'Same room, same payouts. Before each key, this explorer has a one in ten chance of opening a random chest. A square with a dark centre is a key spent exploring.';
+export const labTask = `One explorer can be lucky or unlucky. So ${ROOMS} explorers now try the same thing, each with ${KEYS} keys and three chests like these. Choose how often they explore, and try every answer.`;
+
+export const keyLine = (k, pick) => `Key ${k}, ${HOW[pick.how]}: the ${NAMES[pick.i]} chest paid ${pick.p}.`;
+
+export function greedyTale() {
+  const top = GREEDY.counts.indexOf(Math.max(...GREEDY.counts));
+  return `The ${NAMES[top]} chest got ${GREEDY.counts[top]} of the ${KEYS} keys. The ${NAMES[WILD]} chest paid only ${GREEDY.pays[WILD][0]} on its one try, so the explorer never opened it again. Always opening the ${NAMES[WILD]} chest would make about ${MEAN('wild')} gold per key.`;
+}
+export const greedyEq = () => `${GREEDY.gold} gold / ${KEYS} keys = ${per(GREEDY)}`;
+export const greedyMeans = 'It explored for three keys and then only exploited. One unlucky first payout kept the best chest shut for good.';
+
+export function tenthTale() {
+  const rnd = TENTH.picks.filter(p => p.how === 'random'), lost = rnd.filter(p => p.i === POOR).length;
+  return `At key ${settledAt(TENTH)} the ${NAMES[WILD]} chest took the highest estimate, and it stayed there. In this room ${rnd.length} keys were random, and ${lost} of them went to the ${NAMES[POOR]} chest, which pays only ${MEAN(ROOM.kinds[POOR])} on average. Those keys cost gold.`;
+}
+export const tenthEq = () => `${TENTH.gold} gold / ${KEYS} keys = ${per(TENTH)}`;
+export const tenthMeans = () => `A little exploring found the best chest, and the keys it cost were paid back. The greedy explorer made only ${per(GREEDY)} gold per key.`;
+
+export const labQuestion = 'How often should an explorer spend a key exploring?';
+export const labFound = t => `Each square is one explorer. It is gold if that explorer ended its ${KEYS} keys with its highest estimate on the best chest. ${t.n} of the ${ROOMS} explorers did${t.n < ROOMS ? `, and the other ${ROOMS - t.n} ended on a worse chest` : ''}.`;
+export const labNote = `Gold per key, averaged over the ${ROOMS} explorers. The best chest pays ${MEAN('wild')} gold per key on average.`;
+export const labMeans = 'Too little exploring and early luck traps the explorer. Too much and it wastes keys on chests it already knows are poor.';
+
+// The write-up picture and numbers; writeup.html holds this text as the sim prints it for these seeds.
 export const picHtml = () => {
   const t = hundred();
-  return `<div class="ch-pic" role="img" aria-label="Four bars of gold per key: ${t.map(r => `${r.name} ${r.perKey.toFixed(2)}`).join(', ')}.">${t.map(r => `<div class="ch-bar"><span>${r.name}</span><i style="width:${(r.perKey * 10).toFixed(1)}%"></i><b>${r.perKey.toFixed(2)}</b></div>`).join('')}<p>Gold per key, averaged over ${ROOMS} rooms of ${KEYS} keys each, for four ways of choosing random keys.</p></div>`;
+  return `<div class="ch-pic" role="img" aria-label="Four bars of gold per key: ${t.map(r => `${r.name} ${r.perKey.toFixed(2)}`).join(', ')}.">${t.map(r => `<div class="ch-bar"><span>${r.name}</span><i style="width:${(r.perKey / MEAN('wild') * 100).toFixed(1)}%"></i><b>${r.perKey.toFixed(2)}</b></div>`).join('')}<p>Gold per key, averaged over ${ROOMS} explorers with ${KEYS} keys each, for four answers to how often to explore.</p></div>`;
 };
 
-const group = (run, how) => { const x = run.picks.filter(p => p.how === how); return { n: x.length, g: x.reduce((t, p) => t + p.p, 0) }; };
-const calc = (caption, run, rows) => `<table class="calc"><caption>${caption}</caption><tbody>${rows.map(([how, text]) => { const g = group(run, how); return `<tr><td>${g.n} keys ${text}</td><td>${g.g}</td></tr>`; }).join('')}</tbody><tfoot><tr><th scope="row">Gold</th><td>${run.gold}</td></tr></tfoot></table><p>Gold per key: ${run.gold} / ${KEYS} = ${per(run)}</p>`;
-export const numHtml = () => `<p>Here are the two explorers from the story room, key by key.</p>${calc('Greedy explorer', GREEDY, [['try', 'to try each chest once'], ['best', 'to the best chest so far']])}${calc('One key in ten at random', TENTH, [['try', 'to try each chest once'], ['best', 'to the best chest so far'], ['random', 'to a random chest']])}`;
+const calc = (caption, run, rows) => `<table class="calc"><caption>${caption}</caption><tbody>${rows.map(([how, text]) => {
+  const x = run.picks.filter(p => p.how === how);
+  return x.length ? `<tr><td>${x.length} keys ${text}</td><td>${gold(x)}</td></tr>` : '';
+}).join('')}</tbody><tfoot><tr><th scope="row">Gold from ${KEYS} keys</th><td>${run.gold}</td></tr><tr><th scope="row">Gold per key</th><td>${per(run)}</td></tr></tfoot></table>`;
+const ROWS = [['try', 'exploring, to try each chest once'], ['best', 'exploiting the chest that looks best'], ['random', 'exploring a random chest']];
+export const numHtml = () => `<p>Here are the two explorers from the room above, key by key. Each one had ${KEYS} keys.</p>${calc('Greedy explorer', GREEDY, ROWS)}${calc('Explorer with one random key in ten', TENTH, ROWS)}`;

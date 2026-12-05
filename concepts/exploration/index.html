@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="exploration">
@@ -38,38 +39,7 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>The explorer goes deeper and finds a new room. It holds the same three kinds of chest, in a new order. The keys are limited, and the explorer wants as much gold as it can get.</p>
-    <section class="ms-idea" aria-label="Explore or exploit">
-      <p class="ms-head">Explore or exploit</p>
-      <p>Opening the chest that looks best uses what you know. That is exploiting. Opening another chest to learn more about it is exploring. Every key can do only one of the two.</p>
-    </section>
-    <p class="ms-so">Spend the keys yourself first, then watch two explorers spend theirs.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A small stone room with three wooden chests against the back wall, labelled Left, Middle and Right, and the explorer standing in front of them."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-      <div class="ch-pad" data-pad>
-        <div class="ch-col"><button class="btn" type="button" data-open="0">Open Left</button><div class="ch-info" data-info></div></div>
-        <div class="ch-col"><button class="btn" type="button" data-open="1">Open Middle</button><div class="ch-info" data-info></div></div>
-        <div class="ch-col"><button class="btn" type="button" data-open="2">Open Right</button><div class="ch-info" data-info></div></div>
-      </div>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn primary ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
+  <div class="st-root" data-stage="temple"></div>
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Using what you know is exploiting, and trying something else to learn more is exploring. Explore too little and early luck traps you. Explore too much and you waste tries on actions you already know are poor.</p><a class="btn primary" href="../../concepts/state/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 5: State</span></a></div>
 </section>
 <p class="own">In this lesson: Each key is one action: it opens one chest.</p>
@@ -81,15 +51,15 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <div class="ch-pic" role="img" aria-label="Four bars of gold per key: Never 7.63, 1 in 10 8.18, 1 in 2 7.23, Always 5.65."><div class="ch-bar"><span>Never</span><i style="width:76.3%"></i><b>7.63</b></div><div class="ch-bar"><span>1 in 10</span><i style="width:81.8%"></i><b>8.18</b></div><div class="ch-bar"><span>1 in 2</span><i style="width:72.3%"></i><b>7.23</b></div><div class="ch-bar"><span>Always</span><i style="width:56.5%"></i><b>5.65</b></div><p>Gold per key, averaged over 100 rooms of 100 keys each, for four ways of choosing random keys.</p></div>
+    <div class="ch-pic" role="img" aria-label="Four bars of gold per key: Never 7.63, 1 in 10 8.18, 1 in 2 7.23, Always 5.65."><div class="ch-bar"><span>Never</span><i style="width:84.8%"></i><b>7.63</b></div><div class="ch-bar"><span>1 in 10</span><i style="width:90.8%"></i><b>8.18</b></div><div class="ch-bar"><span>1 in 2</span><i style="width:80.3%"></i><b>7.23</b></div><div class="ch-bar"><span>Always</span><i style="width:62.8%"></i><b>5.65</b></div><p>Gold per key, averaged over 100 explorers with 100 keys each, for four answers to how often to explore.</p></div>
     <h2>In numbers</h2>
-    <p>Here are the two explorers from the story room, key by key.</p><table class="calc"><caption>Greedy explorer</caption><tbody><tr><td>3 keys to try each chest once</td><td>9</td></tr><tr><td>97 keys to the best chest so far</td><td>465</td></tr></tbody><tfoot><tr><th scope="row">Gold</th><td>474</td></tr></tfoot></table><p>Gold per key: 474 / 100 = 4.74</p><table class="calc"><caption>One key in ten at random</caption><tbody><tr><td>3 keys to try each chest once</td><td>9</td></tr><tr><td>76 keys to the best chest so far</td><td>659</td></tr><tr><td>21 keys to a random chest</td><td>120</td></tr></tbody><tfoot><tr><th scope="row">Gold</th><td>788</td></tr></tfoot></table><p>Gold per key: 788 / 100 = 7.88</p>
+    <p>Here are the two explorers from the room above, key by key. Each one had 100 keys.</p><table class="calc"><caption>Greedy explorer</caption><tbody><tr><td>3 keys exploring, to try each chest once</td><td>9</td></tr><tr><td>97 keys exploiting the chest that looks best</td><td>465</td></tr></tbody><tfoot><tr><th scope="row">Gold from 100 keys</th><td>474</td></tr><tr><th scope="row">Gold per key</th><td>4.74</td></tr></tfoot></table><table class="calc"><caption>Explorer with one random key in ten</caption><tbody><tr><td>3 keys exploring, to try each chest once</td><td>9</td></tr><tr><td>76 keys exploiting the chest that looks best</td><td>659</td></tr><tr><td>21 keys exploring a random chest</td><td>120</td></tr></tbody><tfoot><tr><th scope="row">Gold from 100 keys</th><td>788</td></tr><tr><th scope="row">Gold per key</th><td>7.88</td></tr></tfoot></table>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
         <tr><th scope="row"><b>Exploit</b><span>Take the action that looks best so far.</span></th><td>Open the chest with the highest estimate.</td></tr>
-        <tr><th scope="row"><b>Explore</b><span>Take another action to learn more about it.</span></th><td>Open a chest at random, even if its estimate is low.</td></tr>
+        <tr><th scope="row"><b>Explore</b><span>Take another action to learn more about it.</span></th><td>Open a chest that does not have the highest estimate.</td></tr>
         <tr><th scope="row"><b>Greedy</b><span>Always exploit and never explore.</span></th><td>The explorer that always opens the chest with the highest estimate.</td></tr>
       </tbody>
     </table>

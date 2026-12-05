@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { KIND, MEAN, SEED, room3, makeRoom, avg, f1, strip } from '../concepts/bandit/sim.js';
+import { KIND, MEAN, SEED, room3, makeRoom, avg, f1, strip, gap } from '../concepts/bandit/sim.js';
 
 const writeup = readFileSync(new URL('../concepts/bandit/writeup.html', import.meta.url), 'utf8').replaceAll('&minus;', '−');
 
@@ -29,6 +29,13 @@ describe('the three chests of lesson 3', () => {
     }
   });
 
+  it('after 100 more opens every estimate is closer to its true average than after one open, and the printed gap is 0.4', () => {
+    const room = room3(SEED), pays = n => [0, 1, 2].map(i => Array.from({ length: n }, (_, k) => room.open(i, k)));
+    const err = (s, i) => Math.abs(avg(s[i]) - MEAN(room.kinds[i])), one = pays(1), many = pays(102);
+    [0, 1, 2].forEach(i => expect(err(many, i)).toBeLessThan(err(one, i)));
+    expect(gap(many, room.kinds)).toBe(0.4);
+  });
+
   it('every number in the write-up is the number the sim gives', () => {
     const room = room3(SEED), mid = Array.from({ length: 12 }, (_, n) => room.open(1, n)), four = mid.slice(0, 4);
     expect(writeup).toContain(`their average, ${f1(avg(mid))}.`);
@@ -37,7 +44,7 @@ describe('the three chests of lesson 3', () => {
     let est = 0;
     four.forEach((p, k) => {
       const next = est + (p - est) / (k + 1);
-      expect(writeup).toContain(`Open ${k + 1}: payout ${p}</td><td>${f1(est)} + (${p} − ${f1(est)}) / ${k + 1} = ${f1(next)}`);
+      expect(writeup).toContain(`Open ${k + 1}: payout ${p}</td><td data-math>${f1(est)} + (${p} - ${f1(est)}) / ${k + 1} = ${f1(next)}`);
       est = next;
     });
     expect(writeup).toContain(`(${four.join(' + ')}) / 4 = ${f1(avg(four))}`);

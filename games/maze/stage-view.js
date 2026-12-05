@@ -97,9 +97,8 @@ export function valueRoom(st, map, get) {
 }
 
 // The stage inside a lesson's `.maze-stage` root, with the helpers every lesson's page.js uses:
-// make builds the stage from the canvas and map, for a lesson that draws its own room.
 // finish (the lesson is done), say (the line under the room, fading in when its text changes), chips (the two labels on the room), result (a finished try, once), busy (lock the buttons while it walks), wide (a screen wide enough for the sums to start open).
-export function mountStage(root, map, make = makeStage) {
+export function mountStage(root, map) {
   const $ = q => root.querySelector(q), $$ = q => root.querySelectorAll(q), tries = [];
   const pad = $('.ms-pad');
   if ($('[data-a]')) {
@@ -113,7 +112,7 @@ export function mountStage(root, map, make = makeStage) {
   }
   return {
     finish: () => finish(root),
-    $, $$, st: make($('.ms-room'), map),
+    $, $$, st: makeStage($('.ms-room'), map),
     say: text => {
       const line = $('[data-say]');
       if (line.textContent === text) return;

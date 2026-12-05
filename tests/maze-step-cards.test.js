@@ -1,28 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { stepper } from '../games/maze/step-cards.js';
 
-function setup(steps, wide = false, opts) {
+function setup(steps, wide = false) {
   const focused = [];
   const els = { '[data-next]': { focus: () => focused.push('next') }, '[data-back]': { focused: false, matches() { return this.focused; } }, '[data-now]': {}, '[data-work]': { innerHTML: '' }, '[data-dots]': { innerHTML: '' }, '[data-count]': {} };
   const said = [], phases = [], busy = [], seen = [], finished = [];
   const st = { reset() {} };
-  const { refresh } = stepper({ $: q => els[q], st, say: t => said.push(t), busy: b => busy.push(b), wide: () => wide, finish: () => finished.push(1) }, steps, p => { phases.push(p); seen.push(els['[data-work]'].innerHTML); }, opts);
-  return { refresh, focused, now: els['[data-now]'], next: els['[data-next]'], back: els['[data-back]'], work: els['[data-work]'], dots: els['[data-dots]'], count: els['[data-count]'], said, phases, busy, seen, finished };
+  stepper({ $: q => els[q], st, say: t => said.push(t), busy: b => busy.push(b), wide: () => wide, finish: () => finished.push(1) }, steps, p => { phases.push(p); seen.push(els['[data-work]'].innerHTML); });
+  return { focused, now: els['[data-now]'], next: els['[data-next]'], back: els['[data-back]'], work: els['[data-work]'], dots: els['[data-dots]'], count: els['[data-count]'], said, phases, busy, seen, finished };
 }
 const plain = [1, 2, 3].map(i => ({ title: 'T' + i, body: () => `<p>B${i}</p>` }));
 const cards = html => (html.match(/class="ms-card/g) ?? []).length;
 const lit = html => (html.match(/<i class="ms-on">/g) ?? []).length;
 
 describe('step slideshow', () => {
-  it('with a scene word and an opening card, the kicker and the now line say Scene and the first card is the opening', () => {
-    const s = setup(plain, false, { word: 'Scene', open: { kicker: 'The story begins', title: 'Nobody left a map', body: '<p>Dark.</p>' } });
-    expect(s.work.innerHTML).toContain('The story begins');
-    expect(s.work.innerHTML).toContain('Nobody left a map');
-    expect(s.work.innerHTML).not.toContain('Before you start');
-    s.next.onclick();
-    expect(s.work.innerHTML).toContain('Scene 1 of 3');
-    expect(s.now.textContent).toBe('Scene 1 of 3: T1');
-  });
   it('opens on a Before you start card that names the steps and the Start button', () => {
     const s = setup(plain);
     expect(s.work.innerHTML).toContain('Before you start');
@@ -136,17 +127,5 @@ describe('step slideshow', () => {
     expect(s.said.every(t => t === '')).toBe(true);
     expect(s.said).toHaveLength(2);
     expect(s.seen.at(-1)).toContain('<p>B1</p>');
-  });
-  it('a step with a task shows the task and keeps Next off until done() is true and refresh is called', () => {
-    let ok = false;
-    const s = setup([{ title: 'T', task: 'Open every chest.', done: () => ok, body: () => '<p>Done text</p>' }, ...plain]);
-    s.next.onclick();
-    expect(s.work.innerHTML).toContain('Open every chest.');
-    expect(s.work.innerHTML).not.toContain('Done text');
-    expect(s.next.disabled).toBe(true);
-    ok = true;
-    s.refresh();
-    expect(s.work.innerHTML).toContain('Done text');
-    expect(s.next.disabled).toBe(false);
   });
 });

@@ -6,7 +6,7 @@ function setup(buildSteps, extra = {}) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
   const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
   const calls = { sync: [], reset: 0, viewReset: 0 };
-  const makeView = () => ({ reset() { calls.viewReset++; }, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} });
+  const makeView = () => (calls.view = { reset() { calls.viewReset++; }, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} });
   mountTemple(root, api => ({
     place: 2, map: null, reset() { calls.reset++; },
     OPEN: { story: 'Behind the chest room', title: 'A door', body: () => 'Step through.', rules: [['coin', 'Chests pay gold.']], sync() { calls.sync.push('open'); } },
@@ -25,6 +25,16 @@ beforeEach(() => {
 });
 
 describe('mountTemple', () => {
+  it('a landing with no gain floats nothing, but a pit landing with none floats a 0', () => {
+    const t = setup(scenes(1));
+    t.calls.view.onLand({ outcome: null }, { x: 1, y: 2, gain: 0 });
+    expect(t.els.floats?.innerHTML ?? '').toBe('');
+    t.calls.view.onLand({ outcome: 'pit' }, { x: 1, y: 2, gain: 0 });
+    expect(t.els.floats.innerHTML).toMatch(/st-pit[^>]*>[^<]*0</);
+    t.calls.view.onLand({ outcome: 'coins' }, { x: 1, y: 2, gain: 5 });
+    expect(t.els.floats.innerHTML).toContain('+5');
+  });
+
   it('shows the opening card first, and Start leads to scene 1', () => {
     const t = setup(scenes(2));
     expect(t.els.intro.hidden).toBe(false);

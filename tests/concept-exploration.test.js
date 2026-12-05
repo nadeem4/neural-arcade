@@ -22,6 +22,10 @@ describe('the two explorers of lesson 4', () => {
     expect(explore(room4(SEED), KEYS, 0, SEED).picks.some(p => p.how === 'random')).toBe(false);
   });
 
+  it('the one-in-ten explorer spends 21 of its 100 keys on random chests', () => {
+    expect(TENTH.picks.filter(p => p.how === 'random')).toHaveLength(21);
+  });
+
   it('100 rooms: Never finds the wild chest in 69, 1 in 10 in 96, 1 in 2 in 100 and Always in 100, at 7.63, 8.18, 7.23 and 5.65 gold per key', () => {
     const t = hundred();
     expect(t.map(r => r.n)).toEqual([69, 96, 100, 100]);
