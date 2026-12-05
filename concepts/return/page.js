@@ -8,7 +8,7 @@ import { WALKS, CHEST_TILE, RATES, LOW, total, other, sumHtml, firstTale, second
 
 const gold = n => `${ICON.coin}Gold ${f1(n)}`;
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let first, second, lowSet, tried, rate;
   const reset = () => { first = second = null; lowSet = false; tried = []; rate = 1; };
   const openSync = () => { view.set({ at: START }); chips('', ''); };

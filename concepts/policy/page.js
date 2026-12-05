@@ -7,7 +7,7 @@ import { polById, nameOf, runPolicy, arrowsOf, turnArrow, OFF, refuseProbe, refu
 
 const noteLine = text => (text ? `<p class="st-note">${text}</p>` : '');
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
+mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let ran, hits, mine, note;
   const reset = () => { ran = {}; hits = []; mine = { pol: polById('right').pol.slice(), won: false }; note = ''; };
   const table = () => { const { rows, win } = retRows(ran); return sheetTable(['Arrows', 'Walk', 'Return'], rows, win); };
