@@ -86,6 +86,13 @@
 .st-line { font: 500 12px/1.7 var(--mono); color: var(--parch-2); font-variant-numeric: tabular-nums; }
 .st-line:empty { display: none; }
 .st-note { font: 600 14px/1.45 var(--sans); color: var(--ember); }
+.st-bell { display: flex; align-items: stretch; gap: 4px; }
+.st-bell div { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; align-content: space-between; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(255, 255, 255, .05); text-align: center; }
+.st-bell div:first-child { border-color: var(--gold); }
+.st-bell small { font: 500 12px/1.2 var(--mono); color: var(--parch-2); }
+.st-bell b { font: 700 17px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.st-bell div:first-child b { color: var(--gold); }
+.st-bell i { align-self: center; font: 700 14px/1 var(--mono); font-style: normal; color: var(--parch-2); }
 .st-rules { display: grid; gap: 6px; }
 .st-rules p { padding: 8px 10px; border: 1px solid var(--hair); border-radius: 12px; }
 .st-rules b { display: block; font: 700 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
@@ -95,6 +102,9 @@
 .st-sheet.st-folded .st-res > :not(.st-sum) { display: none; }
 .st-sheet.st-folded .st-sum { border-top: 0; padding-top: 0; }
 
+@media (max-width: 860px) {
+  .st-bell div { padding-inline: 3px; } .st-bell small { letter-spacing: -.04em; }
+}
 @media (min-width: 861px) {
   .st-box { height: clamp(540px, 82vh, 680px); }
   .st-trail { gap: 14px; }

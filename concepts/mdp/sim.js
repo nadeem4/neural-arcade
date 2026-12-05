@@ -26,7 +26,8 @@ export const cap = t => t[0].toUpperCase() + t.slice(1);
 export const dry = id => run(ROOM, PATHS[id].arrow);
 export const arrowsFor = steps => steps.reduce((a, c) => { a[c.s] = c.a; return a; }, []);
 
-const WET = Math.round(SLIP * 10), SIDEWAYS = WET / 2;
+const WET = Math.round(SLIP * 10);
+export const SIDEWAYS = WET / 2;
 export const STRAIGHT = 10 - WET;
 export const X = ROOM.start + 1;
 const RIGHT = 3, UP = 0, DOWN = 1;

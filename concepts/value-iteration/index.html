@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="value-iteration">
@@ -38,37 +39,10 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>In lesson 10 the value of tile 22 was given to you. Here nothing is given. Every tile starts at 0, and the floor is slippery.</p>
-    <section class="ms-idea" aria-label="Value iteration">
-      <p class="ms-head">Value iteration</p>
-      <p class="ms-eqline">Use the one-step rule on every tile, again and again.</p>
-      <p>One pass over every tile is called a sweep. The steps below sweep until the numbers stop moving. Lesson 10 scored the arrows it was given. Here each tile looks one step ahead with all four moves and keeps the best, so a value now means the most the explorer can earn from that tile.</p>
-    </section>
-    <p class="ms-so">A tile is dark until its value is above 0.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side. The explorer stands on the start tile, five tiles from the treasure."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Repeat one small rule on every tile and the room solves itself. The values come first, and the best arrows are read from them.</p><a class="btn primary" href="../../concepts/policy-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 12: Policy iteration</span></a></div>
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Repeat one small rule on every tile and every tile gets its value. The values come first, and the best arrows are read from them.</p><a class="btn primary" href="../../concepts/policy-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 12: Policy iteration</span></a></div>
 </section>
-
+<p class="own">In this lesson: One sweep runs the Bellman equation once on every tile of the hall.</p>
 <section class="idea"><h2>The idea</h2><p>Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.</p></section>
 
 <div class="side">
@@ -77,41 +51,54 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>The arrows stopped changing after sweep 9, long before the numbers did. Lesson 12 uses that.</p>
+    <p>The Bellman equation needs the value of the next tile, and that tile needs the one after it. Value iteration breaks the circle. It starts every tile at zero and applies the equation to all of them, again and again. The gold of the chest moves back one tile with each sweep until the numbers settle.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Sweep</b><span>A sweep applies the one-step rule once to every state.</span></th><td>One sweep updates all the floor tiles of the room.</td></tr>
-        <tr><th scope="row"><b>Converge</b><span>Values converge when another sweep no longer changes them.</span></th><td>Here the numbers stop moving after sweep 23.</td></tr>
-        <tr><th scope="row"><b>Value iteration</b><span>Value iteration sweeps until the values converge, then reads the best action from them.</span></th><td>It finds the path that keeps away from the pits.</td></tr>
+        <tr><th scope="row"><b>Value iteration</b><span>Sweep every state with the Bellman equation, keeping the best action, until the values settle.</span></th><td>Pressing Sweep until the numbers stop moving.</td></tr>
+        <tr><th scope="row"><b>Sweep</b><span>One pass that updates every state once.</span></th><td>One press of Sweep.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>gamma = <span class="tn">0.9</span>
-SIDES = {<span class="ts">"up"</span>: [<span class="ts">"left"</span>, <span class="ts">"right"</span>], <span class="ts">"down"</span>: [<span class="ts">"left"</span>, <span class="ts">"right"</span>],
-         <span class="ts">"left"</span>: [<span class="ts">"up"</span>, <span class="ts">"down"</span>], <span class="ts">"right"</span>: [<span class="ts">"up"</span>, <span class="ts">"down"</span>]}
+      <pre class="code"><code>discount = <span class="tn">0.9</span>
+MOVES = [<span class="ts">"left"</span>, <span class="ts">"right"</span>]
+floor_tiles = [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">2</span>]
+<span class="tc"># rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.</span>
+rulebook = {
+    tile: {
+        <span class="ts">"left"</span>: [(<span class="tn">0.8</span>, -<span class="tn">0.1</span>, <span class="tf">max</span>(tile - <span class="tn">1</span>, <span class="tn">0</span>)), (<span class="tn">0.2</span>, -<span class="tn">0.1</span>, tile)],
+        <span class="ts">"right"</span>: [(<span class="tn">0.8</span>, <span class="tn">9.9</span> <span class="tk">if</span> tile == <span class="tn">2</span> <span class="tk">else</span> -<span class="tn">0.1</span>, tile + <span class="tn">1</span>), (<span class="tn">0.2</span>, -<span class="tn">0.1</span>, tile)],
+    }
+    <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles
+}
 
-<span class="tk">def</span> <span class="tf">expected</span>(V, state, action):
+<span class="tk">def</span> <span class="tf">value_of</span>(tile, move, value):
     total = <span class="tn">0</span>
-    <span class="tk">for</span> odds, move <span class="tk">in</span> [(<span class="tn">0.8</span>, action)] + [(<span class="tn">0.1</span>, side) <span class="tk">for</span> side <span class="tk">in</span> SIDES[action]]:
-        new_state, reward, done = <span class="tf">step</span>(state, move)
-        total += odds * (reward + (<span class="tn">0</span> <span class="tk">if</span> done <span class="tk">else</span> gamma * V[new_state]))
+    <span class="tk">for</span> odds, reward, landing <span class="tk">in</span> rulebook[tile][move]:
+        total += odds * (reward + discount * value[landing])
     <span class="tk">return</span> total
 
-V = {state: <span class="tn">0</span> <span class="tk">for</span> state <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">36</span>)}    <span class="tc"># every tile starts at 0</span>
+<span class="tk">def</span> <span class="tf">sweep</span>(value):
+    new = {tile: <span class="tf">max</span>(<span class="tf">value_of</span>(tile, move, value) <span class="tk">for</span> move <span class="tk">in</span> MOVES)
+           <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}
+    new[<span class="tn">3</span>] = <span class="tn">0</span>
+    <span class="tk">return</span> new
 
-<span class="tk">for</span> sweep <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">23</span>):
-    V = {state: <span class="tf">max</span>(<span class="tf">expected</span>(V, state, action) <span class="tk">for</span> action <span class="tk">in</span> SIDES)
-         <span class="tk">for</span> state <span class="tk">in</span> floor_tiles}       <span class="tc"># every tile except the treasure and the pits</span>
-<span class="tf">print</span>(<span class="tf">round</span>(V[<span class="tn">24</span>], <span class="tn">2</span>))    <span class="tc"># 3.42</span></code></pre>
-      <p><code>step</code> is the room of lesson 5, and the slip odds are those of lesson 9. The code counts tiles from 0, so state 24 is tile 25, the start. Each sweep keeps the best of the four moves on every tile, and the treasure and the pits stay at 0.</p>
+<span class="tk">def</span> <span class="tf">biggest_change</span>(old, new):
+    <span class="tk">return</span> <span class="tf">max</span>(<span class="tf">abs</span>(new[tile] - old[tile]) <span class="tk">for</span> tile <span class="tk">in</span> new)
+
+value = {tile: <span class="tn">0</span> <span class="tk">for</span> tile <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">4</span>)}
+<span class="tk">while</span> <span class="tf">biggest_change</span>(value, <span class="tf">sweep</span>(value)) &gt;= <span class="tn">0.001</span>:
+    value = <span class="tf">sweep</span>(value)
+<span class="tf">print</span>(value)</code></pre>
+      <p><code>value_of</code> is the Bellman equation of lesson 10. One sweep applies it to every tile and keeps the best move. The loop stops when no number moves by as much as 0.001.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">Repeat one small rule on every tile and the room solves itself. The values come first, and the best arrows are read from them.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">Repeat one small rule on every tile and every tile gets its value. The values come first, and the best arrows are read from them.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/bellman-equation/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/bellman-equation/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/policy-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 12: Policy iteration</span></a></div>
 </main>

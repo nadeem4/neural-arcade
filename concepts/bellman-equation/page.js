@@ -1,29 +1,101 @@
-// Lesson 10 stage: tile 21 scored the long way, the short way and on the slippery floor, as four step cards. The cards and numbers live in ./sim.js.
-import { f2 } from '../../games/maze/lesson-room.js';
-import { mountStage } from '../../games/maze/stage-view.js';
-import { stepper } from '../../games/maze/step-cards.js';
-import { ROOM, SAFE, START, NEXT, DRY, DRY_NEXT, VAL, LANDS, CARDS, BLANK, longWay, thousandWalks } from './sim.js';
+// Lesson 10 on the temple stage: four scenes that score tile 27 the long way, the short way, on the wet floor and by 1,000 walks. The rows and sums live in ./sim.js.
+import { mountTemple, sheetTable, bell } from '../../games/maze/stage/stage.js';
+import { makeRoomView } from '../../games/maze/stage/room-view.js';
+import { f1, f2, tile, NAMES, GAMMA } from '../../games/maze/lesson-room.js';
+import { REWARD } from '../../games/maze/sim.js';
+import { ROOM, ALT, STRAIGHT, SIDEWAYS, cap } from '../mdp/sim.js';
+import { X, NEXT, MOVE, STAR, ARROWS, DRY, DRY_NEXT, LANDS, WALKS, returnOf, liveSum, longRows, bellCells, wetRows, bestWalk, manyAvg } from './sim.js';
 
-const ctx = mountStage(document.querySelector('.maze-stage'), ROOM);
-const { st, chips } = ctx;
-ctx.$('.ms-eqline').innerHTML = BLANK;
-let phase = 0;
-const slippery = () => phase >= 3;
+const TIMES = WALKS.toLocaleString('en');
+const HEAD = ['Move', 'Reward', 'Discount', 'Counts for'];
 
-st.policy = SAFE;
-st.label = s => {
-  if (slippery()) return LANDS.some(o => o.s2 === s) ? VAL[s].toFixed(2) : null;
-  if (s !== NEXT) return null;
-  return phase === 1 ? String(NEXT + 1) : phase === 2 ? DRY_NEXT.toFixed(2) : null;
-};
-st.shade = s => (ROOM.cells[s] !== '.' || s === START || phase < 2 || (slippery() ? LANDS.some(o => o.s2 === s) : s === NEXT) ? 0 : 0.62);
+mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, resync, paint }) => {
+  let landed, walked, shortcut, wet, many;
+  const reset = () => { landed = []; walked = shortcut = wet = false; many = null; };
+  const hall = patch => view.set({ at: ROOM.start, nums: false, ...patch });
+  reset();
 
-const walk = (steps, done, onStep = null) => { st.onStep = onStep; st.walk(steps, () => { st.onStep = null; done(); }); };
-const steps = [...CARDS];
-steps[0] = { ...CARDS[0], play: (done, live) => { let n = 0; walk(DRY.steps, done, () => live(longWay(++n))); } };
-steps[3] = { ...CARDS[3], play: done => walk(thousandWalks().runs[0].steps, done) };
+  const STEPS = [{
+    title: 'Score a tile the long way',
+    task: `The floor is dry for now. Press Walk, and add up what the walk from ${tile(X)} earns.`,
+    controls: () => btn(`Walk from ${tile(X)}`, 'walk', { off: walked }),
+    act: async () => {
+      hall({ at: X, lit: [X] });
+      landed = [];
+      for (const c of DRY.steps) {
+        await view.walk([c]);
+        landed.push(c);
+        chips(`Move ${landed.length}`, `Return ${f2(returnOf(landed))}`);
+        paint();
+      }
+      walked = true;
+    },
+    live: () => (landed.length ? `<p class="st-line">${liveSum(landed)}</p>` : ''),
+    done: () => walked,
+    tale: () => `The walk from ${tile(X)} took ${DRY.steps.length} moves. Each reward counts for less the later it arrives, and together they come to ${f2(DRY.ret)}.`,
+    extra: () => sheetTable(HEAD, longRows(), DRY.steps.length),
+    means: () => `The value of ${tile(X)} is ${f2(DRY.ret)}. Scoring it this way took the whole walk.`,
+    sync() { hall({ at: walked ? DRY.steps.at(-1).s2 : X, lit: [X], outcome: walked ? 'big' : null, e: walked ? 0.4 : 0 }); chips(cap(tile(X)), walked ? `Return ${f2(DRY.ret)}` : ''); },
+  }, {
+    title: 'Score it the short way',
+    task: () => `${cap(tile(NEXT))} already has its value. Press the button to score ${tile(X)} from one step and that one number.`,
+    controls: () => btn('Use the next tile', 'short', { off: shortcut }),
+    act: async () => { shortcut = true; resync(); await view.wait(300); },
+    done: () => shortcut,
+    tale: () => `One step costs ${f1(-REWARD.step)} gold of oil. The rest of the walk is already stored on ${tile(NEXT)}, so it only needs the discount.`,
+    extra: () => bell(bellCells()),
+    means: () => `This is the Bellman equation. It gives ${f2(REWARD.step + GAMMA * DRY_NEXT)}, the same value as the long walk.`,
+    sync() {
+      const labels = [];
+      labels[NEXT] = f2(DRY_NEXT);
+      if (shortcut) labels[X] = f2(DRY.ret);
+      hall({ lit: shortcut ? [X, NEXT] : [NEXT], labels });
+      chips(cap(tile(X)), shortcut ? `Value ${f2(DRY.ret)}` : '');
+    },
+  }, {
+    title: 'Make the floor wet',
+    task: () => `On a wet floor a move has three possible landings, and the best move on ${tile(X)} is now ${NAMES[MOVE]}, away from the pits. Press the button to see the landings of that move.`,
+    controls: () => btn('Wet the floor', 'wet', { off: wet }),
+    act: async () => { wet = true; resync(); await view.wait(300); },
+    done: () => wet,
+    tale: () => `${STRAIGHT} times in 10 the move ${NAMES[MOVE]} lands where it was sent. ${SIDEWAYS} time in 10 it slides to each side. Each landing has its own worth: the reward of the step plus ${GAMMA} times the value of the tile it lands on. Every tile is worth less on a wet floor, because any move can slide. The next lesson shows where these wet values come from.`,
+    extra: () => sheetTable(['Lands on', 'Odds', 'Worth'], wetRows(), LANDS.length),
+    means: () => `On a wet floor the Bellman equation takes the average over the landings, each weighted by its odds. ${cap(tile(X))} is worth ${f2(STAR[X])}.`,
+    sync() {
+      if (!wet) { hall({ lit: [X] }); chips(cap(tile(X)), ''); return; }
+      const labels = [], arrows = [];
+      arrows[X] = MOVE;
+      for (const o of LANDS) if (!o.done) labels[o.s2] = f2(STAR[o.s2]);
+      hall({ lit: LANDS.map(o => o.s2), labels, arrows });
+      chips(cap(tile(X)), `Value ${f2(STAR[X])}`);
+    },
+  }, {
+    title: `Check with ${TIMES} walks`,
+    task: () => `The equation says ${tile(X)} is worth ${f2(STAR[X])}. Press the button to walk from it ${TIMES} times on the wet floor and take the average.`,
+    controls: () => btn(`Walk ${TIMES} times`, 'many', { off: many !== null }),
+    act: async () => {
+      hall({ at: X, arrows: ARROWS.slice() });
+      await view.walk(bestWalk().steps, { beat: 180 });
+      many = manyAvg();
+    },
+    done: () => many !== null,
+    tale: () => `The explorer walked from ${tile(X)} ${TIMES} times, each time following the best arrows, and the walks averaged ${f2(many)}.`,
+    extra: () => sheetTable(['', `Value of ${tile(X)}`], [['From the equation', f2(STAR[X])], [`Average of ${TIMES} walks`, f2(many)]]),
+    means: 'The equation and the walks agree, and the equation needed no walking. It did need the value of the next tile, and the next lesson asks where that comes from.',
+    sync() { hall({ at: X, arrows: many === null ? [] : ARROWS.slice() }); chips(cap(tile(X)), many === null ? '' : `Value ${f2(STAR[X])}`); },
+  }];
 
-stepper(ctx, steps, p => {
-  phase = p;
-  chips('Floor: ' + (slippery() ? 'slippery' : 'dry'), 'Tile 21: ' + (p === 0 ? '?' : f2(slippery() ? VAL[START] : DRY.ret)));
-});
+  return {
+    place: 3,
+    map: ROOM,
+    STEPS,
+    reset,
+    OPEN: {
+      story: 'A book on the wall',
+      title: 'The rulebook in hand',
+      body: 'The explorer now holds the rulebook of the hall. It asks whether a tile can be scored without walking all the way to the chest.',
+      rules: [['book', 'The rulebook lists the odds and the reward of every move on every tile.'], ['drop', 'On the wet floor, 8 moves in 10 go where they were sent, and 1 in 10 slides to each side.'], ['coin', 'The chest pays 10 gold, a pit takes 10, a step costs 0.1, and the discount is 0.9.']],
+      sync: () => { hall({ lit: [X] }); chips('', ''); },
+    },
+  };
+}, makeRoomView(ROOM, ALT));

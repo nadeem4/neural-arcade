@@ -25,7 +25,7 @@ beforeEach(() => {
   globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
 });
 
-describe.each([['value', 5], ['mdp', 4]])('Watch instead on lesson %s', (lesson, scenes) => {
+describe.each([['value', 5], ['mdp', 4], ['bellman-equation', 4], ['value-iteration', 5], ['policy-iteration', 5]])('Watch instead on lesson %s', (lesson, scenes) => {
   it(`finishes all ${scenes} scenes without a tap`, async () => {
     const t = await open(lesson);
     t.els.start.onclick();
