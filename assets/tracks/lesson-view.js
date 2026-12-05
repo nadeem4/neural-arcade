@@ -2,7 +2,7 @@
 // `lesson` is a flat lesson from model.js (flatLessons / lessonById).
 import { GAMES } from '../games.js';
 import { videoHtml } from '../concept-page.js';
-import { flatLessons, lessonLabel, lessonHref, lessonVideo, neighbours, trackHref } from './model.js';
+import { flatLessons, lessonLabel, lessonHref, neighbours, trackHref } from './model.js';
 import { esc } from './shell.js';
 
 export const crumbHtml = (lesson, base) =>
@@ -15,10 +15,9 @@ export function wayHtml(lesson) {
   return `<p class="way"><span>${at} of ${part.length} in this part</span><span class="segs" aria-hidden="true">${part.map(x => `<i data-id="${x.id}"${x.id === lesson.id ? ' class="cur"' : ''}></i>`).join('')}</span></p>`;
 }
 
-export function videoSlotHtml(lesson, games = GAMES) {
-  const id = lessonVideo(lesson, games);
-  return id
-    ? videoHtml({ youtube: id, title: lessonLabel(lesson) })
+export function videoSlotHtml(lesson) {
+  return lesson.video
+    ? videoHtml({ youtube: lesson.video, title: lessonLabel(lesson) })
     : '<p class="video-soon">Video coming soon.</p>';
 }
 
@@ -98,7 +97,7 @@ ${stage}
 ${ownLineHtml(lesson, stageHtml)}
 ${idea}
 <div class="side">
-  <section id="watch" aria-label="Watch">${videoSlotHtml(lesson, games)}</section>
+  <section id="watch" aria-label="Watch">${videoSlotHtml(lesson)}</section>
   ${wild ? `<section class="wild">${wild}</section>` : ''}
 </div>
 ${readHtml(lesson, games, base, writeupHtml)}

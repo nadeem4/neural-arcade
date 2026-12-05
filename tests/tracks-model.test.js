@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { TRACKS, trackById } from '../assets/tracks/index.js';
 import {
   flatLessons, lessonById, lessonLabel, lessonHref, trackHref, neighbours, trackCounts,
-  chipsForGame, tracksOfGame, moreGames, lessonVideo, validateTracks,
+  chipsForGame, tracksOfGame, moreGames, validateTracks,
 } from '../assets/tracks/model.js';
 import { GAMES, gameById } from '../assets/games.js';
 
@@ -13,8 +13,8 @@ describe('lesson model', () => {
     const all = flatLessons();
     expect(all).toHaveLength(2 + 26 + 1);
     const ret = lessonById('return');
-    expect(ret).toMatchObject({ trackId: 'reinforcement-learning', partTitle: 'A chain of decisions', partIndex: 2, n: 6, total: 26, game: 'maze', whole: true });
-    expect(lessonById('reward-design')).toMatchObject({ n: 25, game: 'city', whole: true });
+    expect(ret).toMatchObject({ trackId: 'reinforcement-learning', partTitle: 'A chain of decisions', partIndex: 2, n: 6, total: 26, game: 'maze' });
+    expect(lessonById('reward-design')).toMatchObject({ n: 25, game: 'city' });
     expect(lessonById('pid')).toMatchObject({ n: 1, total: 1, game: 'balance' });
     expect(lessonById('nope')).toBeUndefined();
   });
@@ -53,12 +53,6 @@ describe('lesson model', () => {
   it('finds tracks and lessons of a game', () => {
     expect(tracksOfGame('maze').map(t => t.id)).toEqual(['reinforcement-learning']);
     expect(tracksOfGame('racer').map(t => t.id)).toEqual(['neural-networks']);
-  });
-  it('takes a lesson video, else the game video for a whole-game lesson', () => {
-    expect(lessonVideo(lessonById('learning-from-examples'))).toBe('qfzRiq3DoJo');
-    expect(lessonVideo(lessonById('pid'))).toBe('drtqgVse4jo');
-    expect(lessonVideo(lessonById('return'))).toBe('74Q8P1r7xeo');
-    expect(lessonVideo(lessonById('reward-design'))).toBeNull(); // city has no video yet
   });
 });
 
