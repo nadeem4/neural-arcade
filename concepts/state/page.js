@@ -1,5 +1,6 @@
 // Lesson 5 on the temple stage: four scenes in the tiled chamber. The rules and the lines they print live in ./sim.js.
-import { mountTemple, table } from '../../games/maze/stage/stage.js';
+import { mountTemple, sheetTable } from '../../games/maze/stage/stage.js';
+import { ICON } from '../../games/maze/stage/icons.js';
 import { makeRoomView, arrowSvg } from '../../games/maze/stage/room-view.js';
 import { NAMES, tile, f1 } from '../../games/maze/lesson-room.js';
 import { CHAMBER, ALT, START, LOST, TOUR, PLAIN, CHEST_WORD, step, where, bestNames, tourLine, rightLine, sameMoveTale, walkTale } from './sim.js';
@@ -8,7 +9,7 @@ const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
 const MOVE_ORDER = [UP, RIGHT, LEFT, DOWN];
 const noteLine = text => (text ? `<p class="st-note">${text}</p>` : '');
 
-mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addLine }) => {
+mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addLine, resync }) => {
   const st = view.state, wait = ms => view.wait(ms);
   const moveBtns = (off = () => false) => MOVE_ORDER.map(m => btn(arrowSvg(m) + NAMES[m], 'm' + m, { off: off(m) })).join('');
   let one, mine, dark;
@@ -16,7 +17,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     one = { steps: [] }; mine = { steps: [], arrows: [], reward: 0, ended: false, note: '' }; dark = { res: null };
     for (const s of STEPS) s.seen = false;
   };
-  const gold = steps => f1(steps.reduce((t, c) => t + c.r, 0));
+  const gold = n => `${ICON.coin}Gold ${f1(n)}`;
 
   const STEPS = [{
     title: 'The same move, three times',
@@ -30,7 +31,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     sync() {
       const n = one.steps.length;
       view.set({ at: n ? one.steps.at(-1).s2 : START, face: RIGHT, outcome: n >= 3 ? 'pit' : null, e: n >= 3 ? .4 : 0 });
-      chips(`State: ${tile(st.at)}`, `Gold ${gold(one.steps)}`);
+      chips(`State: ${tile(st.at)}`, gold(one.steps.reduce((t, c) => t + c.r, 0)));
     },
   }, {
     title: 'Your walk',
@@ -42,12 +43,12 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       mine.note = '';
       mine.steps.push(res); mine.reward += res.r; mine.arrows[res.s] = m; st.arrows = mine.arrows.slice();
       await view.walk([res]);
-      chips(`State: ${tile(st.at)}`, `Gold ${f1(mine.reward)}`);
+      chips(`State: ${tile(st.at)}`, gold(mine.reward));
       if (res.outcome === 'pit') {
         mine.note = `The explorer fell into the pit on ${tile(res.s2)} and lost ${f1(-res.r)} gold. It starts again on ${tile(START)}.`;
         await wait(900);
         mine.steps = []; mine.arrows = []; mine.reward = 0;
-        STEPS[1].sync();
+        resync();
       } else if (res.outcome) mine.ended = true;
     },
     done: () => mine.ended,
@@ -56,7 +57,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     sync() {
       const last = mine.steps.at(-1);
       view.set({ at: last ? last.s2 : START, arrows: mine.arrows.slice(), outcome: mine.ended ? last.outcome : null, e: mine.ended ? .4 : 0, face: last ? last.a : null });
-      chips(`State: ${tile(st.at)}`, `Gold ${f1(mine.reward)}`);
+      chips(`State: ${tile(st.at)}`, gold(mine.reward));
     },
   }, {
     title: 'Lantern out',
@@ -68,20 +69,20 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
       await view.walk([res]);
       await wait(500);
       Object.assign(st, { dark: false, nums: true, badges: true });
-      chips(`State: ${tile(res.s2)}`, `Gold ${f1(res.r)}`);
+      chips(`State: ${tile(res.s2)}`, gold(res.r));
     },
     done: () => dark.res,
     tale: () => `You pressed ${NAMES[dark.res.a]}. The explorer had been standing on ${tile(LOST)} all along.`,
     extra: () => {
       const r = dark.res, same = step(START, r.a);
-      return table(['The same press', 'Where it leads', 'Gold'], [[`From ${tile(LOST)}`, where(r), f1(r.r)], [`From ${tile(START)}`, where(same), f1(same.r)]])
+      return sheetTable(['The same press', 'Where it leads', 'Gold'], [[`From ${tile(LOST)}`, where(r), f1(r.r)], [`From ${tile(START)}`, where(same), f1(same.r)]])
         + `<p>The best move on ${tile(LOST)} is ${bestNames(LOST)}. The best move on ${tile(START)} is ${bestNames(START)}.</p>`;
     },
     means: 'Without the tile, the explorer cannot tell which move is good. The tile is exactly what it needed to know.',
     sync() {
-      if (!dark.res) { view.set({ at: LOST, dark: true, nums: false, badges: false }); chips('State: unknown', 'Gold 0'); return; }
+      if (!dark.res) { view.set({ at: LOST, dark: true, nums: false, badges: false }); chips('State: unknown', `${ICON.coin}Gold 0`); return; }
       view.set({ at: dark.res.s2, face: dark.res.a, outcome: dark.res.outcome, e: dark.res.outcome ? .4 : 0 });
-      chips(`State: ${tile(dark.res.s2)}`, `Gold ${f1(dark.res.r)}`);
+      chips(`State: ${tile(dark.res.s2)}`, gold(dark.res.r));
     },
   }, {
     title: 'One tile, one best move',
@@ -94,7 +95,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
         addLine(tourLine(t));
         await wait(1600);
       }
-      STEPS[3].sync();
+      resync();
     },
     tale: 'Here is the best move on three tiles, and why.',
     extra: () => TOUR.map(tourLine).join(''),

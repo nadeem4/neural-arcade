@@ -21,6 +21,7 @@ const scenes = (n, gates = []) => calls => Array.from({ length: n }, (_, i) => (
 beforeEach(() => {
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.ResizeObserver = class { observe() {} };
+  globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
 });
 
 describe('mountTemple', () => {

@@ -24,17 +24,18 @@ export function makeSound() {
     get muted() { return muted; },
     unlock() {
       try {
-        if (ac) return void ac.resume();
-        ac = new AudioContext(); out = ac.createGain(); out.gain.value = muted ? 0 : 1; out.connect(ac.destination);
+        if (ac) return void (muted || ac.resume());
+        ac = new AudioContext(); out = ac.createGain(); out.connect(ac.destination);
         hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
         const d = hiss.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         noise(0, 0, 220, 0.05, true);
+        if (muted) ac.suspend();
       } catch { ac = null; /* no Web Audio: the stage stays silent */ }
     },
     toggle() {
       muted = !muted;
-      if (out) out.gain.value = muted ? 0 : 1;
+      if (ac) muted ? ac.suspend() : ac.resume();
       try { localStorage.setItem(KEY, muted ? 'off' : 'on'); } catch { /* blocked storage: the choice lasts this visit */ }
     },
     play(what) {
