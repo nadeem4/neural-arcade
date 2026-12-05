@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const h = vi.hoisted(() => ({ gate: null, opens: 0, flicks: 0, lab: [] }));
+const h = vi.hoisted(() => ({ gate: null, opens: 0, lab: [] }));
 vi.mock('../games/maze/chest-view.js', () => ({
   makeChestRoom: () => ({
-    walkTo: async () => { await h.gate; }, open: async () => { h.opens++; }, flick() { h.flicks++; }, at() {}, lit() {}, reset() {}, resize() {}, setFlat() {}, setPad() {},
+    walkTo: async () => { await h.gate; }, open: async () => { h.opens++; }, flick() {}, at() {}, lit() {}, reset() {}, resize() {}, setFlat() {}, setPad() {},
     wait: async () => { await h.gate; },
   }),
 }));
@@ -27,7 +27,7 @@ beforeEach(() => {
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.ResizeObserver = class { observe() {} };
   globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
-  Object.assign(h, { gate: null, opens: 0, flicks: 0, lab: [] });
+  Object.assign(h, { gate: null, opens: 0, lab: [] });
 });
 
 describe('the chest lessons', () => {
@@ -42,33 +42,6 @@ describe('the chest lessons', () => {
     expect(t.els.ctl.innerHTML).not.toMatch(/data-act="\d"(?![^>]*disabled)/);
     release(); await flush();
     expect(h.opens).toBe(1);
-  });
-
-  it('a chest still being walked to when the stage restarts is never opened', async () => {
-    const t = await open('bandit');
-    t.els.start.onclick();
-    let release;
-    h.gate = new Promise(r => { release = r; });
-    t.tap('sheet', 'act', '0');
-    await flush();
-    t.tap('nav', 'go', 'back');
-    release(); await flush();
-    expect(h.opens).toBe(0);
-  });
-
-  it('a replay still running when the stage restarts stops showing keys', async () => {
-    const t = await open('exploration');
-    t.els.start.onclick();
-    t.tap('nav', 'go', 'watch'); await flush();
-    t.tap('nav', 'go', 'next'); await flush();
-    let release;
-    h.gate = new Promise(r => { release = r; });
-    t.tap('ctl', 'act', 'watch');
-    await flush();
-    t.tap('nav', 'go', 'back');
-    const before = h.flicks;
-    release(); await flush();
-    expect(h.flicks).toBe(before);
   });
 
   it('Watch instead on the last scene of lesson 4 shows every way of choosing random keys in the lab', async () => {

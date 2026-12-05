@@ -10,10 +10,10 @@ const ROOM = room3(SEED), KINDS = ROOM.kinds;
 const fresh = () => [[], [], []], clone = s => s.map(a => a.slice()), count = s => s.flat().length;
 const RULES = [i => !seen[i].length, i => i === 1 && seen[1].length < 2, () => spent() < KEYS];
 const DONE = [() => seen.every(a => a.length), () => seen[1].length >= 2, () => spent() >= KEYS];
-let seen, d, after, working, hit, cur, ep = 0;
+let seen, d, after, working, hit, cur;
 const base = k => (k ? after[k - 1] : fresh());
 const spent = () => count(seen) - count(base(2));
-const reset = () => { ep++; seen = fresh(); d = [false, false, false, false]; after = []; working = false; hit = -1; cur = -1; };
+const reset = () => { seen = fresh(); d = [false, false, false, false]; after = []; hit = -1; cur = -1; };
 reset();
 
 mountTemple(root, ({ view, chips, btn, said, resync }) => {
@@ -25,32 +25,27 @@ mountTemple(root, ({ view, chips, btn, said, resync }) => {
   const again = () => btn(`${ICON.again}Again`, 'again');
 
   async function openChest(i) {
-    const e = ep;
     await view.walkTo(i);
-    if (e !== ep) return;
     const p = ROOM.open(i, seen[i].length);
     await view.open(i, p);
-    if (e !== ep) return;
     seen[i].push(p); hit = i;
     if (DONE[cur]()) { d[cur] = true; after[cur] = clone(seen); }
     chip(); show();
     said(`The ${NAMES[i]} chest paid ${p} gold.`);
     await view.wait(560);
-    if (e === ep) hit = -1;
+    hit = -1;
   }
   const open = i => (can()[i] ? run(() => openChest(i)) : undefined);
-  const auto = k => () => run(async () => { const e = ep; for (const i of AUTO[k]) if (e === ep && !d[k] && RULES[k](i)) await openChest(i); });
+  const auto = k => () => run(async () => { for (const i of AUTO[k]) if (!d[k] && RULES[k](i)) await openChest(i); });
   const more = () => run(async () => {
-    const e = ep;
     for (let k = 0; k < MORE; k++) {
       for (let i = 0; i < 3; i++) seen[i].push(ROOM.open(i, seen[i].length));
       view.flick(k % 3, 2); chip(); show();
       await view.wait(20);
-      if (e !== ep) return;
     }
     d[3] = true; after[3] = clone(seen);
   });
-  const sync = k => () => { ep++; cur = k; working = false; hit = -1; seen = clone(d[k] ? after[k] : base(k)); view.reset(); chip(); show(); };
+  const sync = k => () => { cur = k; hit = -1; seen = clone(d[k] ? after[k] : base(k)); view.reset(); chip(); show(); };
   const step = (k, s) => ({
     ...s,
     controls: () => (d[k] ? again() : ''),
@@ -102,7 +97,7 @@ mountTemple(root, ({ view, chips, btn, said, resync }) => {
       title: 'Three chests, no labels',
       body: 'Nothing in the room says which chest is worth a key.',
       rules: [['key', 'One key opens one chest, once.'], ['coin', 'The chest pays between 0 and 18 gold coins.'], ['again', 'Then it fills up again, and next time it may pay a different amount.']],
-      sync() { ep++; cur = -1; working = false; chips('', ''); view.lit([false, false, false]); },
+      sync() { cur = -1; chips('', ''); view.lit([false, false, false]); },
     },
   };
 }, makeChestRoom);

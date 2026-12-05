@@ -12,8 +12,8 @@ import {
 const root = document.querySelector('[data-stage="temple"]');
 const REAL = ROOM.kinds.map(MEAN), RUNS = [null, GREEDY, TENTH], TRIALS = hundred();
 const BEST = MEAN('wild');
-let seen, order, shown, d, byMe, mode, tried, working, hit, cur, ep = 0;
-const reset = () => { ep++; seen = [[], [], []]; order = []; shown = 0; d = [false, false, false, false]; byMe = true; mode = 0; tried = new Set([0]); working = false; hit = -1; cur = -1; };
+let seen, order, shown, d, byMe, mode, tried, working, hit, cur;
+const reset = () => { seen = [[], [], []]; order = []; shown = 0; d = [false, false, false, false]; byMe = true; mode = 0; tried = new Set([0]); hit = -1; cur = -1; };
 reset();
 
 const tape = () => (cur === 0 ? order : RUNS[cur].picks.slice(0, d[cur] ? KEYS : shown));
@@ -60,30 +60,24 @@ mountTemple(root, ({ view, chips, btn, said, resync }) => {
   const now = `<p class="st-now" data-now></p>`;
 
   async function openChest(i, fast) {
-    const e = ep;
     if (fast) view.at(i); else await view.walkTo(i);
-    if (e !== ep) return;
     const p = ROOM.open(i, seen[i].length);
     await view.open(i, p, fast);
-    if (e !== ep) return;
     order.push({ i, p, how: howOf(seen, i) }); seen[i].push(p); hit = i;
     if (order.length >= SPEND) d[0] = true;
     chip(); show();
     if (!fast) said(`The ${NAMES[i]} chest paid ${p} gold.`);
     await view.wait(fast ? 240 : 560);
-    if (e === ep) hit = -1;
+    hit = -1;
   }
   const open = i => (can()[i] ? going(() => openChest(i)) : undefined);
   const spendAll = () => going(async () => {
-    const e = ep;
     byMe = false;
-    while (e === ep && order.length < SPEND) await openChest(TENTH.picks[order.length].i, true);
+    while (order.length < SPEND) await openChest(TENTH.picks[order.length].i, true);
   });
   const watch = () => going(async () => {
-    const e = ep;
     d[cur] = false; shown = 0;
     for (const p of RUNS[cur].picks) {
-      if (e !== ep) return;
       shown++; view.at(p.i); view.flick(p.i, Math.min(3, p.p));
       say(keyLine(shown, p)); chip(); show();
       await view.wait(45);
@@ -92,7 +86,7 @@ mountTemple(root, ({ view, chips, btn, said, resync }) => {
   });
   const choose = m => { mode = m; tried.add(m); };
   const tryAll = async () => { for (let m = 0; m < MODES.length; m++) { choose(m); show(); await view.wait(300); } };
-  const sync = k => () => { ep++; cur = k; working = false; hit = -1; shown = 0; view.reset(); chip(); show(); };
+  const sync = k => () => { cur = k; hit = -1; shown = 0; view.reset(); chip(); show(); };
   const replay = (k, title, task, tale, eq, means) => ({
     title, task,
     controls: () => (d[k] ? again() : btn(`Watch ${KEYS} keys`, 'watch')),
@@ -141,7 +135,7 @@ mountTemple(root, ({ view, chips, btn, said, resync }) => {
       title: 'The same chests, in a new order',
       body: 'Every key is a choice: the chest that looks best so far, or a chest you know less about.',
       rules: [['key', `You have ${SPEND} keys, and one key opens one chest once.`], ['coin', 'One chest pays more on average than the other two.'], ['ask', `Nothing says which chest that is. Your aim is the most gold from ${SPEND} keys.`]],
-      sync() { ep++; cur = -1; working = false; chips('', ''); view.lit([false, false, false]); },
+      sync() { cur = -1; chips('', ''); view.lit([false, false, false]); },
     },
   };
 }, makeChestRoom);
