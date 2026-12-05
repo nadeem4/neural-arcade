@@ -110,16 +110,15 @@ describe('track and lesson page guards', () => {
       continueHtml(continueTarget(['learning-from-examples', 'loop'])),
       ...GAMES.map(g => lessonChipsHtml(g, '../../')),
     ];
-    const partTitles = new Set(TRACKS.flatMap(t => t.parts.map(p => p.title)));
     for (const page of pages) {
       // a track row prints the number in its own cell right before the title
-      const html = page.replace(/<span class="num">\d+<\/span>\s*<span class="what"><b>[^<]*<\/b>/g, '');
+      const html = page.replace(/<span class="num">\d+<\/span>\s*<span class="what"><b>[^<]*<\/b>/g, '')
+        // a part heading, outline entry or crumb names a part, which may share its title with a lesson
+        .replace(/<span class="num">Part \d+<\/span>[^<]*/g, '').replace(/Part \d+: [^<]*/g, '');
       const bare = [];
       for (const m of html.matchAll(/>([^<>]+)</g)) {
         // a lesson's description or a track blurb is prose, not a label
         if (says.has(m[1].trim().replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&'))) continue;
-        // a part heading is a part title, which may share words with a lesson title
-        if (partTitles.has(m[1].trim().replace(/^(\/ )?Part \d+: /, ''))) continue;
         // drop every numbered label first, so "Lesson 8: Policy iteration" does not count as a bare "Policy"
         let text = m[1];
         for (const k of lessons) text = text.split(`Lesson ${k.n}: ${k.title}`).join('').split(`Lesson ${k.n}, ${k.title}`).join('');
