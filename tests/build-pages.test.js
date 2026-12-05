@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { pageHtml, shareTagsHtml, esc, SITE_URL } from '../assets/tracks/shell.js';
 import { buildPages } from '../assets/tracks/build.js';
 import { flatLessons } from '../assets/tracks/model.js';
@@ -99,5 +99,17 @@ describe('a lesson on the temple stage', () => {
   it('links stage.css, and a lesson with another stage does not', () => {
     expect(build(stage)).toContain('assets/stage.css');
     expect(build('<div class="own-stage"></div>')).not.toContain('assets/stage.css');
+  });
+});
+
+describe('write-up code blocks', () => {
+  it('hold plain Python, never hand-written spans the highlighter would colour again', () => {
+    const bad = readdirSync(new URL('../concepts/', import.meta.url))
+      .filter(id => existsSync(new URL(`../concepts/${id}/writeup.html`, import.meta.url)))
+      .filter(id => {
+        const w = readFileSync(new URL(`../concepts/${id}/writeup.html`, import.meta.url), 'utf8');
+        return (w.match(/<pre class="code">[\s\S]*?<\/pre>/g) || []).some(b => b.includes('<span'));
+      });
+    expect(bad).toEqual([]);
   });
 });

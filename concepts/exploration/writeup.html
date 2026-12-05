@@ -14,10 +14,10 @@
     <p>Taking a random action a small share of the time, and the best action the rest of the time, is called epsilon-greedy.</p>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">pick</span>(value, epsilon):
-    <span class="tk">if</span> random.<span class="tf">random</span>() &lt; epsilon:
-        <span class="tk">return</span> random.<span class="tf">randrange</span>(<span class="tn">3</span>)
-    <span class="tk">return</span> value.<span class="tf">index</span>(<span class="tf">max</span>(value))</code></pre>
+      <pre class="code"><code>def pick(value, epsilon):
+    if random.random() &lt; epsilon:
+        return random.randrange(3)
+    return value.index(max(value))</code></pre>
       <p><code>value</code> holds the estimate of each chest. <code>epsilon</code> is the share of keys that go to a random chest. With <code>epsilon</code> at 0, this is the greedy explorer.</p>
     </details>
   </section>

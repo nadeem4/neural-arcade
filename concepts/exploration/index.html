@@ -66,10 +66,10 @@
     <p>Taking a random action a small share of the time, and the best action the rest of the time, is called epsilon-greedy.</p>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class=<span class="ts">"tk"</span>><span class="tk">def</span></span> <span class=<span class="ts">"tf"</span>>pick</span>(value, epsilon):
-    <span class=<span class="ts">"tk"</span>><span class="tk">if</span></span> random.<span class=<span class="ts">"tf"</span>>random</span>() &lt; epsilon:
-        <span class=<span class="ts">"tk"</span>><span class="tk">return</span></span> random.<span class=<span class="ts">"tf"</span>>randrange</span>(<span class=<span class="ts">"tn"</span>><span class="tn">3</span></span>)
-    <span class=<span class="ts">"tk"</span>><span class="tk">return</span></span> value.<span class=<span class="ts">"tf"</span>>index</span>(<span class=<span class="ts">"tf"</span>>max</span>(value))</code></pre>
+      <pre class="code"><code><span class="tk">def</span> <span class="tf">pick</span>(value, epsilon):
+    <span class="tk">if</span> random.<span class="tf">random</span>() &lt; epsilon:
+        <span class="tk">return</span> random.<span class="tf">randrange</span>(<span class="tn">3</span>)
+    <span class="tk">return</span> value.<span class="tf">index</span>(<span class="tf">max</span>(value))</code></pre>
       <p><code>value</code> holds the estimate of each chest. <code>epsilon</code> is the share of keys that go to a random chest. With <code>epsilon</code> at 0, this is the greedy explorer.</p>
     </details>
   </section>
