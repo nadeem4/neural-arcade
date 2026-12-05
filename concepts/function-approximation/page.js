@@ -38,7 +38,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn
     title: 'Learn three numbers, not a table',
     task: () => `The explorer scores a move with a sum: a base number, plus a weight times the glow of the tile ahead, plus a weight times its pit clue. Press the button to learn the three numbers from the same ${CLUE_WALKS} walks.`,
     controls: () => btn('Learn the three numbers', 'w', { off: n >= 3 }),
-    act: async () => { n = 3; STEPS[2].sync(); await view.wait(400); },
+    act: async () => { n = 3; STEPS[2].sync(); },
     done: () => n >= 3,
     tale: () => `After each step the explorer corrected the three numbers a little, the way lesson 16 corrected one Q-value. Here is the sum for ${NAMES[TOP.a]} on ${tile(X)}, where the glow ahead is ${f2(TOP.f[1])} and there is no pit.`,
     extra: () => {

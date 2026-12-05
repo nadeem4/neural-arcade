@@ -7,7 +7,7 @@ export default {
   title: 'Reinforcement learning',
   blurb: 'Learning by reward, in one room that grows: from one choice to deep RL.',
   game: 'maze',
-  needs: [{ track: 'neural-networks', before: 'function-approximation' }],
+  needs: [{ track: 'neural-networks', before: 'dqn' }],
   parts: [
     {
       title: 'What is reinforcement learning?',

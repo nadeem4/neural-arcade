@@ -36,7 +36,7 @@ describe('track body', () => {
   });
   it('names the game and the needs note', () => {
     expect(html).toContain('Played in Treasure Maze');
-    expect(html).toContain('Before Lesson 18: Function approximation');
+    expect(html).toContain('Before Lesson 19: DQN: a network that finds its own clues');
   });
   it('labels the button Start with nothing done, Continue otherwise, and says so when finished', () => {
     expect(trackBodyHtml(rl, { done: [] })).toContain('Start: Lesson 1, Learning by reward');

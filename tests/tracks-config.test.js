@@ -19,7 +19,7 @@ describe('track configs', () => {
     ]);
     expect(rl.parts.flatMap(p => p.lessons).filter(l => l.status === 'live').map(l => l.id))
       .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'reward-design']);
-    expect(rl.needs).toEqual([{ track: 'neural-networks', before: 'function-approximation' }]);
+    expect(rl.needs).toEqual([{ track: 'neural-networks', before: 'dqn' }]);
   });
   it('the cavern lessons play on the maze, the policy lessons borrow the balance game and map-of-rl the city, none with a level', () => {
     const by = id => trackById('reinforcement-learning').parts.flatMap(p => p.lessons).find(l => l.id === id);
