@@ -20,13 +20,13 @@ describe('Monte Carlo walks', () => {
     expect(w.first[22]).toBeCloseTo(-0.1 + GAMMA * 9.9, 9);
     expect(w.first[24]).toBeCloseTo(w.ret, 9);
   });
-  it('the value of a tile is the average of the returns recorded for it, 0 if unseen', () => {
+  it('the value of a tile is the average of the returns recorded for it, null if unseen', () => {
     const M = { sum: zero(), cnt: zero() };
     mcAdd(M, { first: { 5: 2, 6: 1 } });
     mcAdd(M, { first: { 5: 4 } });
     expect(mcV(M)[5]).toBe(3);
     expect(mcV(M)[6]).toBe(1);
-    expect(mcV(M)[7]).toBe(0);
+    expect(mcV(M)[7]).toBeNull();
   });
 });
 
@@ -34,7 +34,7 @@ describe('temporal difference walk', () => {
   it('moves each tile left a tenth of the way to the reward plus the discounted next value, and records the update', () => {
     const V = zero(), w = tdWalk(ROOM, safe, V, dry), last = w.steps.at(-1);
     expect(last.from).toBe(23);
-    expect(last.up).toEqual({ s: 23, old: 0, r: last.r, next: 0, target: last.r, now: 0.1 * last.r });
+    expect(last.up).toEqual({ s: 23, s2: 29, old: 0, r: last.r, next: 0, target: last.r, now: 0.1 * last.r });
     expect(V[23]).toBeCloseTo(0.99, 9);
     const first = w.steps[0].up;
     expect(first.now).toBeCloseTo(-0.01, 9);

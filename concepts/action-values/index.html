@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="action-values">
@@ -32,43 +33,16 @@
 <section class="lhead">
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 5: Learning without the rulebook</div>
   <h1>Lesson 15: The value of a move</h1>
-  <p class="question">Tile 26 is worth 4.1. Which way should the explorer go?</p>
+  <p class="question">Tile 26 is worth 4.03. Which way should the explorer go?</p>
   <p class="learn">You'll learn the value of a move: one number for every move on every tile, so the explorer can pick a move without the rulebook.</p>
   <p class="way"><span>3 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="monte-carlo"></i><i data-id="td-learning"></i><i data-id="action-values" class="cur"></i><i data-id="q-learning"></i><i data-id="sarsa"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>Lessons 13 and 14 gave a value to every tile the walks reached. A tile value says how good a place is. It does not say which move to make there, and without the rulebook the explorer cannot tell where a move will land.</p>
-    <section class="ms-idea" aria-label="The value of a move">
-      <p class="ms-head">The value of a move</p>
-      <p class="ms-eqline">value of a move = the average return after making that move on that tile</p>
-      <p>Give every move on every tile its own value. The value of a move is called a Q-value. The Q is short for quality. To act, take the move with the biggest Q-value.</p>
-    </section>
-    <p class="ms-so">The numbers in the room are the tile values from lesson 14. The explorer stands on tile 26, one tile from the start and right above a pit.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side, a start tile and a treasure."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
+  <div class="st-root" data-stage="temple"></div>
   <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A tile value says where it is good to be. A Q-value says what to do there.</p><a class="btn primary" href="../../concepts/q-learning/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 16: Q-learning</span></a></div>
 </section>
-
+<p class="own">In this lesson: The explorer tries each move on one tile 1,000 times and keeps the average.</p>
 <section class="idea"><h2>The idea</h2><p>Give every move on every tile its own value, called a Q-value. To act, take the move with the biggest Q-value.</p></section>
 
 <div class="side">
@@ -77,27 +51,27 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>With the rulebook, lesson 10 could look one step ahead from a tile value. Without it, the explorer keeps a number for each move, so the look ahead is already inside the number. The block estimates of lesson 3 were action values with only one state.</p>
+    <p>With the rulebook, a tile value was enough to choose a move: look up where each move lands and how often, and take the best. Without the book the explorer cannot look one step ahead. It needs a number that already belongs to the move.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Q-value</b><span>A Q-value is the value of making one move on one tile, and acting as before afterwards.</span></th><td>On tile 26 the move Up has a Q-value of 4.04. Lesson 14 gave tile 26 the value 4.1. Both come from walks, so they differ a little: with the odds in hand both are 4.03.</td></tr>
-        <tr><th scope="row"><b>Greedy</b><span>Acting greedily means taking the move with the biggest value.</span></th><td>On tile 26 the greedy move is Up.</td></tr>
-        <tr><th scope="row"><b>Q-table</b><span>A Q-table holds one Q-value for every move on every tile.</span></th><td>This room has 36 tiles. The 4 pits and the treasure end a walk, so they hold no moves. That leaves 31 floor tiles with 4 moves each, which is 124 numbers.</td></tr>
+        <tr><th scope="row"><b>Q-value</b><span>The return expected after taking one action in one state, then following the policy.</span></th><td>One number for each of the four moves on a tile.</td></tr>
+        <tr><th scope="row"><b>Action value</b><span>Another name for a Q-value.</span></th><td>The average return of 1,000 tries of one move.</td></tr>
+        <tr><th scope="row"><b>Greedy</b><span>Taking the action with the biggest value.</span></th><td>Pointing the arrow at the biggest of the four numbers.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>actions = [<span class="ts">"up"</span>, <span class="ts">"down"</span>, <span class="ts">"left"</span>, <span class="ts">"right"</span>]
-q = {}
-<span class="tk">for</span> state <span class="tk">in</span> floor_tiles:
-    <span class="tk">for</span> action <span class="tk">in</span> actions:
-        returns = [<span class="tf">try_move</span>(state, action, policy) <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>)]
-        q[(state, action)] = <span class="tf">sum</span>(returns) / <span class="tf">len</span>(returns)   <span class="tc"># the average, as in lesson 13</span>
+      <pre class="code"><code>q = {}
+<span class="tk">for</span> tile <span class="tk">in</span> floor_tiles:
+    <span class="tk">for</span> move <span class="tk">in</span> MOVES:
+        tries = [<span class="tf">play_from</span>(tile, move) <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>)]
+        q[tile, move] = <span class="tf">mean</span>(tries)
 
-greedy = {s: <span class="tf">max</span>(actions, key=<span class="tk">lambda</span> a: q[(s, a)]) <span class="tk">for</span> s <span class="tk">in</span> floor_tiles}</code></pre>
-      <p><code>try_move</code> makes the move on the slippery floor, follows the arrows of <code>policy</code> to the end and gives the return. The code counts tiles from 0, so state 25 is tile 26.</p>
+<span class="tk">def</span> <span class="tf">act</span>(tile):
+    <span class="tk">return</span> <span class="tf">max</span>(MOVES, key=<span class="tk">lambda</span> move: q[tile, move])</code></pre>
+      <p><code>play_from</code> makes one move, follows the arrows to the end and gives back the return. <code>act</code> needs no rulebook, only the four numbers of the tile.</p>
     </details>
   </section>
 </div>

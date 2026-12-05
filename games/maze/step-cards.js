@@ -2,7 +2,6 @@
 import { mathHtml } from '../../assets/tracks/math.js';
 
 const card = (kicker, title, body) => `<section class="ms-card"><p class="ms-kicker">${kicker}</p>${title && `<p class="ms-head">${title}</p>`}${body}</section>`;
-export const key = text => `<p class="ms-key">${mathHtml(text)}</p>`;
 
 export const res = text => `<p class="ms-sum">${text}</p>`;
 

@@ -1,28 +1,24 @@
   <section id="writeup">
-    <p>The part in brackets is called the temporal difference error, or TD error. It is how wrong the old value was, judged one step later.</p>
-    <p>The 0.1 is the learning rate. A larger learning rate learns faster, but one unlucky step shakes the values more.</p>
+    <p>Monte Carlo needs a walk to end before it can score a single tile. A long walk teaches nothing until its last step. Temporal difference learning does not wait. After each step it looks at the reward it just got and the value of the tile it landed on, and corrects the tile it left.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Temporal difference (TD) error</b><span>The temporal difference error is the reward plus 0.9 times the next value, minus the old value.</span></th><td>On the first walk, tile 24 had a temporal difference error of 9.9.</td></tr>
-        <tr><th scope="row"><b>Learning rate</b><span>The learning rate is the share of the temporal difference error that is added to the old value.</span></th><td>Here it is 0.1, so a value moves a tenth of the way.</td></tr>
-        <tr><th scope="row"><b>Bootstrapping</b><span>Bootstrapping is learning one guess from another guess.</span></th><td>Tile 23 learned from the value of tile 24, which was itself a guess.</td></tr>
+        <tr><th scope="row"><b>Temporal difference learning</b><span>Correcting a value after every step, from the reward and the value of the next state.</span></th><td>The update after each step of the walk.</td></tr>
+        <tr><th scope="row"><b>Target</b><span>The number a value is moved toward.</span></th><td>The reward plus 0.9 times the next tile's value.</td></tr>
+        <tr><th scope="row"><b>Learning rate</b><span>How far a value moves toward its target in one update.</span></th><td>A tenth of the way.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>V = {s: 0 for s in tiles}
-alpha = 0.1                                  # the learning rate
-
-for _ in range(1000):
-    tile, done = start, False
-    while not done:
-        next_tile, reward, done = slippery_step(tile, policy[tile])   # one step
-        next_value = 0 if done else V[next_tile]     # nothing follows the treasure or a pit
-        error = reward + 0.9 * next_value - V[tile]   # the temporal difference error
-        V[tile] += alpha * error             # move a tenth of the way, now
-        tile = next_tile</code></pre>
-      <p>This replaces the average of lesson 13. Each step changes <code>V</code> at once, so the walk does not have to finish first. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+      <pre class="code"><code>value = {tile: 0 for tile in floor_tiles}
+for walk in range(1000):
+    tile = start
+    while tile not in ends:
+        nxt, reward = step(tile, policy[tile])
+        target = reward + 0.9 * value.get(nxt, 0)
+        value[tile] += 0.1 * (target - value[tile])
+        tile = nxt</code></pre>
+      <p><code>target</code> is built from one real step and the current guess for the next tile. The chest and the pits are not in <code>value</code>, so nothing is added after them.</p>
     </details>
   </section>

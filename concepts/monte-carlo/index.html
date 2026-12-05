@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="monte-carlo">
@@ -38,37 +39,10 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>In lessons 10 to 12 the explorer held the rulebook: every reward and the odds of every slip. Here the rulebook is gone. The floor still slips, but nobody tells the explorer how often.</p>
-    <section class="ms-idea" aria-label="The Monte Carlo method">
-      <p class="ms-head">The Monte Carlo method</p>
-      <p class="ms-eqline">value of a tile = the average of the returns from that tile</p>
-      <p>Walk the whole path, then work out the return from every tile the walk passed. Do it many times and average. The method is named after the casino town of Monte Carlo, because it learns from many chance outcomes.</p>
-    </section>
-    <p class="ms-so">The room starts dark, because every tile is worth 0. The arrows are the safe path of lesson 9. This lesson scores those arrows and never changes them. In lesson 15 the explorer starts to pick better moves, and in lesson 16 it walks with no arrows at all.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A stone room of 36 tiles with a row of pits along one side, a start tile and a treasure."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Experience can stand in for the rulebook. Enough walks give the same values as the odds would.</p><a class="btn primary" href="../../concepts/td-learning/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 14: Temporal difference learning</span></a></div>
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Experience can stand in for the rulebook. Enough walks give values close to the ones the odds would give, and more walks bring them closer.</p><a class="btn primary" href="../../concepts/td-learning/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 14: Temporal difference learning</span></a></div>
 </section>
-
+<p class="own">In this lesson: The explorer walks the wet hall and averages the returns it really got.</p>
 <section class="idea"><h2>The idea</h2><p>Play whole walks. For each tile a walk passed, average the returns the explorer really got from there.</p></section>
 
 <div class="side">
@@ -77,39 +51,35 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>One walk is one sample. A single sample can be lucky or unlucky, but the average of many samples settles near the true value.</p>
-    <p>The explorer has to finish the walk before it can learn anything, because the return is only known at the end.</p>
+    <p>In Part 4 the rulebook gave the odds of every move, so the explorer could work out the value of a tile without taking a step. Now the book is gone. What is left is the floor itself. The explorer can walk it, see what each walk pays, and average.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Sample</b><span>A sample is one thing that really happened, such as one walk and its return.</span></th><td>The first walk gave the start tile a return of 3.69.</td></tr>
-        <tr><th scope="row"><b>Monte Carlo method</b><span>A Monte Carlo method averages many samples in place of working out the odds.</span></th><td>The explorer averages the returns of 1,000 walks.</td></tr>
-        <tr><th scope="row"><b>Model-free</b><span>A model-free method learns from what happens, without the rewards and odds written down.</span></th><td>The explorer never sees that 2 moves in 10 slip.</td></tr>
+        <tr><th scope="row"><b>Monte Carlo method</b><span>Scoring a state by the average return of many whole episodes.</span></th><td>Averaging the returns of 1,000 walks.</td></tr>
+        <tr><th scope="row"><b>Episode</b><span>One run from the start to an end.</span></th><td>One walk, from the start tile to the chest or a pit.</td></tr>
+        <tr><th scope="row"><b>Sample</b><span>One outcome that really happened, in place of the odds of all outcomes.</span></th><td>The return of one walk.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>total = {s: <span class="tn">0</span> <span class="tk">for</span> s <span class="tk">in</span> tiles}
-count = {s: <span class="tn">0</span> <span class="tk">for</span> s <span class="tk">in</span> tiles}
-
-<span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>):
-    walk = <span class="tf">play</span>(policy, slippery=<span class="tk">True</span>)   <span class="tc"># the safe path of lesson 9, as (tile, reward) steps</span>
-    g, first = <span class="tn">0</span>, {}
-    <span class="tk">for</span> tile, reward <span class="tk">in</span> <span class="tf">reversed</span>(walk):
-        g = reward + <span class="tn">0.9</span> * g             <span class="tc"># the return from this step to the end</span>
-        first[tile] = g                  <span class="tc"># the earliest visit is written last, so it stays</span>
+      <pre class="code"><code>returns = {tile: [] <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}
+<span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>):
+    steps = <span class="tf">play</span>(policy)              <span class="tc"># one whole walk</span>
+    g = <span class="tn">0</span>
+    first = {}
+    <span class="tk">for</span> tile, reward <span class="tk">in</span> <span class="tf">reversed</span>(steps):
+        g = reward + <span class="tn">0.9</span> * g
+        first[tile] = g               <span class="tc"># the earliest visit wins</span>
     <span class="tk">for</span> tile, g <span class="tk">in</span> first.<span class="tf">items</span>():
-        total[tile] += g
-        count[tile] += <span class="tn">1</span>
-
-V = {s: total[s] / count[s] <span class="tk">for</span> s <span class="tk">in</span> tiles <span class="tk">if</span> count[s]}   <span class="tc"># the average of the returns</span></code></pre>
-      <p><code>play</code> walks the slippery floor from the start to the treasure or a pit. Nothing here uses the odds of a slip. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+        returns[tile].<span class="tf">append</span>(g)
+value = {tile: <span class="tf">mean</span>(r) <span class="tk">for</span> tile, r <span class="tk">in</span> returns.<span class="tf">items</span>()}</code></pre>
+      <p><code>play</code> walks the arrows to the end. The loop then goes backward through the walk, so <code>g</code> is the return from each tile. <code>first</code> keeps one return per tile, the one from its first visit.</p>
     </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">Experience can stand in for the rulebook. Enough walks give the same values as the odds would.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">Experience can stand in for the rulebook. Enough walks give values close to the ones the odds would give, and more walks bring them closer.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/policy-iteration/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/policy-iteration/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/td-learning/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 14: Temporal difference learning</span></a></div>
 </main>
