@@ -180,7 +180,7 @@
 .maze-stage .btn:disabled { opacity: .55; cursor: default; }
 .maze-stage .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .maze-stage .ms-setup { display: grid; gap: 10px; }
-.maze-stage .ms-so, .maze-stage .ms-ask { font-weight: 600; }
+.maze-stage .ms-so { font-weight: 600; }
 .maze-stage .ms-idea { display: grid; gap: 8px; padding: 14px; border: 1.5px solid var(--signal-fill); border-radius: 12px; }
 .maze-stage .ms-head { font-weight: 700; }
 .maze-stage .ms-eqline { font: 700 17px/1.4 var(--mono); }
@@ -204,7 +204,6 @@
 .maze-stage .ms-work { display: grid; align-content: start; gap: 12px; min-width: 0; }
 .maze-stage .ms-kicker { font: 700 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--signal-text); }
 .maze-stage .ms-card details summary { font-weight: 700; color: var(--ink-2); min-height: 44px; cursor: pointer; }
-.maze-stage .ms-key { font-weight: 700; }
 .maze-stage .ms-now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .maze-stage .ms-card details { overflow-x: auto; }
 @media (max-width: 860px) {
@@ -241,11 +240,6 @@
 #writeup .ch-pic p { margin: 0; }
 #writeup .ch-bar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font: 500 12px var(--mono); }
 #writeup .ch-bar i { height: 16px; border-radius: 6px; background: var(--signal-fill); }
-.maze-stage .ms-eq { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; }
-.maze-stage .ms-card .ms-eq { padding: 12px; border: 1.5px solid var(--signal-fill); border-radius: 12px; }
-.maze-stage .ms-eq div { display: grid; gap: 4px; flex: 1 1 60px; text-align: center; }
-.maze-stage .ms-eq small { font-size: 14px; line-height: 1.25; color: var(--ink-2); }
-.maze-stage .ms-eq b, .maze-stage .ms-eq i { font: 700 22px/1.2 var(--mono); font-style: normal; }
 
 /* Cart lesson stage (lessons 18 and 19): the cart and its curve stay in view while the step is read. Rules the maze stage lacks, under .cart-stage with .cs- names. */
 .cart-stage .cs-seen { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; background: var(--surface); padding-block: 6px; }
@@ -263,11 +257,9 @@
 .cart-stage .cs-score th[scope="col"] { font-weight: 600; padding-right: 8px; }
 .cart-stage .cs-score td { white-space: nowrap; }
 
-/* Maze stage: the line under the room fades in when its text changes, the room rings gold when a walk ends on the treasure, and the arrow-key hint shows where a keyboard is likely. */
+/* Maze stage: the line under the room fades in when its text changes, and the room rings gold when a walk ends on the treasure. */
 .maze-stage .ms-fade { animation: say-in .25s ease-out; }
 .maze-stage .ms-win { animation: win .6s ease-out; }
-.maze-stage .ms-keys { display: none; font-size: 14px; color: var(--ink-2); }
-@media (min-width: 861px) { .maze-stage .ms-keys { display: block; } }
 @keyframes say-in { from { opacity: .15; } to { opacity: 1; } }
 @keyframes win { from { box-shadow: 0 0 0 0 rgba(245, 192, 74, .95); } to { box-shadow: 0 0 0 22px rgba(245, 192, 74, 0); } }
 

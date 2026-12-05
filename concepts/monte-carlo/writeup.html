@@ -1,31 +1,27 @@
   <section id="writeup">
-    <p>One walk is one sample. A single sample can be lucky or unlucky, but the average of many samples settles near the true value.</p>
-    <p>The explorer has to finish the walk before it can learn anything, because the return is only known at the end.</p>
+    <p>In Part 4 the rulebook gave the odds of every move, so the explorer could work out the value of a tile without taking a step. Now the book is gone. What is left is the floor itself. The explorer can walk it, see what each walk pays, and average.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Sample</b><span>A sample is one thing that really happened, such as one walk and its return.</span></th><td>The first walk gave the start tile a return of 3.69.</td></tr>
-        <tr><th scope="row"><b>Monte Carlo method</b><span>A Monte Carlo method averages many samples in place of working out the odds.</span></th><td>The explorer averages the returns of 1,000 walks.</td></tr>
-        <tr><th scope="row"><b>Model-free</b><span>A model-free method learns from what happens, without the rewards and odds written down.</span></th><td>The explorer never sees that 2 moves in 10 slip.</td></tr>
+        <tr><th scope="row"><b>Monte Carlo method</b><span>Scoring a state by the average return of many whole episodes.</span></th><td>Averaging the returns of 1,000 walks.</td></tr>
+        <tr><th scope="row"><b>Episode</b><span>One run from the start to an end.</span></th><td>One walk, from the start tile to the chest or a pit.</td></tr>
+        <tr><th scope="row"><b>Sample</b><span>One outcome that really happened, in place of the odds of all outcomes.</span></th><td>The return of one walk.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>total = {s: 0 for s in tiles}
-count = {s: 0 for s in tiles}
-
-for _ in range(1000):
-    walk = play(policy, slippery=True)   # the safe path of lesson 9, as (tile, reward) steps
-    g, first = 0, {}
-    for tile, reward in reversed(walk):
-        g = reward + 0.9 * g             # the return from this step to the end
-        first[tile] = g                  # the earliest visit is written last, so it stays
+      <pre class="code"><code>returns = {tile: [] for tile in floor_tiles}
+for walk in range(1000):
+    steps = play(policy)              # one whole walk
+    g = 0
+    first = {}
+    for tile, reward in reversed(steps):
+        g = reward + 0.9 * g
+        first[tile] = g               # the earliest visit wins
     for tile, g in first.items():
-        total[tile] += g
-        count[tile] += 1
-
-V = {s: total[s] / count[s] for s in tiles if count[s]}   # the average of the returns</code></pre>
-      <p><code>play</code> walks the slippery floor from the start to the treasure or a pit. Nothing here uses the odds of a slip. The code counts tiles from 0, so state 24 is tile 25, the start.</p>
+        returns[tile].append(g)
+value = {tile: mean(r) for tile, r in returns.items()}</code></pre>
+      <p><code>play</code> walks the arrows to the end. The loop then goes backward through the walk, so <code>g</code> is the return from each tile. <code>first</code> keeps one return per tile, the one from its first visit.</p>
     </details>
   </section>

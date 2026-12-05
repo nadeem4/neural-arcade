@@ -1,14 +1,17 @@
 // What the explorer learns from walking the room without the rulebook: first-visit returns, temporal difference updates, tries of one move, Q-learning and SARSA. Pure, no DOM.
-import { run, GAMMA } from './lesson-room.js';
+import { run, GAMMA, f2 } from './lesson-room.js';
 import { stepEnv } from './sim.js';
 import { mulberry32 } from '../../engine/rng.js';
 
-const ALPHA = 0.1, EPS = 0.2;
+export const ALPHA = 0.1;
+const EPS = 0.2;
 export const WALKS = 2000;
 
 export const zeros = n => Array(n).fill(0);
 // A number as a card prints it: two places, no trailing zeros.
 export const num = v => String(Number(v.toFixed(2)));
+// Value labels for the room: two places, nothing on a tile not yet seen.
+export const labelsOf = v => v.map(x => (x == null ? null : f2(x)));
 const slipRun = (map, pol, rng) => run(map, pol, { slip: true, rng, cap: 60 });
 
 // One slippery walk along `pol`; `first[s]` is the discounted return from the first visit to tile s to the end.
@@ -21,15 +24,15 @@ export function mcWalk(map, pol, rng) {
 }
 
 export const mcAdd = (M, w) => { for (const k in w.first) { M.sum[k] += w.first[k]; M.cnt[k]++; } };
-export const mcV = M => M.sum.map((t, s) => (M.cnt[s] ? t / M.cnt[s] : 0));
+export const mcV = M => M.sum.map((t, s) => (M.cnt[s] ? t / M.cnt[s] : null));
 
-// One slippery walk along `pol`. After the walk, each step moves V[from] a tenth of the way to reward + 0.9 x next value; step.up records the update.
+// One slippery walk along `pol`. After the walk, each step moves V[s] a tenth of the way to reward + 0.9 x next value (a tile not yet seen counts 0); step.up records the update.
 export function tdWalk(map, pol, V, rng) {
   const w = slipRun(map, pol, rng);
   for (const c of w.steps) {
-    const old = V[c.from], next = c.outcome ? 0 : V[c.s2], target = c.r + GAMMA * next;
-    V[c.from] = old + ALPHA * (target - old);
-    c.up = { s: c.from, old, r: c.r, next, target, now: V[c.from] };
+    const old = V[c.s] ?? 0, next = c.outcome ? 0 : V[c.s2] ?? 0, target = c.r + GAMMA * next;
+    V[c.s] = old + ALPHA * (target - old);
+    c.up = { s: c.s, s2: c.s2, old, r: c.r, next, target, now: V[c.s] };
   }
   return w;
 }

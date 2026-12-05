@@ -1,24 +1,24 @@
   <section id="writeup">
-    <p>With the rulebook, lesson 10 could look one step ahead from a tile value. Without it, the explorer keeps a number for each move, so the look ahead is already inside the number. The block estimates of lesson 3 were action values with only one state.</p>
+    <p>With the rulebook, a tile value was enough to choose a move: look up where each move lands and how often, and take the best. Without the book the explorer cannot look one step ahead. It needs a number that already belongs to the move.</p>
     <h2>Key terms</h2>
     <table class="terms">
       <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>Q-value</b><span>A Q-value is the value of making one move on one tile, and acting as before afterwards.</span></th><td>On tile 26 the move Up has a Q-value of 4.04. Lesson 14 gave tile 26 the value 4.1. Both come from walks, so they differ a little: with the odds in hand both are 4.03.</td></tr>
-        <tr><th scope="row"><b>Greedy</b><span>Acting greedily means taking the move with the biggest value.</span></th><td>On tile 26 the greedy move is Up.</td></tr>
-        <tr><th scope="row"><b>Q-table</b><span>A Q-table holds one Q-value for every move on every tile.</span></th><td>This room has 36 tiles. The 4 pits and the treasure end a walk, so they hold no moves. That leaves 31 floor tiles with 4 moves each, which is 124 numbers.</td></tr>
+        <tr><th scope="row"><b>Q-value</b><span>The return expected after taking one action in one state, then following the policy.</span></th><td>One number for each of the four moves on a tile.</td></tr>
+        <tr><th scope="row"><b>Action value</b><span>Another name for a Q-value.</span></th><td>The average return of 1,000 tries of one move.</td></tr>
+        <tr><th scope="row"><b>Greedy</b><span>Taking the action with the biggest value.</span></th><td>Pointing the arrow at the biggest of the four numbers.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>actions = ["up", "down", "left", "right"]
-q = {}
-for state in floor_tiles:
-    for action in actions:
-        returns = [try_move(state, action, policy) for _ in range(1000)]
-        q[(state, action)] = sum(returns) / len(returns)   # the average, as in lesson 13
+      <pre class="code"><code>q = {}
+for tile in floor_tiles:
+    for move in MOVES:
+        tries = [play_from(tile, move) for _ in range(1000)]
+        q[tile, move] = mean(tries)
 
-greedy = {s: max(actions, key=lambda a: q[(s, a)]) for s in floor_tiles}</code></pre>
-      <p><code>try_move</code> makes the move on the slippery floor, follows the arrows of <code>policy</code> to the end and gives the return. The code counts tiles from 0, so state 25 is tile 26.</p>
+def act(tile):
+    return max(MOVES, key=lambda move: q[tile, move])</code></pre>
+      <p><code>play_from</code> makes one move, follows the arrows to the end and gives back the return. <code>act</code> needs no rulebook, only the four numbers of the tile.</p>
     </details>
   </section>
