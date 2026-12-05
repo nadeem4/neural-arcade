@@ -159,6 +159,7 @@
 .st-arc.st-hot { stroke: var(--gold); stroke-width: 2.5; } .st-hd.st-hot { fill: var(--gold); }
 .st-arc.st-cut { stroke: var(--ember); stroke-dasharray: 3 7; } .st-hd.st-cut { fill: none; }
 .st-ring .st-lb { display: inline; font: 500 12px var(--mono); fill: var(--parch-2); text-anchor: middle; }
+.st-ring .st-dot { fill: var(--gold); } .st-ring .st-dot.st-cut { fill: var(--ember); }
 .st-ring .st-lb.st-hot { fill: var(--gold); font-weight: 700; } .st-ring .st-lb.st-cut { fill: var(--ember); font-weight: 700; }
 .st-defs { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .st-defs div { padding: 8px 10px; border-radius: 6px; background: rgba(255, 255, 255, .06); display: grid; gap: 2px; }

@@ -39,6 +39,12 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
   reset();
   const chip = (n, score) => chips(`${ICON.flag}Try ${n}`, `${ICON.star}Score <span class="${score < -0.05 ? 'st-neg' : score > 0.05 ? 'st-pos' : ''}">${f1(score)}</span>`);
   const base = () => { Object.assign(sc, { path: null, arrows: new Map(), badges: false, lit: false, darkGoal: 0.8, found: new Set(), you: null, target: null }); tape(''); };
+  const again = () => btn(`${ICON.again}Again`, 'again');
+  const paintChart = (n, cur) => {
+    const wrap = document.querySelector('.st-tlw');
+    if (!wrap) return;
+    wrap.querySelector('svg').innerHTML = chartInner(n, cur); wrap.querySelector('.st-read').textContent = readLine(cur); wrap.querySelector('input').value = cur + 1;
+  };
   const falls = () => you.tries.filter(t => t.out === 'pit').length;
 
   async function move(a) {
@@ -70,9 +76,9 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
   const STEPS = [{
     title: 'You go first',
     task: () => (you.auto ? 'Watch this walk. Nobody told it where the pits are.' : you.tries.length ? 'A pit you fall into stays lit. Walk to the door another way.' : 'Walk the explorer to the lit door. Tap a glowing tile or press an arrow, or press Watch instead.'),
-    controls: () => `<span class="st-keys">The arrow keys work too.</span><div class="st-pad">${PAD.map(([a, word, deg]) => btn(dirSvg(deg), 'm' + a, { aria: `Move ${word}`, off: d1 })).join('')}</div>`,
+    controls: () => (d1 ? again() : `<span class="st-keys">The arrow keys work too.</span><div class="st-pad">${PAD.map(([a, word, deg]) => btn(dirSvg(deg), 'm' + a, { aria: `Move ${word}` })).join('')}</div>`),
     keys: { ArrowUp: 'm0', ArrowDown: 'm1', ArrowLeft: 'm2', ArrowRight: 'm3' },
-    act: v => move(+v.slice(1)),
+    act: v => (v === 'again' ? (Object.assign(you, { tries: [], found: new Set(), auto: false, best: 0 }), d1 = false, resync()) : move(+v.slice(1))),
     tap: move,
     done: () => d1,
     tale: () => (you.auto ? `This walk reached the door on try ${you.tries.length}, after ${falls()} falls. Nobody said where the pits were. The temple took points, and the walk changed.`
@@ -90,8 +96,9 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
   }, {
     title: 'The explorer starts with nothing',
     task: 'The explorer did not see your walk. Press Play 4 tries and watch what it does.',
-    controls: () => btn('Play 4 tries', 'play', { off: d2 }),
-    act: async () => { for (let i = 0; i < 4; i++) await playTry(i, i ? 100 : 280); d2 = true; resync(); },
+    controls: () => (d2 ? again() : btn('Play 4 tries', 'play')),
+    act: async v => {
+      if (v === 'again') { d2 = false; return resync(); } for (let i = 0; i < 4; i++) await playTry(i, i ? 100 : 280); d2 = true; resync(); },
     done: () => d2,
     tale: 'Four tries, four scores. The temple never explains anything. It only pays, and these are its prices.',
     extra: () => `<ul class="st-pay">${PAYS.map(([icon, text, n, tone]) => `<li>${icon}<span>${text}</span><b class="${tone}">${n}</b></li>`).join('')}</ul>`,
@@ -104,20 +111,16 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
   }, {
     title: `${TRAIN} tries`,
     task: `Press Play ${TRAIN} tries. After each step the explorer does a little more of what paid, and a little less of what cost points.`,
-    controls: () => btn(`Play ${TRAIN} tries`, 'play', { off: d3 }),
-    act: async () => {
+    controls: () => (d3 ? again() : btn(`Play ${TRAIN} tries`, 'play')),
+    act: async v => {
+      if (v === 'again') { d3 = false; cursor = TRAIN - 1; return resync(); }
       running = true; tape(''); paint();
       let last = -1;
-      await view.tween(5200, k => { const i = Math.min(TRAIN - 1, Math.floor(k ** 1.4 * TRAIN)); if (i !== last) { last = i; cursor = i; showTry(i); paint(); } });
+      await view.tween(5200, k => { const i = Math.min(TRAIN - 1, Math.floor(k ** 1.4 * TRAIN)); if (i !== last) { last = i; cursor = i; showTry(i); paintChart(i + 1, i); } });
       running = false; d3 = true; cursor = TRAIN - 1; resync();
     },
     live: () => (running ? timeline(cursor + 1, cursor, false) : ''),
-    input: el => {
-      cursor = el.value - 1; showTry(cursor);
-      const wrap = el.closest('.st-tlw');
-      wrap.querySelector('svg').innerHTML = chartInner(TRAIN, cursor);
-      wrap.querySelector('.st-read').textContent = readLine(cursor);
-    },
+    input: el => { cursor = el.value - 1; showTry(cursor); paintChart(TRAIN, cursor); },
     done: () => d3,
     tale: '',
     extra: () => timeline(TRAIN, cursor, true),
@@ -129,8 +132,9 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
   }, {
     title: 'The walk it learned',
     task: 'Press Walk. The explorer now takes only the move that paid best on each tile.',
-    controls: () => btn('Walk', 'walk', { off: d4 }),
-    act: async () => {
+    controls: () => (d4 ? again() : btn('Walk', 'walk')),
+    act: async v => {
+      if (v === 'again') { d4 = false; return resync(); }
       let score = 0;
       await view.walk(GOOD.steps, 320, st => { score += st.r; sc.arrows.set(st.from, [st.a, 1]); chip(TRAIN + 1, score); });
       d4 = true; resync();
@@ -139,7 +143,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
     tale: 'The explorer walks around both pits and out through the door.',
     extra: () => `<div class="st-versus"><div><span>${you.auto ? 'The walk you watched' : 'Your best walk'}</span><b class="${you.best > 0 ? 'st-gain' : 'st-loss'}">${f1(you.best)}</b><span>on try ${you.tries.length}</span></div><div><span>The explorer's walk</span><b class="st-gain">${f1(GOOD.score)}</b><span>after ${TRAIN} tries</span></div></div>
       <div class="st-name"><p class="st-k">Reinforcement learning</p><p>${you.auto ? 'That first walk and the explorer' : 'You and the explorer'} learned the same way: try a move, see the points, and do more of what paid.</p></div>`,
-    means: 'Learning from the points alone, with nobody giving the answers, is reinforcement learning.',
+    means: '',
     sync() {
       base(); Object.assign(sc, { lit: true, badges: true, darkGoal: 0.22 });
       if (d4) sc.arrows = new Map(GOOD.steps.map(s => [s.from, [s.a, 1]]));

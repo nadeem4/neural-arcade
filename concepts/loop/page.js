@@ -2,6 +2,7 @@
 import { mountTemple } from '../../games/maze/stage/stage.js';
 import { ICON } from '../../games/maze/stage/icons.js';
 import { makeCorridor } from '../../games/maze/corridor-view.js';
+import { still } from '../../games/maze/iso.js';
 import { START, MOVES, GOOD, f1 } from '../learning-by-reward/sim.js';
 import { LEN, ansOf, cutWalk } from './sim.js';
 
@@ -11,18 +12,20 @@ const dirSvg = a => `<svg viewBox="-12 -12 24 24" aria-hidden="true">${glyph(a)}
 const UP = 'M118 44 C152 18 188 18 222 44', DN = 'M222 76 C188 102 152 102 118 76';
 
 const ringHtml = (r, named, last) => {
-  const pick = r.hot === 'pick', ans = r.hot === 'answer', cut = r.cut;
+  const pickHot = r.hot === 'pick', ans = r.hot === 'answer', cut = r.cut;
   const node = (x, name, sub, hot) => `<rect x="${x + 1}" y="38" width="114" height="44" rx="12" class="st-nd${hot ? ' st-hot' : ''}"/><text x="${x + 58}" y="57" class="st-nm">${name}</text><text x="${x + 58}" y="73" class="st-sb">${sub}</text>`;
+  const dot = still ? '' : pickHot ? `<circle r="4" class="st-dot"><animateMotion dur=".5s" fill="freeze" path="${UP}"/></circle>`
+    : ans ? `<circle r="4" class="st-dot${cut ? ' st-cut' : ''}"><animateMotion dur=".5s" fill="freeze" path="${cut ? 'M222 76 C208 87 196 93 184 96' : DN}"/></circle>` : '';
   const word = r.move === null ? '' : MOVES[r.move][0], wx = 170 + (r.move === null ? 0 : 9);
   const upLabel = r.move === null ? (last ? 'an action' : '') : last ? `action: ${word}` : `chooses ${word}`;
   const dnLabel = last ? (r.ans ? `reward ${f1(r.ans.r)} and a new situation` : 'a reward and a new situation') : cut ? 'The explorer cannot see the answer.' : r.ans ? ansOf(r.ans) : '';
   return `<div class="st-ring"><svg viewBox="0 0 340 118" role="img" aria-label="The explorer ${named ? 'is the agent and ' : ''}decides. The temple ${named ? 'is the environment and ' : ''}answers.${upLabel ? ` The explorer ${upLabel}.` : ''}${dnLabel ? ` Answer: ${dnLabel}` : ''}">
-    <path d="${UP}" class="st-arc${pick ? ' st-hot' : ''}"/><path d="M222 44L211.9 42.5L217.9 34.5Z" class="st-hd${pick ? ' st-hot' : ''}"/>
+    <path d="${UP}" class="st-arc${pickHot ? ' st-hot' : ''}"/><path d="M222 44L211.9 42.5L217.9 34.5Z" class="st-hd${pickHot ? ' st-hot' : ''}"/>
     <path d="${DN}" class="st-arc${cut ? ' st-cut' : ans ? ' st-hot' : ''}"/><path d="M118 76L128.1 77.5L122.1 85.5Z" class="st-hd${cut ? ' st-cut' : ans ? ' st-hot' : ''}"/>
-    ${node(0, 'The explorer', named ? 'the agent' : 'decides', pick)}${node(224, 'The temple', named ? 'the environment' : 'answers', ans && !cut)}
-    ${r.move !== null ? `<g transform="translate(${wx - upLabel.length * 3.6 - 11} 10) scale(.6)" class="st-lb${pick ? ' st-hot' : ''}">${glyph(r.move)}</g>` : ''}
-    <text x="${wx}" y="14" class="st-lb${pick ? ' st-hot' : ''}">${upLabel}</text>
-    <text x="170" y="113" class="st-lb${cut ? ' st-cut' : ans ? ' st-hot' : ''}">${dnLabel}</text></svg></div>`;
+    ${node(0, 'The explorer', named ? 'the agent' : 'decides', pickHot)}${node(224, 'The temple', named ? 'the environment' : 'answers', ans && !cut)}
+    ${r.move !== null ? `<g transform="translate(${wx - upLabel.length * 3.6 - 11} 10) scale(.6)" class="st-lb${pickHot ? ' st-hot' : ''}">${glyph(r.move)}</g>` : ''}
+    <text x="${wx}" y="14" class="st-lb${pickHot ? ' st-hot' : ''}">${upLabel}</text>
+    <text x="170" y="113" class="st-lb${cut ? ' st-cut' : ans ? ' st-hot' : ''}">${dnLabel}</text>${dot}</svg></div>`;
 };
 const cellsHtml = (cur, cutAt) => GOOD.steps.map((st, i) => `<i class="${i === cur ? 'st-cur' : cutAt != null && i >= cutAt ? 'st-blind' : ''}">${cutAt != null && i >= cutAt ? '<u></u>' : dirSvg(st.a)}${i + 1}</i>`).join('');
 const stripHtml = (cur, cutAt, label, on, read) => `<div class="st-tlw"><div class="st-tl"><div class="st-cells" aria-hidden="true">${cellsHtml(cur, cutAt)}</div><input type="range" min="1" max="${LEN}" value="${cur + 1}" aria-label="${label}"${on ? '' : ' disabled'}></div><p class="st-read">${read}</p></div>`;
@@ -33,26 +36,30 @@ const DEFS = [['Agent', 'The explorer. It picks each move.'], ['Environment', 'T
 
 mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn, resync, paint }) => {
   const sc = view.scene;
-  let half, d1, d2, d3, score, cursor, cutN, cutRun, cuts, ring, loopId;
+  let half, d1, d2, d3, score, cursor, cutN, cutRun, cuts, ring, loopId, running, ringLast;
   const reset = () => {
-    half = 0; d1 = d2 = d3 = false; score = 0; cursor = LEN - 1; cutN = 3; cutRun = null; cuts = []; ring = { move: null, ans: null, hot: null, cut: false };
+    half = 0; d1 = d2 = d3 = false; score = 0; cursor = LEN - 1; cutN = 3; cutRun = null; cuts = []; running = false; ringLast = false; ring = { move: null, ans: null, hot: null, cut: false };
   };
   loopId = 0; reset();
+  const again = () => btn(`${ICON.again}Again`, 'again');
   const chip = n => chips(`${ICON.loop}Turn ${n}`, `${ICON.star}Score <span class="${score < -0.05 ? 'st-neg' : score > 0.05 ? 'st-pos' : ''}">${f1(score)}</span>`);
   const base = () => {
-    loopId++;
+    loopId++; ringLast = false;
     Object.assign(sc, { path: [], target: null, out: false, lit: true, badges: true, darkGoal: 0.22, arrows: new Map(), you: null, found: new Set(), quiet: false });
     Object.assign(ring, { move: null, ans: null, hot: null, cut: false });
     half = 0; score = 0; view.place(START); tape('');
   };
-  const pick = (st, blind) => { sc.target = st.s2 !== st.from ? st.s2 : null; Object.assign(ring, { move: st.a, ans: null, hot: 'pick', cut: !!blind }); paint(); };
+  const ringNow = () => ringHtml(ring, ringLast || d1 || d2 || d3, ringLast);
+  const paintRing = () => { const el = document.querySelector('.st-ring'); if (el) el.outerHTML = ringNow(); };
+  const pick = (st, blind) => { sc.target = st.s2 !== st.from ? st.s2 : null; Object.assign(ring, { move: st.a, ans: null, hot: 'pick', cut: !!blind }); paintRing(); };
   async function answer(st, i, ms, blind) {
+    const id = loopId;
     await view.walk([st], ms);
+    if (id !== loopId) return;
     sc.target = null; sc.path.push(st); score += st.r; chip(i + 1);
-    Object.assign(ring, { ans: blind ? null : st, hot: 'answer' }); paint();
+    Object.assign(ring, { ans: blind ? null : st, hot: 'answer' }); paintRing();
     await view.wait(ms * 1.5);
   }
-  const ringNow = (named = d1 || d2 || d3) => ringHtml(ring, named, false);
   const showTurn = i => {
     const st = GOOD.steps[i];
     view.place(st.s2); sc.path = GOOD.steps.slice(0, i + 1); score = sc.path.reduce((t, x) => t + x.r, 0);
@@ -64,6 +71,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
   async function loop4(id) {
     const live = () => id === loopId;
     sc.quiet = true;
+    if (still) { const end = GOOD.steps.at(-1); view.place(end.s2); sc.path = GOOD.steps.slice(); Object.assign(ring, { move: end.a, ans: end }); score = GOOD.score; chip(LEN); return paintRing(); }
     while (live()) {
       await view.wait(700);
       for (let i = 0; i < LEN && live(); i++) {
@@ -72,15 +80,16 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
       }
       if (!live()) break;
       await rest(1500);
-      if (live()) { sc.target = null; restWalk(); paint(); }
+      if (live()) { sc.target = null; restWalk(); paintRing(); }
     }
   }
 
   const STEPS = [{
     title: 'One turn',
     task: () => (half ? `The explorer chose ${MOVES[GOOD.steps[0].a][0]}. Nothing has happened yet. Press Temple answers.` : 'Press Explorer picks, and watch who decides.'),
-    controls: () => btn(half ? 'Temple answers' : 'Explorer picks', 'go', { off: d1 }),
-    act: async () => {
+    controls: () => (d1 ? again() : btn(half ? 'Temple answers' : 'Explorer picks', 'go')),
+    act: async v => {
+      if (v === 'again') { d1 = false; half = 0; return resync(); }
       if (!half) { half = 1; pick(GOOD.steps[0]); return; }
       await answer(GOOD.steps[0], 0, 420); d1 = true; half = 0;
     },
@@ -93,15 +102,14 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
   }, {
     title: 'The loop keeps turning',
     task: 'Press Play the walk. Each answer is what the explorer uses to pick its next move.',
-    controls: () => btn('Play the walk', 'play', { off: d2 }),
-    act: async () => { for (let i = 1; i < LEN; i++) { pick(GOOD.steps[i]); await view.wait(300); await answer(GOOD.steps[i], i, 230); } cursor = LEN - 1; d2 = true; },
+    controls: () => (d2 ? again() : btn('Play the walk', 'play')),
+    act: async v => { if (v === 'again') { d2 = false; return resync(); } for (let i = 1; i < LEN; i++) { pick(GOOD.steps[i]); await view.wait(300); await answer(GOOD.steps[i], i, 230); } cursor = LEN - 1; d2 = true; },
     live: () => ringNow(),
     input: el => {
       cursor = el.value - 1; showTurn(cursor);
       const w = el.closest('.st-tlw');
       w.querySelector('.st-cells').innerHTML = cellsHtml(cursor); w.querySelector('.st-read').textContent = turnRead(cursor);
-      el.closest('.st-res').querySelector('.st-ring').outerHTML = ringNow();
-      chip(cursor + 1);
+      paintRing();
     },
     done: () => d2,
     tale: '',
@@ -111,16 +119,18 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
   }, {
     title: 'The lantern goes out',
     task: "Choose a turn, then press Blow out the lantern. From that turn on, the explorer cannot see the temple's answer.",
-    controls: () => btn(d3 ? 'Blow out again' : 'Blow out the lantern', 'out'),
-    act: async () => {
+    controls: () => (d3 ? again() : btn('Blow out the lantern', 'out')),
+    act: async v => {
+      if (v === 'again') { d3 = false; return resync(); }
+      running = true; paint();
       cutRun = cutWalk(cutN); sc.path = []; restWalk();
       for (const [i, st] of cutRun.steps.entries()) {
-        if (i === cutN) { Object.assign(sc, { out: true, darkGoal: 0.84 }); ring.cut = true; ring.hot = null; paint(); await view.wait(900); }
+        if (i === cutN) { Object.assign(sc, { out: true, darkGoal: 0.84 }); ring.cut = true; ring.hot = null; paintRing(); await view.wait(900); }
         pick(st, st.blind); await view.wait(st.blind ? 420 : 200); await answer(st, i, st.blind ? 300 : 170, st.blind);
       }
-      cuts.push(cutRun); d3 = true; tape(tapeHtml(cuts));
+      cuts.push(cutRun); running = false; d3 = true; tape(tapeHtml(cuts));
     },
-    live: () => ringNow() + stripHtml(cutN - 1, cutN, 'Turn after which the lantern goes out', !d3, cutRead(cutN)),
+    live: () => ringNow() + stripHtml(cutN - 1, cutN, 'Turn after which the lantern goes out', !d3 && !running, cutRead(cutN)),
     input: el => {
       cutN = Math.min(LEN - 1, +el.value);
       const w = el.closest('.st-tlw');
@@ -135,7 +145,7 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
         : `${lead} It still reached the door, but only by luck: every move left on this walk was the same move.`;
     },
     extra: () => stripHtml(cutN - 1, cutN, 'Turn after which the lantern goes out', true, cutRead(cutN)),
-    means: () => (cutRun?.out === 'door' ? 'Here the same move happened to be right. Drag to an earlier turn and press Blow out again.' : 'Cut the answer and the loop breaks. The agent needs the environment\'s answer to choose its next move.'),
+    means: () => (cutRun?.out === 'door' ? 'Here the same move happened to be right. Press Again and choose an earlier turn.' : 'Cut the answer and the loop breaks. The agent needs the environment\'s answer to choose its next move.'),
     sync() {
       base(); const s0 = GOOD.steps[0]; chip(1);
       tape(tapeHtml(cuts));
@@ -150,16 +160,16 @@ mountTemple(document.querySelector('[data-stage="temple"]'), ({ view, chips, tap
     task: '',
     done: () => true,
     tale: '',
-    extra: () => `${ringHtml(ring, true, true)}<dl class="st-defs">${DEFS.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`,
+    extra: () => `${ringNow()}<dl class="st-defs">${DEFS.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`,
     means: 'The agent acts, the environment answers, and the next turn begins from the new situation.',
-    sync() { base(); chip(1); loop4(loopId); },
+    sync() { base(); ringLast = true; chip(1); loop4(loopId); },
   }];
 
   return {
     place: 0,
     STEPS,
     reset,
-    auto: { 1: async () => { half = 0; await answer(GOOD.steps[0], 0, 300); d1 = true; resync(); } },
+    auto: { 1: async () => { half = 0; pick(GOOD.steps[0]); await view.wait(600); await answer(GOOD.steps[0], 0, 300); d1 = true; resync(); } },
     OPEN: {
       story: 'The lantern is lit',
       title: 'One walk, slowed down',

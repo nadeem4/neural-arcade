@@ -158,7 +158,7 @@ export function mountTemple(root, build, makeView) {
   $('res').oninput = e => S()?.input?.(e.target);
   root.ownerDocument?.addEventListener('keydown', e => {
     const v = ph && !busy && S().keys?.[e.key];
-    if (!v || e.target.closest?.('input, textarea, select') || !ctl.querySelector(`[data-act="${v}"]:enabled`)) return;
+    if (!v || e.target.closest?.('input, textarea, select') || (!root.contains(e.target) && e.target !== root.ownerDocument.body) || !ctl.querySelector(`[data-act="${v}"]:enabled`)) return;
     e.preventDefault(); press(v);
   });
   nav.onclick = e => {

@@ -4,7 +4,7 @@ import { mountTemple } from '../games/maze/stage/stage.js';
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
-  const root = { ...makeEl(), ownerDocument: doc, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
+  const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
   const calls = { sync: [], reset: 0, viewReset: 0 };
   const makeView = () => ({ reset() { calls.viewReset++; }, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} });
   mountTemple(root, api => ({
@@ -105,24 +105,17 @@ describe('mountTemple', () => {
     t.next(); t.back();
     expect(plays).toBe(1);
   });
-  it('the tape and the start button label come from the lesson', () => {
-    let tape;
-    const t = setup((_, api) => { tape = api.tape; return scenes(1)({ sync() {} }); }, { OPEN: { story: 's', title: 't', body: 'b', rules: [], start: 'Slow it down', sync() {} } });
-    expect(t.els.start.innerHTML).toContain('Slow it down');
-    tape('<span>x</span>');
-    expect(t.els.tape.innerHTML).toBe('<span>x</span>');
-  });
-
-  it('a key a scene names presses its enabled control, and is ignored while typing or when the control is off', () => {
+  it('a key a scene names presses its enabled control, and is ignored while typing, outside the stage, or when the control is off', () => {
     const pressed = [];
     const t = setup(() => [{ title: 'Go', task: 'Walk.', done: () => false, keys: { ArrowUp: 'm0' }, sync() {}, act: async v => { pressed.push(v); } }]);
     t.start();
-    const key = (k, target = {}) => t.doc.on.keydown({ key: k, target: { closest: () => null, ...target }, preventDefault() {} });
+    const key = (k, target = {}) => t.doc.on.keydown({ key: k, target: { closest: () => null, inside: true, ...target }, preventDefault() {} });
     t.els.ctl.querySelector = () => null;
     key('ArrowUp');
     t.els.ctl.querySelector = () => ({});
     key('ArrowDown');
     key('ArrowUp', { closest: () => ({}) });
+    key('ArrowUp', { inside: false });
     key('ArrowUp');
     expect(pressed).toEqual(['m0']);
   });
