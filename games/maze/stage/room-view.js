@@ -1,0 +1,203 @@
+// The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
+// arrows, tile numbers and price badges. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountTemple.
+import { ACTIONS, REWARD } from '../sim.js';
+
+const TW = 128, TH = 146, TOP_Y = 104, EW = 64, EH = 96;
+const CELL = { stone: 0, inset: 3, wallE: 8, wallS: 9, column: 10, chestOpen: 11, chestClosed: 12 };
+const KIND = { T: 'big', N: 'small', P: 'pit' };
+const BADGE = { big: ['+' + REWARD.big, '#ffcf5a', '#2a1a00'], small: ['+' + REWARD.small, '#ffe3a3', '#2a1a00'], pit: ['−' + -REWARD.pit, 'rgba(255,120,90,.92)', '#2a0700'] };
+const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], labels: [], dim: [], lit: [], nums: true, dark: false, badges: true };
+const ARROW = [[-.2, .06], [.04, .06], [.04, .15], [.24, 0], [.04, -.15], [.04, -.06], [-.2, -.06]];
+const screenDir = a => [-ACTIONS[a].dc, ACTIONS[a].dr];
+
+export const arrowSvg = a => {
+  const [dr, dc] = screenDir(a), pr = -dc, pc = dr;
+  const pts = ARROW.map(([u, v]) => `${(((dc * u + pc * v) - (dr * u + pr * v)) * 40).toFixed(1)},${(((dc * u + pc * v) + (dr * u + pr * v)) * 20).toFixed(1)}`);
+  return `<svg class="st-arw" viewBox="-14 -9 28 18" width="28" height="18" aria-hidden="true"><polygon points="${pts.join(' ')}" fill="currentColor"/></svg>`;
+};
+
+const loadArt = name => new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = new URL(`../art/${name}.png`, import.meta.url).href; });
+
+export function makeRoomView(MAP, label) {
+  return function makeView(cv) {
+    const ctx = cv.getContext('2d'), lightCv = document.createElement('canvas'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, dpr = 1, art = null, flat = false, goal = [0, 0, 0], pad = [0, 0, 0];
+    const state = { at: MAP.start, ...BLANK };
+    cv.setAttribute('aria-label', label);
+
+    const turnCell = s => ({ r: MAP.nCols - 1 - (s % MAP.nCols), c: Math.floor(s / MAP.nCols) });
+    function layout() {
+      const w = Math.max(120, cv.clientWidth - pad[2]), h = Math.max(120, cv.clientHeight - pad[0] - pad[1]), T = pad[0];
+      if (flat) {
+        const tw = Math.min(w / (MAP.nCols + .6), h / (MAP.nRows + .6)), x0 = (w - MAP.nCols * tw) / 2, y0 = T + (h - MAP.nRows * tw) / 2;
+        const P = (r, c) => [x0 + (MAP.nCols - r) * tw, y0 + c * tw];
+        return { tw, th: tw / 2, P, centre: s => { const { r, c } = turnCell(s); return P(r + .5, c + .5); } };
+      }
+      const R = MAP.nCols, C = MAP.nRows, n = (R + C) / 2, tw = Math.min(w / (n + .8), h / (n / 2 + 1.25)), th = tw / 2;
+      const ox = w / 2 - ((C - R) * tw) / 4, oy = T + (h - n * th - tw) / 2 + tw * .9;
+      const P = (r, c) => [ox + ((c - r) * tw) / 2, oy + ((c + r) * th) / 2];
+      return { tw, th, P, centre: s => { const { r, c } = turnCell(s); return P(r + .5, c + .5); } };
+    }
+    const facingRow = a => { const [dr, dc] = screenDir(a), dx = dc - dr, dy = dc + dr; return (dy < 0 ? (dx > 0 ? 0 : 6) : (dx > 0 ? 2 : 4)) / 2; };
+    const outline = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+    const glow = (g, x, y, rad, inner) => {
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, inner); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+    };
+    const badge = (x, y, t, bg, fg, size) => {
+      ctx.font = `800 ${size}px "Schibsted Grotesk", system-ui, sans-serif`;
+      const bw = ctx.measureText(t).width + size * .9, bh = size * 1.45;
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, bh / 2); ctx.fill();
+      ctx.fillStyle = fg; ctx.fillText(t, x, y + 1);
+    };
+
+    function explorerPose() {
+      const b = turnCell(state.at), pose = { r: b.r, c: b.c, row: state.face === null ? 0 : facingRow(state.face), col: 0, alpha: 1, sink: 0 };
+      if (state.move) {
+        const a = turnCell(state.move.from), t = turnCell(state.move.to), k = state.move.k, f = k * k * (3 - 2 * k);
+        return { ...pose, r: a.r + (t.r - a.r) * f, c: a.c + (t.c - a.c) * f, col: 1 + (Math.floor(k * 10) % 10) };
+      }
+      if (state.outcome === 'big' || state.outcome === 'small') pose.col = 11 + Math.min(9, Math.floor(state.e * 14));
+      else if (state.outcome === 'pit') { pose.sink = Math.min(1, state.e * 1.6); pose.alpha = 1 - pose.sink; }
+      return pose;
+    }
+
+    function drawRoom() {
+      const { tw, th, P, centre } = layout(), s = tw / TW, at = (r, c) => P(r + .5, c + .5);
+      ctx.fillStyle = '#07080f'; ctx.fillRect(0, 0, W, H);
+      if (!flat) glow(ctx, W / 2, P(0, 0)[1] + (MAP.nCols * th) / 2, W * .55, 'rgba(60,48,40,.35)');
+      const tile = (i, [x, y], k = 1, anchor = TOP_Y) => ctx.drawImage(art.tiles, i * TW, 0, TW, TH, x - (TW / 2) * s * k, y - anchor * s * k, TW * s * k, TH * s * k);
+      const pose = explorerPose(), pos = at(pose.r, pose.c);
+      if (flat) {
+        for (let st = 0; st < MAP.nStates; st++) {
+          const { r, c } = turnCell(st), ch = MAP.cells[st];
+          outline([P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)]);
+          ctx.fillStyle = ch === 'P' ? '#050304' : st === MAP.start ? '#4d463c' : '#3a3530'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#07080f'; ctx.stroke();
+          if (ch === 'P') { const [x, y] = centre(st); glow(ctx, x, y, tw * .45, 'rgba(230,60,20,.5)'); }
+          if (ch === 'T') tile(CELL.chestOpen, centre(st), .75, 84);
+          if (ch === 'N') tile(CELL.chestClosed, centre(st), .65, 84);
+        }
+        const k = s * .8;
+        ctx.globalAlpha = pose.alpha;
+        ctx.drawImage(art.explorer, pose.col * EW, pose.row * EH, EW, EH, pos[0] - 32 * k, pos[1] + pose.sink * tw * .2 - 50 * k, EW * k, EH * k);
+        ctx.globalAlpha = 1;
+      } else {
+        const items = [];
+        for (let r = 0; r < MAP.nCols; r++) items.push([r - .9, () => tile(CELL.wallE, at(r, 0))]);
+        for (let c = 0; c < MAP.nRows; c++) items.push([c - .9, () => tile(CELL.wallS, at(0, c))]);
+        items.push([-.8, () => { const [x, y] = at(0, 0); tile(CELL.column, [x - tw * .5, y]); }]);
+        for (let st = 0; st < MAP.nStates; st++) {
+          const { r, c } = turnCell(st), ch = MAP.cells[st], p = centre(st);
+          items.push([r + c, () => {
+            if (ch === 'P') { outline([P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)]); ctx.fillStyle = '#050304'; ctx.fill(); return; }
+            tile(st === MAP.start ? CELL.inset : CELL.stone, p);
+            if (ch === 'T') tile(CELL.chestOpen, p, 1.5, 110);
+            if (ch === 'N') tile(CELL.chestClosed, p, 1.3, 108);
+          }]);
+        }
+        items.push([Math.ceil(pose.r + pose.c) + .5, () => {
+          const k = s * 1.35;
+          ctx.globalAlpha = pose.alpha;
+          ctx.drawImage(art.explorer, pose.col * EW, pose.row * EH, EW, EH, pos[0] - 32 * k, pos[1] + pose.sink * tw * .3 - 74 * k, EW * k, EH * k);
+          ctx.globalAlpha = 1;
+        }]);
+        items.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
+        ctx.globalCompositeOperation = 'lighter';
+        for (let st = 0; st < MAP.nStates; st++) {
+          const ch = MAP.cells[st], [x, y] = centre(st);
+          if (ch === 'T') glow(ctx, x, y - th * .3, tw, 'rgba(255,170,60,.45)');
+          else if (ch === 'N') glow(ctx, x, y - th * .3, tw * .7, 'rgba(255,170,60,.3)');
+          else if (ch === 'P') glow(ctx, x, y + th * .1, tw * .6, 'rgba(230,60,20,.55)');
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      const quad = st => { const { r, c } = turnCell(st); outline([P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)]); };
+      for (let st = 0; st < MAP.nStates; st++) if (state.dim[st] > 0) { quad(st); ctx.fillStyle = `rgba(7,8,15,${state.dim[st]})`; ctx.fill(); }
+      ctx.lineJoin = 'round';
+      for (const st of state.lit) { quad(st); ctx.fillStyle = 'rgba(255,207,90,.2)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,207,90,.95)'; ctx.stroke(); }
+      ctx.lineWidth = 3;
+      state.arrows.forEach((a, st) => {
+        if (a == null) return;
+        const { r, c } = turnCell(st), [dr, dc] = screenDir(a), pr = -dc, pc = dr;
+        outline(ARROW.map(([u, v]) => P(r + .5 + dr * u + pr * v, c + .5 + dc * u + pc * v)));
+        ctx.strokeStyle = 'rgba(20,12,4,.75)'; ctx.stroke(); ctx.fillStyle = '#fff0d2'; ctx.fill();
+      });
+
+      const fs = Math.max(11, tw * .15), text = (t, x, y, size, alpha = 1) => {
+        ctx.font = `700 ${size}px "JetBrains Mono", monospace`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,12,4,.9)'; ctx.fillStyle = '#fff0d2';
+        ctx.globalAlpha = alpha; ctx.strokeText(t, x, y); ctx.fillText(t, x, y); ctx.globalAlpha = 1;
+      };
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let st = 0; st < MAP.nStates; st++) {
+        if (MAP.cells[st] === '#') continue;
+        const [x, y] = centre(st), ch = MAP.cells[st];
+        if (state.nums) text(String(st + 1), x, y + th * (ch === '.' ? .3 : .46), Math.max(10, tw * .1), .8);
+        if (state.labels[st] != null && st !== state.at) text(state.labels[st], x, y - th * .02, Math.max(12, tw * .14));
+      }
+      if (state.badges) for (let st = 0; st < MAP.nStates; st++) {
+        const [x, y] = centre(st), ch = MAP.cells[st], b = BADGE[KIND[ch]];
+        if (b) badge(x, y - (flat ? (ch === 'P' ? 0 : tw * .34) : ch === 'T' ? tw * .62 : ch === 'N' ? tw * .5 : th * .05), b[0], b[1], b[2], ch === 'P' ? fs * .9 : fs);
+        if (st === MAP.start) badge(x, y + th * (flat ? -.66 : .62), 'Start', 'rgba(255,255,255,.88)', '#11141a', fs * .85);
+      }
+      if (state.dark) {
+        lightCv.width = cv.width; lightCv.height = cv.height;
+        const lc = lightCv.getContext('2d');
+        lc.setTransform(dpr, 0, 0, dpr, 0, 0); lc.fillStyle = 'rgba(5,6,14,.97)'; lc.fillRect(0, 0, W, H);
+        lc.globalCompositeOperation = 'destination-out'; glow(lc, pos[0], pos[1] - th * .4, tw * .62, 'rgba(0,0,0,.95)');
+        ctx.drawImage(lightCv, 0, 0, W, H);
+      }
+    }
+
+    const size = () => {
+      dpr = Math.min(devicePixelRatio || 1, 3); W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+    };
+    // shortcut: redraws every frame, even when nothing moved; add a dirty flag if a battery profile asks for it
+    function frame() {
+      requestAnimationFrame(frame);
+      if (!W) size();
+      if (!W || !art) return;
+      pad = goal.map((t, i) => (Math.abs(t - pad[i]) < .5 ? t : pad[i] + (t - pad[i]) * .22));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawRoom();
+    }
+    const tween = (ms, fn) => new Promise(ok => {
+      if (still || ms <= 0) { fn(1); return ok(); }
+      const t0 = performance.now();
+      requestAnimationFrame(function stepFrame(now) { const k = Math.min(1, (now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(stepFrame); else ok(); });
+    });
+
+    const view = {
+      state,
+      onTap: null,
+      onLand: null,
+      resize: size,
+      setFlat(on) { flat = on; },
+      setPad(top, bottom, right) { goal = [top, bottom, right]; },
+      set(patch) { Object.assign(state, BLANK, patch); },
+      reset() { view.set({ at: MAP.start }); },
+      wait: ms => tween(ms, () => {}),
+      async walk(steps, { beat = 260 } = {}) {
+        for (const c of steps) {
+          state.face = c.a;
+          if (c.s2 !== c.s) await tween(beat, k => { state.move = { from: c.s, to: c.s2, k }; });
+          state.move = null; state.at = c.s2;
+          const [x, y] = layout().centre(c.s2);
+          view.onLand?.(c, { x, y: y - layout().th, gain: c.outcome ? REWARD[c.outcome] : 0 });
+          if (c.outcome) { state.outcome = c.outcome; await tween(500, k => { state.e = k * .4; }); }
+        }
+      },
+    };
+    cv.addEventListener('click', e => {
+      const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, { tw, centre } = layout();
+      let best = -1, bd = tw * .55;
+      for (let s = 0; s < MAP.nStates; s++) { if (MAP.cells[s] === '#') continue; const [cx, cy] = centre(s), d = Math.hypot(cx - x, cy - y); if (d < bd) { bd = d; best = s; } }
+      if (best >= 0) view.onTap?.(best);
+    });
+    Promise.all([loadArt('tiles'), loadArt('explorer')]).then(([tiles, explorer]) => { art = { tiles, explorer }; });
+    requestAnimationFrame(frame);
+    return view;
+  };
+}

@@ -87,7 +87,7 @@ describe('lesson view builders', () => {
     expect(wildListHtml(lessonById('mdp'), GAMES, B)).toBe('');
   });
   it('own line is the own-game entry', () => {
-    expect(ownLineHtml(l)).toContain('<p class="own">In this game: ');
+    expect(ownLineHtml(l)).toContain('<p class="own">In this lesson: ');
     expect(ownLineHtml({ ...l, wild: [] })).toBe('');
   });
   it('mark done button carries its state', () => {
@@ -187,7 +187,7 @@ describe('lesson.css', () => {
     expect(css).toMatch(/\.incode summary \{[^}]*min-height: (4[4-9]|[5-9]\d)px/);
     expect(css).toMatch(/\.incode summary:focus-visible \{[^}]*outline: 2px/);
   });
-  it('the In this game caption has no side border', () => {
+  it('the In this lesson caption has no side border', () => {
     expect(css.match(/^\.own \{[^}]*\}/m)[0]).not.toContain('border');
   });
 });

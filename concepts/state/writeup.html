@@ -1,20 +1,17 @@
   <section id="writeup">
-    <p>The move is the same and the result is opposite, because the state is different.</p><p>The room has 16 tiles, so there are 16 states. On 14 of them the explorer must choose one of 4 moves, which makes <span data-math>14 x 4 = 56</span> choices. In lesson 4 there were 3.</p>
+    <p>A move has no worth on its own. Right from the start tile costs one step of oil, and Right from tile 15 is a fall into the pit. Before it can choose, the explorer has to know its state, and in this chamber the state is the tile it stands on.</p>
     <h2>Key terms</h2>
     <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this game</th></tr></thead>
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><b>State</b><span>The state is what the agent knows about where it is.</span></th><td>Here the state is the tile the explorer stands on, such as tile 13.</td></tr>
-        <tr><th scope="row"><b>Step</b><span>A step is one action and the new state that follows it.</span></th><td>From tile 13, Right puts the explorer on tile 14.</td></tr>
+        <tr><th scope="row"><b>State</b><span>What the explorer needs to know to choose a move.</span></th><td>The tile the explorer stands on.</td></tr>
+        <tr><th scope="row"><b>Action</b><span>A move the explorer can make.</span></th><td>Up, Down, Left or Right.</td></tr>
       </tbody>
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>def step(state, action):
-    ...    # the room: it gives back the new state and the reward
-
-new_state, reward = step(12, "right")    # (13, -0.1)
-new_state, reward = step(14, "right")    # (15, -10.1)</code></pre>
-      <p><code>step</code> stands for the room. The code counts tiles from 0, so state 12 is tile 13. In lesson 4 the choice was only a block. Now the same action gives a different result in a different state.</p>
+      <pre class="code"><code>def best_action(state):
+    return arrow[state]</code></pre>
+      <p><code>state</code> is the number of the tile. The answer is looked up by state, so the same function can say Right on one tile and Up on the next.</p>
     </details>
   </section>

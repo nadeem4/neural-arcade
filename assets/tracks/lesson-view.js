@@ -33,7 +33,7 @@ export function wildListHtml(lesson, games = GAMES, base = '') {
 
 export function ownLineHtml(lesson) {
   const own = (lesson.wild ?? []).find(w => w.game === lesson.game);
-  return own ? `<p class="own">In this game: ${esc(own.says)}</p>` : '';
+  return own ? `<p class="own">In this lesson: ${esc(own.says)}</p>` : '';
 }
 
 const nextLabel = l => `<span class="n-s">Next lesson</span><span class="n-l">Next: ${esc(lessonLabel(l))}</span>`;

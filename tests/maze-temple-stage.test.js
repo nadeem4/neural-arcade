@@ -1,0 +1,107 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { mountTemple } from '../games/maze/stage/stage.js';
+
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, querySelector: () => null });
+function setup(buildSteps, extra = {}) {
+  const els = {}, events = [];
+  const root = { ...makeEl(), querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
+  const calls = { sync: [], reset: 0, viewReset: 0 };
+  const makeView = () => ({ reset() { calls.viewReset++; }, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} });
+  mountTemple(root, api => ({
+    place: 2, map: null, reset() { calls.reset++; },
+    OPEN: { story: 'Behind the chest room', title: 'A door', body: () => 'Step through.', rules: [['coin', 'Chests pay gold.']], sync() { calls.sync.push('open'); } },
+    STEPS: buildSteps(calls, api), ...extra,
+  }), makeView);
+  const tap = (name, key, value) => els[name].onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });
+  return { els, events, calls, start: () => els.start.onclick(), next: () => tap('nav', 'go', 'next'), back: () => tap('nav', 'go', 'back'), watch: () => tap('nav', 'go', 'watch'), again: () => tap('nav', 'go', 'again') };
+}
+const flush = () => new Promise(r => setTimeout(r, 0));
+const scenes = (n, gates = []) => calls => Array.from({ length: n }, (_, i) => ({ title: `T${i + 1}`, task: gates[i] ? 'Do it.' : undefined, done: gates[i] ? () => gates[i].ok : undefined, tale: `Tale ${i + 1}`, means: `Means ${i + 1}`, sync() { calls.sync.push(i + 1); } }));
+
+beforeEach(() => {
+  globalThis.matchMedia = () => ({ matches: false });
+  globalThis.ResizeObserver = class { observe() {} };
+});
+
+describe('mountTemple', () => {
+  it('shows the opening card first, and Start leads to scene 1', () => {
+    const t = setup(scenes(2));
+    expect(t.els.intro.hidden).toBe(false);
+    expect(t.els.bot.hidden).toBe(true);
+    expect(t.els.ik.textContent).toBe('Behind the chest room');
+    expect(t.els.ih.textContent).toBe('A door');
+    t.start();
+    expect(t.els.intro.hidden).toBe(true);
+    expect(t.els.cap.innerHTML).toContain('Scene 1 of 2');
+    expect(t.els.res.innerHTML).toContain('Tale 1');
+  });
+
+  it('holds Next back while a scene is not done, and offers it once done()', () => {
+    const gate = { ok: false };
+    const t = setup(scenes(2, [gate]));
+    t.start();
+    expect(t.els.nav.innerHTML).not.toContain('data-go="next"');
+    expect(t.els.nav.innerHTML).toContain('Watch instead');
+    gate.ok = true;
+    t.back(); t.next();
+    expect(t.els.nav.innerHTML).toContain('data-go="next"');
+  });
+
+  it('Watch instead presses the first enabled control until the scene is done', async () => {
+    const gate = { ok: false }, pressed = [];
+    const t = setup((calls) => [{ ...scenes(1, [gate])(calls)[0], controls: '<button data-act="m3">Right</button>', act: async v => { pressed.push(v); gate.ok = true; } }]);
+    t.els.ctl.querySelector = () => ({ dataset: { act: 'm3' } });
+    t.start();
+    t.watch();
+    await flush();
+    expect(pressed).toEqual(['m3']);
+    expect(t.els.nav.innerHTML).not.toContain('Watch instead');
+  });
+
+  it('Watch instead runs the lesson\'s own routine for a scene that needs one', async () => {
+    const gate = { ok: false };
+    const t = setup(scenes(1, [gate]), { auto: { 1: async () => { gate.ok = true; } } });
+    t.start();
+    t.watch();
+    await flush();
+    expect(gate.ok).toBe(true);
+    expect(t.els.nav.innerHTML).toContain('data-go="again"');
+  });
+
+  it('calls finish on the last scene and not before', () => {
+    const t = setup(scenes(2));
+    t.start();
+    expect(t.events).toEqual([]);
+    t.next();
+    expect(t.events).toEqual(['lesson-finish']);
+    expect(t.els.nav.innerHTML).toContain('Start again');
+  });
+
+  it('Back returns to the scene before and runs its sync', () => {
+    const t = setup(scenes(3));
+    t.start(); t.next();
+    t.calls.sync.length = 0;
+    t.back();
+    expect(t.els.cap.innerHTML).toContain('Scene 1 of 3');
+    expect(t.calls.sync).toEqual([1]);
+  });
+
+  it('Start again resets the lesson and returns to the opening card', () => {
+    const t = setup(scenes(2));
+    t.start(); t.next();
+    t.again();
+    expect(t.calls.reset).toBe(1);
+    expect(t.els.intro.hidden).toBe(false);
+  });
+
+  it('a scene with a play shows its during line, then its result, once', async () => {
+    let plays = 0;
+    const t = setup(calls => [{ title: 'Tour', during: 'Lighting tiles.', play: async () => { plays++; }, tale: 'Done tour', means: 'M', sync() { calls.sync.push('tour'); } }, ...scenes(1)(calls)]);
+    t.start();
+    expect(t.els.cap.innerHTML).toContain('Lighting tiles.');
+    await flush();
+    expect(t.els.res.innerHTML).toContain('Done tour');
+    t.next(); t.back();
+    expect(plays).toBe(1);
+  });
+});
