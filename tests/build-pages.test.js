@@ -64,7 +64,7 @@ describe('buildPages', () => {
     expect(own['concepts/loop/index.html']).toContain('content="https://arcade.codewithnk.com/concepts/loop/share.png"');
   });
   it('whole-game lesson pages: banner shell, no game CSS, own or game share image', () => {
-    expect(out['concepts/pid/index.html']).toContain('<title>Lesson 1: PID control · Neural Arcade</title>');
+    expect(out['concepts/pid/index.html']).toContain('<title>Lesson 4: PID control · Neural Arcade</title>');
     expect(out['concepts/pid/index.html']).toContain('concepts/pid/share.png');
     expect(out['concepts/pid/index.html']).toContain('src="./page.js"');
     expect(out['concepts/learning-by-selection/index.html']).toContain('games/racer/share.png');

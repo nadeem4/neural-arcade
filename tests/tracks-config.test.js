@@ -28,8 +28,13 @@ describe('track configs', () => {
     for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'map-of-rl']) expect(by(id)).not.toHaveProperty('level');
     expect(by('map-of-rl')).toMatchObject({ game: 'city', status: 'soon' });
   });
-  it('physical AI holds the PID lesson with its video', () => {
-    expect(trackById('physical-ai').parts[0].lessons[0].video).toBe('drtqgVse4jo');
+  it('physical AI has nine parts, the PID lesson live in Feedback with its video, and needs two tracks', () => {
+    const t = trackById('physical-ai');
+    expect(t.parts).toHaveLength(9);
+    expect(t.parts[1].title).toBe('Feedback');
+    expect(t.parts[1].lessons.map(l => l.id)).toEqual(['feedback', 'pid', 'real-motors']);
+    expect(t.parts[1].lessons[1]).toMatchObject({ video: 'drtqgVse4jo', status: 'live' });
+    expect(t.needs).toEqual([{ track: 'neural-networks', before: 'behaviour-cloning' }, { track: 'reinforcement-learning', before: 'continuous-actions' }]);
   });
   it('neural networks has two live lessons', () => {
     const ls = trackById('neural-networks').parts[0].lessons;
