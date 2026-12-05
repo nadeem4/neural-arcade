@@ -70,11 +70,11 @@ describe('lesson view builders', () => {
     expect(last).toContain('Back to all lessons');
     expect(last).toContain('href="../../reinforcement-learning/"');
   });
-  it('video slot: own video, game video, or coming soon', () => {
-    expect(videoSlotHtml(l, GAMES, B)).toContain('Video coming soon.');
-    expect(videoSlotHtml(l, GAMES, B)).not.toContain('data-youtube=');
-    const whole = { ...l, game: 'maze' };
-    expect(videoSlotHtml(whole, GAMES, B)).toContain(`data-youtube="${GAMES.find(g => g.id === 'maze').youtube}"`);
+  it('video slot: own video, else coming soon, never the game video', () => {
+    const onMaze = { ...l, game: 'maze' };
+    expect(GAMES.find(g => g.id === 'maze').youtube).toBeTruthy();
+    expect(videoSlotHtml(onMaze, GAMES, B)).toContain('Video coming soon.');
+    expect(videoSlotHtml(onMaze, GAMES, B)).not.toContain('data-youtube=');
     expect(videoSlotHtml({ ...l, video: 'drtqgVse4jo' }, GAMES, B)).toContain('data-youtube="drtqgVse4jo"');
   });
   it('wild list leaves out the own game and is empty without other entries', () => {
@@ -144,11 +144,10 @@ describe('whole-game lessons', () => {
     expect(bannerStageHtml(pid, GAMES, B)).toContain('alt="Balance: PID control"');
     expect(bannerStageHtml(pid, GAMES, B)).toContain('Play Balance');
   });
-  it('a basics lesson reads in the game how-it-works and falls back to the game video', () => {
+  it('a basics lesson reads in the game how-it-works', () => {
     const basics = lessonById('learning-from-examples');
     const teach = lessonBodyHtml(basics, { games: GAMES, base: B, writeupHtml: '' });
     expect(teach).toContain('href="../../games/teach/how-it-works/"');
-    expect(teach).toContain('data-youtube="qfzRiq3DoJo"');
     expect(teach).not.toContain('id="writeup"');
     expect(readHtml(basics, GAMES, B, '')).toContain('Read how ');
   });

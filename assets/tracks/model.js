@@ -1,6 +1,5 @@
 // Pure lesson model over the track configs: numbering, links, chips and validation. No DOM.
 import { TRACKS } from './index.js';
-import { GAMES } from '../games.js';
 
 // Every lesson in order, with its place in its track and its game resolved.
 export function flatLessons(tracks = TRACKS) {
@@ -13,7 +12,7 @@ export function flatLessons(tracks = TRACKS) {
         n += 1;
         out.push({
           ...lesson, trackId: track.id, trackTitle: track.title, partTitle: part.title, partIndex,
-          n, total, game: lesson.game ?? track.game, whole: lesson.level == null,
+          n, total, game: lesson.game ?? track.game,
         });
       }
     });
@@ -66,12 +65,6 @@ export function moreGames(game, games, tracks = TRACKS, max = 3) {
   const others = games.filter(g => g.id !== game.id).sort(byNewest);
   const sharing = others.filter(g => tracksOfGame(g.id, tracks).some(t => mine.includes(t)));
   return [...sharing, ...others.filter(g => !sharing.includes(g))].slice(0, max);
-}
-
-// The lesson's own video, else the game's video for a whole-game lesson.
-export function lessonVideo(lesson, games = GAMES) {
-  if (lesson.video) return lesson.video;
-  return lesson.whole ? games.find(g => g.id === lesson.game)?.youtube ?? null : null;
 }
 
 // Every problem with the config as a message; empty when it is valid.
