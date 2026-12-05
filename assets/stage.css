@@ -232,3 +232,4 @@
 .st-gp.st-sel { color: var(--gold); } .st-gp.st-sel .st-trk i { background: var(--gold); }
 .st-foot { font: 500 12px/1.4 var(--mono); color: var(--parch-2); }
 @media (max-width: 860px) { .st-sheet:has(.st-cards), .st-sheet:has(.st-lab) { max-height: 64%; } }
+.st-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

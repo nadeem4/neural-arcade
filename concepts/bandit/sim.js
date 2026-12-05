@@ -55,7 +55,6 @@ export const MORE = 100;
 // The chests Watch instead opens, scene by scene.
 export const AUTO = [[0, 1, 2], [1], [1, 1, 1, 0, 1, 2, 1, 0, 1, 1]];
 
-
 // One dot per payout on a 0 to 18 line, a filled marker at the estimate and, once known, a hollow one at the true average.
 export function strip(vals, mean, trueMean) {
   const x = v => +(4 + v / 18 * 92).toFixed(1), stack = {};
@@ -72,7 +71,6 @@ export function firstTale(s) {
 export const againTale = s => `The same chest paid ${s[1][0]} and then ${s[1][1]}. Your estimate of what it is worth is the average of what it has paid so far.`;
 export const againEq = s => `(${s[1][0]} + ${s[1][1]}) / 2 = ${f1(avg(s[1].slice(0, 2)))}`;
 export const tenTale = gold => `You spent all ${KEYS} keys and collected ${gold} gold. On each card, look at how far apart the dots are.`;
-
 
 export function realPre(s, kinds) {
   const m = kinds.map(MEAN), off = s.map((a, i) => Math.abs(avg(a) - m[i])), w = off.indexOf(Math.max(...off));

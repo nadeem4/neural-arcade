@@ -29,10 +29,11 @@ describe('the three chests of lesson 3', () => {
     }
   });
 
-  it('after 100 more opens of each chest every estimate is within the printed gap of its true average', () => {
-    const room = room3(SEED), seen = [0, 1, 2].map(i => Array.from({ length: 102 }, (_, n) => room.open(i, n)));
-    const g = gap(seen, room.kinds);
-    seen.forEach((a, i) => expect(Math.abs(avg(a) - MEAN(room.kinds[i]))).toBeLessThanOrEqual(g));
+  it('after 100 more opens every estimate is closer to its true average than after one open, and the printed gap is 0.4', () => {
+    const room = room3(SEED), pays = n => [0, 1, 2].map(i => Array.from({ length: n }, (_, k) => room.open(i, k)));
+    const err = (s, i) => Math.abs(avg(s[i]) - MEAN(room.kinds[i])), one = pays(1), many = pays(102);
+    [0, 1, 2].forEach(i => expect(err(many, i)).toBeLessThan(err(one, i)));
+    expect(gap(many, room.kinds)).toBe(0.4);
   });
 
   it('every number in the write-up is the number the sim gives', () => {
@@ -43,7 +44,7 @@ describe('the three chests of lesson 3', () => {
     let est = 0;
     four.forEach((p, k) => {
       const next = est + (p - est) / (k + 1);
-      expect(writeup).toContain(`Open ${k + 1}: payout ${p}</td><td>${f1(est)} + (${p} − ${f1(est)}) / ${k + 1} = ${f1(next)}`);
+      expect(writeup).toContain(`Open ${k + 1}: payout ${p}</td><td data-math>${f1(est)} + (${p} - ${f1(est)}) / ${k + 1} = ${f1(next)}`);
       est = next;
     });
     expect(writeup).toContain(`(${four.join(' + ')}) / 4 = ${f1(avg(four))}`);

@@ -3,7 +3,7 @@ import { mountTemple } from '../../games/maze/stage/stage.js';
 import { ICON } from '../../games/maze/stage/icons.js';
 import { makeChestRoom } from '../../games/maze/chest-view.js';
 import { cardsHtml } from '../../games/maze/chest-pad.js';
-import { SEED, KEYS, MORE, AUTO, MEAN, room3, total, firstTale, againTale, againEq, tenTale, realPre, realTale } from './sim.js';
+import { SEED, KEYS, MORE, AUTO, MEAN, NAMES, room3, total, firstTale, againTale, againEq, tenTale, realPre, realTale } from './sim.js';
 
 const root = document.querySelector('[data-stage="temple"]');
 const ROOM = room3(SEED), KINDS = ROOM.kinds;
@@ -16,7 +16,7 @@ const spent = () => count(seen) - count(base(2));
 const reset = () => { ep++; seen = fresh(); d = [false, false, false, false]; after = []; working = false; hit = -1; cur = -1; };
 reset();
 
-mountTemple(root, ({ view, chips, btn, resync }) => {
+mountTemple(root, ({ view, chips, btn, said, resync }) => {
   const can = () => [0, 1, 2].map(i => !working && cur >= 0 && cur < 3 && !d[cur] && RULES[cur](i));
   const padNow = () => cardsHtml(seen, { can: can(), hit, plain: !(cur >= 2 || (cur === 1 && d[1])), means: cur === 3 ? KINDS.map(MEAN) : null });
   const chip = () => chips(cur === 2 ? `${ICON.key}Keys ${KEYS - spent()}` : `${ICON.chest}Opened ${count(seen)}`, `${ICON.coin}Gold ${total(seen)}`);
@@ -34,6 +34,7 @@ mountTemple(root, ({ view, chips, btn, resync }) => {
     seen[i].push(p); hit = i;
     if (DONE[cur]()) { d[cur] = true; after[cur] = clone(seen); }
     chip(); show();
+    said(`The ${NAMES[i]} chest paid ${p} gold.`);
     await view.wait(560);
     if (e === ep) hit = -1;
   }

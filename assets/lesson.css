@@ -136,10 +136,10 @@
 .lesson-page > section.own-stage { grid-template-columns: minmax(0, 1fr); }
 
 /* a sum in a write-up: each part on its own row, the total under a rule */
-.calc { justify-self: start; border-collapse: collapse; min-width: min(100%, 300px); margin: 0 0 16px; }
+.calc { display: block; max-width: 100%; overflow-x: auto; justify-self: start; border-collapse: collapse; min-width: min(100%, 300px); margin: 0 0 16px; }
 .calc caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 .calc td, .calc th { padding: 4px 0; text-align: left; font-weight: 400; }
-.calc td:last-child:not(:first-child) { text-align: right; padding-left: 24px; font-family: var(--mono); }
+.calc td:last-child:not(:first-child) { text-align: right; padding-left: 24px; font-family: var(--mono); white-space: nowrap; }
 .calc math { font-size: 17px; }
 .calc tfoot th, .calc tfoot td { border-top: 2px solid var(--ink); padding-top: 8px; font-weight: 700; }
 
@@ -229,9 +229,8 @@
 .maze-stage .ms-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .maze-stage .ms-pad .btn { display: flex; align-items: center; gap: 8px; }
 .maze-stage .ms-say { min-height: 4.5em; }
-.maze-stage .ms-chip svg { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
 
-/* Chest stage (lessons 3 and 4): three Open buttons in one row under the room, each with the line the chest has earned; a payout strip draws a dot per payout. */
+/* Write-up pictures of lessons 3 and 4 */
 #writeup .ch-strip { display: block; width: 100%; height: auto; }
 #writeup .ch-strip line { stroke: var(--ink-2); stroke-width: 1.5; }
 #writeup .ch-strip circle { fill: var(--signal-fill); }

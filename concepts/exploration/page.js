@@ -37,7 +37,7 @@ function lab() {
     + `<p class="st-foot">${labNote}</p></div>`;
 }
 
-mountTemple(root, ({ view, chips, btn, resync }) => {
+mountTemple(root, ({ view, chips, btn, said, resync }) => {
   const can = () => [0, 1, 2].map(() => !working && cur === 0 && !d[0]);
   const pad = () => cardsHtml([0, 1, 2].map(i => tape().filter(p => p.i === i).map(p => p.p)), { can: can(), hit, swatch: true, means: cur > 0 || d[0] ? REAL : null });
   const chip = () => {
@@ -48,7 +48,7 @@ mountTemple(root, ({ view, chips, btn, resync }) => {
   const swap = (sel, html) => { const el = root.querySelector(sel); if (el) el.outerHTML = html; };
   const show = () => {
     view.lit(can());
-    if (cur > 2) return;
+    if (cur === 3) return swap('.st-lab', lab());
     swap('[data-pad]', pad());
     const [keys, leg] = squares();
     swap('[data-keys]', keys); swap('[data-leg]', leg);
@@ -59,24 +59,25 @@ mountTemple(root, ({ view, chips, btn, resync }) => {
   const board = () => `${pad()}${squares().join('')}`;
   const now = `<p class="st-now" data-now></p>`;
 
-  async function openChest(i) {
+  async function openChest(i, fast) {
     const e = ep;
-    await view.walkTo(i);
+    if (fast) view.at(i); else await view.walkTo(i);
     if (e !== ep) return;
     const p = ROOM.open(i, seen[i].length);
-    await view.open(i, p);
+    await view.open(i, p, fast);
     if (e !== ep) return;
     order.push({ i, p, how: howOf(seen, i) }); seen[i].push(p); hit = i;
     if (order.length >= SPEND) d[0] = true;
     chip(); show();
-    await view.wait(560);
+    if (!fast) said(`The ${NAMES[i]} chest paid ${p} gold.`);
+    await view.wait(fast ? 240 : 560);
     if (e === ep) hit = -1;
   }
   const open = i => (can()[i] ? going(() => openChest(i)) : undefined);
   const spendAll = () => going(async () => {
     const e = ep;
     byMe = false;
-    while (e === ep && order.length < SPEND) await openChest(TENTH.picks[order.length].i);
+    while (e === ep && order.length < SPEND) await openChest(TENTH.picks[order.length].i, true);
   });
   const watch = () => going(async () => {
     const e = ep;

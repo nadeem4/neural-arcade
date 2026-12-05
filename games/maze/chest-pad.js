@@ -15,7 +15,7 @@ function dotsSvg(a, real) {
 
 // pays: what each chest has paid. can[i]: the card is a live button. plain: only the payouts, no line. means: what each chest really pays. swatch: the colour square of lesson 4's key squares.
 export function cardsHtml(pays, { can = [], hit = -1, plain = false, means = null, swatch = false } = {}) {
-  return `<div class="st-cards" data-pad>${NAMES.map((n, i) => {
+  return `<div class="st-cards" data-pad aria-live="off">${NAMES.map((n, i) => {
     const a = pays[i], really = means ? [['', `Really ${means[i]}`]] : [];
     const lines = plain ? [['st-dim', a.length ? `Paid ${a.join(', then ')}` : 'Not opened yet']]
       : a.length ? [['st-est', `Estimate ${f1(avg(a))}`], ...really, ['st-dim', opens(a.length)]] : [['st-dim', 'Not opened yet'], ...really];

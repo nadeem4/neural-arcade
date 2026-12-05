@@ -49,12 +49,12 @@ export function makeChestRoom(canvas) {
       }
       hero.c = CC[i]; hero.col = 0; hero.face = 0;
     },
-    async open(i, p) {
-      lids[i] = { t0: performance.now(), dur: 900 };
-      await wait(170);
+    async open(i, p, fast) {
+      lids[i] = { t0: performance.now(), dur: fast ? 420 : 900 };
+      await wait(fast ? 80 : 170);
       burst(i, p);
       const [x, y] = toScreen(Q(CR, CC[i], 60));
-      view.onLand?.({ outcome: p ? 'coins' : null }, { x, y, gain: p });
+      view.onLand?.({ outcome: p ? 'coins' : 'pit' }, { x, y, gain: p });
     },
     flick(i, n) { lids[i] = { t0: performance.now(), dur: 240 }; burst(i, n); },
   };

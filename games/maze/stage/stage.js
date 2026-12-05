@@ -3,7 +3,7 @@
 //
 // mountTemple(root, build, makeView): `makeView(canvas)` returns the lesson's view. The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right) and the hooks onTap(tile) and
-// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, resync, paint })` (`tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
+// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
 // title, task, controls, act, tap, keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, sync, during and play.
 import { finish } from '../../../assets/finish.js';
@@ -28,7 +28,7 @@ const MARKUP = `<ol class="st-trail" data-st="trail" aria-label="Where this less
     <div class="st-row"><span class="st-chip" data-st="chipL"></span><span class="st-rt"><span class="st-chip" data-st="chipR"></span><span class="st-vs" data-st="viewSeg" role="group" aria-label="View" hidden></span><button class="st-snd" data-st="snd" type="button"></button></span></div>
     <div class="st-tape" data-st="tape"></div>
   </div>
-  <div class="st-sheet" data-st="sheet" hidden><button class="st-fold" data-st="fold" type="button"></button><div class="st-res" data-st="res" aria-live="polite"></div></div>
+  <div class="st-sheet" data-st="sheet" hidden><button class="st-fold" data-st="fold" type="button"></button><div class="st-res" data-st="res" aria-live="polite"></div><p class="st-sr" data-st="said" aria-live="polite"></p></div>
   <div class="st-bot" data-st="bot" hidden>
     <div class="st-cap" data-st="cap"></div>
     <div class="st-ctl" data-st="ctl"></div>
@@ -55,7 +55,8 @@ export function mountTemple(root, build, makeView) {
   const tape = html => { $('tape').innerHTML = html; };
   const addLine = html => $('res').querySelector('[data-st="extra"]').insertAdjacentHTML('beforeend', html);
   const resync = () => S().sync();
-  const L = build({ view, chips, tape, btn, addLine, resync, paint });
+  const said = text => { $('said').textContent = text; };
+  const L = build({ view, chips, tape, btn, addLine, said, resync, paint });
   const S = () => L.STEPS[ph - 1], ready = () => ph === 0 || !S().task || S().done();
 
   const paintSound = () => {
@@ -145,8 +146,8 @@ export function mountTemple(root, build, makeView) {
 
   view.onLand = (c, { x, y, gain }) => {
     audio.play(c.outcome === 'pit' ? 'pit' : c.outcome ? 'coins' : 'step');
-    if (!gain) return;
-    $('floats').innerHTML = `<span class="st-fl ${gain > 0 ? 'st-win' : 'st-pit'}" style="left:${x}px;top:${y}px">${gain > 0 ? '+' : '−'}${Math.abs(gain)}</span>`;
+    if (!gain && c.outcome !== 'pit') return;
+    $('floats').innerHTML = `<span class="st-fl ${gain > 0 ? 'st-win' : 'st-pit'}" style="left:${x}px;top:${y}px">${gain > 0 ? '+' : gain < 0 ? '−' : ''}${Math.abs(gain)}</span>`;
     setTimeout(() => { $('floats').innerHTML = ''; }, 950);
     if (gain < 0) { box.classList.add('st-shake'); setTimeout(() => box.classList.remove('st-shake'), 360); }
   };
