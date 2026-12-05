@@ -12,5 +12,6 @@ The short Layout lives in CLAUDE.md; this is the file-by-file map.
 - assets/stage.css: the temple stage rules (`st-` names, dark box in both themes, tokens on `.st-root`), linked only by a lesson whose stage.html carries `data-stage="temple"`
 - games/maze/stage/: the temple stage kit. stage.js (`mountTemple`, `sheetTable`: opening card, scenes with a task, result sheet, Back and Next, Watch instead, sound and room/map switches), room-view.js (`makeRoomView`, `arrowSvg`: the canvas room a lesson hands the stage), sound.js (`makeSound`: WebAudio, no audio files, `na-sound` in localStorage), icons.js (`ICON`)
 - assets/vendor/three/: the one pinned three.js r160 (Reward City imports it by path; licence beside it)
+- assets/readme/: the README's hero, game cards and track cards (png, drawn by scripts/readme-cards.mjs; not deployed)
 - engine/: shared learning code (tinynet, evolve, reinforce, qlearn, train, brain-panel, curve)
 - tests/: Vitest tests for the engine, each game's sim, words and story, the games config and page markup; files are flat, named `<game>-*.test.js` (maze-temple-stage.test.js covers the temple stage's scene flow); shell-rules.test.js reads assets/lesson.css, track.css, concept.css and stage.css and fails on a font size, radius, breakpoint or target height outside the written shell rules, and on a text contrast pair under 4.5 to 1
