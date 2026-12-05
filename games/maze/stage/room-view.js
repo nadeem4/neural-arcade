@@ -20,8 +20,8 @@ export const arrowSvg = a => {
 export function makeRoomView(MAP, label) {
   return function makeView(cv) {
     const ctx = cv.getContext('2d'), lightCv = document.createElement('canvas'), lc = lightCv.getContext('2d');
-    let W = 0, H = 0, dpr = 1, art = null, flat = false, goal = [0, 0, 0], pad = [0, 0, 0], dirty = true, visible = true, raf = 0;
-    const mark = () => { dirty = true; if (!raf && visible) raf = requestAnimationFrame(frame); };
+    let W = 0, H = 0, dpr = 1, art = null, flat = false, goal = [0, 0, 0], pad = [0, 0, 0], visible = true, raf = 0;
+    const mark = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
     const state = new Proxy({ at: MAP.start, ...BLANK }, { set(t, k, v) { t[k] = v; mark(); return true; } });
     cv.setAttribute('aria-label', label);
 
@@ -154,8 +154,7 @@ export function makeRoomView(MAP, label) {
       pad = goal.map((t, i) => (Math.abs(t - pad[i]) < .5 ? t : pad[i] + (t - pad[i]) * .22));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawRoom();
-      dirty = pad.some((p, i) => p !== goal[i]);
-      if (dirty) mark();
+      if (pad.some((p, i) => p !== goal[i])) mark();
     }
     const tween = (ms, fn) => new Promise(ok => {
       if (still || ms <= 0) { fn(1); return ok(); }

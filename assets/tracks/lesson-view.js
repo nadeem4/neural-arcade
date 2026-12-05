@@ -31,9 +31,9 @@ export function wildListHtml(lesson, games = GAMES, base = '') {
   return items.length ? `<h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list">${items.join('')}</ul>` : '';
 }
 
-export function ownLineHtml(lesson) {
+export function ownLineHtml(lesson, stageHtml) {
   const own = (lesson.wild ?? []).find(w => w.game === lesson.game);
-  return own ? `<p class="own">In this lesson: ${esc(own.says)}</p>` : '';
+  return own ? `<p class="own">${stageHtml ? 'In this lesson' : 'In this game'}: ${esc(own.says)}</p>` : '';
 }
 
 const nextLabel = l => `<span class="n-s">Next lesson</span><span class="n-l">Next: ${esc(lessonLabel(l))}</span>`;
@@ -95,7 +95,7 @@ export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stage
 </section>
 
 ${stage}
-${ownLineHtml(lesson)}
+${ownLineHtml(lesson, stageHtml)}
 ${idea}
 <div class="side">
   <section id="watch" aria-label="Watch">${videoSlotHtml(lesson, games)}</section>

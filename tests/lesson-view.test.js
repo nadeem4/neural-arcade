@@ -87,7 +87,8 @@ describe('lesson view builders', () => {
     expect(wildListHtml(lessonById('mdp'), GAMES, B)).toBe('');
   });
   it('own line is the own-game entry', () => {
-    expect(ownLineHtml(l)).toContain('<p class="own">In this lesson: ');
+    expect(ownLineHtml(l, '<div></div>')).toContain('<p class="own">In this lesson: ');
+    expect(ownLineHtml(l)).toContain('<p class="own">In this game: ');
     expect(ownLineHtml({ ...l, wild: [] })).toBe('');
   });
   it('mark done button carries its state', () => {

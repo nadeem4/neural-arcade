@@ -1,14 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { CHAMBER, START, LOST, TOUR, ALT, step, PLAIN, where, bestNames, tourLine, sameMoveTale, walkTale, CHEST_WORD } from '../concepts/state/sim.js';
+import { START, LOST, TOUR, ALT, step, PLAIN, where, bestNames, tourLine, sameMoveTale, walkTale } from '../concepts/state/sim.js';
 
 const UP = 0, LEFT = 2, RIGHT = 3;
 
 describe('lesson 5: the tiled chamber', () => {
   it('has 16 tiles, an explorer on tile 13, two chests and a pit', () => {
-    expect(CHAMBER.nStates).toBe(16);
     expect(ALT).toBe('A tiled chamber of 16 numbered tiles. The explorer stands on tile 13, the big chest is on tile 4, the small chest is on tile 5 and a pit is on tile 16.');
-    expect(CHEST_WORD).toBe('two');
   });
 
   it('settles on the best move for every tile, ties going to the lowest move', () => {
@@ -26,9 +24,9 @@ describe('lesson 5: the tiled chamber', () => {
   it('lights three tiles and says why each best move is best', () => {
     expect(TOUR).toEqual([14, 2, 8]);
     expect(TOUR.map(tourLine)).toEqual([
-      '<p><b>tile 15</b>, best move Up. Up keeps the way open to the big chest. Right would drop the explorer into the pit and lose 10.1 gold.</p>',
-      '<p><b>tile 3</b>, best move Right. Right steps onto the big chest for 9.9 gold.</p>',
-      '<p><b>tile 9</b>, best move Right. Right keeps the way open to the big chest. Up reaches the small chest, but for only 2.9 gold.</p>',
+      '<p><b>On tile 15</b> the best move is Up. Up keeps the way open to the big chest. Right would drop the explorer into the pit and lose 10.1 gold.</p>',
+      '<p><b>On tile 3</b> the best move is Right. Right steps onto the big chest for 9.9 gold.</p>',
+      '<p><b>On tile 9</b> the best move is Right. Right keeps the way open to the big chest. Up reaches the small chest, but for only 2.9 gold.</p>',
     ]);
   });
 

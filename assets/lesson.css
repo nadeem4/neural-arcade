@@ -258,9 +258,6 @@
 .maze-stage .ms-eq div { display: grid; gap: 4px; flex: 1 1 60px; text-align: center; }
 .maze-stage .ms-eq small { font-size: 14px; line-height: 1.25; color: var(--ink-2); }
 .maze-stage .ms-eq b, .maze-stage .ms-eq i { font: 700 22px/1.2 var(--mono); font-style: normal; }
-.maze-stage .ms-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 500 12px/1.3 var(--mono); }
-.maze-stage .ms-results:empty { display: none; }
-.maze-stage .ms-results li { padding: 8px 10px; border-radius: 6px; background: var(--track); }
 
 /* Cart lesson stage (lessons 18 and 19): the cart and its curve stay in view while the step is read. Rules the maze stage lacks, under .cart-stage with .cs- names. */
 .cart-stage .cs-seen { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; background: var(--surface); padding-block: 6px; }

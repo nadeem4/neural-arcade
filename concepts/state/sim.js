@@ -45,7 +45,7 @@ const why = t => {
   const pit = into('pit'), small = into('small');
   return `${head}${pit === undefined ? '' : ` ${NAMES[pit]} would drop the explorer into the pit and lose ${f1(-stepEnv(CHAMBER, t, pit).r)} gold.`}${small === undefined || o.outcome === 'small' ? '' : ` ${NAMES[small]} reaches the small chest, but for only ${f1(stepEnv(CHAMBER, t, small).r)} gold.`}`;
 };
-export const tourLine = t => `<p><b>${tile(t)}</b>, best move ${NAMES[PLAIN.pol[t]]}. ${why(t)}</p>`;
+export const tourLine = t => `<p><b>On ${tile(t)}</b> the best move is ${NAMES[PLAIN.pol[t]]}. ${why(t)}</p>`;
 
 export const rightLine = c => `On ${tile(c.s)}, ${NAMES[RIGHT]} cost ${f1(-c.r)} gold.`;
 export const sameMoveTale = steps => {
