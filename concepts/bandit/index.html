@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="bandit">
@@ -38,39 +39,8 @@
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
-  <div class="maze-stage">
-  <div class="ms-setup">
-    <p>Deeper in the temple, the explorer finds a small stone room. Three chests stand against the back wall. Each chest pays a different amount of gold every time it is opened, and then it fills up again. Opening a chest costs one key.</p>
-    <section class="ms-idea" aria-label="The value of an action">
-      <p class="ms-head">The value of an action</p>
-      <p>Each chest pays a different amount every time. What a chest is worth is what it pays on average over many opens. Nobody shows you that number. You can only estimate it from the payouts you have seen.</p>
-    </section>
-    <p class="ms-so">Follow the story scene by scene, and open the chests yourself, one key at a time.</p>
-  </div>
-  <div class="ms-box ms-steps">
-    <div class="ms-view">
-      <canvas class="ms-room" role="img" aria-label="A small stone room with three wooden chests against the back wall, labelled Left, Middle and Right, and the explorer standing in front of them."></canvas>
-      <span class="ms-chip ms-tl" data-c1></span>
-      <span class="ms-chip ms-tr" data-c2></span>
-      <div class="ch-pad" data-pad>
-        <div class="ch-col"><button class="btn" type="button" data-open="0">Open Left</button><div class="ch-info" data-info></div></div>
-        <div class="ch-col"><button class="btn" type="button" data-open="1">Open Middle</button><div class="ch-info" data-info></div></div>
-        <div class="ch-col"><button class="btn" type="button" data-open="2">Open Right</button><div class="ch-info" data-info></div></div>
-      </div>
-    </div>
-    <div class="ms-side">
-      <p class="ms-now" data-now aria-live="polite"></p>
-      <div class="ms-work" data-work></div>
-      <p class="ms-say" data-say aria-live="polite"></p>
-      <div class="ms-nav">
-        <button class="btn ms-back" type="button" data-back>Back</button>
-        <div class="ms-dots"><span data-dots aria-hidden="true"></span><b data-count></b></div>
-        <button class="btn primary ms-next" type="button" data-next></button>
-      </div>
-    </div>
-  </div>
-</div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and the estimate gets better with every try.</p><a class="btn primary" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and more tries usually make the estimate better.</p><a class="btn primary" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
 </section>
 <p class="own">In this lesson: Opening a chest is the action, and the gold it pays is the reward.</p>
 <section class="idea"><h2>The idea</h2><p>One payout is luck. What an action is worth is what it pays on average, and you estimate that by averaging the payouts you have seen so far.</p></section>
@@ -120,7 +90,7 @@ value = [<span class=<span class="ts">"tn"</span>><span class="tn">0.0</span></s
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and the estimate gets better with every try.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and more tries usually make the estimate better.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/loop/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/loop/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/exploration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: Explore or exploit</span></a></div>
 </main>

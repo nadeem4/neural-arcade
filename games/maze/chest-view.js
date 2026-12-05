@@ -1,122 +1,154 @@
-// The chest room of lessons 3 and 4: three chests against the back wall of a stone room, the explorer in front.
-// makeChestRoom(canvas) returns `reset`, `showOpen(i, payout, ms)`, `wait(ms)` and `onTap`, which the page sets to take a tap on a chest (its index).
+// The chest room of lessons 3 and 4, drawn across the temple stage's box: three chests against the back wall, the explorer in front.
+// makeChestRoom(canvas) is the view mountTemple drives: reset(), resize(), wait(ms), setPad(top, bottom, right) and the hooks onTap(i)
+// and onLand(move, { x, y, gain }) that the stage sets. The lessons add lit([...]) (the chests that may be opened wear a gold label),
+// walkTo(i), open(i, payout), flick(i, coins) (a quick lid and coins) and at(i) (stand in front of a chest).
 import { loadArt, CELL, TW, TH, TOP_Y as TOP } from './render.js';
-import { Q, mid, still, fit, glow } from './iso.js';
+import { Q, still, glow } from './iso.js';
 import { NAMES } from '../../concepts/bandit/sim.js';
 
 const ART_URL = new URL('./art/', import.meta.url).href;
-const NR = 3, NC = 5, EW = 64, EH = 96, EK = 1.35, SPOT = [2, 4];
-const chestSpot = i => Q(0.55, i + 1.5, 14);
-const WORLD = (() => {
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const [x, y] = mid(r, c); x0 = Math.min(x0, x - 64); x1 = Math.max(x1, x + 64); y0 = Math.min(y0, y - 150); y1 = Math.max(y1, y + 50); }
-  return { x: x0 - 10, y: y0 - 10, w: x1 - x0 + 20, h: y1 - y0 + 20 };
-})();
-
-const ic = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
-export const KEY = ic('<circle cx="4.8" cy="11.2" r="2.8"/><path d="M6.8 9.2 13.5 2.5M11 5l2 2M9 7l1.6 1.6"/>');
-export const COIN = ic('<circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="2.4"/>');
+const EW = 64, EH = 96, EK = 1.35, NR = 3, NC = 5;
+const CR = 0.62, CC = [0.95, 2.5, 4.05], STAND = 1.72;
+const WORLD = { x: -NR * 64 - 8, y: -124, w: (NR + NC) * 64 + 16, h: (NR + NC) * 32 + 168 };
 
 export function makeChestRoom(canvas) {
-  const ctx = canvas.getContext('2d');
-  let W = 0, H = 0, dpr = 1, view = null, art = null, onScreen = true;
-  const hero = { face: 0 }, lids = [0, 1, 2].map(() => ({ t0: -1e9, dur: 1 })), pops = [];
+  const ctx = canvas.getContext('2d'), shade = document.createElement('canvas'), sctx = shade.getContext('2d');
+  let W = 0, dpr = 1, art = null, K = 1, OX = 0, OY = 0, onScreen = true, lit = [false, false, false];
+  const want = { t: 0, b: 0, r: 0 }, pad = { t: 0, b: 0, r: 0 };
+  const hero = { r: STAND, c: CC[1], face: 0, col: 0 };
+  const lids = [0, 1, 2].map(() => ({ t0: -1e9, dur: 1 })), coins = [];
+  const toScreen = ([x, y]) => [x * K + OX, y * K + OY];
 
   const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight;
-    const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    if (W) view = fit(WORLD, W / H);
+    dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth;
+    const w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = shade.width = w; canvas.height = shade.height = h; }
   };
-  const wait = ms => new Promise(ok => (still || ms <= 0 ? ok() : setTimeout(ok, ms)));
-  const room = {
-    onTap: null,
-    wait,
-    reset() { lids.forEach((l, i) => { lids[i] = { t0: -1e9, dur: 1 }; }); pops.length = 0; hero.face = 0; },
-    showOpen(i, payout, ms = 900) {
-      const now = performance.now();
-      lids[i] = { t0: now, dur: ms };
-      pops.push({ i, text: '+' + payout, t0: now, dur: ms });
-      hero.face = i === 2 ? 0 : 6;
-    },
-  };
-  canvas.addEventListener('click', e => {
-    if (!view || !room.onTap) return;
-    const b = canvas.getBoundingClientRect(), k = view.w / b.width, x = view.x + (e.clientX - b.left) * k, y = view.y + (e.clientY - b.top) * k;
-    const d = [0, 1, 2].map(i => Math.hypot(chestSpot(i)[0] - x, chestSpot(i)[1] - y)), best = Math.min(...d);
-    if (best < 38) room.onTap(d.indexOf(best));
+  const tween = (ms, fn) => new Promise(ok => {
+    if (still || ms <= 0) { fn(1); return ok(); }
+    const t0 = performance.now();
+    requestAnimationFrame(function step(now) { const k = Math.min(1, Math.max(0, (now - t0) / ms)); fn(k); if (k < 1) requestAnimationFrame(step); else ok(); });
   });
+  const wait = ms => tween(ms, () => {});
+  const burst = (i, n) => {
+    if (still) return;
+    const [x, y] = Q(CR, CC[i], 30), now = performance.now();
+    for (let k = 0; k < n; k++) coins.push({ x, y, vx: (Math.random() - 0.5) * 150, vy: -260 - Math.random() * 130, t0: now + k * 18, spin: Math.random() * 6 });
+  };
+  const view = {
+    onTap: null, onLand: null, wait, resize: size,
+    setPad(t, b, r) { want.t = t; want.b = b; want.r = r; },
+    lit(a) { lit = a; },
+    at(i) { hero.c = CC[i]; hero.col = 0; hero.face = 0; },
+    reset() { Object.assign(hero, { c: CC[1], face: 0, col: 0 }); lids.forEach((_, i) => { lids[i] = { t0: -1e9, dur: 1 }; }); coins.length = 0; lit = [false, false, false]; },
+    async walkTo(i) {
+      const c0 = hero.c, d = Math.abs(CC[i] - c0);
+      if (d > 0.01) {
+        hero.face = CC[i] > c0 ? 2 : 6;
+        await tween(150 * d, k => { hero.c = c0 + (CC[i] - c0) * k; hero.col = 1 + Math.floor(k * d * 9.99) % 10; });
+      }
+      hero.c = CC[i]; hero.col = 0; hero.face = 0;
+    },
+    async open(i, p) {
+      lids[i] = { t0: performance.now(), dur: 900 };
+      await wait(170);
+      burst(i, p);
+      const [x, y] = toScreen(Q(CR, CC[i], 60));
+      view.onLand?.({ outcome: p ? 'coins' : null }, { x, y, gain: p });
+    },
+    flick(i, n) { lids[i] = { t0: performance.now(), dur: 240 }; burst(i, n); },
+  };
 
   const tile = (i, [x, y]) => ctx.drawImage(art.tiles, i * TW, 0, TW, TH, x - 64, y - TOP, TW, TH);
-  const poly = (pts, fillStyle) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fillStyle = fillStyle; ctx.fill(); };
-  const lidAt = (l, now) => {
-    const u = (now - l.t0) / l.dur;
-    return u < 0 || u >= 1 ? 0 : still ? 1 : u < 0.2 ? u / 0.2 : u < 0.75 ? 1 : 1 - (u - 0.75) / 0.25;
-  };
+  const poly = (pts, fill) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+  const lidAt = (l, now) => { const u = (now - l.t0) / l.dur; return u < 0 || u >= 1 ? 0 : still ? 1 : u < 0.2 ? u / 0.2 : u < 0.75 ? 1 : 1 - (u - 0.75) / 0.25; };
   function drawChest(i, lid) {
-    const r0 = 0.55, c0 = i + 1.5, hr = 0.22, hc = 0.3, h = 22, lh = 9, P = (dr, dc, z) => Q(r0 + dr, c0 + dc, z);
+    const hr = 0.27, hc = 0.4, h = 28, lh = 11, P = (dr, dc, z) => Q(CR + dr, CC[i] + dc, z), shut = lid < 0.03, band = h + (shut ? lh : 0);
+    poly([P(hr + 0.08, -hc - 0.06, 0), P(hr + 0.08, hc + 0.08, 0), P(-hr, hc + 0.08, 0), P(-hr, -hc - 0.06, 0)], 'rgba(0,0,0,.35)');
     poly([P(hr, -hc, 0), P(hr, hc, 0), P(hr, hc, h), P(hr, -hc, h)], '#8a5a2b');
     poly([P(-hr, hc, 0), P(hr, hc, 0), P(hr, hc, h), P(-hr, hc, h)], '#6a4220');
-    if (lid < 0.03) {
+    if (shut) {
       poly([P(hr, -hc, h), P(hr, hc, h), P(hr, hc, h + lh), P(hr, -hc, h + lh)], '#9a6630');
       poly([P(-hr, hc, h), P(hr, hc, h), P(hr, hc, h + lh), P(-hr, hc, h + lh)], '#7a4f26');
       poly([P(-hr, -hc, h + lh), P(hr, -hc, h + lh), P(hr, hc, h + lh), P(-hr, hc, h + lh)], '#b88445');
     } else {
       poly([P(-hr, -hc, h), P(hr, -hc, h), P(hr, hc, h), P(-hr, hc, h)], '#2a1a0c');
-      const a = lid * 1.85, fr = -hr + 2 * hr * Math.cos(a), fz = h + 46 * Math.sin(a);
+      const a = lid * 1.85, fr = -hr + 2 * hr * Math.cos(a), fz = h + 56 * Math.sin(a);
       poly([P(-hr, -hc, h), P(-hr, hc, h), P(fr, hc, fz), P(fr, -hc, fz)], '#7a4f26');
-      ctx.globalCompositeOperation = 'lighter';
-      const [gx, gy] = P(0, 0, h + 4); glow(ctx, gx, gy, 70 * lid, 'rgba(255,200,80,.75)');
-      ctx.globalCompositeOperation = 'source-over';
     }
-    poly([P(hr, -0.05, 0), P(hr, 0.05, 0), P(hr, 0.05, h + (lid < 0.03 ? lh : 0)), P(hr, -0.05, h + (lid < 0.03 ? lh : 0))], '#e0b04a');
+    for (const dc of [-hc + 0.08, hc - 0.14]) poly([P(hr, dc, 0), P(hr, dc + 0.06, 0), P(hr, dc + 0.06, band), P(hr, dc, band)], '#4a3418');
+    poly([P(hr, -0.05, h - 9), P(hr, 0.05, h - 9), P(hr, 0.05, h + 3), P(hr, -0.05, h + 3)], '#e0b04a');
   }
-  function pill(text, x, y, bg, fg) {
-    ctx.font = '700 14px "Schibsted Grotesk", "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const w = ctx.measureText(text).width + 17, h = 24;
-    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
-    ctx.fillStyle = fg; ctx.fillText(text, x, y + 0.5);
-  }
-
   const items = [];
   for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) {
-    const p = mid(r, c);
+    const p = Q(r + 0.5, c + 0.5);
     if (c === 0) items.push([r + c - 0.9, () => tile(CELL.wallE, p)]);
     if (r === 0) items.push([r + c - 0.9, () => tile(CELL.wallS, p)]);
     items.push([r + c, () => tile(CELL.stone, p)]);
   }
-  for (let i = 0; i < 3; i++) items.push([i + 1.5, now => drawChest(i, lidAt(lids[i], now))]);
-  {
-    const [hx, hy] = mid(...SPOT);
-    items.push([SPOT[0] + SPOT[1] + 0.5, () => ctx.drawImage(art.explorer, 0, hero.face / 2 * EH, EW, EH, hx - 32 * EK, hy - 74 * EK, EW * EK, EH * EK)]);
-  }
+  for (let i = 0; i < 3; i++) items.push([CR + CC[i] + 0.3, now => drawChest(i, lidAt(lids[i], now))]);
   items.sort((a, b) => a[0] - b[0]);
 
-  function frame() {
+  function pill(text, wx, wy, bg, fg) {
+    const [x, y] = toScreen([wx, wy]);
+    ctx.font = '700 13px "Schibsted Grotesk", "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(text).width + 17, h = 22;
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = fg; ctx.fillText(text, x, y + 0.5);
+  }
+
+  function frame(ts) {
     if (!canvas.isConnected) return;
     requestAnimationFrame(frame);
     if (!W) size();
     if (!W || !art || !onScreen) return;
-    const now = performance.now(), k = W / view.w * dpr;
+    for (const k in pad) pad[k] = still || Math.abs(want[k] - pad[k]) < 0.5 ? want[k] : pad[k] + (want[k] - pad[k]) * 0.2;
+    const aw = W - pad.r, ah = Math.max(120, canvas.clientHeight - pad.t - pad.b);
+    K = Math.min(aw / WORLD.w, ah / WORLD.h, 1.25); OX = (aw - WORLD.w * K) / 2 - WORLD.x * K; OY = pad.t + (ah - WORLD.h * K) / 2 - WORLD.y * K;
+    const now = performance.now(), t = still ? 0 : ts / 1000, flick = n => (still ? 1 : 0.93 + 0.07 * Math.sin(t * 7 + n));
+    const world = c => c.setTransform(K * dpr, 0, 0, K * dpr, OX * dpr, OY * dpr);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#07080d'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.setTransform(k, 0, 0, k, -view.x * k, -view.y * k);
-    for (const [, draw] of items) draw(now);
-    const s = W / view.w, px = ([x, y]) => [(x - view.x) * s, (y - view.y) * s];
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    NAMES.forEach((n, i) => { const [x, y] = px(chestSpot(i)); pill(n, x, y - 52 * s, 'rgba(233,237,242,.92)', '#0f1319'); });
-    for (let j = pops.length - 1; j >= 0; j--) {
-      const o = pops[j], u = (now - o.t0) / o.dur;
-      if (u >= 1) { pops.splice(j, 1); continue; }
-      const [x, y] = px(chestSpot(o.i)), rise = still ? 0 : Math.min(1, u * 1.6) * 38 * s;
-      ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
-      pill(o.text, x, y - 80 * s - rise, '#ffcf5a', '#2a1a00');
+    world(ctx);
+    const [hx, hy] = Q(hero.r, hero.c), hd = hero.r + hero.c + 0.5;
+    let drawn = false;
+    const drawHero = () => { drawn = true; ctx.drawImage(art.explorer, hero.col * EW, hero.face / 2 * EH, EW, EH, hx - 32 * EK, hy - 74 * EK, EW * EK, EH * EK); };
+    for (const [depth, draw] of items) { if (!drawn && hd < depth) drawHero(); draw(now); }
+    if (!drawn) drawHero();
+
+    const open = lids.map(l => lidAt(l, now)), top = i => Q(CR, CC[i], 34);
+    sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, shade.width, shade.height);
+    sctx.fillStyle = 'rgba(5,6,14,.5)'; sctx.fillRect(0, 0, shade.width, shade.height);
+    world(sctx); sctx.globalCompositeOperation = 'destination-out';
+    glow(sctx, hx, hy - 40, 230 * flick(9), 'rgba(0,0,0,.95)');
+    for (let i = 0; i < 3; i++) { const [x, y] = top(i); glow(sctx, x, y, 70 + 60 * open[i], `rgba(0,0,0,${0.35 + 0.5 * open[i]})`); }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(shade, 0, 0);
+
+    world(ctx); ctx.globalCompositeOperation = 'lighter';
+    glow(ctx, hx, hy - 40, 110, 'rgba(255,190,110,.2)');
+    for (let i = 0; i < 3; i++) if (open[i] > 0.03) { const [x, y] = top(i); glow(ctx, x, y, 90 * open[i] * flick(i), 'rgba(255,200,80,.7)'); }
+    for (let i = 0; i < 3; i++) if (lit[i]) { const [x, y] = top(i); glow(ctx, x, y, 64, `rgba(255,200,80,${(0.24 + 0.14 * Math.sin(t * 3 + i)).toFixed(3)})`); }
+    ctx.globalCompositeOperation = 'source-over';
+    for (let j = coins.length - 1; j >= 0; j--) {
+      const o = coins[j], u = (now - o.t0) / 1000;
+      if (u > 0.85) { coins.splice(j, 1); continue; }
+      if (u < 0) continue;
+      const x = o.x + o.vx * u, y = o.y + o.vy * u + 620 * u * u;
+      ctx.globalAlpha = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.25;
+      ctx.beginPath(); ctx.ellipse(x, y, 5, 5 * Math.abs(Math.cos(u * 14 + o.spin)) + 1.2, 0, 0, 7); ctx.fillStyle = '#ffcf5a'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#8a5a10'; ctx.stroke();
       ctx.globalAlpha = 1;
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // A chest that may be opened wears a gold label that bobs; on a narrow stage the label keeps the bare name so the three do not collide.
+    NAMES.forEach((n, i) => { const [x, y] = Q(CR, CC[i], 74 + (lit[i] ? 3 * Math.sin(t * 3 + i) : 0)); pill(lit[i] && K > 0.6 ? `Open ${n}` : n, x, y, lit[i] ? '#ffcf5a' : 'rgba(244,236,220,.92)', '#14110b'); });
   }
 
+  canvas.addEventListener('click', e => {
+    const b = canvas.getBoundingClientRect(), x = (e.clientX - b.left - OX) / K, y = (e.clientY - b.top - OY) / K;
+    const d = [0, 1, 2].map(i => { const [cx, cy] = Q(CR, CC[i], 18); return Math.hypot(cx - x, cy - y); }), near = Math.min(...d);
+    if (near < 52) view.onTap?.(d.indexOf(near));
+  });
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(canvas);
-  new ResizeObserver(size).observe(canvas);
   loadArt(ART_URL).then(a => { art = a; });
   requestAnimationFrame(frame);
-  return room;
+  return view;
 }

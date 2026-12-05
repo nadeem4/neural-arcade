@@ -34,7 +34,7 @@ export default {
         { id: 'bandit', title: 'What is a chest worth?', game: 'maze', video: null, status: 'live',
           question: 'One chest paid nothing. Is it a bad chest?',
           learn: "You'll learn what the value of an action is, and why one payout is not enough to judge it.",
-          takeaway: 'The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and the estimate gets better with every try.',
+          takeaway: 'The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and more tries usually make the estimate better.',
           says: 'One payout is luck. What an action is worth is what it pays on average, and you estimate that by averaging the payouts you have seen so far.',
           wild: [
             w('maze', 'Opening a chest is the action, and the gold it pays is the reward.'),

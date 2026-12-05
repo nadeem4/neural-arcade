@@ -1,106 +1,146 @@
-// Lesson 4 stage: four scenes in the chest room. The learner spends 20 keys; the rest replays seeded explorers and 100 rooms from ./sim.js.
-import { mountStage } from '../../games/maze/stage-view.js';
-import { makeChestRoom, KEY, COIN } from '../../games/maze/chest-view.js';
-import { stepper } from '../../games/maze/step-cards.js';
-import { ROOM, KEYS, ROOMS, SPEND, GREEDY, TENTH, hundred, stats, spendTale, spendMeans, keyLine, greedyTale, kindsTable, tenthTale, tenthMeans, roomsTale, roomsBody } from './sim.js';
+// Lesson 4 on the temple stage: four scenes in the chest room. The learner spends 20 keys, two seeded explorers are replayed, and 100 explorers show how often to explore.
+import { mountTemple } from '../../games/maze/stage/stage.js';
+import { ICON } from '../../games/maze/stage/icons.js';
+import { makeChestRoom } from '../../games/maze/chest-view.js';
+import { cardsHtml } from '../../games/maze/chest-pad.js';
+import { MEAN, NAMES } from '../bandit/sim.js';
+import {
+  ROOM, KEYS, ROOMS, SPEND, MODES, GREEDY, TENTH, hundred, gold, howOf, keyLine, spendTask, spendTale, spendMeans, greedyTask, tenthTask, labTask,
+  greedyTale, greedyEq, greedyMeans, tenthTale, tenthEq, tenthMeans, labQuestion, labFound, labNote, labMeans,
+} from './sim.js';
 
-const ctx = mountStage(document.querySelector('.maze-stage'), null, makeChestRoom);
-const { st: room, busy, $, $$ } = ctx;
-const TRIALS = hundred(), PAUSE = 850;
-const buttons = $$('[data-open]'), infos = $$('[data-info]'), pad = $('[data-pad]'), chipEls = [$('[data-c1]'), $('[data-c2]')];
-
-let phase = 0, seen, left, mode, view, working = false;
-const reset = () => { seen = [[], [], []]; left = SPEND; mode = 1; view = null; };
+const root = document.querySelector('[data-stage="temple"]');
+const REAL = ROOM.kinds.map(MEAN), RUNS = [null, GREEDY, TENTH], TRIALS = hundred();
+const BEST = MEAN('wild');
+let seen, order, shown, d, byMe, mode, tried, working, hit, cur, ep = 0;
+const reset = () => { ep++; seen = [[], [], []]; order = []; shown = 0; d = [false, false, false, false]; byMe = true; mode = 0; tried = new Set([0]); working = false; hit = -1; cur = -1; };
 reset();
 
-const body = (tale, extra, means) => `<p>${tale}</p>${extra}<p class="ms-sum">${means}</p>`;
-const gold = () => seen.flat().reduce((t, x) => t + x, 0);
+const tape = () => (cur === 0 ? order : RUNS[cur].picks.slice(0, d[cur] ? KEYS : shown));
+const len = () => (cur === 0 ? SPEND : KEYS);
 
-const OPEN = {
-  kicker: 'The story continues', title: 'A new room, the same chests',
-  body: body('The explorer knows the three kinds of chest now. It does not know which chest in this room is which.', '', 'This time the keys run out, so every key matters.'),
-};
+function squares() {
+  const t = tape(), ex = t.filter(p => p.how !== 'best').length;
+  const label = `${t.length} of ${len()} keys spent. ${NAMES.map((n, i) => `${n} ${t.filter(p => p.i === i).length}`).join(', ')}.`;
+  const cells = Array.from({ length: len() }, (_, j) => { const p = t[j]; return `<i${p ? ` class="st-c${p.i}${p.how !== 'best' ? ' st-rnd' : ''}"` : ''}></i>`; }).join('');
+  return [`<div class="st-squares" data-keys style="--n:${len() === SPEND ? 20 : 25}" role="img" aria-label="${label}">${cells}</div>`,
+    `<div class="st-leg" data-leg><span><i></i>Exploited ${t.length - ex}</span><span><i class="st-rnd"></i>Explored ${ex}</span></div>`];
+}
 
-const showRun = run => { view = { run, k: KEYS }; setChips(`Key ${KEYS} of ${KEYS}`, `Gold ${run.gold}`); };
+function lab() {
+  const t = TRIALS[mode];
+  return `<div class="st-lab"><p class="st-lbl" id="st-q">${labQuestion}</p>`
+    + `<div class="st-modes" role="group" aria-labelledby="st-q">${TRIALS.map((r, m) => `<button type="button" data-act="m${m}" aria-pressed="${m === mode}">${r.name}</button>`).join('')}</div>`
+    + `<p class="st-found">${labFound(t)}</p>`
+    + `<div class="st-rooms" role="img" aria-label="${t.n} of ${ROOMS} squares are filled.">${t.found.map(f => `<i${f ? ' class="st-on"' : ''}></i>`).join('')}</div>`
+    + `<div>${TRIALS.map((r, m) => `<div class="st-gp${m === mode ? ' st-sel' : ''}"><span>${r.name}</span><span class="st-trk"><i style="width:${tried.has(m) ? (r.perKey / BEST * 100).toFixed(1) : 0}%"></i></span><b>${tried.has(m) ? r.perKey.toFixed(2) : '?'}</b></div>`).join('')}</div>`
+    + `<p class="st-foot">${labNote}</p></div>`;
+}
 
-async function replay(run, during, done, live) {
-  view = { run, k: 0 };
-  let total = 0;
-  for (let k = 0; k < KEYS; k++) {
-    const pick = run.picks[k];
-    view.k = k + 1; total += pick.p;
-    room.showOpen(pick.i, pick.p, 190);
-    setChips(`Key ${k + 1} of ${KEYS}`, `Gold ${total}`);
-    live(`<p>${during}</p>${keyLine(k + 1, pick)}`);
-    paintInfos();
-    await room.wait(58);
+mountTemple(root, ({ view, chips, btn, resync }) => {
+  const can = () => [0, 1, 2].map(() => !working && cur === 0 && !d[0]);
+  const pad = () => cardsHtml([0, 1, 2].map(i => tape().filter(p => p.i === i).map(p => p.p)), { can: can(), hit, swatch: true, means: cur > 0 || d[0] ? REAL : null });
+  const chip = () => {
+    if (cur === 3) return chips(`${ICON.people}${ROOMS} explorers`, `${ICON.key}${KEYS} keys each`);
+    const t = tape();
+    chips(cur === 0 ? `${ICON.key}Keys left ${len() - t.length}` : `${ICON.key}Key ${t.length} of ${len()}`, `${ICON.coin}Gold ${gold(t)}`);
+  };
+  const swap = (sel, html) => { const el = root.querySelector(sel); if (el) el.outerHTML = html; };
+  const show = () => {
+    view.lit(can());
+    if (cur > 2) return;
+    swap('[data-pad]', pad());
+    const [keys, leg] = squares();
+    swap('[data-keys]', keys); swap('[data-leg]', leg);
+  };
+  const say = text => { const el = root.querySelector('[data-now]'); if (el) el.textContent = text; };
+  const going = async fn => { working = true; show(); try { await fn(); } finally { working = false; show(); } };
+  const again = () => btn(`${ICON.again}Again`, 'again');
+  const board = () => `${pad()}${squares().join('')}`;
+  const now = `<p class="st-now" data-now></p>`;
+
+  async function openChest(i) {
+    const e = ep;
+    await view.walkTo(i);
+    if (e !== ep) return;
+    const p = ROOM.open(i, seen[i].length);
+    await view.open(i, p);
+    if (e !== ep) return;
+    order.push({ i, p, how: howOf(seen, i) }); seen[i].push(p); hit = i;
+    if (order.length >= SPEND) d[0] = true;
+    chip(); show();
+    await view.wait(560);
+    if (e === ep) hit = -1;
   }
-  done();
-}
+  const open = i => (can()[i] ? going(() => openChest(i)) : undefined);
+  const spendAll = () => going(async () => {
+    const e = ep;
+    byMe = false;
+    while (e === ep && order.length < SPEND) await openChest(TENTH.picks[order.length].i);
+  });
+  const watch = () => going(async () => {
+    const e = ep;
+    d[cur] = false; shown = 0;
+    for (const p of RUNS[cur].picks) {
+      if (e !== ep) return;
+      shown++; view.at(p.i); view.flick(p.i, Math.min(3, p.p));
+      say(keyLine(shown, p)); chip(); show();
+      await view.wait(45);
+    }
+    d[cur] = true;
+  });
+  const choose = m => { mode = m; tried.add(m); };
+  const tryAll = async () => { for (let m = 0; m < MODES.length; m++) { choose(m); show(); await view.wait(300); } };
+  const sync = k => () => { ep++; cur = k; working = false; hit = -1; shown = 0; view.reset(); chip(); show(); };
+  const replay = (k, title, task, tale, eq, means) => ({
+    title, task,
+    controls: () => (d[k] ? again() : btn(`Watch ${KEYS} keys`, 'watch')),
+    act: watch,
+    live: () => `${board()}${now}`,
+    extra: () => `${board()}<p>${tale()}</p><p class="st-eq">${eq()}</p>`,
+    means,
+    done: () => d[k],
+    sync: sync(k),
+  });
 
-const STEPS = [{
-  title: 'Your turn',
-  task: `You have ${SPEND} keys. Spend them all and collect as much gold as you can. Each chest shows how often you opened it and what you think it pays.`,
-  allowed: () => left > 0,
-  done: () => left === 0,
-  body: () => body(spendTale(seen), '', spendMeans(seen)),
-}, {
-  title: 'The greedy explorer',
-  play: (done, live) => replay(GREEDY, 'The greedy explorer opens each chest once. After that it always opens the chest with the highest estimate.', done, live),
-  body: () => body(greedyTale(), kindsTable(), 'Early luck decided everything. One low payout was enough to keep the best chest shut for good.'),
-}, {
-  title: 'One key in ten at random',
-  play: (done, live) => replay(TENTH, 'Same room, same payouts. Nine keys in ten go to the best chest so far, and one in ten goes to a random chest.', done, live),
-  body: () => body(tenthTale(), '', tenthMeans()),
-}, {
-  title: 'One room proves nothing',
-  body: () => body(roomsTale, roomsBody(TRIALS, mode), 'Too few random keys and early luck traps the explorer. Too many and it wastes keys on chests it already knows are poor.'),
-}];
+  const STEPS = [{
+    title: 'Twenty keys, your choice',
+    task: () => spendTask(seen, SPEND - order.length),
+    controls: () => (d[0] ? again() : ''),
+    act: v => {
+      if (v !== 'again') return open(+v);
+      seen = [[], [], []]; order = []; d[0] = false; byMe = true;
+      return resync();
+    },
+    tap: open,
+    live: board,
+    extra: () => `${board()}<p>${spendTale(seen, order, byMe)}</p>`,
+    means: spendMeans,
+    done: () => d[0],
+    sync: sync(0),
+  }, replay(1, 'The greedy explorer', greedyTask, greedyTale, greedyEq, greedyMeans),
+  replay(2, 'A random key now and then', tenthTask, tenthTale, tenthEq, tenthMeans), {
+    title: 'One explorer can just be lucky',
+    task: labTask,
+    act: v => choose(+v.slice(1)),
+    live: lab,
+    extra: lab,
+    means: labMeans,
+    done: () => tried.size === MODES.length,
+    sync: sync(3),
+  }];
 
-function setChips(a, b) {
-  chipEls[0].innerHTML = (/key/i.test(a) ? KEY : '') + a;
-  chipEls[1].innerHTML = (/^Gold/.test(b) ? COIN : /key/i.test(b) ? KEY : '') + b;
-}
-
-const picksOf = i => view.run.picks.slice(0, view.k).filter(p => p.i === i).map(p => p.p);
-const paintInfos = () => infos.forEach((el, i) => { el.textContent = stats(view ? picksOf(i) : seen[i]); });
-const paintPad = () => {
-  pad.hidden = phase === 4;
-  buttons.forEach((b, i) => { b.disabled = !STEPS[phase - 1]?.allowed?.(i); });
-  paintInfos();
-};
-
-const { refresh } = stepper(ctx, STEPS, p => {
-  phase = p;
-  if (!p) reset();
-  else if (p === 2) showRun(GREEDY);
-  else if (p === 3) showRun(TENTH);
-  else view = null;
-  if (p === 4) setChips(`${ROOMS} rooms`, `${KEYS} keys each`);
-  else if (p < 2) setChips(`Keys left ${left}`, `Gold ${gold()}`);
-  paintPad();
-}, { word: 'Scene', open: OPEN });
-
-async function open(i) {
-  const s = STEPS[phase - 1];
-  if (working || !s?.allowed?.(i)) return;
-  const was = document.activeElement;
-  working = true; busy(true);
-  const pay = ROOM.open(i, seen[i].length);
-  seen[i].push(pay); left--;
-  room.showOpen(i, pay, PAUSE + 50);
-  setChips(`Keys left ${left}`, `Gold ${gold()}`);
-  await room.wait(PAUSE);
-  working = false; busy(false);
-  refresh(); paintPad();
-  if (was?.disabled) $('[data-open]:not(:disabled)')?.focus();
-}
-
-buttons.forEach((b, i) => { b.onclick = () => open(i); });
-room.onTap = open;
-$('[data-work]').addEventListener('click', e => {
-  const b = e.target.closest('[data-m]');
-  if (!b) return;
-  mode = +b.dataset.m; refresh();
-  $(`[data-m="${mode}"]`).focus();
-});
+  return {
+    place: 1,
+    STEPS,
+    reset,
+    auto: { 1: spendAll, 4: () => going(tryAll) },
+    OPEN: {
+      story: 'A new room',
+      title: 'The same chests, in a new order',
+      body: 'Every key is a choice: the chest that looks best so far, or a chest you know less about.',
+      rules: [['key', `You have ${SPEND} keys, and one key opens one chest once.`], ['coin', 'One chest pays more on average than the other two.'], ['ask', `Nothing says which chest that is. Your aim is the most gold from ${SPEND} keys.`]],
+      sync() { ep++; cur = -1; working = false; chips('', ''); view.lit([false, false, false]); },
+    },
+  };
+}, makeChestRoom);

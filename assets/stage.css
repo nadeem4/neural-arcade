@@ -187,3 +187,48 @@
   .st-res { gap: 10px; }
   .st-sum { font-size: 17px; line-height: 1.35; padding-top: 10px; }
 }
+
+.st-sheet { --c0: #8fc1d4; --c1: #f4ecdc; --c2: #e0962a; }
+.st-c0 { background-color: var(--c0); } .st-c1 { background-color: var(--c1); } .st-c2 { background-color: var(--c2); }
+.st-chip svg { width: 14px; height: 14px; }
+.st-eq { font: 700 14px/1.3 var(--mono); color: var(--gold); }
+.st-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.st-col { display: grid; gap: 2px; align-content: start; text-align: left; padding: 8px 8px 7px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; cursor: default; }
+.st-col:not(:disabled) { border-color: var(--gold); background: rgba(255, 207, 90, .08); cursor: pointer; }
+.st-col:not(:disabled):active { transform: translateY(1px); }
+.st-col.st-hit { animation: st-hit .6s; }
+@keyframes st-hit { from { background: rgba(255, 207, 90, .4); } }
+.st-cn { display: flex; align-items: center; gap: 6px; min-height: 18px; font: 700 14px/1.2 var(--sans); }
+.st-cn svg { width: 16px; height: 16px; margin-left: auto; color: var(--gold); }
+.st-sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.st-dots { display: block; width: 100%; height: auto; overflow: visible; }
+.st-dots .st-base { stroke: rgba(255, 255, 255, .3); }
+.st-dots circle { fill: var(--parch); }
+.st-dots .st-bar { fill: var(--parch-2); opacity: .55; }
+.st-dots .st-est { fill: var(--gold); }
+.st-dots .st-real { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 3 2.4; }
+.st-ax { display: flex; justify-content: space-between; padding: 0 2%; font: 500 12px/1 var(--mono); color: var(--parch-2); }
+.st-ax i { font-style: normal; }
+.st-ln { font: 700 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+.st-ln.st-est { color: var(--gold); } .st-ln.st-dim { color: var(--parch-2); font-weight: 500; }
+.st-squares { display: grid; grid-template-columns: repeat(var(--n, 20), minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
+.st-squares i, .st-rooms i { aspect-ratio: 1; border-radius: 3px; background-color: rgba(255, 255, 255, .08); }
+.st-squares i.st-rnd, .st-leg i.st-rnd { background-image: radial-gradient(circle, #14110b 0 30%, transparent 34%); }
+.st-leg { display: flex; gap: 16px; margin: 6px 0 0; font: 500 12px/1.2 var(--mono); color: var(--parch-2); }
+.st-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background-color: rgba(244, 236, 220, .75); vertical-align: -1px; }
+.st-now { margin: 6px 0 0; min-height: 17px; font: 500 12px/1.4 var(--mono); color: var(--parch-2); }
+.st-lab { display: grid; gap: 8px; }
+.st-lbl { font: 700 14px/1.3 var(--sans); }
+.st-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.st-modes button { min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(255, 255, 255, .05); color: var(--parch); font: 700 14px/1.2 var(--sans); cursor: pointer; }
+.st-modes button[aria-pressed="true"] { border-color: var(--gold); background: rgba(255, 207, 90, .14); color: var(--gold); }
+.st-found { font: 700 14px/1.3 var(--sans); }
+.st-rooms { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 2px; }
+.st-rooms i.st-on { background-color: var(--gold); }
+.st-gp { display: grid; grid-template-columns: 58px minmax(0, 1fr) 36px; align-items: center; gap: 8px; min-height: 18px; font: 500 12px/1 var(--mono); color: var(--parch-2); }
+.st-gp .st-trk { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .08); }
+.st-gp .st-trk i { display: block; height: 100%; border-radius: 4px; background: var(--parch-2); }
+.st-gp b { text-align: right; font-variant-numeric: tabular-nums; }
+.st-gp.st-sel { color: var(--gold); } .st-gp.st-sel .st-trk i { background: var(--gold); }
+.st-foot { font: 500 12px/1.4 var(--mono); color: var(--parch-2); }
+@media (max-width: 860px) { .st-sheet:has(.st-cards), .st-sheet:has(.st-lab) { max-height: 64%; } }

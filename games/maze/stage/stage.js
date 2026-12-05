@@ -92,7 +92,7 @@ export function mountTemple(root, build, makeView) {
     const s = S(), ok = ready(), n = L.STEPS.length, was = root.ownerDocument?.activeElement?.dataset?.act;
     $('segs').innerHTML = L.STEPS.map((_, i) => `<i${i < ph ? ' class="st-on"' : ''}></i>`).join('');
     $('cap').innerHTML = `<p class="st-k">Scene ${ph} of ${n}</p><b>${s.title}</b>${ok ? '' : `<p>${val(s.task)}</p>`}`;
-    $('res').innerHTML = ok ? `<p>${val(s.tale)}</p>${val(s.extra)}<p class="st-sum">${val(s.means)}</p>` : val(s.live);
+    $('res').innerHTML = ok ? `${val(s.tale) ? `<p>${val(s.tale)}</p>` : ''}${val(s.extra)}<p class="st-sum">${val(s.means)}</p>` : val(s.live);
     sheet.hidden = !$('res').textContent.trim();
     sheet.scrollTop = 0;
     const fold = $('fold');
@@ -100,7 +100,7 @@ export function mountTemple(root, build, makeView) {
     fold.setAttribute('aria-expanded', String(!(folded && ok))); fold.textContent = folded ? 'Show the working' : 'Hide the working';
     ctl.innerHTML = val(s.controls);
     if (!busy && ok && !ctl.querySelector(':enabled')) ctl.innerHTML = '';
-    if (was) ctl.querySelector(`[data-act="${was}"]:not(:disabled)`)?.focus({ preventScroll: true });
+    if (was) root.querySelector(`[data-act="${was}"]:not(:disabled)`)?.focus({ preventScroll: true });
     nav.innerHTML = navHtml(ok);
     if (ph === n && ok && !busy && !rang) { rang = true; audio.play('chime'); finish(root); }
     fit();
@@ -154,7 +154,7 @@ export function mountTemple(root, build, makeView) {
 
   $('fold').onclick = () => { folded = !folded; audio.play('tick'); paint(); };
   const press = v => { if (S()?.act) guarded(() => S().act(v)); };
-  ctl.onclick = e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) press(b.dataset.act); };
+  ctl.onclick = sheet.onclick = e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) press(b.dataset.act); };
   $('res').oninput = e => S()?.input?.(e.target);
   root.ownerDocument?.addEventListener('keydown', e => {
     const v = ph && !busy && S().keys?.[e.key];

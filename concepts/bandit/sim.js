@@ -49,9 +49,12 @@ export function explore(room, keys, eps, seed) {
 export const settledAt = run => { let k = run.best.length; while (k > 0 && run.best[k - 1] === run.final) k--; return k + 1; };
 
 export const f1 = v => v.toFixed(1);
-const opens = n => `${n} ${n === 1 ? 'open' : 'opens'}`;
+export const opens = n => `${n} ${n === 1 ? 'open' : 'opens'}`;
+export const total = s => s.flat().reduce((t, x) => t + x, 0);
+export const MORE = 100;
+// The chests Watch instead opens, scene by scene.
+export const AUTO = [[0, 1, 2], [1], [1, 1, 1, 0, 1, 2, 1, 0, 1, 1]];
 
-export const AXIS = '<div class="ch-axis"><span>0</span><span>6</span><span>12</span><span>18</span></div>';
 
 // One dot per payout on a 0 to 18 line, a filled marker at the estimate and, once known, a hollow one at the true average.
 export function strip(vals, mean, trueMean) {
@@ -61,28 +64,23 @@ export function strip(vals, mean, trueMean) {
   return `<svg class="ch-strip" viewBox="0 0 100 40" aria-hidden="true"><line x1="4" x2="96" y1="32" y2="32"/>${dots}${tri(mean, 'ch-avg')}${trueMean === undefined ? '' : tri(trueMean, 'ch-true')}</svg>`;
 }
 
-// The line under a chest's Open button. `seen` is what each chest has paid; marked adds the true averages (scene 4).
-export function info(seen, i, { strips, marked, kinds }) {
-  const a = seen[i];
-  if (!a.length) return 'Not opened yet';
-  if (!strips) return `Paid ${a.join(' then ')}`;
-  return `${strip(a, avg(a), marked ? MEAN(kinds[i]) : undefined)}${AXIS}${opens(a.length)}, estimate ${f1(avg(a))}`;
+export function firstTale(s) {
+  const f = s.map(a => a[0]), hi = f.indexOf(Math.max(...f)), lo = f.indexOf(Math.min(...f));
+  return `Left paid ${f[0]}, Middle paid ${f[1]} and Right paid ${f[2]}. The ${NAMES[hi]} chest looks like the best one, and the ${NAMES[lo]} chest looks like the worst.`;
 }
 
-export function firstTale(seen) {
-  const f = seen.map(a => a[0]), hi = f.indexOf(Math.max(...f)), lo = f.indexOf(Math.min(...f));
-  return `Left paid ${f[0]}, Middle paid ${f[1]} and Right paid ${f[2]}. The ${NAMES[hi]} chest looks like the best chest, and the ${NAMES[lo]} chest looks like the worst chest in the room.`;
+export const againTale = s => `The same chest paid ${s[1][0]} and then ${s[1][1]}. Your estimate of what it is worth is the average of what it has paid so far.`;
+export const againEq = s => `(${s[1][0]} + ${s[1][1]}) / 2 = ${f1(avg(s[1].slice(0, 2)))}`;
+export const tenTale = gold => `You spent all ${KEYS} keys and collected ${gold} gold. On each card, look at how far apart the dots are.`;
+
+
+export function realPre(s, kinds) {
+  const m = kinds.map(MEAN), off = s.map((a, i) => Math.abs(avg(a) - m[i])), w = off.indexOf(Math.max(...off));
+  return `The white lines show what each chest really pays on average: ${m[0]}, ${m[1]} and ${m[2]}. Your estimate for the ${NAMES[w]} chest is furthest off. You estimated ${f1(avg(s[w]))} from ${opens(s[w].length)}, but it really pays ${m[w]}.`
+    + `${kinds[w] === 'wild' && s[w].length > 1 ? ' Its payouts are spread the widest in the room, so its estimate needs more opens before it settles.' : ''}`;
 }
 
-export const againTale = seen => `The Middle chest paid ${seen[1][0]} and then ${seen[1][1]}. It is the same chest, and the two payouts are far apart. Its estimate is the average of what it has paid so far.`;
+// The largest distance of an estimate from its white line, rounded up to a tenth, so every estimate lies within it.
+export const gap = (s, kinds) => Math.max(0.1, Math.ceil(Math.max(...s.map((a, i) => Math.abs(avg(a) - MEAN(kinds[i])))) * 10 - 1e-9) / 10);
 
-export const againSum = seen => `<p class="ms-eqline">(${seen[1][0]} + ${seen[1][1]}) / 2 = ${f1(avg(seen[1].slice(0, 2)))}</p>`;
-
-export const tenTale = earned => `You spent all ${KEYS} keys and collected ${earned} gold. On each strip, look at how far apart the dots are.`;
-
-export function realTale(seen, kinds) {
-  const off = seen.map((a, i) => Math.abs(avg(a) - MEAN(kinds[i]))), w = off.indexOf(Math.max(...off)), n = seen[w].length, mean = MEAN(kinds[w]);
-  return `Your estimate for the ${NAMES[w]} chest is furthest off. You estimated ${f1(avg(seen[w]))}, but it really pays ${mean} on average, and you opened it ${n === 1 ? 'only once' : n + ' times'}.${kinds[w] === 'wild' && n > 1 ? ' Its payouts are spread the widest in the room, so it needs more opens than the other chests before its estimate settles.' : ''}`;
-}
-
-export const realTable = (seen, kinds) => `<table class="ms-table"><tbody>${NAMES.map((n, i) => `<tr><th scope="row">${n}</th><td>Pays ${MEAN(kinds[i])} on average. Your estimate is ${f1(avg(seen[i]))}, from ${opens(seen[i].length)}.</td></tr>`).join('')}</tbody></table>`;
+export const realTale = (s, kinds) => `After ${MORE} more opens of each chest, every estimate is within ${f1(gap(s, kinds))} of its white line. The Middle chest paid nothing on its first open, and it is the best chest in the room.`;

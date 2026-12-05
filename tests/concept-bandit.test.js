@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { KIND, MEAN, SEED, room3, makeRoom, avg, f1, strip } from '../concepts/bandit/sim.js';
+import { KIND, MEAN, SEED, room3, makeRoom, avg, f1, strip, gap } from '../concepts/bandit/sim.js';
 
 const writeup = readFileSync(new URL('../concepts/bandit/writeup.html', import.meta.url), 'utf8').replaceAll('&minus;', '−');
 
@@ -27,6 +27,12 @@ describe('the three chests of lesson 3', () => {
         expect(Number.isInteger(p) && p >= KIND[kind].lo && p <= KIND[kind].hi).toBe(true);
       }
     }
+  });
+
+  it('after 100 more opens of each chest every estimate is within the printed gap of its true average', () => {
+    const room = room3(SEED), seen = [0, 1, 2].map(i => Array.from({ length: 102 }, (_, n) => room.open(i, n)));
+    const g = gap(seen, room.kinds);
+    seen.forEach((a, i) => expect(Math.abs(avg(a) - MEAN(room.kinds[i]))).toBeLessThanOrEqual(g));
   });
 
   it('every number in the write-up is the number the sim gives', () => {
