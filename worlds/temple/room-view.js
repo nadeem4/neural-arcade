@@ -1,5 +1,5 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, tile numbers, a gold tint per tile (`tint`, 0 to 1) and price badges. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
+// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the tile * 4 + move keys drawn in gold), tile numbers, a gold tint per tile (`tint`, 0 to 1) and price badges. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
 import { REWARD } from '../../games/maze/sim.js';
 import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from './draw.js';
 import { glow, still } from './iso.js';
@@ -8,8 +8,12 @@ const EW = 64, EH = 96;
 const ART = new URL('./art/', import.meta.url).href;
 const KIND = { T: 'big', N: 'small', P: 'pit' };
 const BADGE = { big: ['+' + REWARD.big, '#ffcf5a', '#2a1a00'], small: ['+' + REWARD.small, '#ffe3a3', '#2a1a00'], pit: ['−' + -REWARD.pit, 'rgba(255,120,90,.92)', '#2a0700'] };
-const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], labels: [], dim: [], tint: [], lit: [], nums: true, dark: false, badges: true };
+const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], odds: [], hot: [], labels: [], dim: [], tint: [], lit: [], nums: true, dark: false, badges: true };
 const ARROW = [[-.2, .06], [.04, .06], [.04, .15], [.24, 0], [.04, -.15], [.04, -.06], [-.2, -.06]];
+const oddsArrow = p => {
+  const len = .16 + p * .3, half = .035 + p * .1, neck = Math.max(len - .1, .02), wing = half + .04;
+  return [[.04, -half], [.04 + neck, -half], [.04 + neck, -wing], [.04 + len, 0], [.04 + neck, wing], [.04 + neck, half], [.04, half]];
+};
 
 export const arrowSvg = a => {
   const [dr, dc] = screenDir(a), pr = -dc, pc = dr;
@@ -120,6 +124,15 @@ export function makeRoomView(MAP, label) {
         const both = state.labels[st] != null && st !== state.at, [ax, ay] = P(r + .5, c + .5);
         outline(ARROW.map(([u, v]) => P(r + .5 + dr * u + pr * v, c + .5 + dc * u + pc * v)).map(([px, py]) => (both ? [ax + (px - ax) * .55, ay + (py - ay) * .55 - th * (flat ? .46 : .3)] : [px, py])));
         ctx.strokeStyle = 'rgba(20,12,4,.75)'; ctx.stroke(); ctx.fillStyle = '#fff0d2'; ctx.fill();
+      });
+      state.odds.forEach((odds, st) => {
+        if (!odds) return;
+        const { r, c } = turnCell(MAP, st);
+        odds.forEach((p, a) => {
+          const [dr, dc] = screenDir(a), pr = -dc, pc = dr, hot = state.hot.includes(st * 4 + a);
+          outline(oddsArrow(p).map(([u, v]) => P(r + .5 + dr * u + pr * v, c + .5 + dc * u + pc * v)));
+          ctx.strokeStyle = 'rgba(20,12,4,.75)'; ctx.stroke(); ctx.fillStyle = hot ? '#ffcf5a' : `rgba(255,240,210,${(.3 + p * .7).toFixed(2)})`; ctx.fill();
+        });
       });
 
       const fs = Math.max(11, tw * .15), text = (t, x, y, size, alpha = 1) => {
