@@ -53,7 +53,7 @@ describe('lesson 22: ppo in the chamber', () => {
     expect(startWorth(free.theta)).toBeGreaterThan(startWorth(held.theta));
   });
 
-  it('on seed 2 the start tile steps that chose Down and Right did better than expected and Left never moved', () => {
+  it('on seed 2 the start tile steps that chose Down and Right did better than expected', () => {
     expect(risers(makeLearner())).toEqual(['Down', 'Right']);
   });
 

@@ -89,7 +89,7 @@ export const oneTale = L => `On the start tile the Up arrow grew from ${up(L, 0)
 export const againTale = L => `Up on the start tile is now ${up(L)}. The explorer will try any other move there only ${pct(1 - L.log[L.uses][UP])} of the time. All of this came from ten walks made with equal arrows. Those walks showed that Up was better than a move picked at ${pct(EVEN)}. They cannot show that Up deserves ${up(L)}.`;
 
 // Scene 3
-// The moves other than Up that the ten walks took on the start tile and that did better than expected: their steps keep pushing under the band.
+// The moves other than Up that the ten walks took on the start tile and that did better than expected: their steps push while inside the band.
 export const risers = L => NAMES.filter((_, a) => a !== UP && L.steps.some(x => x.s === START && x.a === a && x.better > 0));
 export const heldLive = L => `${countLine(L)} The band around ${pct(EVEN)} runs from ${EDGE[0]} to ${EDGE[1]}.`;
 export const heldTale = (held, free) => `After the first use Up was at ${up(held, 1)}, already above the band of ${EDGE[0]} to ${EDGE[1]}. So the steps that chose Up and did better than expected stopped pushing, while the start tile steps that chose ${risers(held).join(' and ')} also did better than expected and went on pushing their own arrows up, so Up fell back to ${up(held)}. Without the band it ended at ${up(free)}. In this one try the bolder explorer is ahead: its walks are now worth ${f1(startWorth(free.theta))} gold on average, and this one's are worth ${f1(startWorth(held.theta))}. One try proves little, so the next scene counts many.`;
