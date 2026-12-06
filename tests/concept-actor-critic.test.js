@@ -3,11 +3,13 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 vi.hoisted(() => vi.stubGlobal('matchMedia', () => ({ matches: false })));
 afterEach(() => vi.unstubAllGlobals());
 
-import { SEEDS, AXIS, WALKS, makeExplorer, makeNums, stepAC, walkAC, spread, mean, range, isBad, labels, oneTale, badTale, manyTale, stripsHtml } from '../concepts/actor-critic/sim.js';
+import { SEEDS, AXIS, WALKS, makeExplorer, stepAC, walkAC, spread, mean, isBad, labels, oneTale, badTale, manyTale, stripsHtml } from '../concepts/actor-critic/sim.js';
+import { zeros } from '../games/maze/sampling.js';
 import { oddsAt } from '../concepts/policy-gradient/sim.js';
 import { CHAMBER, START, SMALL } from '../concepts/state/sim.js';
 
-const firstWalk = x => { const steps = []; let s = START; do { const u = stepAC(x, s); steps.push(u); s = u.s2; if (u.outcome) x.walks = 1; } while (!steps.at(-1).outcome); return steps; };
+const firstWalk = x => walkAC(x).steps;
+const range = xs => Math.max(...xs) - Math.min(...xs);
 const tenMore = x => { for (let i = 0; i < 10; i++) walkAC(x); return x; };
 
 describe('lesson 21: actor-critic in the chamber', () => {
@@ -61,7 +63,7 @@ describe('lesson 21: actor-critic in the chamber', () => {
   });
 
   it('only floor tiles carry a number', () => {
-    const l = labels(makeNums());
+    const l = labels(zeros(CHAMBER.nStates));
     expect(l.map((v, s) => (v == null) === (CHAMBER.cells[s] !== '.')).every(Boolean)).toBe(true);
   });
 });

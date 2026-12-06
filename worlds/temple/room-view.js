@@ -140,9 +140,13 @@ export function makeRoomView(MAP, label) {
         if (MAP.cells[st] === '#') continue;
         const [x, y] = centre(st), ch = MAP.cells[st];
         if (state.nums) text(String(st + 1), x, y + th * (ch === '.' ? .3 : .46), Math.max(10, tw * .1), .8);
-        if (state.labels[st] != null && (st !== state.at || state.odds[st])) {
-          const under = state.arrows[st] != null || state.odds[st];
-          text(state.labels[st], x, y + th * (state.odds[st] ? (flat ? .4 : .34) : state.arrows[st] == null ? -.02 : flat ? .42 : .24), flat && under ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
+        const odds = state.odds[st];
+        if (state.labels[st] != null && (st !== state.at || odds)) {
+          const under = state.arrows[st] != null || odds;
+          let dy = flat ? .42 : .24;
+          if (odds) dy = flat ? .4 : .34;
+          else if (state.arrows[st] == null) dy = -.02;
+          text(state.labels[st], x, y + th * dy, flat && under ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
         }
       }
       if (state.badges) for (let st = 0; st < MAP.nStates; st++) {

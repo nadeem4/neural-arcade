@@ -10,32 +10,33 @@ const judge = { theta: makeOdds(), V: A.numbersOnly() };
 const SPREAD = A.spread(judge.V);
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
-  let one, steps, last, shown, sent;
-  const reset = () => { one = A.makeExplorer(A.SEEDS.one); steps = []; last = null; shown = false; sent = false; };
+  let one, steps, shown, sent;
+  const last = () => steps.at(-1);
+  const reset = () => { one = A.makeExplorer(A.SEEDS.one); steps = []; shown = false; sent = false; };
   reset();
   const room = (x, patch = {}) => view.set({ at: START, nums: false, gains: GOLD, odds: oddsOf(x.theta), labels: A.labels(x.V), ...patch });
   const bad = () => ({ at: one.bad.s2, lit: [one.bad.s], hot: [{ s: one.bad.s, a: one.bad.a }] });
-  const table = u => sheetTable(['The surprise changed', 'Before', 'After'], A.oneRows(u));
+  const table = u => sheetTable(['The surprise changed', 'Before', 'After'], A.changed(u));
 
   const STEPS = [{
     title: 'One step, one surprise',
     task: 'Press Step until the explorer reaches a chest. Watch the number on each tile, and the sum under the room.',
     controls: () => btn('Step', 'step', { off: one.walks >= 1 }),
     act: async () => {
-      const x = last ? last.s2 : START, odds = oddsOf(one.theta), labels = A.labels(one.V);
+      const x = last()?.s2 ?? START, odds = oddsOf(one.theta), labels = A.labels(one.V);
       const u = A.stepAC(one, x);
-      steps.push(u); last = u;
+      steps.push(u);
       if (u.outcome) one.walks = 1;
       room(one, { at: u.s, odds, labels });
       await view.walk([u]);
       STEPS[0].sync();
     },
-    live: () => `${last ? A.sumLine(last) : ''}<p class="st-line">${A.stepLine(last)}</p>`,
+    live: () => `${last() ? A.sumLine(last()) : ''}<p class="st-line">${A.stepLine(last())}</p>`,
     done: () => one.walks >= 1,
     tale: () => A.oneTale(steps),
-    extra: () => `${A.sumLine(last)}${table(last)}`,
+    extra: () => `${A.sumLine(last())}${table(last())}`,
     means: 'One surprise did two jobs. The tile now expects some gold, and the arrow that earned it is thicker.',
-    sync() { room(one, last ? { at: last.s2, lit: [last.s], hot: [{ s: last.s, a: last.a }] } : {}); chips(steps.length ? `Step ${steps.length}` : '', last ? `Surprise ${A.signed(last.surprise)}` : ''); },
+    sync() { const l = last(); room(one, l ? { at: l.s2, lit: [l.s], hot: [{ s: l.s, a: l.a }] } : {}); chips(steps.length ? `Step ${steps.length}` : '', l ? `Surprise ${A.signed(l.surprise)}` : ''); },
   }, {
     title: 'Walk 10 more times',
     task: 'Press the button. Watch the numbers spread back from the chest toward the start.',
