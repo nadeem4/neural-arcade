@@ -20,6 +20,8 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     const r = R.run(R.FINE3, perTile);
     return { label: `Gold for each tile walked: ${f1(perTile)}`, line: r.arrived ? R.payLive(perTile, r) : R.loopTale(perTile, r), table: R.slipHtml({ chest: R.CHEST, fine: R.FINE3, perTile }, r) };
   };
+  const fineDial = () => dial(fine, R.FINE_MAX, R.FINE_STEP, fineParts());
+  const payDial = () => dial(perTile, R.PAY_MAX, R.PAY_STEP, payParts());
   const turn = (i, parts, set) => el => {
     const was = STEPS[i].done();
     set(+el.value);
@@ -47,10 +49,10 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     task: 'Take gold away for every painted tile the explorer steps on. Raise the fine until it takes the stone path.',
     controls: () => '',
     input: turn(1, fineParts, v => { fine = v; }),
-    live: () => dial(fine, R.FINE_MAX, R.FINE_STEP, fineParts()),
+    live: fineDial,
     done: () => R.run(fine, 0).painted === 0,
     tale: () => '',
-    extra: () => dial(fine, R.FINE_MAX, R.FINE_STEP, fineParts()),
+    extra: fineDial,
     means: 'To the explorer a fine is a price. It pays the fine whenever the shortcut saves more than the fine costs.',
     sync() { const r = R.run(fine, 0); room(r, fine); chips(`Fine ${f1(fine)}`, `${r.painted} painted tiles`); },
   }, {
@@ -58,10 +60,10 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     task: `The fine stays at ${R.FINE3}. Now you want an explorer that keeps moving, so you give it gold for every tile it walks. Raise the gold and watch.`,
     controls: () => '',
     input: turn(2, payParts, v => { perTile = v; }),
-    live: () => dial(perTile, R.PAY_MAX, R.PAY_STEP, payParts()),
+    live: payDial,
     done: () => !R.run(R.FINE3, perTile).arrived,
     tale: () => '',
-    extra: () => dial(perTile, R.PAY_MAX, R.PAY_STEP, payParts()),
+    extra: payDial,
     means: 'You get what you pay for, not what you meant.',
     sync() { const r = R.run(R.FINE3, perTile); room(r, R.FINE3); chips(`${f1(perTile)} gold a tile`, `${r.steps} steps`); },
   }];

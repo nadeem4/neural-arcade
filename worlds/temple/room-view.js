@@ -66,7 +66,7 @@ export function makeRoomView(MAP, label) {
       if (!flat) glow(ctx, W / 2, P(0, 0)[1] + (MAP.nCols * th) / 2, W * .55, 'rgba(60,48,40,.35)');
       const tile = (i, [x, y], k = 1, anchor = TOP_Y) => ctx.drawImage(art.tiles, i * TW, 0, TW, TH, x - (TW / 2) * s * k, y - anchor * s * k, TW * s * k, TH * s * k);
       const pose = explorerPose(), pos = at(pose.r, pose.c);
-      const paint = MAP.cells.includes('g') && getComputedStyle(cv);
+      const paint = getComputedStyle(cv);
       const inlay = ([x, y], hw, hh) => {
         ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath();
         ctx.lineWidth = 2; ctx.strokeStyle = paint.getPropertyValue('--mosaic-2'); ctx.stroke();

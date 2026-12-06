@@ -57,11 +57,11 @@ export function shortestSteps(allowPainted) {
 export const AROUND = shortestSteps(false), ACROSS = shortestSteps(true);
 
 // A fresh explorer learns this pay in 400 walks, then walks its best moves (stopping at the chest or the step cap).
-export function trainToy(pay, { seed = 1, episodes = EPISODES } = {}) {
+export function trainToy(pay, { seed = 1 } = {}) {
   const rng = mulberry32(seed);
   const q = createQTable(W * H, 4);
-  for (let ep = 0; ep < episodes; ep++) {
-    const eps = Math.max(0.05, 0.5 * (1 - ep / episodes));
+  for (let ep = 0; ep < EPISODES; ep++) {
+    const eps = Math.max(0.05, 0.5 * (1 - ep / EPISODES));
     let s = START;
     for (let n = 0; n < CAP; n++) {
       const a = chooseAction(q, idOf(s), eps, rng);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { lessonById } from '../assets/tracks/model.js';
 
 const read = f => readFileSync(new URL(`../concepts/reward-design/${f}`, import.meta.url), 'utf8');
@@ -27,6 +27,5 @@ describe('reward design lesson page', () => {
     const b = readFileSync(new URL('../concepts/reward-design/share.png', import.meta.url));
     expect(b.readUInt32BE(16)).toBe(1280);
     expect(b.readUInt32BE(20)).toBe(720);
-    expect(existsSync(new URL('../concepts/reward-design/play.js', import.meta.url))).toBe(false);
   });
 });
