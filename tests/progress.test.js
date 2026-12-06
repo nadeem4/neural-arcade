@@ -8,7 +8,7 @@ import {
 
 const rl = trackById('reinforcement-learning');
 const lessonsOf = status => rl.parts.flatMap(p => p.lessons).filter(l => l.status === status);
-const SOON = lessonsOf('soon')[0].id;
+const SOON = flatLessons().find(l => l.status === 'soon').id;
 const ALL_LIVE_IDS = flatLessons().filter(l => l.status === 'live').map(l => l.id);
 const throwing = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
 const memory = (start = {}) => {

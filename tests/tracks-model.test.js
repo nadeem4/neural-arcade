@@ -34,7 +34,8 @@ describe('lesson model', () => {
     expect(neighbours('ppo').next.id).toBe('model-based');
     expect(neighbours('model-based').next.id).toBe('search');
     expect(neighbours('search').next.id).toBe('reward-design');
-    expect(neighbours('reward-design').next).toBeNull();
+    expect(neighbours('reward-design').next.id).toBe('map-of-rl');
+    expect(neighbours('map-of-rl').next).toBeNull();
     expect(neighbours('mdp').prev.id).toBe('value');
     expect(neighbours('learning-by-reward').prev).toBeNull();
     expect(neighbours('loop').prev.id).toBe('learning-by-reward');
@@ -42,10 +43,10 @@ describe('lesson model', () => {
     expect(neighbours('learning-by-selection').next).toBeNull();
   });
   it('counts lessons', () => {
-    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 25, soon: 1 });
+    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 26, soon: 0 });
   });
   it('builds chips from live lessons only', () => {
-    expect(chipsForGame('maze').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search']);
+    expect(chipsForGame('maze').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'map-of-rl']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['state', 'policy', 'policy-gradient', 'reward-design']);
     expect(chipsForGame('maze').find(c => c.id === 'value')).toEqual({

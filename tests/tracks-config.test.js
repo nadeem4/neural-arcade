@@ -18,14 +18,13 @@ describe('track configs', () => {
       'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'reward-design', 'map-of-rl',
     ]);
     expect(rl.parts.flatMap(p => p.lessons).filter(l => l.status === 'live').map(l => l.id))
-      .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'reward-design']);
+      .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'reward-design', 'map-of-rl']);
     expect(rl.needs).toEqual([{ track: 'neural-networks', before: 'dqn' }]);
   });
-  it('the cavern lessons play on the maze, lessons 20 to 24 play on the maze and map-of-rl the city, none with a level', () => {
+  it('the cavern lessons play on the maze, lessons 20 to 24 and map-of-rl play on the maze, none with a level', () => {
     const by = id => trackById('reinforcement-learning').parts.flatMap(p => p.lessons).find(l => l.id === id);
-    for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search']) expect(by(id)).toMatchObject({ game: 'maze', status: 'live' });
+    for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'map-of-rl']) expect(by(id)).toMatchObject({ game: 'maze', status: 'live' });
     for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'map-of-rl']) expect(by(id)).not.toHaveProperty('level');
-    expect(by('map-of-rl')).toMatchObject({ game: 'city', status: 'soon' });
   });
   it('neural networks has two live lessons', () => {
     const ls = trackById('neural-networks').parts[0].lessons;

@@ -2,6 +2,7 @@ import { mountStage } from '../../assets/stage/stage.js';
 import { makeRoom } from '../../games/maze/lesson-room.js';
 import { makeCorridor } from './corridor-view.js';
 import { makeChestRoom } from './chest-view.js';
+import { makeMapView } from './map-view.js';
 import { makeRoomView } from './room-view.js';
 import { ROOMS } from './rooms.js';
 
@@ -18,13 +19,15 @@ export { roomSvg } from './room-svg.js';
 //   corridor: scene, place, walk, tween
 //   chests:   lit, walkTo, open, flick, at
 //   grid:     state, set, walk
+//   map:      set (room cards of the temple map; a chip press reaches onTap)
 // tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js.
-export const STOPS = ['The corridor', 'The chest room', 'The tiled chamber', 'The great hall', 'The hall without the rulebook', 'The cavern', 'The map room', 'The mosaic room'];
+export const STOPS = ['The corridor', 'The chest room', 'The tiled chamber', 'The great hall', 'The hall without the rulebook', 'The cavern', 'The map room', 'The mosaic room', 'The stairs out'];
 
 export const VIEWS = {
   corridor: () => makeCorridor,
   chests: () => makeChestRoom,
   grid: (room, alt) => makeRoomView(makeRoom(room.rows), alt),
+  map: () => makeMapView,
 };
 
 export const mount = (root, build, roomName, alt) => {

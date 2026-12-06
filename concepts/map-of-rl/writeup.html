@@ -1,0 +1,26 @@
+  <section id="writeup">
+    <p>You met the methods in walking order, so they can look like a ladder with PPO at the top. They are not. Value iteration is still the right tool for a small maze with known rules, and no network will beat it there.</p>
+    <p>The three questions are the ones the temple asked you. Part 4 handed you the rulebook and Part 5 took it away. Part 6 gave you a room too big for a table. Part 7 stopped keeping numbers and kept arrows. In Part 8 the explorer wrote a rulebook of its own.</p>
+    <p>Books have names for these answers. A method that uses a rulebook is model-based, and one that learns without it is model-free. A method that learns numbers is value-based, and one that learns arrows is policy-based.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Imitation learning</b><span>Learning by copying recorded moves, with no reward.</span></th><td>The first door out of the temple.</td></tr>
+        <tr><th scope="row"><b>Offline reinforcement learning</b><span>Learning from a fixed log of old steps, with no new steps.</span></th><td>The second door out of the temple.</td></tr>
+        <tr><th scope="row"><b>Multi-agent reinforcement learning</b><span>Many learners in one world at the same time.</span></th><td>The third door out of the temple.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the three questions in Python</h3></summary>
+      <pre class="code"><code>def pick(rulebook, table_fits, learns):
+    if rulebook == "given":
+        return "value iteration" if table_fits else "search"
+    if rulebook == "none" and table_fits:
+        return "q-learning"
+    if rulebook == "none":
+        return "dqn" if learns == "numbers" else "ppo"
+    return "model-based learning"       # the explorer writes the rulebook</code></pre>
+      <p>Three answers go in and a room comes out. Inside a room, other methods would also work.</p>
+    </details>
+  </section>

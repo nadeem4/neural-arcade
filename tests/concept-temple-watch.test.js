@@ -8,6 +8,8 @@ vi.mock('../worlds/temple/corridor-view.js', () => ({
   makeCorridor: () => ({ scene: {}, place() {}, tween: async () => {}, wait: async () => {}, walk: async () => {}, reset() {}, resize() {}, setFlat() {}, setPad() {} }),
 }));
 
+vi.mock('../worlds/temple/map-view.js', () => ({ makeMapView: () => ({ set() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} }) }));
+
 vi.mock('../worlds/temple/chest-view.js', () => ({
   makeChestRoom: () => ({ walkTo: async () => {}, open: async () => {}, flick() {}, at() {}, lit() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} }),
 }));
@@ -33,7 +35,7 @@ beforeEach(() => {
   globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
 });
 
-describe.each([['learning-by-reward', 4], ['loop', 4], ['bandit', 4], ['exploration', 4], ['value', 5], ['mdp', 4], ['bellman-equation', 4], ['value-iteration', 5], ['policy-iteration', 5], ['monte-carlo', 4], ['td-learning', 4], ['action-values', 4], ['q-learning', 4], ['sarsa', 4], ['function-approximation', 4], ['dqn', 4], ['policy-gradient', 5], ['actor-critic', 4], ['ppo', 4], ['model-based', 4], ['search', 4], ['reward-design', 3]])('Watch instead on lesson %s', (lesson, scenes) => {
+describe.each([['learning-by-reward', 4], ['loop', 4], ['bandit', 4], ['exploration', 4], ['value', 5], ['mdp', 4], ['bellman-equation', 4], ['value-iteration', 5], ['policy-iteration', 5], ['monte-carlo', 4], ['td-learning', 4], ['action-values', 4], ['q-learning', 4], ['sarsa', 4], ['function-approximation', 4], ['dqn', 4], ['policy-gradient', 5], ['actor-critic', 4], ['ppo', 4], ['model-based', 4], ['search', 4], ['reward-design', 3], ['map-of-rl', 3]])('Watch instead on lesson %s', (lesson, scenes) => {
   it(`finishes all ${scenes} scenes without a tap`, async () => {
     const t = await open(lesson);
     t.els.start.onclick();
