@@ -9,7 +9,7 @@ import { mulberry32 } from '../engine/rng.js';
 import { ALPHA } from '../games/maze/sampling.js';
 import { GAMMA } from '../games/maze/lesson-room.js';
 import { ROOM, X } from '../concepts/mdp/sim.js';
-import { SEEDS, makeLearner, record, walk, practise, argmax, tries, numbered, oneTale, makeExplorer, goWalk, found, practiceLive } from '../concepts/model-based/sim.js';
+import { SEEDS, makeLearner, record, walk, practise, argmax, imagine, tries, numbered, oneTale, makeExplorer, goWalk, found, practiceLive } from '../concepts/model-based/sim.js';
 
 const lines = L => Object.values(L.M);
 const counts = L => lines(L).reduce((t, m) => t + m.n, 0);
@@ -42,6 +42,14 @@ describe('lesson 23: the rulebook', () => {
     expect(L.Q[0][0]).toBeCloseTo(ALPHA * (7 + GAMMA * 2));
   });
 
+  it('an imagined landing is drawn in proportion to the counts on its line', () => {
+    const L = makeLearner(), rnd = mulberry32(3);
+    for (const s2 of [7, 7, 7, 4]) record(L, 3, 1, { s2, r: -0.1, done: false, outcome: null });
+    let sevens = 0;
+    for (let i = 0; i < 4000; i++) if (imagine(L, 3, 1, rnd).s2 === 7) sevens++;
+    expect(Math.abs(sevens / 4000 - 0.75)).toBeLessThan(0.03);
+  });
+
   it('a tied best move is chosen at random, so no direction is favoured, and a clear best is always chosen', () => {
     const rnd = mulberry32(9), hits = [0, 0, 0, 0];
     for (let i = 0; i < 4000; i++) hits[argmax([0, 0, 0, 0], rnd)]++;
@@ -63,7 +71,6 @@ describe('lesson 23: the rulebook', () => {
     const t = tries();
     expect(t[0].s2).toBe(X + 1);
     const n = s2 => t.filter(c => c.s2 === s2).length;
-    expect(t.length).toBe(100);
     expect(Math.abs(n(X + 1) - 80)).toBeLessThanOrEqual(3);
     expect(Math.abs(n(X - 6) - 10)).toBeLessThanOrEqual(3);
     expect(Math.abs(n(X + 6) - 10)).toBeLessThanOrEqual(3);

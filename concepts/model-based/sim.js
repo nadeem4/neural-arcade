@@ -12,7 +12,6 @@ export const PLAN = 10, PRACTICE = 100, PRACTICES = 5, SHOWN = 3;
 export const END = { pit: 'ended in a pit', big: 'reached the chest', cap: 'ran out of steps' };
 const RIGHT = 3;
 
-// One real step on the wet floor: 2 moves in 10 slide to a side.
 export const realStep = (s, a, rnd) => stepEnv(ROOM, s, rnd() < SLIP ? SIDE[a][rnd() < 0.5 ? 0 : 1] : a);
 
 export const makeLearner = () => ({ Q: Array.from({ length: ROOM.nStates }, () => [0, 0, 0, 0]), M: {}, keys: [] });
@@ -109,6 +108,7 @@ const total = (runs, a) => a.slice(0, 100 / runs.group).reduce((t, v) => t + v, 
 export const raceTale = runs => `In walks ${runs.group + 1} to ${2 * runs.group} the ${runs.explorers} explorers that practise average ${f1(runs.ten[1])} gold a walk, and the explorers that do not average ${f1(runs.none[1])}. Over the first 100 walks that adds up to about ${Math.round(total(runs, runs.ten))} gold against ${Math.round(total(runs, runs.none))}.`;
 export const raceRows = runs => [0, 1, 2, runs.ten.length - 1].map(i => [`${i * runs.group + 1} to ${(i + 1) * runs.group}`, f1(runs.none[i]), f1(runs.ten[i])]);
 
+// shortcut: the axis is fixed at -10 to 8 gold, which fits the recorded runs; derive it from the data if a re-record leaves that range.
 export function curveSvg(runs) {
   const n = runs.none.length, px = i => 40 + i * (350 / (n - 1)), lo = -10, hi = 8, py = v => 8 + (hi - v) / (hi - lo) * 100;
   const line = (d, cls) => `<polyline class="${cls}" points="${d.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ')}" fill="none" stroke-linejoin="round"/>`;
