@@ -106,7 +106,7 @@ describe('share and SEO tags', () => {
   it('keeps the descriptive image alt on pid and reward design', () => {
     const alt = f => readFileSync(new URL(f, root), 'utf8').match(/og:image:alt" content="([^"]*)"/)[1].replace('&#39;', "'");
     expect(alt('concepts/pid/index.html')).toBe("PID, explained: a car's speed on a hill, P alone against P plus I");
-    expect(alt('concepts/reward-design/index.html')).toBe('Reward design: a taxi that learns to cut across the lawn');
+    expect(alt('concepts/reward-design/index.html')).toBe('Reward design: an explorer that cuts across the painted floor');
   });
   it('gives every game a banner (share.png, or shot.jpg when it has no video)', () => {
     for (const g of GAMES) {

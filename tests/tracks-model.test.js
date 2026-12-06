@@ -33,7 +33,7 @@ describe('lesson model', () => {
     expect(neighbours('actor-critic').next.id).toBe('ppo');
     expect(neighbours('ppo').next.id).toBe('model-based');
     expect(neighbours('model-based').next.id).toBe('search');
-    expect(neighbours('search').next.id).toBe('reward-design'); // lessons 25 and 26 are soon
+    expect(neighbours('search').next.id).toBe('reward-design');
     expect(neighbours('reward-design').next).toBeNull();
     expect(neighbours('mdp').prev.id).toBe('value');
     expect(neighbours('learning-by-reward').prev).toBeNull();

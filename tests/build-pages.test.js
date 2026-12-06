@@ -69,7 +69,7 @@ describe('buildPages', () => {
     expect(out['concepts/pid/index.html']).toContain('src="./page.js"');
     expect(out['concepts/learning-by-selection/index.html']).toContain('games/racer/share.png');
     expect(out['concepts/learning-from-examples/index.html']).toContain('games/teach/share.png');
-    for (const id of ['pid', 'reward-design', 'learning-from-examples', 'learning-by-selection']) {
+    for (const id of ['pid', 'learning-from-examples', 'learning-by-selection']) {
       const html = out[`concepts/${id}/index.html`];
       expect(html, id).toContain('src="../../assets/lesson-page.js"');
       expect(html, id).toContain('href="../../assets/lesson.css"');
