@@ -5,6 +5,7 @@ import { trackBodyHtml } from '../assets/tracks/track-view.js';
 
 const rl = trackById('reinforcement-learning');
 const nn = trackById('neural-networks');
+const SOON = rl.parts.flatMap(pt => pt.lessons).find(l => l.status === 'soon').id;
 
 const rowOf = (html, id) => html.slice(html.indexOf(`data-lesson="${id}"`)).split('</li>')[0];
 
@@ -28,10 +29,10 @@ describe('track body', () => {
     const plain = rowOf(html, 'exploration');
     expect(plain).toContain('data-state=""');
     expect(plain).not.toMatch(/<svg|pill|Done|Coming soon/);
-    expect(rowOf(html, 'model-based')).toMatch(/data-state="soon"[\s\S]*Coming soon/);
+    expect(rowOf(html, SOON)).toMatch(/data-state="soon"[\s\S]*Coming soon/);
   });
   it('gives soon lessons no links', () => {
-    expect(html).not.toContain('concepts/model-based/');
+    expect(html).not.toContain(`concepts/${SOON}/`);
     expect(html).toContain('href="../concepts/loop/"');
   });
   it('names the game and the needs note', () => {

@@ -79,7 +79,7 @@ describe('buildPages', () => {
     expect(out['concepts/learning-by-selection/index.html']).not.toContain('src="./page.js"');
   });
   it('writes no page for a soon lesson', () => {
-    for (const soon of ['model-based']) expect(out).not.toHaveProperty(`concepts/${soon}/index.html`);
+    for (const soon of flatLessons().filter(l => l.status === 'soon').map(l => l.id)) expect(out).not.toHaveProperty(`concepts/${soon}/index.html`);
   });
   it('committed files match the config (run npm run pages)', () => {
     for (const [path, html] of Object.entries(out)) {

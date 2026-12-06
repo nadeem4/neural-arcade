@@ -2,7 +2,7 @@
 import { mulberry32 } from '../../engine/rng.js';
 import { stepEnv } from '../../games/maze/sim.js';
 import { GAMMA, NAMES, f1 } from '../../games/maze/lesson-room.js';
-import { zeros } from '../../games/maze/sampling.js';
+import { ALPHA, zeros } from '../../games/maze/sampling.js';
 import { CHAMBER, START } from '../state/sim.js';
 import { CAP, GOLD, makeOdds, oddsAt, walk, pct } from '../policy-gradient/sim.js';
 
@@ -11,8 +11,6 @@ export const STEP = 1, BAND = 0.2, USES = 4, WALKS = 10, ROUNDS = 40;
 export const RATES = [0.1, 0.3, 1, 3];
 export const SIZES = ['Tiny', 'Small', 'Big', 'Huge'];
 export const STUCK = 0.5, EXPLORERS = 200;
-
-const goldOf = outcome => (outcome ? GOLD[outcome] : 0);
 
 // Ten walks with the arrows as they are now. Each step keeps how much better the rest of the walk went than its tile expected (better) and how often its move was chosen then (was).
 export function tenWalks(theta, V, rand) {
@@ -24,7 +22,7 @@ export function tenWalks(theta, V, rand) {
       steps.push({ s, a, got, better: got - V[s], was: oddsAt(theta, s)[a] });
     });
   }
-  for (const x of steps) V[x.s] += 0.1 * (x.got - V[x.s]);
+  for (const x of steps) V[x.s] += ALPHA * (x.got - V[x.s]);
   return steps;
 }
 
@@ -42,26 +40,25 @@ export function learnOnce(theta, steps, rate, band = 0) {
 }
 
 // The gold one walk from the start is worth on average with these arrows, worked out exactly.
-export function worthOf(theta) {
+export function startWorth(theta) {
   let v = zeros(CHAMBER.nStates);
   for (let t = 0; t < CAP; t++) {
     v = v.map((_, s) => (CHAMBER.cells[s] !== '.' ? 0 : oddsAt(theta, s).reduce((sum, p, a) => {
       const { s2, outcome } = stepEnv(CHAMBER, s, a);
-      return sum + p * (outcome ? goldOf(outcome) : GAMMA * v[s2]);
+      return sum + p * (outcome ? GOLD[outcome] : GAMMA * v[s2]);
     }, 0)));
   }
   return v[START];
 }
 
-// One explorer: ROUNDS rounds of ten walks, each used `passes` times. Returns its average gold per walk after every round.
+// One explorer: ROUNDS rounds of ten walks, each used `passes` times. Returns its average gold per walk at the end.
 export function explorer(seed, rate, passes, band) {
-  const theta = makeOdds(), V = zeros(CHAMBER.nStates), rand = mulberry32(seed), curve = [];
+  const theta = makeOdds(), V = zeros(CHAMBER.nStates), rand = mulberry32(seed);
   for (let round = 0; round < ROUNDS; round++) {
     const steps = tenWalks(theta, V, rand);
     for (let i = 0; i < passes; i++) learnOnce(theta, steps, rate, band);
-    curve.push(worthOf(theta));
   }
-  return curve;
+  return startWorth(theta);
 }
 
 const UP = 0, EVEN = 1 / NAMES.length;
@@ -93,7 +90,7 @@ export const againTale = L => `Up on the start tile is now ${up(L)}. The explore
 
 // Scene 3
 export const heldLive = L => `${countLine(L)} The band around ${pct(EVEN)} runs from ${EDGE[0]} to ${EDGE[1]}.`;
-export const heldTale = (held, free) => `After the first use Up was at ${up(held, 1)}, already above the band of ${EDGE[0]} to ${EDGE[1]}. So the steps that chose Up and did better than expected stopped pushing, while the steps that chose other moves went on pushing their own arrows up, so Up fell back to ${up(held)}. Without the band it ended at ${up(free)}. In this one try the bolder explorer is ahead: its walks are now worth ${f1(worthOf(free.theta))} gold on average, and this one's are worth ${f1(worthOf(held.theta))}. One try proves little, so the next scene counts many.`;
+export const heldTale = (held, free) => `After the first use Up was at ${up(held, 1)}, already above the band of ${EDGE[0]} to ${EDGE[1]}. So the steps that chose Up and did better than expected stopped pushing, while the steps that chose other moves went on pushing their own arrows up, so Up fell back to ${up(held)}. Without the band it ended at ${up(free)}. In this one try the bolder explorer is ahead: its walks are now worth ${f1(startWorth(free.theta))} gold on average, and this one's are worth ${f1(startWorth(held.theta))}. One try proves little, so the next scene counts many.`;
 
 // Scene 4
 const cell = r => `${f1(r.gold)}${r.stuck ? `, ${r.stuck} stuck` : ''}`;

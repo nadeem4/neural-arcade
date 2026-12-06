@@ -9,48 +9,49 @@ import * as P from './sim.js';
 import runs from './runs.js';
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
-  let free, held, shown, seen;
-  const reset = () => { free = P.makeLearner(); held = P.makeLearner(); shown = false; seen = false; };
+  let free, held, seen;
+  const reset = () => { free = P.makeLearner(); held = structuredClone(free); seen = false; };
   reset();
   const blank = { theta: makeOdds(), V: zeros(CHAMBER.nStates) };
   const room = L => view.set({ at: START, nums: false, gains: GOLD, odds: oddsOf(L.theta), labels: labels(L.V) });
   const count = L => chips(`Use ${L.uses} of ${P.USES}`, `Up ${P.up(L)}`);
   const logTable = (L, n = L.uses) => sheetTable(P.LOG_HEAD, P.logRows(L, n), n);
 
+  // who() is a getter because reset replaces the learners.
+  const reuse = (i, who, band, text) => ({
+    ...text,
+    live: () => `<p class="st-line">${text.live()}</p>`,
+    controls: () => btn(`Learn again (${who().uses} of ${P.USES} uses)`, 'again', { off: who().uses >= P.USES }),
+    act: () => { P.use(who(), band); STEPS[i].sync(); },
+    done: () => who().uses >= P.USES,
+    extra: () => logTable(who()),
+    sync() { room(who()); count(who()); },
+  });
+
   const STEPS = [{
     title: 'Ten walks, used once',
     task: 'Press the button. The explorer walks 10 times with equal arrows and learns from the walks once. Watch the arrows on the start tile, at the lower left.',
-    controls: () => btn('Walk 10 times and learn once', 'go', { off: shown }),
-    act: () => { P.use(free, 0); P.use(held, P.BAND); shown = true; STEPS[0].sync(); },
+    controls: () => btn('Walk 10 times and learn once', 'go', { off: free.uses > 0 }),
+    act: () => { P.use(free, 0); P.use(held, P.BAND); STEPS[0].sync(); },
     live: () => `<p class="st-line">${P.oneLive}</p>`,
-    done: () => shown,
+    done: () => free.uses > 0,
     tale: () => P.oneTale(free),
     extra: () => logTable(free, 1),
     means: 'Ten walks bought one change to the arrows. The walks still hold what they held a moment ago.',
-    sync() { room(shown ? free : blank); shown ? count(free) : chips('', ''); },
-  }, {
+    sync() { room(free.uses ? free : blank); free.uses ? count(free) : chips('', ''); },
+  }, reuse(1, () => free, 0, {
     title: 'Use the same walks again',
     task: 'Press the button three times. Each press learns once more from the same ten walks. Nothing new is walked.',
-    controls: () => btn(`Learn again (${free.uses} of ${P.USES} uses)`, 'again', { off: free.uses >= P.USES }),
-    act: () => { P.use(free, 0); STEPS[1].sync(); },
-    live: () => `<p class="st-line">${P.countLine(free)}</p>`,
-    done: () => free.uses >= P.USES,
+    live: () => P.countLine(free),
     tale: () => P.againTale(free),
-    extra: () => logTable(free),
     means: 'The same ten walks kept pushing the same way, long after the arrows stopped looking like the arrows that made them. This can pay off, and it can also go wrong.',
-    sync() { room(free); count(free); },
-  }, {
+  }), reuse(2, () => held, P.BAND, {
     title: 'The same walks, with a band',
     task: 'Start again from the first use, with the same ten walks. This time the band is on. Press the button three times.',
-    controls: () => btn(`Learn again (${held.uses} of ${P.USES} uses)`, 'again', { off: held.uses >= P.USES }),
-    act: () => { P.use(held, P.BAND); STEPS[2].sync(); },
-    live: () => `<p class="st-line">${P.heldLive(held)}</p>`,
-    done: () => held.uses >= P.USES,
+    live: () => P.heldLive(held),
     tale: () => P.heldTale(held, free),
-    extra: () => logTable(held),
     means: 'The band lets the explorer use its walks again without believing them more than ten walks deserve.',
-    sync() { room(held); count(held); },
-  }, {
+  }), {
     title: '200 explorers, four step sizes',
     task: `Does the band pay? Nobody knows the right step size in advance, so here are four. For each one, ${P.EXPLORERS} explorers walked ${P.ROUNDS * P.WALKS} times, using every ten walks ${P.USES} times, once without the band and once with it. Press the button to see the recorded result.`,
     controls: () => btn('Show the result', 'show', { off: seen }),
