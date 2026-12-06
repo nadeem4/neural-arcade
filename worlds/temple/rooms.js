@@ -1,4 +1,4 @@
-// Every room of the temple, by name. `view` picks the drawing: a corridor, the chest room or a tiled grid.
+// Every room of the temple, by name. `view` picks the drawing: a corridor, the chest room, a tiled grid or the map of room cards.
 // In a grid, . is floor, S the start, T a big chest, N a small chest, P a pit, # a pillar no one can enter and g painted floor.
 const CORRIDOR_ROWS = ['......P..', 'S..P....T'];
 const flat = CORRIDOR_ROWS.join('');
