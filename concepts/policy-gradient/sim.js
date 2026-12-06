@@ -9,7 +9,8 @@ import { GAMMA, NAMES, run, f1, f2 } from '../../games/maze/lesson-room.js';
 import { CHAMBER, START, BIG, SMALL, toward } from '../state/sim.js';
 
 export const SEEDS = { hill: 3, one: 12, pair: [7, 5] };
-const RATE = 0.3, HILL_RATE = 0.15, CAP = 12;
+export const RATE = 0.3, CAP = 12;
+const HILL_RATE = 0.15;
 export const GOLD = { big: REWARD.big, small: REWARD.small, pit: 0 };
 const TAPE = { big: 'door', pit: 'pit' };
 export const LEANS = 17;

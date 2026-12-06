@@ -176,6 +176,9 @@
 .st-pair figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
 .st-pair svg { display: block; width: 100%; height: auto; color: var(--parch); }
 .st-pair figcaption { font: 500 12px var(--mono); color: var(--parch-2); }
+.st-crowd { display: grid; gap: 8px; }
+.st-crowd figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+.st-crowd figcaption { font: 500 12px var(--mono); color: var(--parch-2); }
 .st-scroll { max-height: 150px; overflow-y: auto; border: 1px solid var(--hair); border-radius: 6px; font: 500 12px var(--mono); }
 .st-scroll div { display: flex; justify-content: space-between; padding: 4px 10px; border-top: 1px solid var(--hair); color: var(--parch-2); }
 .st-scroll div:first-child { border-top: 0; }

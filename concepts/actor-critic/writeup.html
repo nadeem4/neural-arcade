@@ -1,0 +1,31 @@
+  <section id="writeup">
+    <p>Lesson 20 judged a whole walk by the gold at its end, so one lucky walk could set a habit. Lesson 14 already had the cure: correct a number after every step. Actor-critic joins the two. It keeps the arrows of lesson 20 and the tile numbers of lesson 14, and lets one surprise correct both.</p>
+    <p>The surprise asks one thing: did this step go better than this tile usually goes? Lesson 20 had nothing to compare a walk with, so every walk that found gold looked good. Less luck is not more gold, though. This explorer can still settle on the nearer chest, as many of lesson 20's explorers did.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Actor</b><span>The part that chooses moves: the policy.</span></th><td>The four arrows on every tile.</td></tr>
+        <tr><th scope="row"><b>Critic</b><span>The part that says what to expect from a state.</span></th><td>The number on every tile.</td></tr>
+        <tr><th scope="row"><b>TD error</b><span>The reward plus the discounted value of the next state, less the value of this state.</span></th><td>The surprise after each step.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>theta = defaultdict(lambda: [0.0] * 4)
+value = defaultdict(float)
+for walk in range(50):
+    tile = start
+    while tile not in ends:
+        odds = softmax(theta[tile])
+        move = choose(odds)
+        nxt, gold = step(tile, move)
+        ahead = 0.0 if nxt in ends else value[nxt]
+        surprise = gold + 0.9 * ahead - value[tile]
+        value[tile] += 0.3 * surprise
+        for m in MOVES:
+            theta[tile][m] += 0.3 * surprise * ((m == move) - odds[m])
+        tile = nxt</code></pre>
+      <p><code>surprise</code> appears twice: once for the critic's number and once for the actor's arrows.</p>
+    </details>
+  </section>

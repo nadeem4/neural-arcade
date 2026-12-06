@@ -1,5 +1,5 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, a gold tint per tile (`tint`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
+// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrows when it has them), a gold tint per tile (`tint`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
 import { REWARD } from '../../games/maze/sim.js';
 import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from './draw.js';
 import { glow, still } from './iso.js';
@@ -140,7 +140,10 @@ export function makeRoomView(MAP, label) {
         if (MAP.cells[st] === '#') continue;
         const [x, y] = centre(st), ch = MAP.cells[st];
         if (state.nums) text(String(st + 1), x, y + th * (ch === '.' ? .3 : .46), Math.max(10, tw * .1), .8);
-        if (state.labels[st] != null && st !== state.at) text(state.labels[st], x, y + th * (state.arrows[st] == null ? -.02 : flat ? .42 : .24), flat && state.arrows[st] != null ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
+        if (state.labels[st] != null && (st !== state.at || state.odds[st])) {
+          const under = state.arrows[st] != null || state.odds[st];
+          text(state.labels[st], x, y + th * (state.odds[st] ? (flat ? .4 : .34) : state.arrows[st] == null ? -.02 : flat ? .42 : .24), flat && under ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
+        }
       }
       if (state.badges) for (let st = 0; st < MAP.nStates; st++) {
         const [x, y] = centre(st), ch = MAP.cells[st], kind = KIND[ch], b = BADGE[kind];
