@@ -51,7 +51,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     done: () => opened.size === M.EDGES.length,
     tale: () => 'The taxi that must never crash would go through the first two doors: copy recorded drivers, or learn from a log of old trips.',
     extra: walkLive,
-    means: 'You can now place any reinforcement learning method on the map, and name what lies past its edges.',
+    means: 'Every method in the temple answers the same three questions, and three doors lead to the methods past its edges.',
     sync() { view.set(M.mapCards({ all: true, tap: true, pressed: read })); chips('Every room is lit', `${opened.size} of ${M.EDGES.length} doors`); },
   }];
 

@@ -14,6 +14,8 @@ export function makeMapView(canvas) {
       el.setAttribute('role', tap ? 'group' : 'img');
       el.setAttribute('aria-label', label);
       el.innerHTML = rooms.map(r => room(r, tap)).join('');
+      const lit = !tap && el.querySelector('.st-room.st-lit:not(.st-first)');
+      if (lit) el.scrollTop = lit.offsetTop - parseFloat(el.style.paddingTop || 0);
     },
     setPad(top, bottom, right) { el.style.paddingTop = `${top}px`; el.style.paddingBottom = `${bottom}px`; el.style.paddingRight = `${14 + right}px`; },
     resize() {},

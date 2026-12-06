@@ -5,7 +5,7 @@ import * as M from '../concepts/map-of-rl/sim.js';
 const lessons = flatLessons().filter(l => l.trackId === 'reinforcement-learning');
 const live = lessons.filter(l => l.status === 'live');
 const byN = n => lessons.find(l => l.n === n);
-const SETTINGS = M.SETTINGS;
+const SETTINGS = [...'YNW'].flatMap(r => [...'YN'].flatMap(t => [...'VP'].map(l => r + t + l)));
 const roomsOf = n => M.ROOMS.filter(r => r.ls.some(l => l[0] === n));
 
 const mapView = vi.hoisted(() => ({ set() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} }));
@@ -32,7 +32,7 @@ describe('scene 1, three switches', () => {
   });
   it.each(SETTINGS)('setting %s prints one sentence naming its lit lessons by their config titles', s => {
     const lit = M.litLessons(s), text = M.lights(s);
-    expect(M.WHY[s]).toBeTruthy();
+    expect(typeof M.WHY[s]).toBe('string');
     if (lit.length) for (const n of lit) expect(text).toContain(byN(n).title);
     else expect(text).toMatch(/no lesson of the track fits/i);
   });

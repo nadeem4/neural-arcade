@@ -255,7 +255,7 @@
 @media (max-width: 860px) { .st-sheet:has(.st-cards), .st-sheet:has(.st-lab) { max-height: 64%; } }
 .st-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .st-box:has(.st-map) { height: 1040px; }
-.st-box:has(.st-map) .st-bot { background: var(--night); }
+.st-box:has(.st-map) .st-bot, .st-box:has(.st-map) .st-top { background: var(--night); }
 .st-map { position: absolute; inset: 0; overflow-y: auto; padding-inline: 14px; display: grid; gap: 8px; align-content: start; }
 .st-room { display: grid; gap: 6px; align-content: start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(16, 16, 24, .6); color: var(--parch-2); font: 500 14px/1.45 var(--sans); }
 .st-room p { margin: 0; }
