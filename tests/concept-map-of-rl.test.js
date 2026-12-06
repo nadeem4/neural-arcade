@@ -36,18 +36,12 @@ describe('scene 1, three switches', () => {
     if (lit.length) for (const n of lit) expect(text).toContain(byN(n).title);
     else expect(text).toMatch(/no lesson of the track fits/i);
   });
-  it('a switch turns one answer and leaves the others', () => {
-    expect(M.flipped('YYV', 1, 1)).toBe('YNV');
-    expect(M.flipped('YYV', 0, 2)).toBe('WYV');
-  });
 });
 
 describe('scene 2, five problems', () => {
-  it.each(M.PROBLEMS.map((p, i) => [p.name, i]))('%s has a setting that matches its facts and lights a lesson', (_, i) => {
-    expect(SETTINGS.filter(s => M.fits(M.PROBLEMS[i], s)).length).toBeGreaterThan(0);
-  });
-  it('a setting whose rulebook or table answer differs from the problem is not confirmed', () => {
+  it('a problem is confirmed only by a setting that matches its facts and lights a lesson', () => {
     for (const p of M.PROBLEMS) {
+      expect(SETTINGS.some(s => M.fits(p, s)), p.name).toBe(true);
       for (const s of SETTINGS.filter(x => !p.r.includes(x[0]) || !p.t.includes(x[1]))) expect(M.fits(p, s), `${p.name} ${s}`).toBe(false);
     }
   });

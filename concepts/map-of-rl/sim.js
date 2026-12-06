@@ -72,20 +72,18 @@ export const isDark = (p, sw) => !!p.edge && fits(p, sw);
 export const lessonLine = n => `<b>Lesson ${n}, ${lesson(n).title}.</b> ${lesson(n).takeaway}`;
 export const doorLine = i => `<b>${EDGES[i][0]}.</b> ${EDGES[i][1]}`;
 
-const label = (n, t) => `${n} ${t}`;
-
 // The temple map as plain data for the map view. `all` lights every room, `tap` makes each lesson and door a button, `dark` puts every light out, `pressed` is the act of the open chip.
 export function mapCards({ sw = START_SW, all = false, tap = false, dark = false, pressed = '' } = {}) {
   const lit = new Set(litLessons(sw)), on = n => all || (!dark && lit.has(n));
-  const chip = (n, lit) => ({ act: `l${n}`, label: label(n, lesson(n).title), on: lit, pressed: pressed === `l${n}` });
+  const chip = (n, isOn) => ({ act: `l${n}`, label: `${n} ${lesson(n).title}`, on: isOn, pressed: pressed === `l${n}` });
   const rooms = [
     { part: 'Parts 1 to 3 and lesson 25', name: 'The first rooms', base: true, text: tap ? '' : 'Reward, the loop, state, return, arrows, numbers and the rulebook. Every room stands on these.', chips: tap ? FIRST.map(n => chip(n, true)) : [] },
     ...ROOMS.map(r => ({ part: r.part, name: r.name, on: r.ls.some(l => on(l[0])), chips: r.ls.map(l => chip(l[0], on(l[0]))) })),
   ];
   if (tap) rooms.push({ part: 'Past the edge', name: 'Three doors out', edge: true, chips: EDGES.map((e, i) => ({ act: `e${i}`, label: e[0], on: false, pressed: pressed === `e${i}` })) });
-  const names = all ? [] : dark ? [] : litNames(sw);
+  const names = all || dark ? [] : litNames(sw);
   const say = all ? 'Every room is lit.' : names.length ? `Lit: ${names.join(', ')}.` : 'No room is lit.';
   return { label: `The temple map. ${say}`, tap, rooms };
 }
 
-export const SETTINGS = SW[0].v.split('').flatMap(a => SW[1].v.split('').flatMap(b => SW[2].v.split('').map(c => a + b + c)));
+export const SETTINGS = Object.keys(WHY);

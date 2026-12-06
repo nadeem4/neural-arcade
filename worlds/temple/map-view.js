@@ -5,9 +5,9 @@ export function makeMapView(canvas) {
   canvas.hidden = true;
   canvas.after(el);
   const chip = (c, tap) => (tap
-    ? `<button class="st-lc${c.on ? ' st-on' : ''}" data-act="${c.act}" type="button" aria-pressed="${!!c.pressed}">${c.label}</button>`
-    : `<span class="st-lc${c.on ? ' st-on' : ''}">${c.label}</span>`);
-  const room = (r, tap) => `<div class="st-room${r.on ? ' st-on' : ''}${r.base ? ' st-base' : ''}${r.edge ? ' st-edge' : ''}"><p class="st-part">${r.part}</p><p class="st-rname">${r.name}</p>${r.text ? `<p>${r.text}</p>` : ''}${r.chips.length ? `<p class="st-chips">${r.chips.map(c => chip(c, tap)).join('')}</p>` : ''}</div>`;
+    ? `<button class="st-lc${c.on ? ' st-lit' : ''}" data-act="${c.act}" type="button" aria-pressed="${!!c.pressed}">${c.label}</button>`
+    : `<span class="st-lc${c.on ? ' st-lit' : ''}">${c.label}</span>`);
+  const room = (r, tap) => `<div class="st-room${r.on ? ' st-lit' : ''}${r.base ? ' st-first' : ''}${r.edge ? ' st-edge' : ''}"><p class="st-part">${r.part}</p><p class="st-rname">${r.name}</p>${r.text ? `<p>${r.text}</p>` : ''}${r.chips.length ? `<p class="st-chips">${r.chips.map(c => chip(c, tap)).join('')}</p>` : ''}</div>`;
   const view = {
     onTap: null,
     set({ label, tap, rooms }) {
@@ -18,7 +18,7 @@ export function makeMapView(canvas) {
     setPad(top, bottom, right) { el.style.paddingTop = `${top}px`; el.style.paddingBottom = `${bottom}px`; el.style.paddingRight = `${14 + right}px`; },
     resize() {},
     setFlat() {},
-    wait: ms => new Promise(r => setTimeout(r, ms)),
+    wait: () => Promise.resolve(),
     reset() { el.innerHTML = ''; },
   };
   el.addEventListener('click', e => {

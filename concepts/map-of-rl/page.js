@@ -8,7 +8,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
   const reset = () => { sw = M.START_SW; touched = new Set(); cur = -1; seen = new Set(); read = ''; opened = new Set(); };
   reset();
 
-  const switches = () => M.SW.map((s, i) => `<div class="st-sw"><p>${s.q}</p>${seg(s.q, s.a.map((a, j) => btn(a, `s${i}${j}`, { on: sw[i] === s.v[j] })).join(''))}</div>`).join('');
+  const switches = () => M.SW.map((s, i) => `<div class="st-qs"><p>${s.q}</p>${seg(s.q, s.a.map((a, j) => btn(a, `s${i}${j}`, { on: sw[i] === s.v[j] })).join(''))}</div>`).join('');
   const flip = a => { sw = M.flipped(sw, +a[1], +a[2]); touched.add(+a[1]); };
   const matched = () => cur >= 0 && M.fits(M.PROBLEMS[cur], sw);
   const problems = () => `<div class="st-probs">${M.PROBLEMS.map((p, i) => btn(`${seen.has(i) ? '✓ ' : ''}${p.name}`, `p${i}`, { on: cur === i })).join('')}</div>`;
@@ -28,7 +28,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     live: () => `<p>${M.WHY[sw]}</p>`,
     done: () => touched.size === 3,
     tale: () => M.lights(sw),
-    extra: () => `<p>${M.WHY[sw]}</p>`,
+    extra: () => STEPS[0].live(),
     means: 'The rooms are not a ladder where the last one is the best. Each one answers the three questions differently.',
     sync() { view.set(M.mapCards({ sw })); chips('The three questions', `${lit()} lit`); },
   }, {
@@ -39,7 +39,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     live: problemLive,
     done: () => seen.size === M.PROBLEMS.length,
     tale: () => 'Four problems landed in a room. The taxi landed past the edge.',
-    extra: problemLive,
+    extra: () => STEPS[1].live(),
     means: 'The three questions pick the room. Inside a room, more than one method can work.',
     sync() { view.set(M.mapCards({ sw, dark: cur < 0 || M.isDark(M.PROBLEMS[cur], sw) })); chips('Five problems', `${seen.size} of ${M.PROBLEMS.length} placed`); },
   }, {
@@ -60,7 +60,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     STEPS,
     reset,
     auto: {
-      1: () => { [0, 1, 2].forEach(i => { sw = M.flipped(sw, i, 0); touched.add(i); }); STEPS[0].sync(); },
+      1: () => { [0, 1, 2].forEach(i => flip(`s${i}0`)); STEPS[0].sync(); },
       2: () => { M.PROBLEMS.forEach((p, i) => { cur = i; sw = M.SETTINGS.find(s => M.fits(p, s)); seen.add(i); }); STEPS[1].sync(); },
       3: () => { M.EDGES.forEach((_, i) => opened.add(i)); read = 'e0'; STEPS[2].sync(); },
     },
