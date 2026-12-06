@@ -66,8 +66,9 @@ export function walk(L, rnd, plan = 0) {
   return { steps, gold, out };
 }
 
-// The floor tiles with a number above zero.
-export const numbered = L => L.Q.filter((q, s) => ROOM.cells[s] === '.' && best(q) > 0).length;
+// The gold a floor tile expects when it is above zero, else null.
+export const numberOf = (L, s) => (ROOM.cells[s] === '.' && best(L.Q[s]) > 0 ? best(L.Q[s]) : null);
+export const numbered = L => L.Q.filter((_, s) => numberOf(L, s) != null).length;
 export const FLOOR = ROOM.cells.filter(c => c === '.').length;
 export const visits = (L, s) => [0, 1, 2, 3].reduce((t, a) => t + (L.M[s * 4 + a]?.n || 0), 0);
 
@@ -75,14 +76,13 @@ export const visits = (L, s) => [0, 1, 2, 3].reduce((t, a) => t + (L.M[s * 4 + a
 export const makeExplorer = () => ({ L: makeLearner(), rnd: mulberry32(SEEDS.walks), walks: [] });
 export const goWalk = x => { const w = walk(x.L, x.rnd); x.walks.push(w); return w; };
 export const found = x => x.walks.some(w => w.out === 'big');
-export const foundAt = () => { const x = makeExplorer(); while (!found(x)) goWalk(x); return x.walks.length; };
 
 // 100 tries of Right from the tile X, on the wet floor.
 export const TRIES = 100;
 export const tries = () => { const rnd = mulberry32(SEEDS.tries); return Array.from({ length: TRIES }, () => realStep(X, RIGHT, rnd)); };
 
 const num = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-export const lineOf = (L, s, a) => {
+const lineOf = (L, s, a) => {
   const m = L.M[s * 4 + a];
   return Object.entries(m.to).map(([t, c]) => `${tile(+t)} for ${f1(m.out[t].r)} gold, ${c} of ${m.n}`).join('; ');
 };
@@ -101,8 +101,7 @@ export const countAt = (t, s2) => t.filter(c => c.s2 === s2).length;
 export const triesTale = t => `After ${TRIES} tries the line reads: ${tile(X + 1)}, ${countAt(t, X + 1)} of ${TRIES}; ${tile(X - 6)}, ${countAt(t, X - 6)} of ${TRIES}; the pit on ${tile(X + 6)}, ${countAt(t, X + 6)} of ${TRIES}.`;
 
 // Scene 3
-export const firstTale = k => `Walk ${k} reached the chest.`;
-export const practiceLive = (x, done) => (found(x) ? `${firstTale(x.walks.length)} ${done} practice steps so far. ${num(numbered(x.L), 'tile')} of the ${FLOOR} floor tiles ${numbered(x.L) === 1 ? 'has' : 'have'} a number above zero.` : 'The explorer has not found the chest yet.');
+export const practiceLive = (x, done) => (found(x) ? `Walk ${x.walks.length} reached the chest. ${done} practice steps so far. ${num(numbered(x.L), 'tile')} of the ${FLOOR} floor tiles ${numbered(x.L) === 1 ? 'has' : 'have'} a number above zero.` : 'The explorer has not found the chest yet.');
 export const practiceTale = (before, L) => `The explorer took ${PRACTICE * PRACTICES} practice steps and no real step. The tiles with a number above zero went from ${before} to ${numbered(L)}.`;
 
 // Scene 4: the recorded race
@@ -114,5 +113,5 @@ export function curveSvg(runs) {
   const n = runs.none.length, px = i => 40 + i * (350 / (n - 1)), lo = -10, hi = 8, py = v => 8 + (hi - v) / (hi - lo) * 100;
   const line = (d, cls) => `<polyline class="${cls}" points="${d.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ')}" fill="none" stroke-linejoin="round"/>`;
   const ticks = [-8, 0, 8].map(v => `<line class="st-axis" x1="40" y1="${py(v)}" x2="390" y2="${py(v)}"/><text x="34" y="${py(v) + 4}" text-anchor="end">${f1(v)}</text>`).join('');
-  return `<div class="st-crowd"><figure><svg class="st-curve" viewBox="0 0 400 130" role="img" aria-label="Average gold a walk in ${n} groups of ${runs.group} walks, over ${runs.explorers} explorers. With no practice it ends at ${f1(runs.none.at(-1))} and with ${PLAN} practice steps at ${f1(runs.ten.at(-1))}.">${ticks}${line(runs.none, 'st-grey')}${line(runs.ten, 'st-goldline')}<text x="40" y="126">walk 1</text><text x="390" y="126" text-anchor="end">walk ${runs.walks}</text></svg><figcaption>Average gold a walk, in groups of ${runs.group} walks, over ${runs.explorers} explorers. Grey is no practice and gold is ${PLAN} practice steps after every real step.</figcaption></figure></div>`;
+  return `<div class="st-crowd"><figure><svg class="st-curve" viewBox="0 0 400 130" role="img" aria-label="Average gold a walk in ${n} groups of ${runs.group} walks, over ${runs.explorers} explorers. With no practice it ends at ${f1(runs.none.at(-1))} and with ${PLAN} practice steps at ${f1(runs.ten.at(-1))}.">${ticks}${line(runs.none, 'st-line-dim')}${line(runs.ten, 'st-goldline')}<text x="40" y="126">walk 1</text><text x="390" y="126" text-anchor="end">walk ${runs.walks}</text></svg><figcaption>Average gold a walk, in groups of ${runs.group} walks, over ${runs.explorers} explorers. Grey is no practice and gold is ${PLAN} practice steps after every real step.</figcaption></figure></div>`;
 }

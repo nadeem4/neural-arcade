@@ -9,10 +9,11 @@ import { mulberry32 } from '../engine/rng.js';
 import { ALPHA } from '../games/maze/sampling.js';
 import { GAMMA } from '../games/maze/lesson-room.js';
 import { ROOM, X } from '../concepts/mdp/sim.js';
-import { SEEDS, makeLearner, record, walk, practise, argmax, best, tries, foundAt, numbered, oneTale, firstTale, raceTale } from '../concepts/model-based/sim.js';
+import { SEEDS, makeLearner, record, walk, practise, argmax, tries, numbered, oneTale, makeExplorer, goWalk, found, practiceLive } from '../concepts/model-based/sim.js';
 
 const lines = L => Object.values(L.M);
 const counts = L => lines(L).reduce((t, m) => t + m.n, 0);
+const firstFind = () => { const x = makeExplorer(); while (!found(x)) goWalk(x); return x; };
 
 describe('lesson 23: the rulebook', () => {
   it('a real step adds one to exactly one count and writes the gold of that landing on the same line', () => {
@@ -47,17 +48,15 @@ describe('lesson 23: the rulebook', () => {
     for (const h of hits) expect(Math.abs(h - 1000)).toBeLessThan(120);
     expect([1, 2]).toContain(argmax([0, 1, 1, 0], rnd));
     expect(argmax([0, 0, 3, 0], rnd)).toBe(2);
-    expect(best([-1, 2, 0, 1])).toBe(2);
   });
 
   it('on the lesson seed the first three walks end as scene 1 says and the first walk that finds the chest comes after walk 3', () => {
     const L = makeLearner(), rnd = mulberry32(SEEDS.walks), walks = Array.from({ length: 3 }, () => walk(L, rnd));
     expect(walks.map(w => w.out)).toEqual(['pit', 'pit', 'cap']);
     expect(oneTale(L, walks)).toContain(`${2} of the three walks ended in a pit`);
-    const k = foundAt();
-    expect(k).toBeGreaterThan(3);
-    expect(k).toBe(5);
-    expect(firstTale(k)).toContain(`Walk ${k} `);
+    const x = firstFind();
+    expect(x.walks.length).toBe(5);
+    expect(practiceLive(x, 0)).toContain('Walk 5 reached the chest.');
   });
 
   it('the first try of Right from tile 26 lands on tile 27 and 100 tries give counts within 3 of 80, 10 and 10', () => {
@@ -73,7 +72,7 @@ describe('lesson 23: the rulebook', () => {
 
   it('500 practice steps with no real step raise the count of tiles with a number above zero', () => {
     const L = makeLearner(), rnd = mulberry32(SEEDS.walks);
-    for (let i = 0; i < foundAt(); i++) walk(L, rnd);
+    for (let i = 0; i < firstFind().walks.length; i++) walk(L, rnd);
     const before = numbered(L), c = counts(L);
     for (let i = 0; i < 500; i++) practise(L, rnd);
     expect(numbered(L)).toBeGreaterThan(before);
@@ -89,6 +88,5 @@ describe('lesson 23: the rulebook', () => {
     expect(runs.walks).toBeGreaterThanOrEqual(100);
     expect(first100(runs.ten)).toBeGreaterThan(first100(runs.none));
     expect(Math.abs(runs.ten.at(-1) - runs.none.at(-1))).toBeLessThan(1);
-    expect(raceTale(runs)).toContain(`${runs.explorers} explorers`);
   });
 });

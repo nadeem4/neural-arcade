@@ -16,7 +16,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
   const tried = M.tries();
   const map = patch => view.set({ at: S, nums: false, ...patch });
   const seen = () => ({ labels: tiles(s => M.visits(x.L, s) || null), dim: tiles(s => (floor(s) && !M.visits(x.L, s) ? 0.55 : 0)) });
-  const number = s => (floor(s) && M.best(x.L.Q[s]) > 0 ? M.best(x.L.Q[s]) : null);
+  const number = s => M.numberOf(x.L, s);
 
   const STEPS = [{
     title: 'Write what happened in the rulebook',
@@ -47,7 +47,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     task: `Let the explorer walk until it finds the chest. Then keep it still and let it practise on its rulebook.`,
     controls: () => (M.found(x) ? btn(`Practise ${M.PRACTICE} steps on the rulebook`, 'prac', { off: prac >= M.PRACTICE * M.PRACTICES }) : btn('Walk once more', 'walk')),
     act: async (a) => {
-      if (a === 'walk') { const w = M.goWalk(x); map({ labels: tiles(number), tint: tiles(s => Math.min(1, (number(s) ?? 0) / 10)) }); await view.walk(w.steps, { beat: 70 }); }
+      if (a === 'walk') { const w = M.goWalk(x); STEPS[2].sync(); await view.walk(w.steps, { beat: 70 }); }
       else { before ??= M.numbered(x.L); for (let i = 0; i < M.PRACTICE; i++) M.practise(x.L, x.rnd); prac += M.PRACTICE; await view.wait(300); }
       STEPS[2].sync();
     },
