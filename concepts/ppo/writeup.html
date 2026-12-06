@@ -1,0 +1,31 @@
+  <section id="writeup">
+    <p>In lessons 20 and 21 the explorer learned from a walk once and then forgot it. Lesson 19's journal kept old steps and used them again, but it was scoring moves. Arrows are harder to reuse, because a walk only describes the arrows that made it. PPO, short for proximal policy optimisation, reuses the walks anyway and stops them from pushing the arrows far from the old ones.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Epoch</b><span>One pass of learning over the same collected data.</span></th><td>One use of the ten walks.</td></tr>
+        <tr><th scope="row"><b>Probability ratio</b><span>How likely a move is now, divided by how likely it was when the data was collected.</span></th><td>How much an arrow has grown or shrunk since the ten walks were made.</td></tr>
+        <tr><th scope="row"><b>Clipping</b><span>Ignoring a step once its ratio has left a fixed range in the direction the step pushes.</span></th><td>The band of one fifth above and below.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>steps = ten_walks(theta)          # each step keeps: tile, move, better, was
+for use in range(4):
+    push = defaultdict(lambda: [0.0] * 4)
+    for tile, move, better, was in steps:
+        odds = softmax(theta[tile])
+        ratio = odds[move] / was
+        if better > 0 and ratio > 1.2:
+            continue
+        if better < 0 and ratio < 0.8:
+            continue
+        for m in MOVES:
+            push[tile][m] += better * ratio * ((m == move) - odds[m])
+    for tile in push:
+        for m in MOVES:
+            theta[tile][m] += rate * push[tile][m] / 10</code></pre>
+      <p>The two <code>continue</code> lines are the band. Without them, a lucky early walk can push an arrow so far that the explorer stops trying other moves. Most of the time that still works. Now and then it ends with no gold at all.</p>
+    </details>
+  </section>
