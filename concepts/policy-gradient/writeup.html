@@ -1,0 +1,25 @@
+  <section id="writeup">
+    <p>Every lesson since lesson 14 kept a number for a state or a move and corrected it. Policy gradient keeps no such number. It goes back to the policy of lesson 7, gives each tile four arrows where there was one, and bends them toward whatever paid.</p>
+    <p>If you have met gradients in machine learning, they were the slope of an error, and learning walked down it. Here nobody tells the explorer the right move, so there is no error. The policy gradient is the slope of the gold, and learning walks up it.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Stochastic policy</b><span>A policy that gives odds for each move, not one fixed move.</span></th><td>The four arrows on every tile.</td></tr>
+        <tr><th scope="row"><b>Policy gradient</b><span>The direction to turn the odds so that the average return goes up.</span></th><td>The sum of the pushes, one from each move of a walk.</td></tr>
+        <tr><th scope="row"><b>Variance</b><span>How much a result depends on luck.</span></th><td>Two explorers with one rule and different habits.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>theta = defaultdict(lambda: [0.0] * 4)
+for walk in range(20):
+    steps, gold = walk_once(theta)
+    for t, (tile, move) in enumerate(steps):
+        g = gold * 0.9 ** (len(steps) - 1 - t)
+        odds = softmax(theta[tile])
+        for m in MOVES:
+            theta[tile][m] += 0.3 * g * ((m == move) - odds[m])</code></pre>
+      <p><code>g</code> is the gold that followed the move. When it is 0, nothing changes. Nothing in the loop asks which move was best.</p>
+    </details>
+  </section>

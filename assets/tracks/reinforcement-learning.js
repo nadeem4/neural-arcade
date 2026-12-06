@@ -198,8 +198,11 @@ export default {
     {
       title: 'Learning the policy directly',
       lessons: [
-        { id: 'policy-gradient', title: 'Policy gradient', game: 'balance', video: null, status: 'soon',
-          says: 'Let the policy give odds for each move. After an episode, raise the odds of the moves taken in proportion to the return.',
+        { id: 'policy-gradient', title: 'Policy gradient', game: 'maze', video: null, status: 'live',
+          question: 'What if the explorer never gave a move a number, and changed its habits instead?',
+          learn: "You'll learn policy gradient: how the explorer gets better by making the moves that paid more likely, with no table of numbers.",
+          takeaway: 'Skip the table and turn the odds. Policy gradient makes every move on a walk more likely in proportion to the gold that followed it, and luck decides more than it should.',
+          says: 'Let the policy give odds for each move. After a walk, raise the odds of the moves taken in proportion to the gold that followed.',
           wild: [
             w('runner', 'Its brain is a policy the points reshape.', true),
           ] },

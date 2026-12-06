@@ -166,6 +166,20 @@
 .st-defs div { padding: 8px 10px; border-radius: 6px; background: rgba(255, 255, 255, .06); display: grid; gap: 2px; }
 .st-defs dt { font: 700 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
 .st-defs dd { margin: 0; }
+/* shapes the lesson 20 SVGs draw */
+.st-ground { fill: rgba(255, 255, 255, .12); } .st-plank { fill: #7a4e2a; } .st-gold { fill: var(--gold); } .st-ringed { stroke: #14110b; stroke-width: 3; }
+.st-axis { stroke: var(--hair); stroke-width: 2; fill: none; }
+.st-curve text { font: 500 12px var(--mono); fill: var(--parch-2); }
+.st-pitf { fill: #6b1a14; } .st-floorf { fill: rgba(255, 255, 255, .1); } .st-chestf { fill: #7a4e2a; stroke: var(--gold); stroke-width: 4; }
+.st-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.st-pair figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+.st-pair svg { display: block; width: 100%; height: auto; color: var(--parch); }
+.st-pair figcaption { font: 500 12px var(--mono); color: var(--parch-2); }
+.st-scroll { max-height: 150px; overflow-y: auto; border: 1px solid var(--hair); border-radius: 6px; font: 500 12px var(--mono); }
+.st-scroll div { display: flex; justify-content: space-between; padding: 4px 10px; border-top: 1px solid var(--hair); color: var(--parch-2); }
+.st-scroll div:first-child { border-top: 0; }
+.st-scroll .st-on { background: rgba(255, 255, 255, .08); color: var(--parch); }
+.st-sheet input[type=range] { width: 100%; min-height: 44px; accent-color: var(--gold); }
 
 @media (max-width: 860px) {
   .st-keys { display: none; }

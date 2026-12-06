@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 20: Policy gradient · Neural Arcade</title>
+<meta name="description" content="Let the policy give odds for each move. After a walk, raise the odds of the moves taken in proportion to the gold that followed.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/policy-gradient/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 20: Policy gradient · Neural Arcade">
+<meta property="og:description" content="Let the policy give odds for each move. After a walk, raise the odds of the moves taken in proportion to the gold that followed.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/policy-gradient/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 20: Policy gradient, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 20: Policy gradient · Neural Arcade">
+<meta name="twitter:description" content="Let the policy give odds for each move. After a walk, raise the odds of the moves taken in proportion to the gold that followed.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="policy-gradient">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 7: Learning the policy directly</div>
+  <h1>Lesson 20: Policy gradient</h1>
+  <p class="question">What if the explorer never gave a move a number, and changed its habits instead?</p>
+  <p class="learn">You'll learn policy gradient: how the explorer gets better by making the moves that paid more likely, with no table of numbers.</p>
+  <p class="way"><span>1 of 1 in this part</span><span class="segs" aria-hidden="true"><i data-id="policy-gradient" class="cur"></i></span></p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Skip the table and turn the odds. Policy gradient makes every move on a walk more likely in proportion to the gold that followed it, and luck decides more than it should.</p><a class="btn primary" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+</section>
+
+<section class="idea"><h2>The idea</h2><p>Let the policy give odds for each move. After a walk, raise the odds of the moves taken in proportion to the gold that followed.</p></section>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
+  <section class="wild"><h2>Same idea in other games</h2><p class="wild-lead">Each of these games shows this idea in a different world.</p><ul class="wild-list"><li><a href="../../games/runner/">Coin Runner</a><span>Its brain is a policy the points reshape.</span></li></ul></section>
+</div>
+<div id="read">
+  <section id="writeup">
+    <p>Every lesson since lesson 14 kept a number for a state or a move and corrected it. Policy gradient keeps no such number. It goes back to the policy of lesson 7, gives each tile four arrows where there was one, and bends them toward whatever paid.</p>
+    <p>If you have met gradients in machine learning, they were the slope of an error, and learning walked down it. Here nobody tells the explorer the right move, so there is no error. The policy gradient is the slope of the gold, and learning walks up it.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Stochastic policy</b><span>A policy that gives odds for each move, not one fixed move.</span></th><td>The four arrows on every tile.</td></tr>
+        <tr><th scope="row"><b>Policy gradient</b><span>The direction to turn the odds so that the average return goes up.</span></th><td>The sum of the pushes, one from each move of a walk.</td></tr>
+        <tr><th scope="row"><b>Variance</b><span>How much a result depends on luck.</span></th><td>Two explorers with one rule and different habits.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>theta = <span class="tf">defaultdict</span>(<span class="tk">lambda</span>: [<span class="tn">0.0</span>] * <span class="tn">4</span>)
+<span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">20</span>):
+    steps, gold = <span class="tf">walk_once</span>(theta)
+    <span class="tk">for</span> t, (tile, move) <span class="tk">in</span> <span class="tf">enumerate</span>(steps):
+        g = gold * <span class="tn">0.9</span> ** (<span class="tf">len</span>(steps) - <span class="tn">1</span> - t)
+        odds = <span class="tf">softmax</span>(theta[tile])
+        <span class="tk">for</span> m <span class="tk">in</span> MOVES:
+            theta[tile][m] += <span class="tn">0.3</span> * g * ((m == move) - odds[m])</code></pre>
+      <p><code>g</code> is the gold that followed the move. When it is 0, nothing changes. Nothing in the loop asks which move was best.</p>
+    </details>
+  </section>
+</div>
+
+<section class="take"><h2>The lesson</h2><p class="takeaway">Skip the table and turn the odds. Policy gradient makes every move on a walk more likely in proportion to the gold that followed it, and luck decides more than it should.</p></section>
+
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/dqn/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/dqn/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>
