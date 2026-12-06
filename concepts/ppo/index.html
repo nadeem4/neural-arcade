@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 22: PPO · Neural Arcade</title>
+<meta name="description" content="PPO learns from the same walks several times. A band stops those walks from pushing any arrow far from where it was when they were made.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/ppo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 22: PPO · Neural Arcade">
+<meta property="og:description" content="PPO learns from the same walks several times. A band stops those walks from pushing any arrow far from where it was when they were made.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/ppo/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 22: PPO, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 22: PPO · Neural Arcade">
+<meta name="twitter:description" content="PPO learns from the same walks several times. A band stops those walks from pushing any arrow far from where it was when they were made.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="ppo">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 7: Learning the policy directly</div>
+  <h1>Lesson 22: PPO</h1>
+  <p class="question">What if the explorer could learn from the same walks more than once?</p>
+  <p class="learn">You'll learn PPO: how a band lets the explorer use the same walks several times without pushing its arrows too far.</p>
+  <p class="way"><span>3 of 3 in this part</span><span class="segs" aria-hidden="true"><i data-id="policy-gradient"></i><i data-id="actor-critic"></i><i data-id="ppo" class="cur"></i></span></p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The same walks can teach more than once if a band limits how far they push each arrow. PPO gives up some gold when the step was already careful, and it breaks far less often when the step was too big.</p><a class="btn primary" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+</section>
+
+<section class="idea"><h2>The idea</h2><p>PPO learns from the same walks several times. A band stops those walks from pushing any arrow far from where it was when they were made.</p></section>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
+  
+</div>
+<div id="read">
+  <section id="writeup">
+    <p>In lessons 20 and 21 the explorer learned from a walk once and then forgot it. Lesson 19's journal kept old steps and used them again, but it was scoring moves. Arrows are harder to reuse, because a walk only describes the arrows that made it. PPO, short for proximal policy optimisation, reuses the walks anyway and stops them from pushing the arrows far from the old ones.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Epoch</b><span>One pass of learning over the same collected data.</span></th><td>One use of the ten walks.</td></tr>
+        <tr><th scope="row"><b>Probability ratio</b><span>How likely a move is now, divided by how likely it was when the data was collected.</span></th><td>How much an arrow has grown or shrunk since the ten walks were made.</td></tr>
+        <tr><th scope="row"><b>Clipping</b><span>Ignoring a step once its ratio has left a fixed range in the direction the step pushes.</span></th><td>The band of one fifth above and below.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>steps = <span class="tf">ten_walks</span>(theta)          <span class="tc"># each step keeps: tile, move, better, was</span>
+<span class="tk">for</span> use <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">4</span>):
+    push = <span class="tf">defaultdict</span>(<span class="tk">lambda</span>: [<span class="tn">0.0</span>] * <span class="tn">4</span>)
+    <span class="tk">for</span> tile, move, better, was <span class="tk">in</span> steps:
+        odds = <span class="tf">softmax</span>(theta[tile])
+        ratio = odds[move] / was
+        <span class="tk">if</span> better > <span class="tn">0</span> <span class="tk">and</span> ratio > <span class="tn">1.2</span>:
+            continue
+        <span class="tk">if</span> better < <span class="tn">0</span> <span class="tk">and</span> ratio < <span class="tn">0.8</span>:
+            continue
+        <span class="tk">for</span> m <span class="tk">in</span> MOVES:
+            push[tile][m] += better * ratio * ((m == move) - odds[m])
+    <span class="tk">for</span> tile <span class="tk">in</span> push:
+        <span class="tk">for</span> m <span class="tk">in</span> MOVES:
+            theta[tile][m] += rate * push[tile][m] / <span class="tn">10</span></code></pre>
+      <p>The two <code>continue</code> lines are the band. Without them, a lucky early walk can push an arrow so far that the explorer stops trying other moves. Most of the time that still works. Now and then it ends with no gold at all.</p>
+    </details>
+  </section>
+</div>
+
+<section class="take"><h2>The lesson</h2><p class="takeaway">The same walks can teach more than once if a band limits how far they push each arrow. PPO gives up some gold when the step was already careful, and it breaks far less often when the step was too big.</p></section>
+
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/actor-critic/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/actor-critic/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

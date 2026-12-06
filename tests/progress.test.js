@@ -41,8 +41,8 @@ describe('toggleDone', () => {
 
 describe('trackProgress', () => {
   it('counts only live lessons that exist', () => {
-    // 'ghost' was removed, 'ppo' is soon: neither counts
-    expect(trackProgress(['loop', 'ghost', 'ppo'], rl)).toEqual({ done: 1, live: 22, soon: 4, total: 26, complete: false });
+    // 'ghost' was removed, 'model-based' is soon: neither counts
+    expect(trackProgress(['loop', 'ghost', 'model-based'], rl)).toEqual({ done: 1, live: 23, soon: 3, total: 26, complete: false });
   });
   it('is complete when every live lesson is done', () => {
     expect(trackProgress(ALL_LIVE_IDS, rl).complete).toBe(true);
@@ -63,8 +63,8 @@ describe('nextLesson and continueTarget', () => {
     expect(nextLesson(ALL_LIVE_IDS, rl)).toBeNull();
   });
   it('a stale or soon id never moves Continue', () => {
-    expect(nextLesson(['ghost', 'ppo'], rl).id).toBe('learning-by-reward');
-    expect(continueTarget(['ghost', 'ppo']).lesson.id).toBe('learning-from-examples');
+    expect(nextLesson(['ghost', 'model-based'], rl).id).toBe('learning-by-reward');
+    expect(continueTarget(['ghost', 'model-based']).lesson.id).toBe('learning-from-examples');
   });
   it('continues at the first lesson of the first track when nothing is done', () => {
     const c = continueTarget([]);

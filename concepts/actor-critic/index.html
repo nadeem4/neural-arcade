@@ -35,12 +35,12 @@
   <h1>Lesson 21: Actor-critic</h1>
   <p class="question">What if the explorer judged every step, and did not wait for the end of the walk?</p>
   <p class="learn">You'll learn actor-critic: how a number on every tile lets the explorer learn from each step, so luck decides less.</p>
-  <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="policy-gradient"></i><i data-id="actor-critic" class="cur"></i></span></p>
+  <p class="way"><span>2 of 3 in this part</span><span class="segs" aria-hidden="true"><i data-id="policy-gradient"></i><i data-id="actor-critic" class="cur"></i><i data-id="ppo"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
   <div class="st-root" data-stage="temple"></div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Judge every step against what its tile expected. The surprise corrects the tile's number and the arrow together, and it carries far less luck than the gold at the end of a walk.</p><a class="btn primary" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Judge every step against what its tile expected. The surprise corrects the tile's number and the arrow together, and it carries far less luck than the gold at the end of a walk.</p><a class="btn primary" href="../../concepts/ppo/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 22: PPO</span></a></div>
 </section>
 
 <section class="idea"><h2>The idea</h2><p>A critic learns what to expect from each tile. The actor's arrows change only when a step turns out better or worse than expected.</p></section>
@@ -85,7 +85,7 @@ value = <span class="tf">defaultdict</span>(float)
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">Judge every step against what its tile expected. The surprise corrects the tile's number and the arrow together, and it carries far less luck than the gold at the end of a walk.</p></section>
 
-<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/policy-gradient/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/policy-gradient/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/policy-gradient/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/policy-gradient/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/ppo/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 22: PPO</span></a></div>
 </main>
 
 <footer data-site></footer>

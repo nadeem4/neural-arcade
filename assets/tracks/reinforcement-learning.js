@@ -211,8 +211,11 @@ export default {
           learn: "You'll learn actor-critic: how a number on every tile lets the explorer learn from each step, so luck decides less.",
           takeaway: "Judge every step against what its tile expected. The surprise corrects the tile's number and the arrow together, and it carries far less luck than the gold at the end of a walk.",
           says: "A critic learns what to expect from each tile. The actor's arrows change only when a step turns out better or worse than expected." },
-        { id: 'ppo', title: 'PPO', game: 'balance', video: null, status: 'soon',
-          says: 'Limit how far the new odds may move from the old ones in one update.' },
+        { id: 'ppo', title: 'PPO', game: 'maze', video: null, status: 'live',
+          question: 'What if the explorer could learn from the same walks more than once?',
+          learn: "You'll learn PPO: how a band lets the explorer use the same walks several times without pushing its arrows too far.",
+          takeaway: 'The same walks can teach more than once if a band limits how far they push each arrow. PPO gives up some gold when the step was already careful, and it breaks far less often when the step was too big.',
+          says: 'PPO learns from the same walks several times. A band stops those walks from pushing any arrow far from where it was when they were made.' },
       ],
     },
     {

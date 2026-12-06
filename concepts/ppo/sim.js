@@ -79,8 +79,8 @@ export function use(L, band) {
 }
 
 const times = n => (n === 1 ? 'use' : 'uses');
-const up = (L, i = L.uses) => pct(L.log[i][UP]);
-export const logRows = L => L.log.map((p, i) => [i ? `After use ${i}` : 'When the walks were made', ...p.map(pct)]);
+export const up = (L, i = L.uses) => pct(L.log[i][UP]);
+export const logRows = (L, n = L.uses) => L.log.slice(0, n + 1).map((p, i) => [i ? `After use ${i}` : 'When the walks were made', ...p.map(pct)]);
 export const LOG_HEAD = ['Start tile', ...NAMES];
 export const countLine = L => `Up on the start tile is ${up(L)} after ${L.uses} ${times(L.uses)}.`;
 
