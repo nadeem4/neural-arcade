@@ -80,7 +80,7 @@ export const found = x => x.walks.some(w => w.out === 'big');
 export const TRIES = 100;
 export const tries = () => { const rnd = mulberry32(SEEDS.tries); return Array.from({ length: TRIES }, () => realStep(X, RIGHT, rnd)); };
 
-const num = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+export const num = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const lineOf = (L, s, a) => {
   const m = L.M[s * 4 + a];
   return Object.entries(m.to).map(([t, c]) => `${tile(+t)} for ${f1(m.out[t].r)} gold, ${c} of ${m.n}`).join('; ');

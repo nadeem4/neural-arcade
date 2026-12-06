@@ -4,14 +4,14 @@ import { mulberry32 } from '../../engine/rng.js';
 import { STEP_CAP } from '../../games/maze/sim.js';
 import { GAMMA, NAMES, f1, tile } from '../../games/maze/lesson-room.js';
 import { ROOM, X } from '../mdp/sim.js';
-import { makeLearner, walk, imagine, argmax, best, realStep } from '../model-based/sim.js';
+import { makeLearner, walk, imagine, argmax, best, realStep, num } from '../model-based/sim.js';
 
 // learn: the 20 walks that write the rulebook; ghosts: the draws of every look.
-export const SEEDS = { learn: 12, ghosts: 5 };
+const SEEDS = { learn: 12, ghosts: 5 };
 export const AT = X, WALKS = 20, GHOSTS = 25, LONG = 12, SHORT = 2, MOST = 12;
 const TIE = 0.05;
 
-export const makeExplorer = (seed = SEEDS.learn, walks = WALKS) => {
+export const trainedLearner = (seed = SEEDS.learn, walks = WALKS) => {
   const L = makeLearner(), rnd = mulberry32(seed);
   for (let i = 0; i < walks; i++) walk(L, rnd);
   return L;
@@ -37,7 +37,12 @@ export function look(L, s, depth, leaf, rnd) {
     return { a: a0, avg: sum / GHOSTS, chest, pit, ends, blank: !L.M[s * 4 + a0] };
   });
 }
-export const lookAt = (L, depth, leaf) => look(L, AT, depth, leaf, mulberry32(SEEDS.ghosts));
+const looks = new WeakMap();
+export const lookAt = (L, depth, leaf) => {
+  const m = looks.get(L) ?? looks.set(L, new Map()).get(L), key = depth * 2 + leaf;
+  if (!m.has(key)) m.set(key, look(L, AT, depth, leaf, mulberry32(SEEDS.ghosts)));
+  return m.get(key);
+};
 
 // The moves whose ghosts earned within TIE of the best, among the moves the rulebook has a line for.
 export function top(rows) {
@@ -62,17 +67,18 @@ export function play(pick, rnd) {
   return { gold, out: 'cap' };
 }
 
-const num = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const tied = rows => { const n = top(rows).map(r => NAMES[r.a]); return `${n.slice(0, -1).join(', ')} and ${n.at(-1)}`; };
-const first = rows => { const t = top(rows); return t.length === 1 ? `${NAMES[t[0].a]} did best: its ghosts earned ${f1(t[0].avg)} gold on average, and ${t[0].chest} of the ${GHOSTS} reached the chest.` : `${tied(rows)} tie at ${f1(t[0].avg)} gold.`; };
+const tied = rows => { const n = top(rows).map(r => NAMES[r.a]); return n.length === 1 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n.at(-1)}`; };
 
 // Scene 1
-export const oneTale = first;
+export const oneTale = rows => {
+  const t = top(rows);
+  return t.length === 1 ? `${NAMES[t[0].a]} did best: its ghosts earned ${f1(t[0].avg)} gold on average, and ${t[0].chest} of the ${GHOSTS} reached the chest.` : `${tied(rows)} tie at ${f1(t[0].avg)} gold.`;
+};
 
 // Scene 2
 export const shortTale = rows => {
-  const reached = rows.reduce((t, r) => t + r.chest, 0), down = rows[1];
-  return `${reached ? num(reached, 'ghost') : 'No ghost'} reached the chest in ${SHORT} steps. Down still shows the pit: ${down.pit} of its ${GHOSTS} ghosts fell in, and it earned ${f1(down.avg)} gold. ${tied(rows)} tie at ${f1(top(rows)[0].avg)} gold, so the look cannot choose between them.`;
+  const reached = rows.reduce((t, r) => t + r.chest, 0), down = rows[NAMES.indexOf('Down')], t = top(rows);
+  return `${reached ? num(reached, 'ghost') : 'No ghost'} reached the chest in ${SHORT} steps. Down still shows the pit: ${down.pit} of its ${GHOSTS} ghosts fell in, and it earned ${f1(down.avg)} gold. ${tied(rows)} tie at ${f1(t[0].avg)} gold, so the look cannot choose between them.`;
 };
 
 // Scene 3
@@ -80,11 +86,17 @@ export const readTale = (depth, leaf, rows) => {
   const t = top(rows), how = `With ${num(depth, 'step')} and the number ${leaf ? 'read' : 'not read'}`;
   return t.length === 1 ? `${how}, ${NAMES[t[0].a]} is the best first move at ${f1(t[0].avg)} gold.` : `${how}, ${tied(rows)} tie at ${f1(t[0].avg)} gold, so the look cannot choose.`;
 };
-export const rowsTable = rows => sheetTable(['First move', 'Gold', 'Chest', 'Pit'], rows.map(r => (r.blank ? [NAMES[r.a], 'No line yet', '', ''] : [NAMES[r.a], f1(r.avg), `${r.chest} of ${GHOSTS}`, `${r.pit} of ${GHOSTS}`])), top(rows).length === 1 ? top(rows)[0].a : -1);
+export const rowsTable = rows => {
+  const t = top(rows);
+  return sheetTable(['First move', 'Gold', 'Chest', 'Pit'], rows.map(r => (r.blank ? [NAMES[r.a], 'No line yet', '', ''] : [NAMES[r.a], f1(r.avg), `${r.chest} of ${GHOSTS}`, `${r.pit} of ${GHOSTS}`])), t.length === 1 ? t[0].a : -1);
+};
 
 // Scene 4: the recorded test
-export const WAYS = [['arrows', 'Stored arrows, no look'], ['alone2', `Looks ${SHORT} steps`], ['alone8', 'Looks 8 steps'], ['alone16', 'Looks 16 steps'], ['read2', `Looks ${SHORT} steps and reads the number`]];
-export const testTale = runs => { const w = runs.ways; return `Following their stored arrows, the explorers reach the chest in ${w.arrows.chest} walks of 100. Looking ahead without the number, they reach it in ${w.alone2.chest} walks at 2 steps, ${w.alone8.chest} at 8 steps and ${w.alone16.chest} at 16 steps. Looking only 2 steps and reading the number, they reach it in ${w.read2.chest}.`; };
+// [key, label, depth, leaf]; the arrows row has no look.
+export const WAYS = [['arrows', 'Stored arrows, no look'], ['alone2', `Looks ${SHORT} steps`, SHORT, 0], ['alone8', 'Looks 8 steps', 8, 0], ['alone16', 'Looks 16 steps', 16, 0], ['read2', `Looks ${SHORT} steps and reads the number`, SHORT, 1]];
+export const pickFor = (L, [, , depth, leaf], rnd) => (depth ? s => choose(look(L, s, depth, leaf, rnd), rnd) : s => argmax(L.Q[s], rnd));
+const depthOf = k => WAYS.find(w => w[0] === k)[2];
+export const testTale = runs => { const w = runs.ways; return `Following their stored arrows, the explorers reach the chest in ${w.arrows.chest} walks of 100. Looking ahead without the number, they reach it in ${w.alone2.chest} walks at ${num(depthOf('alone2'), 'step')}, ${w.alone8.chest} at ${num(depthOf('alone8'), 'step')} and ${w.alone16.chest} at ${num(depthOf('alone16'), 'step')}. Looking only ${num(depthOf('read2'), 'step')} and reading the number, they reach it in ${w.read2.chest}.`; };
 export const testRows = runs => WAYS.map(([k, name]) => [name, f1(runs.ways[k].gold)]);
 export const settledTale = runs => `When the same explorers have walked ${runs.settled.walks} times, the stored arrows earn ${f1(runs.settled.arrows)} gold a walk and the short look that reads the number earns ${f1(runs.settled.read2)}.`;
 export function barsHtml(runs) {
@@ -93,4 +105,4 @@ export function barsHtml(runs) {
 }
 
 export const keyHtml = () => `<p class="st-key">${NAMES.map((n, i) => `<span><i class="st-g${i}"></i>${n}</span>`).join('')}</p>`;
-export const dotsOf = rows => rows.filter(r => !r.blank).flatMap(r => Object.entries(r.ends).map(([s, n]) => ({ s: +s, g: r.a, n })));
+export const dotsOf = rows => rows.filter(r => !r.blank).flatMap(r => Object.entries(r.ends).map(([s, n]) => ({ s: +s, g: r.a, share: n / GHOSTS })));

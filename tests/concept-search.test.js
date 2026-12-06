@@ -8,7 +8,7 @@ import { recordRuns } from '../concepts/search/record.js';
 import { mulberry32 } from '../engine/rng.js';
 import { makeLearner, record } from '../concepts/model-based/sim.js';
 import { GAMMA } from '../games/maze/lesson-room.js';
-import { AT, LONG, SHORT, GHOSTS, makeExplorer, look, lookAt, top, choose, oneTale, shortTale, readTale, rowsTable } from '../concepts/search/sim.js';
+import { AT, LONG, SHORT, GHOSTS, trainedLearner, look, lookAt, top, choose, oneTale, shortTale, readTale, rowsTable } from '../concepts/search/sim.js';
 
 const snapshot = L => JSON.stringify([L.Q, L.M, L.keys]);
 const e = (s2, r = -0.1, done = false, outcome = null) => ({ s2, r, done, outcome });
@@ -54,17 +54,19 @@ describe('lesson 24: ghosts on the rulebook', () => {
   });
 
   describe('on the lesson seed and tile', () => {
-    const L = makeExplorer(), long = lookAt(L, LONG, 0), short = lookAt(L, SHORT, 0), read = lookAt(L, SHORT, 1);
+    const L = trainedLearner(), long = lookAt(L, LONG, 0), short = lookAt(L, SHORT, 0), read = lookAt(L, SHORT, 1);
 
-    it('the long look alone picks the move scene 1 names', () => {
+    it('the long look alone picks the move scene 1 names, and every count the scene prints equals the look rows', () => {
+      const best = top(long)[0];
       expect(top(long).map(r => r.a)).toEqual([3]);
-      expect(oneTale(long)).toContain(`Right did best: its ghosts earned ${top(long)[0].avg.toFixed(1)} gold`);
+      expect(oneTale(long)).toContain(`Right did best: its ghosts earned ${best.avg.toFixed(1)} gold`);
+      expect(oneTale(long)).toContain(`${best.chest} of the ${GHOSTS} reached the chest`);
     });
 
     it('the 2-step look alone ties at least two first moves within 0.05 gold and reaches no chest', () => {
       expect(top(short).length).toBeGreaterThanOrEqual(2);
       expect(short.every(r => r.chest === 0)).toBe(true);
-      expect(shortTale(short)).toMatch(/\w+, \w+ and \w+ tie at|\w+ and \w+ tie at/);
+      expect(shortTale(short)).toContain('Up, Left and Right tie at');
     });
 
     it('the 2-step look that reads the number picks the same move as the 12-step look', () => {
@@ -72,9 +74,8 @@ describe('lesson 24: ghosts on the rulebook', () => {
       expect(readTale(SHORT, 1, read)).toContain('Right is the best first move');
     });
 
-    it('every count a scene prints equals the look rows, and the highlighted row is the move named', () => {
+    it('the result table counts match the look rows, and the highlighted row is the move named', () => {
       const best = top(long)[0];
-      expect(oneTale(long)).toContain(`${best.chest} of the ${GHOSTS} reached the chest`);
       const html = rowsTable(long);
       expect(html).toContain(`${best.chest} of ${GHOSTS}`);
       expect(html.match(/class="st-win"/g)).toHaveLength(1);

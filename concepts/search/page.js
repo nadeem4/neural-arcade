@@ -10,13 +10,13 @@ import runs from './runs.js';
 const tiles = f => Array.from({ length: ROOM.nStates }, (_, s) => f(s));
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) => {
-  const L = S.makeExplorer();
+  const L = S.trainedLearner(), labels = tiles(s => (numberOf(L, s) == null ? null : f1(numberOf(L, s)))), tint = tiles(s => Math.min(1, (numberOf(L, s) ?? 0) / 10));
   let sent, short, depth, leaf, read, tested;
   const reset = () => { sent = short = read = tested = false; depth = S.SHORT; leaf = 0; };
   reset();
   const map = (rows, nums) => view.set({
     at: S.AT, nums: false, dots: rows ? S.dotsOf(rows) : [],
-    ...(nums ? { labels: tiles(s => (numberOf(L, s) == null ? null : f1(numberOf(L, s)))), tint: tiles(s => Math.min(1, (numberOf(L, s) ?? 0) / 10)) } : {}),
+    ...(nums ? { labels, tint } : {}),
   });
   const dial = () => {
     const rows = S.lookAt(L, depth, leaf);

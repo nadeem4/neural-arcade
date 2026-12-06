@@ -5,31 +5,29 @@
 import { pathToFileURL } from 'node:url';
 
 globalThis.matchMedia ??= () => ({ matches: false });
-const { makeExplorer, look, choose, play, WALKS, GHOSTS, SHORT } = await import('./sim.js');
-const { argmax } = await import('../model-based/sim.js');
+const { trainedLearner, pickFor, play, WAYS, WALKS, GHOSTS } = await import('./sim.js');
 const { mulberry32 } = await import('../../engine/rng.js');
 
 const EXPLORERS = 50, PLAYS = 10, SETTLED = 40, SETTLED_WALKS = 100;
-const WAYS = { arrows: null, alone2: [2, 0], alone8: [8, 0], alone16: [16, 0], read2: [2, 1] };
 
 const mean = (n, f) => { let t = 0; for (let i = 0; i < n; i++) t += f(i) / n; return t; };
 
 // Gold a walk of the stored arrows and of the short look that reads the number, for explorers that have walked SETTLED_WALKS times.
 const settled = () => {
-  const gold = way => +mean(SETTLED, e => {
-    const L = makeExplorer(700 + e, SETTLED_WALKS), rnd = mulberry32(8000 + e);
-    const pick = way ? s => choose(look(L, s, SHORT, 1, rnd), rnd) : s => argmax(L.Q[s], rnd);
+  const gold = key => +mean(SETTLED, e => {
+    const L = trainedLearner(700 + e, SETTLED_WALKS), rnd = mulberry32(8000 + e);
+    const pick = pickFor(L, WAYS.find(w => w[0] === key), rnd);
     return mean(PLAYS, () => play(pick, rnd).gold);
   }).toFixed(1);
-  return { walks: SETTLED_WALKS, explorers: SETTLED, arrows: gold(false), read2: gold(true) };
+  return { walks: SETTLED_WALKS, explorers: SETTLED, arrows: gold('arrows'), read2: gold('read2') };
 };
 
 export const recordRuns = () => {
-  const tot = Object.fromEntries(Object.keys(WAYS).map(k => [k, { gold: 0, chest: 0 }]));
+  const tot = Object.fromEntries(WAYS.map(([k]) => [k, { gold: 0, chest: 0 }]));
   for (let e = 0; e < EXPLORERS; e++) {
-    const L = makeExplorer(500 + e), rnd = mulberry32(9000 + e);
-    for (const [k, way] of Object.entries(WAYS)) {
-      const pick = way ? s => choose(look(L, s, way[0], way[1], rnd), rnd) : s => argmax(L.Q[s], rnd);
+    const L = trainedLearner(500 + e), rnd = mulberry32(9000 + e);
+    for (const way of WAYS) {
+      const k = way[0], pick = pickFor(L, way, rnd);
       for (let i = 0; i < PLAYS; i++) {
         const p = play(pick, rnd);
         tot[k].gold += p.gold / EXPLORERS / PLAYS;
