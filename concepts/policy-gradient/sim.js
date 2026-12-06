@@ -1,4 +1,4 @@
-// Lesson 20: the explorer that keeps odds instead of numbers, the plain policy gradient rule, the seeded walks and the lines the scenes print. Pure, no DOM.
+// Lesson 20: the explorer that keeps odds instead of numbers, the plain policy gradient rule, the seeded walks and the lines the scenes print. No DOM; importing it loads the temple world, which reads matchMedia.
 import { mulberry32 } from '../../engine/rng.js';
 import { sample, discount } from '../../engine/reinforce.js';
 import { argmax } from '../../games/maze/sampling.js';
