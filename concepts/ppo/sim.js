@@ -93,7 +93,7 @@ export const againTale = L => `Up on the start tile is now ${up(L)}. The explore
 
 // Scene 3
 export const heldLive = L => `${countLine(L)} The band around ${pct(EVEN)} runs from ${EDGE[0]} to ${EDGE[1]}.`;
-export const heldTale = (held, free) => `After the first use Up was at ${up(held, 1)}, already above the band of ${EDGE[0]} to ${EDGE[1]}. So the steps that chose Up and did better than expected stopped pushing, and Up fell back to ${up(held)}. Without the band it ended at ${up(free)}. In this one try the bolder explorer is ahead: its walks are now worth ${f1(worthOf(free.theta))} gold on average, and this one's are worth ${f1(worthOf(held.theta))}. One try proves little, so the next scene counts many.`;
+export const heldTale = (held, free) => `After the first use Up was at ${up(held, 1)}, already above the band of ${EDGE[0]} to ${EDGE[1]}. So the steps that chose Up and did better than expected stopped pushing, while the steps that chose other moves went on pushing their own arrows up, so Up fell back to ${up(held)}. Without the band it ended at ${up(free)}. In this one try the bolder explorer is ahead: its walks are now worth ${f1(worthOf(free.theta))} gold on average, and this one's are worth ${f1(worthOf(held.theta))}. One try proves little, so the next scene counts many.`;
 
 // Scene 4
 const cell = r => `${f1(r.gold)}${r.stuck ? `, ${r.stuck} stuck` : ''}`;
