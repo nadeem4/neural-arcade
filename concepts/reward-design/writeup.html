@@ -1,31 +1,26 @@
-  <section>
-    <div class="stage" id="playground"></div>
-    <ol class="tries" id="tries"></ol>
-  </section>
-
   <section id="writeup">
-    <h2>It does what you pay for</h2>
-    <p>An agent never knows what you meant, only what the pay slip says. It tries things, keeps whatever earns more, and drops whatever earns less. So the slip has to say everything you care about. Whatever it leaves out, the agent treats as free.</p>
-    <div class="parts">
-      <div class="part">
-        <div class="letter">1</div>
-        <div><h3>Cutting across the lawn</h3><p>On the toy map, pay only for speed and the shortest path wins, even over a lawn. The fix is a fine on the lawn, big enough that the longer road becomes the cheaper trip.</p></div>
-        <figure class="fig"><img src="fig-lawn.webp" width="960" height="248" loading="lazy" alt="The toy map: paid for speed alone, the taxi drives straight across the lawn to the end."><figcaption>Paid for speed alone: straight across the lawn</figcaption></figure>
-      </div>
-      <div class="part">
-        <div class="letter">2</div>
-        <div><h3>Running red lights</h3><p>This one happens in Reward City, not on the toy map. Once driving off the road is fined, the next cheapest trick appears: a red light costs nothing, so the taxi drives straight through. Each rule you add closes one loophole and shows you the next.</p></div>
-      </div>
-      <div class="part">
-        <div class="letter">3</div>
-        <div><h3>Driving the wrong way</h3><p>This one also happens in Reward City. Fine the red lights too, and a one-way street is the next shortcut: going the wrong way down it saves a block and breaks no rule you wrote.</p></div>
-      </div>
-      <div class="part">
-        <div class="letter">!</div>
-        <div><h3>Paying per tile</h3><p>The cautionary end. With a cost of 1 a second, a payment of 0.5 or 1 per tile still lets the taxi arrive, and 1.5 or 2 makes it loop. Pay more per tile than a second costs, and the best plan is to never finish: the taxi loops for ever, collecting more than the fare would ever give it.</p></div>
-        <figure class="fig"><img src="fig-loop.webp" width="960" height="248" loading="lazy" alt="The toy map: paid by the tile, the taxi shuttles back and forth by the start and never reaches the end."><figcaption>Paid by the tile: it shuttles by the start and never arrives</figcaption></figure>
-      </div>
-    </div>
-    <h2>What to try</h2>
-    <p>Start with the clock only and watch it take the shortcut. Fine the shortcut and see the road win. Then pay per tile and watch it stop arriving at all. Each time, ask what the slip really says, not what you meant.</p>
+    <p>In every earlier room the chests were already placed, so the reward was never your problem. Outside the temple it always is. Somebody has to turn "reach the chest and keep the floor clean" into numbers, and the learner only ever sees the numbers.</p>
+    <p>The explorer on the painted floor broke no rule, because the gold named no rule. The explorer that never opened the chest was not lazy. Both found the best plan the rewards allowed. When a learner does something strange, read the rewards first.</p>
+    <p>A designer pays for the result they want, watches what the learner does, and then corrects the rewards. The watching is part of the work.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Reward design</b><span>Choosing what the learner is paid for, and how much.</span></th><td>The fine on the painted floor and the gold for each tile walked.</td></tr>
+        <tr><th scope="row"><b>Loophole</b><span>A way to earn more reward than the behaviour you meant would earn.</span></th><td>Walking in circles for gold instead of opening the chest.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>def reward(step):
+    r = -1                              # every step costs 1
+    if step.on_painted_floor:
+        r -= fine
+    if step.moved:
+        r += gold_per_tile              # the loophole
+    if step.opened_chest:
+        r += 20
+    return r</code></pre>
+      <p>Nothing in this function says "keep off the painted floor" or "open the chest". The explorer learns only what it adds up to.</p>
+    </details>
   </section>

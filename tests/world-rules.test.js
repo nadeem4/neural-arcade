@@ -50,7 +50,7 @@ describe('worlds', () => {
   });
 
   it('colours and fonts live in a world or a stylesheet', () => {
-    const exempt = ['concepts/pid/play.js', 'concepts/reward-design/play.js'];
+    const exempt = ['concepts/pid/play.js'];
     const literal = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|font-family|fontFamily|\.font\s*=|\b(?:monospace|sans-serif|serif)\b/;
     const files = [...jsUnder('concepts'), ...jsUnder('assets/stage'), ...readdirSync(join(root, 'games/maze')).filter(n => n.endsWith('.js')).map(n => join(root, 'games/maze', n))];
     const bad = files.map(f => relative(root, f).split(sep).join('/')).filter(f => !exempt.includes(f))
