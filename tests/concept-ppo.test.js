@@ -6,7 +6,7 @@ afterEach(() => vi.unstubAllGlobals());
 import runs from '../concepts/ppo/runs.js';
 import { recordRuns } from '../concepts/ppo/record.js';
 import { mulberry32 } from '../engine/rng.js';
-import { BAND as B, blocked, learnOnce, makeLearner, use, startWorth } from '../concepts/ppo/sim.js';
+import { BAND as B, blocked, learnOnce, makeLearner, use, startWorth, risers, RATES, STEP } from '../concepts/ppo/sim.js';
 import { makeOdds, oddsAt, walk, worth } from '../concepts/policy-gradient/sim.js';
 import { START } from '../concepts/state/sim.js';
 
@@ -38,9 +38,9 @@ describe('lesson 22: ppo in the chamber', () => {
 
   it('startWorth is the average worth of walks with the same arrows', () => {
     const theta = makeOdds(), rand = mulberry32(3);
-    theta[START][UP] = 1;
-    const walks = Array.from({ length: 3000 }, () => worth(walk(theta, rand)));
-    expect(startWorth(theta)).toBeCloseTo(walks.reduce((a, b) => a + b) / walks.length, 0);
+    theta.forEach(row => { row[3] = 3; });
+    const walks = Array.from({ length: 20000 }, () => worth(walk(theta, rand)));
+    expect(startWorth(theta)).toBeCloseTo(walks.reduce((a, b) => a + b) / walks.length, 1);
   });
 
   it('on the lesson seed Up on the start tile is above the band after one use, and ends lower with the band than without it', () => {
@@ -51,6 +51,10 @@ describe('lesson 22: ppo in the chamber', () => {
     expect(upAt(held)).toBeLessThan(upAt(free));
     expect(upAt(free)).toBeGreaterThan(0.8);
     expect(startWorth(free.theta)).toBeGreaterThan(startWorth(held.theta));
+  });
+
+  it('on seed 2 the start tile steps that chose Down and Right did better than expected and Left never moved', () => {
+    expect(risers(makeLearner())).toEqual(['Down', 'Right']);
   });
 
   it('on the second use the band stops a step that chose Up on the start tile and did better than expected', () => {
@@ -64,5 +68,7 @@ describe('lesson 22: ppo in the chamber', () => {
     for (const i of [2, 3]) expect(runs[i][1].stuck).toBeLessThan(runs[i][0].stuck);
     const spread = k => Math.max(...runs.map(r => r[k].gold)) - Math.min(...runs.map(r => r[k].gold));
     expect(spread(1)).toBeLessThan(spread(0));
+    const at = runs[RATES.indexOf(STEP)];
+    expect(at[1].gold).toBeGreaterThan(at[0].gold);
   });
 });
