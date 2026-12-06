@@ -221,8 +221,11 @@ export default {
     {
       title: 'Planning meets learning',
       lessons: [
-        { id: 'model-based', title: 'Learn the rulebook', level: 'model-based', video: null, status: 'soon',
-          says: 'Record what each move did and you have your own rulebook. Between real steps, practise with it, as in Part 4.' },
+        { id: 'model-based', title: 'Learn the rulebook', game: 'maze', video: null, status: 'live',
+          question: 'What if the explorer wrote the rulebook itself?',
+          learn: "You'll learn model-based learning: how an explorer writes its own rulebook from real steps and then practises on it.",
+          takeaway: 'A rulebook written from real steps lets one real step teach many times. Practice gets the explorer ahead early, and in the end it earns about what it would have earned without it.',
+          says: 'The explorer writes down where each move landed and the gold it got. Then one real step can be practised many times on those notes.' },
         { id: 'search', title: 'Think before you move', level: 'search', video: null, status: 'soon',
           says: 'From where it stands, imagine many futures a few moves deep, guided by its learned values, and take the move that did best.' },
       ],

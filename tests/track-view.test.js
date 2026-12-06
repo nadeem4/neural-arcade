@@ -12,7 +12,7 @@ const rowOf = (html, id) => html.slice(html.indexOf(`data-lesson="${id}"`)).spli
 describe('track body', () => {
   const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
   it('shows progress and the continue button', () => {
-    expect(html).toContain('2 of 23 lessons done');
+    expect(html).toContain('2 of 24 lessons done');
     expect(html).toContain('Continue: Lesson 3, What is a chest worth?');
     expect(html).toContain('class="btn primary"');
   });
@@ -50,7 +50,7 @@ describe('track body', () => {
     expect(trackBodyHtml(nn, { done: ['gone', 'x'] })).toContain('0 of 2 lessons done');
   });
   it('has a progress bar with a text label', () => {
-    expect(html).toMatch(/role="img"[^>]*aria-label="2 of 23 lessons done"/);
+    expect(html).toMatch(/role="img"[^>]*aria-label="2 of 24 lessons done"/);
   });
 });
 
@@ -65,7 +65,9 @@ describe('outline', () => {
     expect(nav).toMatch(/What is reinforcement learning\?[\s\S]*?2 of 2/);
   });
   it('says Soon for a part with no live lesson', () => {
-    expect(nav).toContain('Soon');
+    const later = { ...rl, parts: [...rl.parts, { title: 'Later', lessons: [{ id: 'later', title: 'Later', status: 'soon', says: 'Later.' }] }] };
+    const out = trackBodyHtml(later, { done: [], base: '../' });
+    expect(out.slice(out.indexOf('<nav'), out.indexOf('</nav>'))).toContain('Soon');
   });
 });
 

@@ -1,0 +1,25 @@
+  <section id="writeup">
+    <p>In lessons 10 to 12 somebody handed the explorer the rules of the floor. Here nobody does. After each real step the explorer adds one to a count: on this tile, with this move, I landed there and got this much gold. With enough counts the notes say the same thing as the rules. Books call such notes a model, and a method that learns one is model-based.</p>
+    <p>Between real steps the explorer picks lines from its rulebook and learns from them again, with the same update as Q-learning in lesson 16. A real step can end in a pit. A practice step cannot.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Model</b><span>What a learner holds about how its world responds to a move.</span></th><td>The rulebook the explorer writes: for a tile and a move, where it landed, how often, and the gold it got.</td></tr>
+        <tr><th scope="row"><b>Planning step</b><span>A learning step taken on the model and not on the world.</span></th><td>One practice step: the explorer learns from a line of its rulebook and not from the floor.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>count[s][a][s2] += 1                    # one real step, one line
+gold[s][a][s2] = r
+q[s][a] += 0.1 * (r + 0.9 * max(q[s2]) - q[s][a])
+
+for _ in range(10):                     # ten practice steps
+    s, a = random.choice(seen)
+    s2 = sample(count[s][a])
+    r = gold[s][a][s2]
+    q[s][a] += 0.1 * (r + 0.9 * max(q[s2]) - q[s][a])</code></pre>
+      <p>The second loop never touches the floor. It reads only the lines the explorer has already written.</p>
+    </details>
+  </section>

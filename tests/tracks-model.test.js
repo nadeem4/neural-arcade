@@ -31,7 +31,8 @@ describe('lesson model', () => {
     expect(neighbours('dqn').next.id).toBe('policy-gradient');
     expect(neighbours('policy-gradient').next.id).toBe('actor-critic');
     expect(neighbours('actor-critic').next.id).toBe('ppo');
-    expect(neighbours('ppo').next.id).toBe('reward-design'); // lessons 23 to 25 are soon
+    expect(neighbours('ppo').next.id).toBe('model-based');
+    expect(neighbours('model-based').next.id).toBe('reward-design'); // lessons 24 and 25 are soon
     expect(neighbours('reward-design').next).toBeNull();
     expect(neighbours('mdp').prev.id).toBe('value');
     expect(neighbours('learning-by-reward').prev).toBeNull();
@@ -40,10 +41,10 @@ describe('lesson model', () => {
     expect(neighbours('learning-by-selection').next).toBeNull();
   });
   it('counts lessons', () => {
-    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 23, soon: 3 });
+    expect(trackCounts(trackById('reinforcement-learning'))).toEqual({ total: 26, live: 24, soon: 2 });
   });
   it('builds chips from live lessons only', () => {
-    expect(chipsForGame('maze').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo']);
+    expect(chipsForGame('maze').map(c => c.id)).toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based']);
     expect(chipsForGame('city').map(c => c.id)).toContain('reward-design');
     expect(chipsForGame('runner').map(c => c.id)).toEqual(['state', 'policy', 'policy-gradient', 'reward-design']);
     expect(chipsForGame('maze').find(c => c.id === 'value')).toEqual({

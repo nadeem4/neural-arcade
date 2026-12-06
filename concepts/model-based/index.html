@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 23: Learn the rulebook · Neural Arcade</title>
+<meta name="description" content="The explorer writes down where each move landed and the gold it got. Then one real step can be practised many times on those notes.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/model-based/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 23: Learn the rulebook · Neural Arcade">
+<meta property="og:description" content="The explorer writes down where each move landed and the gold it got. Then one real step can be practised many times on those notes.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/model-based/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 23: Learn the rulebook, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 23: Learn the rulebook · Neural Arcade">
+<meta name="twitter:description" content="The explorer writes down where each move landed and the gold it got. Then one real step can be practised many times on those notes.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="model-based">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 8: Planning meets learning</div>
+  <h1>Lesson 23: Learn the rulebook</h1>
+  <p class="question">What if the explorer wrote the rulebook itself?</p>
+  <p class="learn">You'll learn model-based learning: how an explorer writes its own rulebook from real steps and then practises on it.</p>
+  <p class="way"><span>1 of 1 in this part</span><span class="segs" aria-hidden="true"><i data-id="model-based" class="cur"></i></span></p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A rulebook written from real steps lets one real step teach many times. Practice gets the explorer ahead early, and in the end it earns about what it would have earned without it.</p><a class="btn primary" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+</section>
+
+<section class="idea"><h2>The idea</h2><p>The explorer writes down where each move landed and the gold it got. Then one real step can be practised many times on those notes.</p></section>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
+  
+</div>
+<div id="read">
+  <section id="writeup">
+    <p>In lessons 10 to 12 somebody handed the explorer the rules of the floor. Here nobody does. After each real step the explorer adds one to a count: on this tile, with this move, I landed there and got this much gold. With enough counts the notes say the same thing as the rules. Books call such notes a model, and a method that learns one is model-based.</p>
+    <p>Between real steps the explorer picks lines from its rulebook and learns from them again, with the same update as Q-learning in lesson 16. A real step can end in a pit. A practice step cannot.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Model</b><span>What a learner holds about how its world responds to a move.</span></th><td>The rulebook the explorer writes: for a tile and a move, where it landed, how often, and the gold it got.</td></tr>
+        <tr><th scope="row"><b>Planning step</b><span>A learning step taken on the model and not on the world.</span></th><td>One practice step: the explorer learns from a line of its rulebook and not from the floor.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>count[s][a][s2] += <span class="tn">1</span>                    <span class="tc"># one real step, one line</span>
+gold[s][a][s2] = r
+q[s][a] += <span class="tn">0.1</span> * (r + <span class="tn">0.9</span> * <span class="tf">max</span>(q[s2]) - q[s][a])
+
+<span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">10</span>):                     <span class="tc"># ten practice steps</span>
+    s, a = random.<span class="tf">choice</span>(seen)
+    s2 = <span class="tf">sample</span>(count[s][a])
+    r = gold[s][a][s2]
+    q[s][a] += <span class="tn">0.1</span> * (r + <span class="tn">0.9</span> * <span class="tf">max</span>(q[s2]) - q[s][a])</code></pre>
+      <p>The second loop never touches the floor. It reads only the lines the explorer has already written.</p>
+    </details>
+  </section>
+</div>
+
+<section class="take"><h2>The lesson</h2><p class="takeaway">A rulebook written from real steps lets one real step teach many times. Practice gets the explorer ahead early, and in the end it earns about what it would have earned without it.</p></section>
+
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/ppo/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/ppo/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>
