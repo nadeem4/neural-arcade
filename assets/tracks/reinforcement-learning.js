@@ -244,7 +244,7 @@ export default {
           says: 'The explorer collects the most gold the rewards allow, not the goal you had in mind. Any loophole that pays better than what you meant becomes a behaviour.',
           wild: [
             w('runner', 'Pay more for coins than for the flag and the hero farms the coin block above the start for about 50 coins and never finishes: the best plan its points allow.'),
-            w('city', 'The rate card is the reward design: every fine you add closes one loophole and the taxi finds the next.'),
+            w('city', 'In Reward City you write the pay of a taxi: every fine you add closes one loophole and the taxi finds the next.'),
           ] },
         { id: 'map-of-rl', title: 'The map of reinforcement learning', game: 'city', video: null, status: 'soon',
           says: 'Every method answers three questions: do you have the rulebook, does a table fit, and do you learn values or the policy. Answer them and the method picks itself.' },

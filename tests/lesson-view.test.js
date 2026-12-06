@@ -157,7 +157,7 @@ describe('whole-game lessons', () => {
     expect(html).toContain('Video coming soon');
     expect(html).toContain('href="../../games/city/"');
     expect(wildListHtml(rd, GAMES, B)).toContain('Coin Runner');
-    expect(ownLineHtml(rd)).toContain('The rate card is the reward design');
+    expect(ownLineHtml(rd)).toContain('In Reward City you write the pay of a taxi');
   });
   it('a lesson with its own stage puts it inside #play in place of the banner', () => {
     const html = lessonBodyHtml(pid, { ...args, stageHtml: '<div class="own-stage">S</div>' });
