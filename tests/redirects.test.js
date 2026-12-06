@@ -14,7 +14,7 @@ describe('old page redirects', () => {
   });
   it('concepts targets a live lesson page, else home', () => {
     expect(conceptsTarget('#pid')).toBe('concepts/pid/');
-    expect(conceptsTarget('#ppo')).toBe('');
+    expect(conceptsTarget('#model-based')).toBe('');
     expect(conceptsTarget('#nonsense')).toBe('');
     expect(conceptsTarget('')).toBe('');
   });
