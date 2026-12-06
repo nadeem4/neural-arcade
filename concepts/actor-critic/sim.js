@@ -89,7 +89,7 @@ export const manyTale = V => `The start tile now expects ${f1(V[START])} gold, a
 export const manyRows = V => [['Next to the small chest', f1(V[SMALL + CHAMBER.nCols])], ['The start', f1(V[START])], ['The lowest number on any tile', f1(Math.min(...V.filter((_, s) => CHAMBER.cells[s] === '.')))]];
 
 // Scene 3
-export const badTale = u => `The explorer stood on the lit tile, which expected ${f1(u.was)} gold. It stepped ${NAMES[u.a]}${u.outcome === 'pit' ? ' into the pit and found 0 gold' : `, away from the chest, onto a tile that expected ${f1(u.next)} and found no gold there`}. That was worse than expected, so the surprise was ${signed(u.surprise)}.`;
+export const badTale = u => `The explorer stood on the lit tile, which expected ${f1(u.was)} gold at that moment. It stepped ${NAMES[u.a]}${u.outcome === 'pit' ? ' into the pit and found 0 gold' : `, away from the chest, onto a tile that expected ${f1(u.next)} and found no gold there`}. That was worse than expected, so the surprise was ${signed(u.surprise)}.`;
 export const badRows = u => changed(u);
 
 // Scene 4
