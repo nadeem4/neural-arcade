@@ -19,7 +19,7 @@ export { roomSvg } from './room-svg.js';
 //   chests:   lit, walkTo, open, flick, at
 //   grid:     state, set, walk
 // tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js.
-export const STOPS = ['The corridor', 'The chest room', 'The tiled chamber', 'The great hall', 'The hall without the rulebook', 'The cavern', 'The map room'];
+export const STOPS = ['The corridor', 'The chest room', 'The tiled chamber', 'The great hall', 'The hall without the rulebook', 'The cavern', 'The map room', 'The mosaic room'];
 
 export const VIEWS = {
   corridor: () => makeCorridor,

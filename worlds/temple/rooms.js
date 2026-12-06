@@ -1,5 +1,5 @@
 // Every room of the temple, by name. `view` picks the drawing: a corridor, the chest room or a tiled grid.
-// In a grid, . is floor, S the start, T a big chest, N a small chest and P a pit.
+// In a grid, . is floor, S the start, T a big chest, N a small chest, P a pit, # a pillar no one can enter and g painted floor.
 const CORRIDOR_ROWS = ['......P..', 'S..P....T'];
 const flat = CORRIDOR_ROWS.join('');
 
@@ -18,4 +18,5 @@ export const ROOMS = {
   chamber: { view: 'grid', rows: ['...T', 'N...', '....', 'S..P'] },
   hall: { view: 'grid', rows: ['......', '......', '......', '......', 'S....T', '.PPPP.'] },
   cavern: { view: 'grid', rows: ['S...........', '............', '............', '.....P....P.', '...P........', '...........P', '.....P......', '......P.....', '.........P..', '....P.......', '......P.....', '...........T'] },
+  mosaic: { view: 'grid', rows: ['.......', '.#####.', 'SgggggT'] },
 };

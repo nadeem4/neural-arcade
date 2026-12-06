@@ -1,5 +1,5 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrow when it has one, at the left corner when it has four), a gold tint per tile (`tint`, 0 to 1), ghost dots (`dots`, a list of `{ s, g, share }`: on tile `s`, in the colour `--ghost-<g>` of first move `g`, as big as `share`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
+// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrow when it has one, at the left corner when it has four), a gold tint per tile (`tint`, 0 to 1), ghost dots (`dots`, a list of `{ s, g, share }`: on tile `s`, in the colour `--ghost-<g>` of first move `g`, as big as `share`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). A `#` tile is a pillar and a `g` tile painted floor, coloured by `--mosaic` and `--mosaic-2`. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
 import { REWARD } from '../../games/maze/sim.js';
 import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from './draw.js';
 import { glow, still } from './iso.js';
@@ -66,12 +66,19 @@ export function makeRoomView(MAP, label) {
       if (!flat) glow(ctx, W / 2, P(0, 0)[1] + (MAP.nCols * th) / 2, W * .55, 'rgba(60,48,40,.35)');
       const tile = (i, [x, y], k = 1, anchor = TOP_Y) => ctx.drawImage(art.tiles, i * TW, 0, TW, TH, x - (TW / 2) * s * k, y - anchor * s * k, TW * s * k, TH * s * k);
       const pose = explorerPose(), pos = at(pose.r, pose.c);
+      const paint = MAP.cells.includes('g') && getComputedStyle(cv);
+      const inlay = ([x, y], hw, hh) => {
+        ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath();
+        ctx.lineWidth = 2; ctx.strokeStyle = paint.getPropertyValue('--mosaic-2'); ctx.stroke();
+      };
       if (flat) {
         for (let st = 0; st < MAP.nStates; st++) {
           const { r, c } = turnCell(MAP, st), ch = MAP.cells[st];
           outline([P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)]);
-          ctx.fillStyle = ch === 'P' ? '#050304' : st === MAP.start ? '#4d463c' : '#3a3530'; ctx.fill();
+          ctx.fillStyle = ch === 'P' ? '#050304' : ch === 'g' ? paint.getPropertyValue('--mosaic') : st === MAP.start ? '#4d463c' : '#3a3530'; ctx.fill();
           ctx.lineWidth = 2; ctx.strokeStyle = '#07080f'; ctx.stroke();
+          if (ch === 'g') inlay(centre(st), tw * .3, tw * .3);
+          if (ch === '#') { const [x, y] = centre(st); ctx.beginPath(); ctx.arc(x, y, tw * .32, 0, Math.PI * 2); ctx.fillStyle = '#6b6258'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#07080f'; ctx.stroke(); }
           if (ch === 'P') { const [x, y] = centre(st); glow(ctx, x, y, tw * .45, 'rgba(230,60,20,.5)'); }
           if (ch === 'T') tile(CELL.chestOpen, centre(st), .75, 84);
           if (ch === 'N') tile(CELL.chestClosed, centre(st), .65, 84);
@@ -90,6 +97,8 @@ export function makeRoomView(MAP, label) {
           items.push([r + c, () => {
             if (ch === 'P') { outline([P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)]); ctx.fillStyle = '#050304'; ctx.fill(); return; }
             tile(st === MAP.start ? CELL.stoneInset : CELL.stone, p);
+            if (ch === 'g') { outline([P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)]); ctx.fillStyle = paint.getPropertyValue('--mosaic'); ctx.fill(); inlay(p, tw * .3, th * .3); }
+            if (ch === '#') tile(CELL.column, p, 1.3, 128);
             if (ch === 'T') tile(CELL.chestOpen, p, 1.5, 110);
             if (ch === 'N') tile(CELL.chestClosed, p, 1.3, 108);
           }]);
