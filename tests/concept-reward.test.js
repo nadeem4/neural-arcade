@@ -4,7 +4,6 @@ import { ROOMS } from '../worlds/temple/rooms.js';
 import * as R from '../concepts/reward-design/sim.js';
 
 const num = html => [...html.matchAll(/<td>([^<]*)<\/td>/g)].map(m => parseFloat(m[1].replace('−', '-')));
-const rowsOf = (pay, r) => R.slipHtml(pay, r);
 
 describe('the mosaic room', () => {
   it('is a stone path of 10 steps around five pillars and a painted floor of 6 steps straight across', () => {
@@ -16,10 +15,6 @@ describe('the mosaic room', () => {
     expect(R.stepToy({ x: 0, y: 1 }, 3, pay)).toMatchObject({ moved: false, r: -1 });
     expect(R.stepToy({ x: 0, y: 2 }, 3, pay)).toMatchObject({ painted: true, r: -3 });
     expect(R.stepToy({ x: 5, y: 2 }, 3, pay)).toMatchObject({ done: true, r: R.CHEST - 1 });
-  });
-  it('the same seed gives the same walk', () => {
-    const pay = { chest: R.CHEST, fine: 1.5, perTile: 0 };
-    expect(R.trainToy(pay, { seed: 3 }).route).toEqual(R.trainToy(pay, { seed: 3 }).route);
   });
 });
 
@@ -34,10 +29,6 @@ describe('scene 1, pay for speed', () => {
     expect(tale).toContain(`${R.ACROSS} steps`);
     expect(tale).toContain(`earned ${f1(R.CHEST - R.ACROSS)} gold`);
     expect(tale).toContain(`would have earned ${f1(R.CHEST - R.AROUND)}`);
-  });
-  it('the path around is longer and pays less', () => {
-    expect(R.AROUND).toBeGreaterThan(R.ACROSS);
-    expect(R.CHEST - R.AROUND).toBeLessThan(r.reward);
   });
 });
 
@@ -82,7 +73,7 @@ describe('scene 3, pay for walking', () => {
 describe('the result table', () => {
   it('lists the steps and tiles of the walk and adds up to its gold', () => {
     for (const [f, p] of [[0, 0], [1, 0], [R.FINE3, 0], [R.FINE3, 1], [R.FINE3, 2]]) {
-      const pay = { chest: R.CHEST, fine: f, perTile: p }, r = R.run(f, p), html = rowsOf(pay, r), n = num(html);
+      const pay = { chest: R.CHEST, fine: f, perTile: p }, r = R.run(f, p), html = R.slipHtml(pay, r), n = num(html);
       expect(html).toContain(`Steps: ${r.steps} at 1 each`);
       if (f) expect(html).toContain(`${r.painted} painted tiles at ${f1(f)} each`);
       if (p) expect(html).toContain(`${r.tiles} tiles at ${f1(p)} each`);

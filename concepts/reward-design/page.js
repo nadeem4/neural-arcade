@@ -3,7 +3,7 @@ import { mount } from '../../worlds/temple/index.js';
 import { f1 } from '../../games/maze/lesson-room.js';
 import * as R from './sim.js';
 
-const GAINS = { big: R.CHEST, small: 0, pit: 0 };
+const GAINS = { big: R.CHEST };
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let trained, fine, perTile;
@@ -51,7 +51,6 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     input: turn(1, fineParts, v => { fine = v; }),
     live: fineDial,
     done: () => R.run(fine, 0).painted === 0,
-    tale: () => '',
     extra: fineDial,
     means: 'To the explorer a fine is a price. It pays the fine whenever the shortcut saves more than the fine costs.',
     sync() { const r = R.run(fine, 0); room(r, fine); chips(`Fine ${f1(fine)}`, `${r.painted} painted tiles`); },
@@ -62,7 +61,6 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     input: turn(2, payParts, v => { perTile = v; }),
     live: payDial,
     done: () => !R.run(R.FINE3, perTile).arrived,
-    tale: () => '',
     extra: payDial,
     means: 'You get what you pay for, not what you meant.',
     sync() { const r = R.run(R.FINE3, perTile); room(r, R.FINE3); chips(`${f1(perTile)} gold a tile`, `${r.steps} steps`); },

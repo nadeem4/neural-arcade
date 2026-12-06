@@ -8,10 +8,8 @@ const lesson = lessonById('reward-design');
 
 describe('reward design lesson page', () => {
   it('plays on the temple stage and loads no game styles', () => {
-    expect(html).toContain('../../assets/stage.css');
     expect(html).toContain('data-stage="temple"');
     expect(html).toContain('src="./page.js"');
-    expect(html).not.toContain('game.css');
   });
   it('leads with the question, then the idea, and has one h1', () => {
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);

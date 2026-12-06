@@ -56,8 +56,8 @@ export function shortestSteps(allowPainted) {
 }
 export const AROUND = shortestSteps(false), ACROSS = shortestSteps(true);
 
-// A fresh explorer learns this pay in 400 walks, then walks its best moves (stopping at the chest or the step cap).
-export function trainToy(pay, { seed = 1 } = {}) {
+// A fresh explorer learns this pay from nothing, then walks its best moves (stopping at the chest or the step cap).
+export function trainToy(pay, { seed }) {
   const rng = mulberry32(seed);
   const q = createQTable(W * H, 4);
   for (let ep = 0; ep < EPISODES; ep++) {
@@ -103,14 +103,14 @@ export const waitLive = () => `The explorer waits at the start. The stone path a
 export const oneTale = r => `The explorer walked straight across the painted floor: ${r.steps} steps, ${r.painted} of them on painted tiles. It earned ${f1(r.reward)} gold. The stone path would have earned ${f1(delivery(0))}.`;
 
 export const fineLive = (fine, r) => (fine
-  ? `A fine of ${f1(fine)} costs ${f1(r.painted * fine)} gold over ${r.painted} painted tiles. The painted floor saves ${AROUND - ACROSS} gold in steps, so the explorer pays the fine and still walks across.`
+  ? `A fine of ${f1(fine)} costs ${f1(r.painted * fine)} gold over ${r.painted} painted tiles. The painted floor saves ${f1(AROUND - ACROSS)} gold in steps, so the explorer pays the fine and still walks across.`
   : 'With no fine the explorer walks across the painted floor.');
-export const fineTale = (fine, r) => `A fine of ${f1(fine)} would cost ${f1(PAINTED * fine)} gold over the ${PAINTED} painted tiles, and the painted floor saves only ${AROUND - ACROSS} gold in steps. So the stone path earns more, and the explorer takes it. On this slider the lowest fine that sends it round is ${f1(lowestFine())} gold, and this walk earned ${f1(r.reward)} gold.`;
+export const fineTale = (fine, r) => `A fine of ${f1(fine)} would cost ${f1(PAINTED * fine)} gold over the ${PAINTED} painted tiles, and the painted floor saves only ${f1(AROUND - ACROSS)} gold in steps. So the stone path earns more, and the explorer takes it. On this slider the lowest fine that sends it round is ${f1(lowestFine())} gold, and this walk earned ${f1(r.reward)} gold.`;
 
 export const payLive = (perTile, r) => (perTile
   ? `At ${f1(perTile)} gold a tile the explorer still opens the chest, and earns ${f1(r.reward)} gold.`
   : 'With no gold for walking the explorer takes the stone path and opens the chest.');
-export const loopTale = (perTile, r) => `At ${f1(perTile)} gold a tile the explorer walked ${r.tiles} tiles and never opened the chest. Each tile gives ${f1(perTile)} gold and costs ${COST} for the step, so every extra tile is a profit of ${f1(perTile - COST)}. Opening the chest would end the walk, so the explorer does not open it. The room stopped it after ${r.steps} steps with ${f1(r.reward)} gold. Opening the chest by the stone path would have earned ${f1(delivery(perTile))}. You added this reward to help, and it opened a new loophole.`;
+export const loopTale = (perTile, r) => `At ${f1(perTile)} gold a tile the explorer walked ${r.tiles} tiles and never opened the chest. Each tile gives ${f1(perTile)} gold and costs ${f1(COST)} gold for the step, so every extra tile is a profit of ${f1(perTile - COST)}. Opening the chest would end the walk, so the explorer does not open it. The room stopped it after ${r.steps} steps with ${f1(r.reward)} gold. Opening the chest by the stone path would have earned ${f1(delivery(perTile))}. You added this reward to help, and it opened a new loophole.`;
 
 export const slipHtml = (pay, r) => sheetTable(['What the walk earned', 'Gold'], [
   ['Chest opened', r.arrived ? `+${f1(pay.chest)}` : '0'],
