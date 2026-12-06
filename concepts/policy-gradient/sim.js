@@ -2,11 +2,13 @@
 import { mulberry32 } from '../../engine/rng.js';
 import { sample, discount } from '../../engine/reinforce.js';
 import { argmax } from '../../games/maze/sampling.js';
+import { roomSvg } from '../../worlds/temple/index.js';
+import { ROOMS } from '../../worlds/temple/rooms.js';
 import { stepEnv, REWARD } from '../../games/maze/sim.js';
 import { GAMMA, NAMES, run, f1, f2 } from '../../games/maze/lesson-room.js';
 import { CHAMBER, START, BIG, SMALL, toward } from '../state/sim.js';
 
-export const SEEDS = { hill: 3, one: 8, pair: [7, 5] };
+export const SEEDS = { hill: 3, one: 12, pair: [7, 5] };
 const RATE = 0.3, HILL_RATE = 0.15, CAP = 12;
 export const GOLD = { big: REWARD.big, small: REWARD.small, pit: 0 };
 const TAPE = { big: 'door', pit: 'pit' };
@@ -90,8 +92,8 @@ export function hillSvg(h) {
   return `<svg class="st-curve" viewBox="0 0 400 230" role="img" aria-label="A rising line of average gold. The explorer goes right ${pct(p)} of the time and earns ${f1(avgGold(p))} gold a walk on average.">
 <path d="M50 180H370M50 180V20" class="st-axis"/>
 <line x1="${X(0)}" y1="${Y(GOLD.small)}" x2="${X(1)}" y2="${Y(GOLD.big)}" stroke="currentColor" stroke-width="3"/>
-${h.trail.map(v => `<circle cx="${X(v)}" cy="${Y(avgGold(v))}" r="4" fill="var(--gold)" opacity=".3"/>`).join('')}
-${l ? `<line x1="${X(l.from)}" y1="200" x2="${X(l.to)}" y2="200" stroke="var(--gold)" stroke-width="4"/><circle cx="${X(l.to)}" cy="200" r="5" fill="var(--gold)"/>` : ''}
+${h.trail.map(v => `<circle class="st-gold" cx="${X(v)}" cy="${Y(avgGold(v))}" r="4" opacity=".3"/>`).join('')}
+${l ? `<line class="st-goldline" x1="${X(l.from)}" y1="200" x2="${X(l.to)}" y2="200"/><circle class="st-gold" cx="${X(l.to)}" cy="200" r="5"/>` : ''}
 <circle class="st-gold st-ringed" cx="${X(p)}" cy="${Y(avgGold(p))}" r="9"/>
 <g><text x="50" y="224">always left</text><text x="370" y="224" text-anchor="end">always right</text><text x="44" y="${Y(GOLD.small) + 4}" text-anchor="end">${GOLD.small}</text><text x="44" y="${Y(GOLD.big) + 4}" text-anchor="end">${GOLD.big}</text><text x="56" y="16">average gold</text></g></svg>`;
 }
@@ -128,4 +130,17 @@ export const pairTale = ([a, b]) => {
 export const tapeHtml = walks => {
   const show = walks.slice(-8), more = walks.length - show.length;
   return walks.length ? `<em>Worth${more ? ` (${more} earlier)` : ''}</em>${show.map(w => `<span class="${TAPE[w.outcome] || ''}">${f1(worth(w))}</span>`).join('')}` : '';
+};
+
+export const pairHtml = pair => `<div class="st-pair">${pair.map((p, i) => { const who = ['First', 'Second'][i]; return `<figure>${roomSvg(ROOMS.chamber.rows, oddsOf(p.theta), `${who} explorer: the chamber after ${p.walks.length} walks.`)}<figcaption>${who} explorer</figcaption></figure>`; }).join('')}</div>`;
+
+// The write-up's picture: one tile, equal arrows, then after one walk to the small chest and after one walk to the big chest.
+export const trioHtml = () => {
+  const shots = [['Before the walk', null], ...['small', 'big'].map(k => [`After a walk worth ${GOLD[k]} gold`, GOLD[k]])];
+  return shots.map(([caption, gold]) => {
+    const theta = [[0, 0, 0, 0]];
+    if (gold) turn(theta, { steps: [{ s: 0, a: 0 }], gold });
+    const p = oddsAt(theta, 0);
+    return `<figure>${roomSvg(['.'], [p], `${caption}: Up ${pct(p[0])}, each other move ${pct(p[1])}.`)}<figcaption>${caption}<br>Up ${pct(p[0])}, others ${pct(p[1])}</figcaption></figure>`;
+  }).join('');
 };

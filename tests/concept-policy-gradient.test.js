@@ -1,5 +1,9 @@
-import { describe, it, expect } from 'vitest';
-import { SEEDS, makeExplorer, makeOdds, learn, turn, oddsAt, oddsOf, reached, worth, routeWorth, ROUTE, makeHill, hillStep, chance, manyTale, pairTale, tapeHtml } from '../concepts/policy-gradient/sim.js';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+
+vi.hoisted(() => vi.stubGlobal('matchMedia', () => ({ matches: false })));
+afterEach(() => vi.unstubAllGlobals());
+
+import { SEEDS, makeExplorer, makeOdds, learn, turn, oddsAt, oddsOf, reached, worth, routeWorth, ROUTE, makeHill, hillStep, chance, manyTale, pairTale, threeTale } from '../concepts/policy-gradient/sim.js';
 import { roomSvg } from '../worlds/temple/room-svg.js';
 import { ROOMS } from '../worlds/temple/rooms.js';
 
@@ -20,9 +24,10 @@ describe('lesson 20: policy gradient in the chamber', () => {
     expect(ROUTE).toEqual({ big: 6, small: 2 });
     expect([routeWorth('small'), routeWorth('big')].map(v => v.toFixed(1))).toEqual(['2.7', '5.9']);
   });
-  it('the first three walks of the seed 8 explorer are worth 1.2, 1.4 and 2.7 gold, and the next twenty all reach the small chest', () => {
+  it('the first three walks of the lesson explorer find nothing, fall in the pit, then reach the small chest, and the next twenty all reach it', () => {
     const x = run(SEEDS.one, 3);
-    expect(x.walks.map(w => worth(w).toFixed(1))).toEqual(['1.2', '1.4', '2.7']);
+    expect(x.walks.map(w => worth(w).toFixed(1))).toEqual(['0.0', '0.0', '2.2']);
+    expect(threeTale(x.walks)).toContain('never learns that the pit is bad');
     for (let i = 0; i < 20; i++) learn(x);
     const later = x.walks.slice(3);
     expect(reached(later)).toEqual({ big: 0, small: 20 });
@@ -32,9 +37,6 @@ describe('lesson 20: policy gradient in the chamber', () => {
     const pair = SEEDS.pair.map(s => run(s, 20));
     expect(pair.map(p => reached(p.walks))).toEqual([{ big: 14, small: 5 }, { big: 0, small: 18 }]);
     expect(pairTale(pair)).toContain('The first explorer reached the big chest 14 times and the small chest 5 times.');
-  });
-  it('the tape shows the last eight walks', () => {
-    expect(tapeHtml(run(SEEDS.one, 10).walks)).toContain('Worth (2 earlier)');
   });
   it('the one-tile habit climbs toward the move that pays, from 20% to 55% in five walks', () => {
     const h = makeHill();

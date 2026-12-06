@@ -3,12 +3,11 @@ import { mount } from '../../worlds/temple/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import { REWARD } from '../../games/maze/sim.js';
 import { f1, f2 } from '../../games/maze/lesson-room.js';
-import { roomSvg } from '../../worlds/temple/index.js';
-import { ROOMS } from '../../worlds/temple/rooms.js';
 import { ALT, START } from '../state/sim.js';
 import * as G from './sim.js';
 
-const pairHtml = pair => `<div class="st-pair">${pair.map((p, i) => { const who = ['First', 'Second'][i]; return `<figure>${roomSvg(ROOMS.chamber.rows, G.oddsOf(p.theta), `${who} explorer: the chamber after ${p.walks.length} walks.`)}<figcaption>${who} explorer</figcaption></figure>`; }).join('')}</div>`;
+const trio = document.querySelector('[data-pg="trio"]');
+if (trio) trio.innerHTML = G.trioHtml();
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn, paint }) => {
   let leans, lean, hill, one, pair;
@@ -97,10 +96,10 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     act: async () => {
       for (let i = 0; i < 20; i++) { pair.forEach(G.learn); paint(); await view.wait(140); }
     },
-    live: () => `<p class="st-line">Both explorers start with equal arrows.</p>${pairHtml(pair)}`,
+    live: () => `<p class="st-line">Both explorers start with equal arrows.</p>${G.pairHtml(pair)}`,
     done: () => pair[0].walks.length >= 20,
     tale: () => G.pairTale(pair),
-    extra: () => pairHtml(pair),
+    extra: () => G.pairHtml(pair),
     means: 'Policy gradient works without a table, but luck decides too much. The next lesson scores every step against what the explorer expected, so one lucky walk counts for less.',
     sync() { room({}); chips('', ''); },
   }];

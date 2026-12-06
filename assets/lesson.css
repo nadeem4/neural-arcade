@@ -184,3 +184,7 @@
 #writeup .ch-pic p { margin: 0; }
 #writeup .ch-bar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font: 500 12px var(--mono); }
 #writeup .ch-bar i { height: 16px; border-radius: 6px; background: var(--signal-fill); }
+#writeup .pg-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
+#writeup .pg-trio figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+#writeup .pg-trio svg { display: block; width: 100%; height: auto; background: var(--stage); border-radius: 12px; }
+#writeup .pg-trio figcaption { font: 500 12px var(--mono); color: var(--ink-2); }

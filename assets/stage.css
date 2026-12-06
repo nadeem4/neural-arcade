@@ -168,6 +168,7 @@
 .st-defs dd { margin: 0; }
 /* shapes the lesson 20 SVGs draw */
 .st-ground { fill: rgba(255, 255, 255, .12); } .st-plank { fill: #7a4e2a; } .st-gold { fill: var(--gold); } .st-ringed { stroke: #14110b; stroke-width: 3; }
+.st-goldline { stroke: var(--gold); stroke-width: 4; }
 .st-axis { stroke: var(--hair); stroke-width: 2; fill: none; }
 .st-curve text { font: 500 12px var(--mono); fill: var(--parch-2); }
 .st-pitf { fill: #6b1a14; } .st-floorf { fill: rgba(255, 255, 255, .1); } .st-chestf { fill: #7a4e2a; stroke: var(--gold); stroke-width: 4; }
