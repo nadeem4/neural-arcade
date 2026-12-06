@@ -1,5 +1,5 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrow when it has one, at the left corner when it has four), a gold tint per tile (`tint`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
+// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrow when it has one, at the left corner when it has four), a gold tint per tile (`tint`, 0 to 1), ghost dots (`dots`, a list of `{ s, g, n }`: on tile `s`, in the colour of first move `g`, as big as `n` ghosts stopped there) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
 import { REWARD } from '../../games/maze/sim.js';
 import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from './draw.js';
 import { glow, still } from './iso.js';
@@ -10,7 +10,8 @@ const ART = new URL('./art/', import.meta.url).href;
 const KIND = { T: 'big', N: 'small', P: 'pit' };
 const BADGE = { big: ['#ffcf5a', '#2a1a00'], small: ['#ffe3a3', '#2a1a00'], pit: ['rgba(255,120,90,.92)', '#2a0700'] };
 const signed = g => (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g);
-const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], odds: [], hot: [], labels: [], dim: [], tint: [], lit: [], nums: true, dark: false, badges: true, gains: REWARD };
+const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], odds: [], hot: [], labels: [], dim: [], tint: [], dots: [], lit: [], nums: true, dark: false, badges: true, gains: REWARD };
+const GHOST = ['#7fb6ff', '#ff8a7a', '#c79bff', '#5fd3b0'], GHOST_AT = [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]];
 const ARROW = [[-.2, .06], [.04, .06], [.04, .15], [.24, 0], [.04, -.15], [.04, -.06], [-.2, -.06]];
 
 export const arrowSvg = a => {
@@ -113,6 +114,11 @@ export function makeRoomView(MAP, label) {
       const quad = st => { const { r, c } = turnCell(MAP, st); outline([P(r, c), P(r, c + 1), P(r + 1, c + 1), P(r + 1, c)]); };
       for (let st = 0; st < MAP.nStates; st++) if (state.dim[st] > 0) { quad(st); ctx.fillStyle = `rgba(7,8,15,${state.dim[st]})`; ctx.fill(); }
       for (let st = 0; st < MAP.nStates; st++) if (state.tint[st] > 0) { quad(st); ctx.fillStyle = `rgba(255,207,90,${(0.45 * state.tint[st]).toFixed(3)})`; ctx.fill(); }
+      for (const { s: st, g, n } of state.dots) {
+        const [x, y] = centre(st);
+        ctx.beginPath(); ctx.arc(x + GHOST_AT[g][0] * tw, y + GHOST_AT[g][1] * tw, tw * (.05 + .014 * Math.min(n, 25)), 0, Math.PI * 2);
+        ctx.fillStyle = GHOST[g]; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(20,12,4,.85)'; ctx.stroke();
+      }
       ctx.lineJoin = 'round';
       for (const st of state.lit) { quad(st); ctx.fillStyle = 'rgba(255,207,90,.2)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,207,90,.95)'; ctx.stroke(); }
       ctx.lineWidth = 3;

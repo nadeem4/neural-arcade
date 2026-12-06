@@ -226,8 +226,11 @@ export default {
           learn: "You'll learn model-based learning: how an explorer writes its own rulebook from real steps and then practises on it.",
           takeaway: 'A rulebook written from real steps lets one real step teach many times. Practice gets the explorer ahead early, and in the end it earns about what it would have earned without it.',
           says: 'The explorer writes down where each move landed and the gold it got. Then one real step can be practised many times on those notes.' },
-        { id: 'search', title: 'Think before you move', level: 'search', video: null, status: 'soon',
-          says: 'From where it stands, imagine many futures a few moves deep, guided by its learned values, and take the move that did best.' },
+        { id: 'search', title: 'Think before you move', game: 'maze', video: null, status: 'live',
+          question: 'Can the explorer play better just by thinking longer?',
+          learn: "You'll learn search: how an explorer sends ghosts ahead on its own rulebook and finishes a short look with a number it has already learned.",
+          takeaway: 'A short look, finished with the learned number, beats the look alone and the number alone.',
+          says: 'Before a real step the explorer sends ghosts ahead on its rulebook and takes the first move whose ghosts did best. A ghost that stops early reads the number of its last tile.' },
       ],
     },
     {
