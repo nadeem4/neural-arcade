@@ -42,7 +42,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
   }, {
     title: 'A short look',
     flat: true,
-    task: `Twelve steps for every ghost is slow. Let each ghost look only ${S.SHORT} steps.`,
+    task: `${S.LONG} steps for every ghost is slow. Let each ghost look only ${S.SHORT} steps.`,
     controls: () => btn(`Look only ${S.SHORT} steps`, 'short', { off: short }),
     act: async () => { short = true; STEPS[1].sync(); await view.wait(300); },
     live: () => `<p class="st-line">The ghosts wait on tile ${S.AT + 1}.</p>`,
@@ -69,7 +69,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     done: () => read,
     tale: () => '',
     extra: slider,
-    means: 'The number of the last tile stands in for the rest of the walk. So a look of 2 steps can use what 20 walks already learned. A gold number on the map is the gold the explorer expects from that tile.',
+    means: `The number of the last tile stands in for the rest of the walk. So a look of ${S.SHORT} steps can use what ${S.WALKS} walks already learned. A gold number on the map is the gold the explorer expects from that tile.`,
     sync() { map(S.lookAt(L, depth, leaf), true); chips(`${depth} ${depth === 1 ? 'step' : 'steps'}`, leaf ? 'Number read' : ''); },
   }, {
     title: 'Does it win more gold?',

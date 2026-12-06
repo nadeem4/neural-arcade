@@ -229,7 +229,7 @@ export default {
         { id: 'search', title: 'Think before you move', game: 'maze', video: null, status: 'live',
           question: 'Can the explorer play better just by thinking longer?',
           learn: "You'll learn search: how an explorer sends ghosts ahead on its own rulebook and finishes a short look with a number it has already learned.",
-          takeaway: 'A short look, finished with the learned number, beats the look alone and the number alone.',
+          takeaway: 'A short look, finished with the learned number, does as well as a long look alone and far better than the number alone.',
           says: 'Before a real step the explorer sends ghosts ahead on its rulebook and takes the first move whose ghosts did best. A ghost that stops early reads the number of its last tile.' },
       ],
     },
