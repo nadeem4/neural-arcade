@@ -1,19 +1,17 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the tile * 4 + move keys drawn in gold), tile numbers, a gold tint per tile (`tint`, 0 to 1) and price badges. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
+// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, a gold tint per tile (`tint`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
 import { REWARD } from '../../games/maze/sim.js';
 import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from './draw.js';
 import { glow, still } from './iso.js';
+import { oddsArrow, place, arrowFill } from './arrow-shape.js';
 
 const EW = 64, EH = 96;
 const ART = new URL('./art/', import.meta.url).href;
 const KIND = { T: 'big', N: 'small', P: 'pit' };
-const BADGE = { big: ['+' + REWARD.big, '#ffcf5a', '#2a1a00'], small: ['+' + REWARD.small, '#ffe3a3', '#2a1a00'], pit: ['−' + -REWARD.pit, 'rgba(255,120,90,.92)', '#2a0700'] };
-const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], odds: [], hot: [], labels: [], dim: [], tint: [], lit: [], nums: true, dark: false, badges: true };
+const BADGE = { big: ['#ffcf5a', '#2a1a00'], small: ['#ffe3a3', '#2a1a00'], pit: ['rgba(255,120,90,.92)', '#2a0700'] };
+const signed = g => (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g);
+const BLANK = { move: null, outcome: null, e: 0, face: null, arrows: [], odds: [], hot: [], labels: [], dim: [], tint: [], lit: [], nums: true, dark: false, badges: true, gains: REWARD };
 const ARROW = [[-.2, .06], [.04, .06], [.04, .15], [.24, 0], [.04, -.15], [.04, -.06], [-.2, -.06]];
-const oddsArrow = p => {
-  const len = .16 + p * .3, half = .035 + p * .1, neck = Math.max(len - .1, .02), wing = half + .04;
-  return [[.04, -half], [.04 + neck, -half], [.04 + neck, -wing], [.04 + len, 0], [.04 + neck, wing], [.04 + neck, half], [.04, half]];
-};
 
 export const arrowSvg = a => {
   const [dr, dc] = screenDir(a), pr = -dc, pc = dr;
@@ -118,20 +116,18 @@ export function makeRoomView(MAP, label) {
       ctx.lineJoin = 'round';
       for (const st of state.lit) { quad(st); ctx.fillStyle = 'rgba(255,207,90,.2)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,207,90,.95)'; ctx.stroke(); }
       ctx.lineWidth = 3;
+      const arrowPts = (shape, st, a) => { const { r, c } = turnCell(MAP, st); return place(shape, screenDir(a)).map(([dR, dC]) => P(r + .5 + dR, c + .5 + dC)); };
       state.arrows.forEach((a, st) => {
         if (a == null) return;
-        const { r, c } = turnCell(MAP, st), [dr, dc] = screenDir(a), pr = -dc, pc = dr;
-        const both = state.labels[st] != null && st !== state.at, [ax, ay] = P(r + .5, c + .5);
-        outline(ARROW.map(([u, v]) => P(r + .5 + dr * u + pr * v, c + .5 + dc * u + pc * v)).map(([px, py]) => (both ? [ax + (px - ax) * .55, ay + (py - ay) * .55 - th * (flat ? .46 : .3)] : [px, py])));
+        const both = state.labels[st] != null && st !== state.at, { r, c } = turnCell(MAP, st), [ax, ay] = P(r + .5, c + .5);
+        outline(arrowPts(ARROW, st, a).map(([px, py]) => (both ? [ax + (px - ax) * .55, ay + (py - ay) * .55 - th * (flat ? .46 : .3)] : [px, py])));
         ctx.strokeStyle = 'rgba(20,12,4,.75)'; ctx.stroke(); ctx.fillStyle = '#fff0d2'; ctx.fill();
       });
       state.odds.forEach((odds, st) => {
         if (!odds) return;
-        const { r, c } = turnCell(MAP, st);
         odds.forEach((p, a) => {
-          const [dr, dc] = screenDir(a), pr = -dc, pc = dr, hot = state.hot.includes(st * 4 + a);
-          outline(oddsArrow(p).map(([u, v]) => P(r + .5 + dr * u + pr * v, c + .5 + dc * u + pc * v)));
-          ctx.strokeStyle = 'rgba(20,12,4,.75)'; ctx.stroke(); ctx.fillStyle = hot ? '#ffcf5a' : `rgba(255,240,210,${(.3 + p * .7).toFixed(2)})`; ctx.fill();
+          outline(arrowPts(oddsArrow(p), st, a));
+          ctx.strokeStyle = 'rgba(20,12,4,.75)'; ctx.stroke(); ctx.fillStyle = state.hot.some(h => h.s === st && h.a === a) ? '#ffcf5a' : arrowFill(p); ctx.fill();
         });
       });
 
@@ -147,8 +143,8 @@ export function makeRoomView(MAP, label) {
         if (state.labels[st] != null && st !== state.at) text(state.labels[st], x, y + th * (state.arrows[st] == null ? -.02 : flat ? .42 : .24), flat && state.arrows[st] != null ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
       }
       if (state.badges) for (let st = 0; st < MAP.nStates; st++) {
-        const [x, y] = centre(st), ch = MAP.cells[st], b = BADGE[KIND[ch]];
-        if (b) badge(x, y - (flat ? (ch === 'P' ? 0 : tw * .34) : ch === 'T' ? tw * .62 : ch === 'N' ? tw * .5 : th * .05), b[0], b[1], b[2], ch === 'P' ? fs * .9 : fs);
+        const [x, y] = centre(st), ch = MAP.cells[st], kind = KIND[ch], b = BADGE[kind];
+        if (b) badge(x, y - (flat ? (ch === 'P' ? 0 : tw * .34) : ch === 'T' ? tw * .62 : ch === 'N' ? tw * .5 : th * .05), signed(state.gains[kind]), b[0], b[1], ch === 'P' ? fs * .9 : fs);
         if (st === MAP.start) badge(x, y + th * (flat ? -.66 : .62), 'Start', 'rgba(255,255,255,.88)', '#11141a', fs * .85);
       }
       if (state.dark) {
@@ -193,7 +189,7 @@ export function makeRoomView(MAP, label) {
           if (c.s2 !== c.s) await tween(beat, k => { state.move = { from: c.s, to: c.s2, k }; });
           state.move = null; state.at = c.s2;
           const [x, y] = layout().centre(c.s2);
-          view.onLand?.(c, { x, y: y - layout().th, gain: c.outcome ? REWARD[c.outcome] : 0 });
+          view.onLand?.(c, { x, y: y - layout().th, gain: c.outcome ? state.gains[c.outcome] : 0 });
           if (c.outcome) { state.outcome = c.outcome; await tween(500, k => { state.e = k * .4; }); }
         }
       },

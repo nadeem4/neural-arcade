@@ -1,19 +1,20 @@
 // Lesson 20: the explorer that keeps odds instead of numbers, the plain policy gradient rule, the seeded walks and the lines the scenes print. Pure, no DOM.
 import { mulberry32 } from '../../engine/rng.js';
+import { sample, discount } from '../../engine/reinforce.js';
+import { argmax } from '../../games/maze/sampling.js';
 import { stepEnv, REWARD } from '../../games/maze/sim.js';
 import { GAMMA, NAMES, run, f1, f2 } from '../../games/maze/lesson-room.js';
 import { CHAMBER, START, BIG, SMALL, toward } from '../state/sim.js';
 
-export { CHAMBER, START };
 export const SEEDS = { hill: 3, one: 8, pair: [7, 5] };
-export const RATE = 0.3, HILL_RATE = 0.15, CAP = 12;
+const RATE = 0.3, HILL_RATE = 0.15, CAP = 12;
 export const GOLD = { big: REWARD.big, small: REWARD.small, pit: 0 };
-export const TAPE = { big: 'door', pit: 'pit' };
+const TAPE = { big: 'door', pit: 'pit' };
 export const LEANS = 17;
 
 export const makeOdds = () => CHAMBER.cells.map(() => [0, 0, 0, 0]);
 export const oddsAt = (theta, s) => {
-  const e = theta[s].map(Math.exp), z = e.reduce((a, b) => a + b);
+  const m = Math.max(...theta[s]), e = theta[s].map(v => Math.exp(v - m)), z = e.reduce((a, b) => a + b);
   return e.map(v => v / z);
 };
 export const oddsOf = theta => CHAMBER.cells.map((c, s) => (c === '.' ? oddsAt(theta, s) : null));
@@ -22,9 +23,7 @@ export function walk(theta, rand) {
   let s = START;
   const steps = [];
   for (let t = 0; t < CAP; t++) {
-    const p = oddsAt(theta, s);
-    let r = rand(), a = 0;
-    while (a < 3 && r >= p[a]) r -= p[a++];
+    const a = sample(oddsAt(theta, s), rand);
     const c = { s, a, ...stepEnv(CHAMBER, s, a) };
     steps.push(c);
     s = c.s2;
@@ -37,9 +36,9 @@ export const worth = w => w.gold * GAMMA ** (w.steps.length - 1);
 
 // Every move of a walk is pushed up in proportion to the gold that followed it, and the other moves on that tile are pushed down.
 export function turn(theta, w) {
+  const togo = discount(w.steps.map((_, t) => (t === w.steps.length - 1 ? w.gold : 0)), GAMMA);
   w.steps.forEach(({ s, a }, t) => {
-    const g = w.gold * GAMMA ** (w.steps.length - 1 - t), p = oddsAt(theta, s);
-    p.forEach((pk, k) => { theta[s][k] += RATE * g * ((k === a) - pk); });
+    oddsAt(theta, s).forEach((pk, k) => { theta[s][k] += RATE * togo[t] * ((k === a) - pk); });
   });
 }
 
@@ -62,11 +61,12 @@ export const ROUTE = { big: length(BIG), small: length(SMALL) };
 export const routeWorth = kind => GOLD[kind] * GAMMA ** (ROUTE[kind] - 1);
 
 // Scene 1: the bridge and the table that never ends.
-export const leanAt = (leans, lean) => Math.round((lean + 1) / (2 / (leans - 1)));
-export const leanValue = (leans, i) => -1 + i * 2 / (leans - 1);
-export const bridgeSvg = lean => `<svg viewBox="0 0 400 130" role="img" aria-label="The explorer stands on a narrow bridge over a chasm and leans ${lean < 0 ? 'left' : lean > 0 ? 'right' : 'neither way'}." class="st-curve" data-pg="bridge"><path class="st-ground" d="M0 90h110v40H0zM290 90h110v40H290z"/><rect class="st-plank" x="100" y="86" width="200" height="8" rx="3"/><g transform="rotate(${lean * 28} 200 86)"><line x1="200" y1="86" x2="200" y2="40" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle class="st-gold" cx="200" cy="30" r="11"/></g></svg>`;
+const leanStep = leans => 2 / (leans - 1);
+export const leanAt = (leans, lean) => Math.round((lean + 1) / leanStep(leans));
+export const leanValue = (leans, i) => -1 + i * leanStep(leans);
+const bridgeSvg = lean => `<svg viewBox="0 0 400 130" role="img" aria-label="The explorer stands on a narrow bridge over a chasm and leans ${lean < 0 ? 'left' : lean > 0 ? 'right' : 'neither way'}." class="st-curve" data-pg="bridge"><path class="st-ground" d="M0 90h110v40H0zM290 90h110v40H290z"/><rect class="st-plank" x="100" y="86" width="200" height="8" rx="3"/><g transform="rotate(${lean * 28} 200 86)"><line x1="200" y1="86" x2="200" y2="40" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle class="st-gold" cx="200" cy="30" r="11"/></g></svg>`;
 export const leanRows = (leans, lean) => Array.from({ length: leans }, (_, i) => `<div${i === leanAt(leans, lean) ? ' class="st-on"' : ''}><span>Lean ${f2(leanValue(leans, i))}</span><span>worth ?</span></div>`).join('');
-export const leanHtml = (leans, lean) => `${bridgeSvg(lean)}<label class="st-line" for="pg-lean" data-pg="label">Lean: ${f2(lean)}</label><input id="pg-lean" type="range" min="-1" max="1" step="${2 / (leans - 1)}" value="${lean}"><div class="st-scroll" data-pg="rows">${leanRows(leans, lean)}</div>`;
+export const leanHtml = (leans, lean) => `${bridgeSvg(lean)}<label class="st-line" for="pg-lean" data-pg="label">Lean: ${f2(lean)}</label><input id="pg-lean" type="range" min="-1" max="1" step="${leanStep(leans)}" value="${lean}"><div class="st-scroll" data-pg="rows">${leanRows(leans, lean)}</div>`;
 
 // Scene 2: one tile, two moves, one habit. The habit is the chance of going right.
 export const makeHill = () => ({ theta: Math.log(0.2 / 0.8), rand: mulberry32(SEEDS.hill), trail: [], last: null });
@@ -97,10 +97,9 @@ ${l ? `<line x1="${X(l.from)}" y1="200" x2="${X(l.to)}" y2="200" stroke="var(--g
 }
 
 // Scene 3: one walk, then its turn.
-export const FIRST = oddsAt(makeOdds(), START);
 export const walkLine = (w, turned) => {
   if (!w) return 'All arrows are equal, so the first walk is pure chance.';
-  if (!turned && w.outcome === 'pit') return 'This walk fell into the pit. This lesson counts only the gold of chests, so it was worth 0 gold. The gold arrows are the moves it used.';
+  if (!turned && w.outcome === 'pit') return 'This walk fell into the pit, so it was worth 0 gold. The gold arrows are the moves it used.';
   if (!turned) return `This walk reached ${ended(w)}, so it was worth ${f1(worth(w))} gold. The gold arrows are the moves it used.`;
   return w.gold ? `Every arrow on that walk grew, because the walk earned ${f1(worth(w))} gold. The other arrows on those tiles shrank.` : 'Nothing changed. A walk worth 0 gold turns the odds by 0.';
 };
@@ -108,7 +107,7 @@ export const threeTale = walks => {
   const none = walks.some(w => !w.gold);
   return `${walks.length} walks, worth ${walks.map(w => f1(worth(w))).join(', ')} gold. A walk that found gold made every arrow on it thicker.${none ? ' A walk that found nothing changed nothing, so the explorer never learns that the pit is bad, only that nothing there paid.' : ''}`;
 };
-export const startTable = odds => [NAMES.map((n, a) => [n, pct(FIRST[a]), pct(odds[a])]), odds.indexOf(Math.max(...odds))];
+export const startTable = odds => [NAMES.map((n, a) => [n, pct(1 / NAMES.length), pct(odds[a])]), argmax(odds)];
 
 // Scene 4: twenty more walks.
 export const manyTale = walks => {
@@ -125,26 +124,6 @@ export const pairTale = ([a, b]) => {
   const [x, y] = [a, b].map(p => reached(p.walks));
   return `Same room, same rule, different luck. The first explorer reached the big chest ${times(x.big)} and the small chest ${times(x.small)}. The second reached the big chest ${times(y.big)} and the small chest ${times(y.small)}.`;
 };
-
-const MOVES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-function arrows(x, y, odds) {
-  return odds.map((p, a) => {
-    const [dx, dy] = MOVES[a], len = 16 + p * 26, w = 2 + p * 16, ex = x + 50 + dx * len, ey = y + 50 + dy * len, hw = w * 0.9 + 3;
-    return `<g fill="currentColor" stroke="currentColor" opacity="${(0.25 + p * 0.75).toFixed(2)}"><line x1="${x + 50 + dx * 8}" y1="${y + 50 + dy * 8}" x2="${ex}" y2="${ey}" stroke-width="${w.toFixed(1)}"/><path stroke="none" d="M${ex + dx * (hw + 2)} ${ey + dy * (hw + 2)} L${ex + dy * hw} ${ey + dx * hw} L${ex - dy * hw} ${ey - dx * hw}z"/></g>`;
-  }).join('');
-}
-export function roomSvg(theta, label) {
-  const o = oddsOf(theta);
-  let out = `<svg viewBox="0 0 400 400" role="img" aria-label="${label}">`;
-  CHAMBER.cells.forEach((c, s) => {
-    const x = s % CHAMBER.nCols * 100, y = Math.floor(s / CHAMBER.nCols) * 100;
-    out += `<rect x="${x + 3}" y="${y + 3}" width="94" height="94" rx="6" class="${c === 'P' ? 'st-pitf' : 'st-floorf'}"/>`;
-    if (c === 'T' || c === 'N') out += `<rect x="${x + 50 - (c === 'T' ? 30 : 19)}" y="${y + 52 - (c === 'T' ? 22 : 14)}" width="${c === 'T' ? 60 : 38}" height="${c === 'T' ? 44 : 28}" rx="5" class="st-chestf"/>`;
-    else if (c === '.') out += arrows(x, y, o[s]);
-  });
-  return `${out}</svg>`;
-}
-export const pairHtml = pair => `<div class="st-pair">${pair.map((p, i) => `<figure>${roomSvg(p.theta, `${['First', 'Second'][i]} explorer: the chamber after ${p.walks.length} walks.`)}<figcaption>${['First', 'Second'][i]} explorer</figcaption></figure>`).join('')}</div>`;
 
 export const tapeHtml = walks => {
   const show = walks.slice(-8), more = walks.length - show.length;

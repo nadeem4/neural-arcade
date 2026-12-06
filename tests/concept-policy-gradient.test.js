@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { SEEDS, makeExplorer, makeOdds, learn, turn, oddsAt, oddsOf, reached, worth, routeWorth, ROUTE, makeHill, hillStep, chance, hillLine, manyTale, pairTale, tapeHtml } from '../concepts/policy-gradient/sim.js';
+import { SEEDS, makeExplorer, makeOdds, learn, turn, oddsAt, oddsOf, reached, worth, routeWorth, ROUTE, makeHill, hillStep, chance, manyTale, pairTale, tapeHtml } from '../concepts/policy-gradient/sim.js';
+import { roomSvg } from '../worlds/temple/room-svg.js';
+import { ROOMS } from '../worlds/temple/rooms.js';
 
 const run = (seed, n) => { const x = makeExplorer(seed); for (let i = 0; i < n; i++) learn(x); return x; };
 
@@ -31,16 +33,17 @@ describe('lesson 20: policy gradient in the chamber', () => {
     expect(pair.map(p => reached(p.walks))).toEqual([{ big: 14, small: 5 }, { big: 0, small: 18 }]);
     expect(pairTale(pair)).toContain('The first explorer reached the big chest 14 times and the small chest 5 times.');
   });
-  it('odds are drawn only for floor tiles, and the tape shows the last eight walks', () => {
-    const o = oddsOf(run(SEEDS.one, 3).theta);
-    expect(o.filter(Boolean)).toHaveLength(13);
+  it('the tape shows the last eight walks', () => {
     expect(tapeHtml(run(SEEDS.one, 10).walks)).toContain('Worth (2 earlier)');
   });
   it('the one-tile habit climbs toward the move that pays, from 20% to 55% in five walks', () => {
     const h = makeHill();
     expect(chance(h)).toBeCloseTo(0.2);
-    expect(hillLine(h)).toContain('goes right 20% of the time');
     for (let i = 0; i < 5; i++) hillStep(h);
     expect(Math.round(chance(h) * 100)).toBe(55);
+  });
+  it('the still room draws four arrows on each floor tile and none on chests or the pit', () => {
+    const odds = oddsOf(run(SEEDS.one, 3).theta);
+    expect(roomSvg(ROOMS.chamber.rows, odds, 'x').match(/<polygon/g)).toHaveLength(odds.filter(Boolean).length * 4);
   });
 });

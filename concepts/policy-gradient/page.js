@@ -3,10 +3,12 @@ import { mount } from '../../worlds/temple/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import { REWARD } from '../../games/maze/sim.js';
 import { f1, f2 } from '../../games/maze/lesson-room.js';
-import { ALT } from '../state/sim.js';
+import { roomSvg } from '../../worlds/temple/index.js';
+import { ROOMS } from '../../worlds/temple/rooms.js';
+import { ALT, START } from '../state/sim.js';
 import * as G from './sim.js';
 
-const key = c => c.s * 4 + c.a;
+const pairHtml = pair => `<div class="st-pair">${pair.map((p, i) => { const who = ['First', 'Second'][i]; return `<figure>${roomSvg(ROOMS.chamber.rows, G.oddsOf(p.theta), `${who} explorer: the chamber after ${p.walks.length} walks.`)}<figcaption>${who} explorer</figcaption></figure>`; }).join('')}</div>`;
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn, paint }) => {
   let leans, lean, hill, one, pair;
@@ -16,15 +18,13 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     pair = G.SEEDS.pair.map(G.makeExplorer);
   };
   reset();
-  const room = patch => { view.set({ at: G.START, nums: false, badges: false, ...patch }); tape(''); };
-  const oneRoom = patch => { view.set({ at: G.START, nums: false, badges: false, odds: G.oddsOf(one.theta), ...patch }); tape(G.tapeHtml(one.walks)); };
-  const usedBy = w => w.steps.map(key);
+  const room = (patch = {}) => { view.set({ at: START, nums: false, gains: G.GOLD, ...patch }); tape(patch.odds ? G.tapeHtml(one.walks) : ''); };
 
   const STEPS = [{
     title: 'Try to fill the table',
     task: `Q-learning needs one row for every move. Drag the lean, then press the button until the table has ${G.LEANS} rows.`,
     controls: () => btn('Allow finer leans', 'finer', { off: leans >= 65 }),
-    act: () => { leans = leans * 2 - 1; lean = Math.round(lean / (2 / (leans - 1))) * (2 / (leans - 1)); STEPS[0].sync(); },
+    act: () => { leans = leans * 2 - 1; lean = G.leanValue(leans, G.leanAt(leans, lean)); STEPS[0].sync(); },
     input: el => {
       lean = +el.value;
       const r = el.closest('.st-res');
@@ -58,23 +58,23 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     act: async v => {
       if (v === 'turn') {
         G.turn(one.theta, one.last); one.turned = true;
-        if (one.walks.length === 3) one.first = G.oddsAt(one.theta, G.START);
+        if (one.walks.length === 3) one.first = G.oddsAt(one.theta, START);
         return STEPS[2].sync();
       }
       const w = G.walk(one.theta, one.rand);
-      let hot = [];
-      for (const c of w.steps) { hot = [...hot, key(c)]; oneRoom({ at: c.s, hot }); await view.walk([c]); }
+      const odds = G.oddsOf(one.theta);
+      for (const [i, c] of w.steps.entries()) { room({ at: c.s, odds, hot: w.steps.slice(0, i + 1) }); await view.walk([c]); }
       one.last = w; one.turned = false; one.walks.push(w);
       STEPS[2].sync();
     },
     live: () => `<p class="st-line">${G.walkLine(one.last, one.turned)}</p>`,
     done: () => one.walks.length >= 3 && one.turned,
     tale: () => G.threeTale(one.walks.slice(0, 3)),
-    extra() { const [rows, win] = G.startTable(one.first); return sheetTable(['Move on the start tile', 'At first', 'Now'], rows.map((r, i) => [r[0], r[1], G.pct(one.first[i])]), win); },
+    extra() { const [rows, win] = G.startTable(one.first); return sheetTable(['Move on the start tile', 'At first', 'Now'], rows, win); },
     means: 'The explorer holds no numbers for its moves. It holds only odds, and gold bends them.',
     sync() {
       const w = !one.turned && one.last;
-      oneRoom(w ? { at: w.end, hot: usedBy(w), outcome: w.outcome, e: .4, face: w.steps.at(-1).a } : {});
+      room({ odds: G.oddsOf(one.theta), ...(w ? { at: w.end, hot: w.steps, outcome: w.outcome, e: .4, face: w.steps.at(-1).a } : {}) });
       chips(one.walks.length ? `Walk ${one.walks.length}` : '', w ? `Worth ${f1(G.worth(w))}` : '');
     },
   }, {
@@ -89,7 +89,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: () => G.manyTale(one.walks.slice(3)),
     extra() { const [rows, win] = G.manyTable(one.walks.slice(3)); return sheetTable(['Walk to', 'Worth of the walk', 'Walks of the 20'], rows, win); },
     means: 'Plain policy gradient rewards whatever paid at all. The first chest the explorer finds can become its habit.',
-    sync() { oneRoom({}); chips(`Walk ${one.walks.length}`, ''); },
+    sync() { room({ odds: G.oddsOf(one.theta) }); chips(`Walk ${one.walks.length}`, ''); },
   }, {
     title: 'Two explorers, one rule',
     task: 'Two explorers start in the same room with equal arrows and follow the same rule. Press the button and compare them.',
@@ -97,10 +97,10 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     act: async () => {
       for (let i = 0; i < 20; i++) { pair.forEach(G.learn); paint(); await view.wait(140); }
     },
-    live: () => `<p class="st-line">Both explorers start with equal arrows.</p>${G.pairHtml(pair)}`,
+    live: () => `<p class="st-line">Both explorers start with equal arrows.</p>${pairHtml(pair)}`,
     done: () => pair[0].walks.length >= 20,
     tale: () => G.pairTale(pair),
-    extra: () => G.pairHtml(pair),
+    extra: () => pairHtml(pair),
     means: 'Policy gradient works without a table, but luck decides too much. The next lesson scores every step against what the explorer expected, so one lucky walk counts for less.',
     sync() { room({}); chips('', ''); },
   }];
