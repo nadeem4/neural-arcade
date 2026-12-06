@@ -11,7 +11,7 @@ const rowOf = (html, id) => html.slice(html.indexOf(`data-lesson="${id}"`)).spli
 describe('track body', () => {
   const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
   it('shows progress and the continue button', () => {
-    expect(html).toContain('2 of 20 lessons done');
+    expect(html).toContain('2 of 21 lessons done');
     expect(html).toContain('Continue: Lesson 3, What is a chest worth?');
     expect(html).toContain('class="btn primary"');
   });
@@ -49,7 +49,7 @@ describe('track body', () => {
     expect(trackBodyHtml(nn, { done: ['gone', 'x'] })).toContain('0 of 2 lessons done');
   });
   it('has a progress bar with a text label', () => {
-    expect(html).toMatch(/role="img"[^>]*aria-label="2 of 20 lessons done"/);
+    expect(html).toMatch(/role="img"[^>]*aria-label="2 of 21 lessons done"/);
   });
 });
 

@@ -9,6 +9,7 @@ export { arrowSvg } from './room-view.js';
 export { still } from './iso.js';
 export { PAY_ICONS, chartInner, VB } from './score-art.js';
 export { cardsHtml } from './chest-pad.js';
+export { roomSvg } from './room-svg.js';
 
 // The view interface: mountStage calls makeView(canvas) and drives what comes back. Every view offers
 //   resize(), setPad(top, bottom, right), setFlat(on), wait(ms), reset()
