@@ -173,9 +173,10 @@
 .st-curve text { font: 500 12px var(--mono); fill: var(--parch-2); }
 .st-pitf { fill: #6b1a14; } .st-floorf { fill: rgba(255, 255, 255, .1); } .st-chestf { fill: #7a4e2a; stroke: var(--gold); stroke-width: 4; }
 .st-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.st-pair figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+.st-pair figure, .st-crowd figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
 .st-pair svg { display: block; width: 100%; height: auto; color: var(--parch); }
-.st-pair figcaption { font: 500 12px var(--mono); color: var(--parch-2); }
+.st-pair figcaption, .st-crowd figcaption { font: 500 12px var(--mono); color: var(--parch-2); }
+.st-crowd { display: grid; gap: 8px; }
 .st-scroll { max-height: 150px; overflow-y: auto; border: 1px solid var(--hair); border-radius: 6px; font: 500 12px var(--mono); }
 .st-scroll div { display: flex; justify-content: space-between; padding: 4px 10px; border-top: 1px solid var(--hair); color: var(--parch-2); }
 .st-scroll div:first-child { border-top: 0; }

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 21: Actor-critic · Neural Arcade</title>
+<meta name="description" content="A critic learns what to expect from each tile. The actor's arrows change only when a step turns out better or worse than expected.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/actor-critic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 21: Actor-critic · Neural Arcade">
+<meta property="og:description" content="A critic learns what to expect from each tile. The actor's arrows change only when a step turns out better or worse than expected.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/actor-critic/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 21: Actor-critic, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 21: Actor-critic · Neural Arcade">
+<meta name="twitter:description" content="A critic learns what to expect from each tile. The actor's arrows change only when a step turns out better or worse than expected.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/maze/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage.css">
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="actor-critic">
+<header data-site="reinforcement-learning"></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 7: Learning the policy directly</div>
+  <h1>Lesson 21: Actor-critic</h1>
+  <p class="question">What if the explorer judged every step, and did not wait for the end of the walk?</p>
+  <p class="learn">You'll learn actor-critic: how a number on every tile lets the explorer learn from each step, so luck decides less.</p>
+  <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="policy-gradient"></i><i data-id="actor-critic" class="cur"></i></span></p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="st-root" data-stage="temple"></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Judge every step against what its tile expected. The surprise corrects the tile's number and the arrow together, and it carries far less luck than the gold at the end of a walk.</p><a class="btn primary" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+</section>
+
+<section class="idea"><h2>The idea</h2><p>A critic learns what to expect from each tile. The actor's arrows change only when a step turns out better or worse than expected.</p></section>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
+  
+</div>
+<div id="read">
+  <section id="writeup">
+    <p>Lesson 20 judged a whole walk by the gold at its end, so one lucky walk could set a habit. Lesson 14 already had the cure: correct a number after every step. Actor-critic joins the two. It keeps the arrows of lesson 20 and the tile numbers of lesson 14, and lets one surprise correct both.</p>
+    <p>The surprise asks one thing: did this step go better than this tile usually goes? Lesson 20 had nothing to compare a walk with, so every walk that found gold looked good. Less luck is not more gold, though. This explorer can still settle on the nearer chest, as many of lesson 20's explorers did.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Actor</b><span>The part that chooses moves: the policy.</span></th><td>The four arrows on every tile.</td></tr>
+        <tr><th scope="row"><b>Critic</b><span>The part that says what to expect from a state.</span></th><td>The number on every tile.</td></tr>
+        <tr><th scope="row"><b>TD error</b><span>The reward plus the discounted value of the next state, less the value of this state.</span></th><td>The surprise after each step.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>theta = <span class="tf">defaultdict</span>(<span class="tk">lambda</span>: [<span class="tn">0.0</span>] * <span class="tn">4</span>)
+value = <span class="tf">defaultdict</span>(float)
+<span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">50</span>):
+    tile = start
+    <span class="tk">while</span> tile <span class="tk">not</span> <span class="tk">in</span> ends:
+        odds = <span class="tf">softmax</span>(theta[tile])
+        move = <span class="tf">choose</span>(odds)
+        nxt, gold = <span class="tf">step</span>(tile, move)
+        ahead = <span class="tn">0.0</span> <span class="tk">if</span> nxt <span class="tk">in</span> ends <span class="tk">else</span> value[nxt]
+        surprise = gold + <span class="tn">0.9</span> * ahead - value[tile]
+        value[tile] += <span class="tn">0.3</span> * surprise
+        <span class="tk">for</span> m <span class="tk">in</span> MOVES:
+            theta[tile][m] += <span class="tn">0.3</span> * surprise * ((m == move) - odds[m])
+        tile = nxt</code></pre>
+      <p><code>surprise</code> appears twice: once for the critic's number and once for the actor's arrows.</p>
+    </details>
+  </section>
+</div>
+
+<section class="take"><h2>The lesson</h2><p class="takeaway">Judge every step against what its tile expected. The surprise corrects the tile's number and the arrow together, and it carries far less luck than the gold at the end of a walk.</p></section>
+
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/policy-gradient/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/policy-gradient/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/reward-design/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 25: Reward design</span></a></div>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

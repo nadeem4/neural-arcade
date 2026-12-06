@@ -18,13 +18,13 @@ describe('track configs', () => {
       'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'model-based', 'search', 'reward-design', 'map-of-rl',
     ]);
     expect(rl.parts.flatMap(p => p.lessons).filter(l => l.status === 'live').map(l => l.id))
-      .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'policy-gradient', 'reward-design']);
+      .toEqual(['learning-by-reward', 'loop', 'bandit', 'exploration', 'state', 'return', 'policy', 'value', 'mdp', 'bellman-equation', 'value-iteration', 'policy-iteration', 'monte-carlo', 'td-learning', 'action-values', 'q-learning', 'sarsa', 'function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'reward-design']);
     expect(rl.needs).toEqual([{ track: 'neural-networks', before: 'dqn' }]);
   });
-  it('the cavern lessons play on the maze, the policy lessons after the first borrow the balance game and map-of-rl the city, none with a level', () => {
+  it('the cavern lessons play on the maze, lessons 20 and 21 play on the maze, ppo borrows the balance game and map-of-rl the city, none with a level', () => {
     const by = id => trackById('reinforcement-learning').parts.flatMap(p => p.lessons).find(l => l.id === id);
-    for (const id of ['function-approximation', 'dqn', 'policy-gradient']) expect(by(id)).toMatchObject({ game: 'maze', status: 'live' });
-    for (const id of ['actor-critic', 'ppo']) expect(by(id)).toMatchObject({ game: 'balance', status: 'soon' });
+    for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic']) expect(by(id)).toMatchObject({ game: 'maze', status: 'live' });
+    expect(by('ppo')).toMatchObject({ game: 'balance', status: 'soon' });
     for (const id of ['function-approximation', 'dqn', 'policy-gradient', 'actor-critic', 'ppo', 'map-of-rl']) expect(by(id)).not.toHaveProperty('level');
     expect(by('map-of-rl')).toMatchObject({ game: 'city', status: 'soon' });
   });

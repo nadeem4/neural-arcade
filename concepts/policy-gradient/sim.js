@@ -9,7 +9,9 @@ import { GAMMA, NAMES, run, f1, f2 } from '../../games/maze/lesson-room.js';
 import { CHAMBER, START, BIG, SMALL, toward } from '../state/sim.js';
 
 export const SEEDS = { hill: 3, one: 12, pair: [7, 5] };
-const RATE = 0.3, HILL_RATE = 0.15, CAP = 12;
+export const RATE = 0.3, CAP = 12;
+export const nudge = (theta, s, a, p, push) => p.forEach((pk, k) => { theta[s][k] += RATE * push * ((k === a) - pk); });
+const HILL_RATE = 0.15;
 export const GOLD = { big: REWARD.big, small: REWARD.small, pit: 0 };
 const TAPE = { big: 'door', pit: 'pit' };
 export const LEANS = 17;
@@ -40,7 +42,7 @@ export const worth = w => w.gold * GAMMA ** (w.steps.length - 1);
 export function turn(theta, w) {
   const togo = discount(w.steps.map((_, t) => (t === w.steps.length - 1 ? w.gold : 0)), GAMMA);
   w.steps.forEach(({ s, a }, t) => {
-    oddsAt(theta, s).forEach((pk, k) => { theta[s][k] += RATE * togo[t] * ((k === a) - pk); });
+    nudge(theta, s, a, oddsAt(theta, s), togo[t]);
   });
 }
 

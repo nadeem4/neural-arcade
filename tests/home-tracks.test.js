@@ -39,8 +39,8 @@ describe('track rows', () => {
   it('shows number, live and coming soon counts, progress and a link to the track', () => {
     const row = trackRowHtml(trackById('reinforcement-learning'), ['loop']);
     expect(row).toContain('>2<');
-    expect(row).toContain('1 of 21 done');
-    expect(row).toContain('5 coming soon');
+    expect(row).toContain('1 of 22 done');
+    expect(row).toContain('4 coming soon');
     expect(row).toContain('href="reinforcement-learning/"');
     expect(row).toContain('Continue');
   });
