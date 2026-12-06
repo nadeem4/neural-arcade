@@ -53,7 +53,7 @@ describe('lesson view builders', () => {
     expect(f).toContain('href="../../concepts/mdp/"');
     expect(f).toContain('Next lesson');
     expect(f).toContain('Next: Lesson 9: The four rules of a task: the MDP');
-    expect(finishHtml(lessonById('reward-design'), B)).not.toContain('<a ');
+    expect(finishHtml(lessonById('map-of-rl'), B)).not.toContain('<a ');
   });
   it('a lesson with its own stage carries the finish block inside #play; a banner lesson does not', () => {
     const own = lessonBodyHtml(l, { ...args, stageHtml: '<div class="own-stage">S</div>' });
@@ -66,7 +66,7 @@ describe('lesson view builders', () => {
     expect(f).toContain('href="../../concepts/policy/"');
     expect(f.indexOf('id="markDone"')).toBeLessThan(f.indexOf('fnext'));
     expect(footHtml(lessonById('learning-by-reward'), B)).not.toContain('Previous');
-    const last = footHtml(lessonById('reward-design'), B);
+    const last = footHtml(lessonById('map-of-rl'), B);
     expect(last).toContain('Back to all lessons');
     expect(last).toContain('href="../../reinforcement-learning/"');
   });

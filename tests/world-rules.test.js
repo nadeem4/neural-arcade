@@ -31,7 +31,7 @@ describe('worlds', () => {
 
   it("every room's view has the stage's methods", async () => {
     const ctx = new Proxy({}, { get: (t, k) => t[k] ?? (() => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
-    const fakeCanvas = () => ({ getContext: () => ctx, clientWidth: 400, clientHeight: 300, width: 0, height: 0, style: {}, setAttribute() {}, addEventListener() {}, removeEventListener() {}, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) });
+    const fakeCanvas = () => ({ after() {}, getContext: () => ctx, clientWidth: 400, clientHeight: 300, width: 0, height: 0, style: {}, setAttribute() {}, addEventListener() {}, removeEventListener() {}, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) });
     vi.stubGlobal('document', { createElement: fakeCanvas, addEventListener() {}, hidden: false });
     vi.stubGlobal('Image', class { set src(v) { this.onload?.(); } });
     vi.stubGlobal('IntersectionObserver', class { observe() {} });
