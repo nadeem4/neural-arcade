@@ -68,7 +68,6 @@ export function spread(V = numbersOnly()) {
 }
 export const mean = xs => xs.reduce((a, b) => a + b) / xs.length;
 
-
 export const sumLine = u => `<p class="st-line">Surprise = gold + 0.9 x next tile - this tile</p><p class="st-line">${signed(u.surprise)} = ${f1(u.gold)} + 0.9 x ${f1(u.next)} - ${f1(u.was)}</p>`;
 export const changed = u => [['The number on the lit tile', f1(u.was), f1(u.now)], [`The arrow ${NAMES[u.a]} on the lit tile`, pct(u.odd), pct(u.odd2)]];
 

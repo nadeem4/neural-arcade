@@ -1,5 +1,5 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrows when it has them), a gold tint per tile (`tint`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
+// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrow when it has one, at the left corner when it has four), a gold tint per tile (`tint`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
 import { REWARD } from '../../games/maze/sim.js';
 import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from './draw.js';
 import { glow, still } from './iso.js';
@@ -144,9 +144,9 @@ export function makeRoomView(MAP, label) {
         if (state.labels[st] != null && (st !== state.at || odds)) {
           const under = state.arrows[st] != null || odds;
           let dy = flat ? .42 : .24;
-          if (odds) dy = flat ? -.6 : 0;
+          if (odds) dy = 0;
           else if (state.arrows[st] == null) dy = -.02;
-          text(state.labels[st], odds ? x - tw * (flat ? .3 : .46) : x, y + th * dy, flat && under ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
+          text(state.labels[st], odds ? x - tw * .46 : x, y + th * dy, flat && under ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
         }
       }
       if (state.badges) for (let st = 0; st < MAP.nStates; st++) {

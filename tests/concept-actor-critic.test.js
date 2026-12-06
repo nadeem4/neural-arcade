@@ -4,7 +4,6 @@ vi.hoisted(() => vi.stubGlobal('matchMedia', () => ({ matches: false })));
 afterEach(() => vi.unstubAllGlobals());
 
 import { SEEDS, AXIS, WALKS, makeExplorer, stepAC, walkAC, spread, mean, oneTale, badTale, manyTale, stripsHtml } from '../concepts/actor-critic/sim.js';
-import { oddsAt } from '../concepts/policy-gradient/sim.js';
 import { CHAMBER, START, SMALL } from '../concepts/state/sim.js';
 
 const firstWalk = x => walkAC(x).steps;
@@ -18,7 +17,7 @@ describe('lesson 21: actor-critic in the chamber', () => {
     const u = stepAC(x, START);
     expect(u.surprise).toBeCloseTo(u.gold + 0.9 * u.next - 1);
     expect(x.V[START]).toBeCloseTo(1 + 0.3 * u.surprise);
-    expect(oddsAt(x.theta, START)[u.a]).toBe(u.odd2);
+    expect(u.odd2 > u.odd).toBe(u.surprise > 0);
   });
 
   it('on the lesson seed the first walk reaches a chest, every step before the last is no surprise, and the last finds gold on a tile that expected nothing', () => {
