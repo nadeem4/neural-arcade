@@ -1,5 +1,5 @@
 /* The stage (assets/stage/): one dark box in both themes, with the room, two chips, scene text, controls and a result sheet. */
-.st-root { --night: #07080d; --glass: rgba(16, 16, 24, .78); --hair: rgba(255, 255, 255, .14); --parch: #f4ecdc; --parch-2: #c9c0ae; --gold: #ffcf5a; --ember: #ff8a6b; }
+.st-root { --night: #07080d; --glass: rgba(16, 16, 24, .78); --hair: rgba(255, 255, 255, .14); --parch: #f4ecdc; --parch-2: #c9c0ae; --gold: #ffcf5a; --ember: #ff8a6b; --ghost-0: #7fb6ff; --ghost-1: #ff8a7a; --ghost-2: #c79bff; --ghost-3: #5fd3b0; }
 .st-root [hidden] { display: none !important; }
 
 .st-trail { list-style: none; margin: 10px 0; padding: 0; display: flex; align-items: center; gap: 6px; font: 700 12px/1.2 var(--mono); color: var(--muted); }
@@ -171,6 +171,9 @@
 .st-bar { fill: var(--parch-2); opacity: .55; }
 .st-goldline { stroke: var(--gold); stroke-width: 4; }
 .st-line-dim { stroke: var(--parch-2); stroke-width: 3; opacity: .7; }
+.st-key { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; font-size: 14px; color: var(--parch-2); }
+.st-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.st-g0 { background: var(--ghost-0); } .st-g1 { background: var(--ghost-1); } .st-g2 { background: var(--ghost-2); } .st-g3 { background: var(--ghost-3); }
 .st-axis { stroke: var(--hair); stroke-width: 2; fill: none; }
 .st-curve text { font: 500 12px var(--mono); fill: var(--parch-2); }
 .st-pitf { fill: #6b1a14; } .st-floorf { fill: rgba(255, 255, 255, .1); } .st-chestf { fill: #7a4e2a; stroke: var(--gold); stroke-width: 4; }

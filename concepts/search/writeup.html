@@ -1,0 +1,30 @@
+  <section id="writeup">
+    <p>The explorer of lesson 23 has a rulebook that says where each move lands. So it can try a move without making it. Before a real step it sends ghosts down every first move. A ghost stops where the rulebook has no line. The explorer adds up the gold each ghost found and takes the first move with the best average.</p>
+    <p>A long look is slow, and a short look ends before the chest. The fix is the number the explorer already keeps on every tile. A ghost that stops early adds that number, and it stands in for the rest of the walk.</p>
+    <p>When the numbers are already good, the stored arrows do as well as the ghosts in this hall. The look helps most while the numbers are still rough. The programs that beat the best Go players work this way: they know the rules, a network gives the numbers, and the look is very deep.</p>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Search</b><span>Looking ahead from the state the learner is in, before the real step.</span></th><td>The ghosts the explorer sends ahead from the tile it stands on.</td></tr>
+        <tr><th scope="row"><b>Rollout</b><span>One imagined walk on a model.</span></th><td>The walk of one ghost on the rulebook.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>def look(s, first, depth):
+    total, k, a = 0, 1, first
+    for _ in range(depth):
+        s2 = sample(count[s][a])
+        total += k * gold[s][a][s2]
+        k *= 0.9
+        if ended(s2):
+            return total
+        s, a = s2, argmax(q[s2])
+    return total + k * max(q[s])        # the number of the last tile
+
+def choose(s):
+    return max(MOVES, key=lambda m: mean(look(s, m, 2) for _ in range(25)))</code></pre>
+      <p>The look never touches the floor. It reads only the lines the explorer has already written, and the numbers it already keeps.</p>
+    </details>
+  </section>
