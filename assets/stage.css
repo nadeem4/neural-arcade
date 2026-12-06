@@ -170,6 +170,7 @@
 .st-ground { fill: rgba(255, 255, 255, .12); } .st-plank { fill: #7a4e2a; } .st-gold { fill: var(--gold); } .st-ringed { stroke: #14110b; stroke-width: 3; }
 .st-bar { fill: var(--parch-2); opacity: .55; }
 .st-goldline { stroke: var(--gold); stroke-width: 4; }
+.st-grey { stroke: var(--parch-2); stroke-width: 3; opacity: .7; }
 .st-axis { stroke: var(--hair); stroke-width: 2; fill: none; }
 .st-curve text { font: 500 12px var(--mono); fill: var(--parch-2); }
 .st-pitf { fill: #6b1a14; } .st-floorf { fill: rgba(255, 255, 255, .1); } .st-chestf { fill: #7a4e2a; stroke: var(--gold); stroke-width: 4; }
@@ -190,7 +191,7 @@
 }
 @media (min-width: 861px) {
   .st-box { height: clamp(540px, 82vh, 680px); }
-  .st-trail { gap: 14px; }
+  .st-trail { gap: 14px; flex-wrap: wrap; }
   .st-trail li:not(.st-here) span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .st-top { padding: 16px 20px 0; }
   .st-lb { display: inline; }
