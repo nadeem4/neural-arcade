@@ -64,7 +64,7 @@ describe('lesson 24: ghosts on the rulebook', () => {
     it('the 2-step look alone ties at least two first moves within 0.05 gold and reaches no chest', () => {
       expect(top(short).length).toBeGreaterThanOrEqual(2);
       expect(short.every(r => r.chest === 0)).toBe(true);
-      expect(shortTale(short)).toContain('tie at');
+      expect(shortTale(short)).toMatch(/\w+, \w+ and \w+ tie at|\w+ and \w+ tie at/);
     });
 
     it('the 2-step look that reads the number picks the same move as the 12-step look', () => {

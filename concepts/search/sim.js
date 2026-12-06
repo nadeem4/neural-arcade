@@ -63,7 +63,7 @@ export function play(pick, rnd) {
 }
 
 const num = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const tied = rows => top(rows).map(r => NAMES[r.a]).join(', ');
+const tied = rows => { const n = top(rows).map(r => NAMES[r.a]); return `${n.slice(0, -1).join(', ')} and ${n.at(-1)}`; };
 const first = rows => { const t = top(rows); return t.length === 1 ? `${NAMES[t[0].a]} did best: its ghosts earned ${f1(t[0].avg)} gold on average, and ${t[0].chest} of the ${GHOSTS} reached the chest.` : `${tied(rows)} tie at ${f1(t[0].avg)} gold.`; };
 
 // Scene 1
