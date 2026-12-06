@@ -68,7 +68,6 @@ export function spread(V = numbersOnly()) {
 }
 export const mean = xs => xs.reduce((a, b) => a + b) / xs.length;
 
-const where = u => (u.outcome === 'pit' ? 'the pit' : u.outcome ? `the ${u.outcome} chest` : `tile ${u.s2 + 1}`);
 
 export const sumLine = u => `<p class="st-line">Surprise = gold + 0.9 x next tile - this tile</p><p class="st-line">${signed(u.surprise)} = ${f1(u.gold)} + 0.9 x ${f1(u.next)} - ${f1(u.was)}</p>`;
 export const changed = u => [['The number on the lit tile', f1(u.was), f1(u.now)], [`The arrow ${NAMES[u.a]} on the lit tile`, pct(u.odd), pct(u.odd2)]];
@@ -76,7 +75,7 @@ export const changed = u => [['The number on the lit tile', f1(u.was), f1(u.now)
 // Scene 1
 export const stepLine = u => {
   if (!u) return 'Every number is 0. The explorer expects nothing from any tile.';
-  return Math.abs(u.surprise) < 0.05 ? `The explorer stepped ${NAMES[u.a]}. It expected nothing and found nothing, so there was no surprise and nothing changed.` : `The explorer stepped ${NAMES[u.a]} into ${where(u)}.`;
+  return Math.abs(u.surprise) < 0.05 ? `The explorer stepped ${NAMES[u.a]}. It expected nothing and found nothing, so there was no surprise and nothing changed.` : `The explorer stepped ${NAMES[u.a]} into the ${u.outcome} chest.`;
 };
 export const oneTale = steps => {
   const u = steps.at(-1);
@@ -88,7 +87,7 @@ export const manyTale = V => `The start tile now expects ${f1(V[START])} gold, a
 export const manyRows = V => [['Next to the small chest', f1(V[SMALL + CHAMBER.nCols])], ['The start', f1(V[START])], ['The lowest number on any tile', f1(Math.min(...V.filter((_, s) => CHAMBER.cells[s] === '.')))]];
 
 // Scene 3
-export const badTale = u => `The explorer stood on the lit tile, which expected ${f1(u.was)} gold at that moment. It stepped ${NAMES[u.a]}${u.outcome === 'pit' ? ' into the pit and found 0 gold' : `, away from the chest, onto a tile that expected ${f1(u.next)} and found no gold there`}. That was worse than expected, so the surprise was ${signed(u.surprise)}.`;
+export const badTale = u => `The explorer stood on the lit tile, which expected ${f1(u.was)} gold at that moment. It stepped ${NAMES[u.a]}, away from the chest, onto a tile that expected ${f1(u.next)} and found no gold there. That was worse than expected, so the surprise was ${signed(u.surprise)}.`;
 
 // Scene 4
 export const spreadTale = ({ old, now }) => `Lesson 20 gave answers from ${f2(Math.min(...old))} to ${f2(Math.max(...old))}, because each answer depends on everything that happened later in the walk. This lesson gave answers from ${f2(Math.min(...now))} to ${f2(Math.max(...now))}, because each answer depends only on the first step and two tile numbers.`;

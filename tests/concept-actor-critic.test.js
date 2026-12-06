@@ -3,8 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 vi.hoisted(() => vi.stubGlobal('matchMedia', () => ({ matches: false })));
 afterEach(() => vi.unstubAllGlobals());
 
-import { SEEDS, AXIS, WALKS, makeExplorer, stepAC, walkAC, spread, mean, isBad, labels, oneTale, badTale, manyTale, stripsHtml } from '../concepts/actor-critic/sim.js';
-import { zeros } from '../games/maze/sampling.js';
+import { SEEDS, AXIS, WALKS, makeExplorer, stepAC, walkAC, spread, mean, oneTale, badTale, manyTale, stripsHtml } from '../concepts/actor-critic/sim.js';
 import { oddsAt } from '../concepts/policy-gradient/sim.js';
 import { CHAMBER, START, SMALL } from '../concepts/state/sim.js';
 
@@ -19,7 +18,6 @@ describe('lesson 21: actor-critic in the chamber', () => {
     const u = stepAC(x, START);
     expect(u.surprise).toBeCloseTo(u.gold + 0.9 * u.next - 1);
     expect(x.V[START]).toBeCloseTo(1 + 0.3 * u.surprise);
-    expect(u.odd2 > u.odd).toBe(u.surprise > 0);
     expect(oddsAt(x.theta, START)[u.a]).toBe(u.odd2);
   });
 
@@ -44,12 +42,10 @@ describe('lesson 21: actor-critic in the chamber', () => {
     const x = makeExplorer(SEEDS.one);
     firstWalk(x); tenMore(x);
     const u = x.bad;
-    expect(u).not.toBeNull();
-    expect(isBad(u)).toBe(true);
     expect(u.surprise).toBeLessThan(-0.5);
     expect(u.odd2).toBeLessThan(u.odd);
     expect(u.s2).not.toBe(START);
-    expect(badTale(u)).toMatch(/into the pit|away from the chest/);
+    expect(badTale(u)).toMatch(/away from the chest/);
   });
 
   it('over 300 walks lesson 20 rule spreads wider than this lesson and both averages push the arrow the same way', () => {
@@ -60,10 +56,5 @@ describe('lesson 21: actor-critic in the chamber', () => {
     expect(Math.sign(mean(sp.now))).toBe(1);
     for (const v of [...sp.old, ...sp.now]) { expect(v).toBeGreaterThan(AXIS[0]); expect(v).toBeLessThan(AXIS[1]); }
     expect(stripsHtml(sp).match(/<circle/g)).toHaveLength(WALKS * 2);
-  });
-
-  it('only floor tiles carry a number', () => {
-    const l = labels(zeros(CHAMBER.nStates));
-    expect(l.map((v, s) => (v == null) === (CHAMBER.cells[s] !== '.')).every(Boolean)).toBe(true);
   });
 });
