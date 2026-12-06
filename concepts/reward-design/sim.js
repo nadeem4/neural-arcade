@@ -99,7 +99,7 @@ export const lowestFine = () => FINES.find(f => run(f, 0).painted === 0);
 export const loopPay = () => PAYS.find(p => !run(FINE3, p).arrived);
 const delivery = perTile => CHEST - AROUND * (COST - perTile);
 
-export const waitLive = () => `The explorer waits at the start. The stone path around the pillars is ${AROUND} steps. The painted floor is ${ACROSS}.`;
+export const waitLive = () => `The explorer waits at the start. The stone path around the pillars is ${AROUND} steps. The painted floor is ${ACROSS} steps straight across.`;
 export const oneTale = r => `The explorer walked straight across the painted floor: ${r.steps} steps, ${r.painted} of them on painted tiles. It earned ${f1(r.reward)} gold. The stone path would have earned ${f1(delivery(0))}.`;
 
 export const fineLive = (fine, r) => (fine
