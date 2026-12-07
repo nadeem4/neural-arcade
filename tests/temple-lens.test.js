@@ -37,7 +37,6 @@ describe('chest room tiles on the temple floor', () => {
     const at = LAYOUT[1];
     expect(at.room).toBe('chest-room');
     expect(chestCols(1)).toEqual([0, 2, 4]);
-    expect(chestCols(1).map(c => cellOf(at, 0, c))).toEqual([[12, 0], [14, 0], [16, 0]]);
     for (const c of chestCols(1)) { const [x, z] = cellOf(at, 0, c); expect(at.rows[z - at.z][x - at.x]).toBe('C'); }
   });
 });

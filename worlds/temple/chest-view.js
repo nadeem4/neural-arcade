@@ -125,6 +125,7 @@ export function makeChestRoom(canvas, gl, stop) {
 
   function frame3(ts) {
     const now = performance.now(), t = still ? 0 : ts / 1000, tw = tileW(), open = lids.map(l => lidAt(l, now)), c3 = col3();
+    // put faces the warrior along his last step, so a short step toward the chest turns him to it
     const at = `${c3}|${hero.face}`;
     if (putAt !== at) { putAt = at; if (hero.face === 0) lens.putTile(1.02, c3); lens.putTile(1, c3); }
     open.forEach((u, i) => { if (!lidAt3 || lidAt3[i] !== u) lens.lid(i, u * LID_OPEN); });
@@ -139,7 +140,7 @@ export function makeChestRoom(canvas, gl, stop) {
     }
     ctx.globalCompositeOperation = 'source-over';
     drawCoins(now);
-    stats.forEach((text, i) => { if (text) { const [x, y] = chestAt(i); pill(text, x, y + tw * 0.4, 'rgba(244,236,220,.92)', '#14110b', true); } });
+    stats.forEach((text, i) => { if (text) { const [x, y] = chestAt(i); pill(text, x, y + tw * 0.4, 'rgba(16,16,24,.82)', '#f4ecdc', true); } });
     if (paid && now - paid.t0 < 1800) { const [x, y] = chestAt(paid.i); pill(paid.p ? `+${paid.p}` : '0', x, y - tw * 1.15, paid.p ? '#ffcf5a' : 'rgba(255,120,90,.95)', '#2a1a00', true); }
     NAMES.forEach((n, i) => { const [x, y] = chestAt(i); pill(lit[i] && tw > 70 ? `Open ${n}` : n, x, y - tw * 0.8 - (lit[i] ? 3 * Math.sin(t * 3 + i) : 0), lit[i] ? '#ffcf5a' : 'rgba(244,236,220,.92)', '#14110b', true); });
   }
@@ -180,7 +181,7 @@ export function makeChestRoom(canvas, gl, stop) {
     drawCoins(now);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // A chest that may be opened wears a gold label that bobs; on a narrow stage the label keeps the bare name so the three do not collide.
-    stats.forEach((text, i) => { if (text) { const [x, y] = Q(CR + 0.45, CC[i], 0); pill(text, x, y, 'rgba(244,236,220,.92)', '#14110b'); } });
+    stats.forEach((text, i) => { if (text) { const [x, y] = Q(CR + 0.45, CC[i], 0); pill(text, x, y, 'rgba(16,16,24,.82)', '#f4ecdc'); } });
     NAMES.forEach((n, i) => { const [x, y] = Q(CR, CC[i], 74 + (lit[i] ? 3 * Math.sin(t * 3 + i) : 0)); pill(lit[i] && K > 0.6 ? `Open ${n}` : n, x, y, lit[i] ? '#ffcf5a' : 'rgba(244,236,220,.92)', '#14110b'); });
   }
 

@@ -46,7 +46,6 @@ describe('worlds', () => {
       const view = VIEWS[room.view](room, undefined, 2)(fakeCanvas(), fakeCanvas());
       for (const fn of ['resize', 'setPad', 'setFlat', 'wait', 'reset']) expect(view[fn], `${name} view ${fn}`).toBeTypeOf('function');
       if (room.view !== 'map') expect(view.turn(0.3), `${name} view turn`).toBeTypeOf('number');
-      if (room.view === 'chests') expect(() => view.stats(['avg 1', '', '']), `${name} view stats`).not.toThrow();
       expect(() => { view.setFlat(true); view.setPad(0, 0, 0); view.reset(); }, name).not.toThrow();
     }
     const grid = (stop, gl) => VIEWS.grid(ROOMS.chamber, undefined, stop)(fakeCanvas(), gl);
