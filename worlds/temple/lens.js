@@ -6,6 +6,9 @@ export const cellOf = (stop, row, col) => [stop.x + col, stop.z + row];
 // The room view's turned grid (r down-left, c down-right, nCols rows) names a tile by (r, c); this is the map cell under it.
 export const tileCell = (stop, nCols, r, c) => cellOf(stop, c, nCols - 1 - r);
 
+// The columns of a chest room's chest cells on the map, left to right: chest i of lessons 3 and 4 is the i-th.
+export const chestCols = stop => [...LAYOUT[stop].rows[0]].flatMap((ch, c) => (ch === 'C' ? [c] : []));
+
 const span = (at, a, b) => {
   const pts = [at(a, b), at(a + 1, b), at(a, b + 1), at(a + 1, b + 1)], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
@@ -40,6 +43,7 @@ export async function makeLens(gl, stop, map) {
     onFrame(fn) { listener.on = fn; },
     put: (r, c) => scene.put(...tileCell(at, map.nCols, r, c)),
     fall: ms => scene.fall(ms),
+    lid: (i, rad) => scene.lid(...cellOf(at, 0, chestCols(stop)[i]), rad),
     turn: rad => scene.turn(rad),
     setPad: (t, b, r) => scene.setPad(t, b, r),
     resize: () => scene.resize(),

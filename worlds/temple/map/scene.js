@@ -14,7 +14,7 @@ const doorN = new Set(DOORS_N.map(d => key(...d))), doorW = new Set(DOORS_W.map(
 const wx = x => (x - (MAP_W - 1) / 2) * CELL, wz = z => (z - (MAP_D - 1) / 2) * CELL;
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
-const P = new THREE.Vector3(), V = new THREE.Vector3(), GONE = new THREE.Matrix4().makeScale(0, 0, 0);
+const P = new THREE.Vector3(), V = new THREE.Vector3(), GONE = new THREE.Matrix4().makeScale(0, 0, 0), LID = new THREE.Matrix4();
 const place = (mesh, i, x, y, z, turn = 0) => mesh.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, turn), ONE));
 
 const KIT = ['wall', 'wall_corner', 'floor_tile_large', 'floor_tile_big_spikes', 'pillar', 'torch_mounted', 'chest_gold', 'barrel_large', 'coin_stack_medium'];
@@ -181,6 +181,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     kit[name].scene.traverse(o => {
       if (!o.isMesh) return;
       const m = new THREE.InstancedMesh(o.geometry, o.material, spots.length);
+      m.name = o.name;
       spots.forEach(([x, y, z, turn = 0, size = S], i) => {
         m.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, turn), V.setScalar(size)).multiply(o.matrixWorld));
         if (tint) m.setColorAt(i, tint(i));
@@ -191,6 +192,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     });
     return made;
   };
+  const lids = { mesh: null, base: [] };
   const props = [], covers = { pits: [], meshes: [], spikes: [], spiked: [] };
   // The corridor's pits look like plain floor (a floor tile over each, its spikes hidden) except those in `open`, map cells [x, z] where the explorer has fallen in. Every other page keeps the pits open.
   const setCovers = open => {
@@ -225,7 +227,9 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     instance('wall', walls);
     instance('wall_corner', stops.filter(t => !t.rise && !doorN.has(key(t.x, t.z)) && !doorW.has(key(t.x, t.z))).map(t => [wx(t.x) - CELL / 2 - 0.2, t.y, wz(t.z) - CELL / 2 - 0.2, Math.PI / 2, S * 1.03]));
     instance('pillar', pillars.map(([x, z]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.2]));
-    instance('chest_gold', chests.map(([x, z, size]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.5 * size]));
+    const lidMesh = instance('chest_gold', chests.map(([x, z, size]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.5 * size])).find(m => m.name === 'chest_gold_lid');
+    lids.mesh = lidMesh;
+    lids.base = lidMesh ? chests.map((_, i) => { const a = new THREE.Matrix4(); lidMesh.getMatrixAt(i, a); return a; }) : [];
     if (wide()) {
       const { barrels, coins } = propSpots();
       props.push(...instance('barrel_large', barrels.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn])));
@@ -522,6 +526,13 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     },
     fall(ms) { fall = { t0: performance.now(), ms }; },
     cover(open) { setCovers(open); dirty = true; },
+    // Opens the lid of the chest on map cell [x, z] by `rad` about its back hinge; 0 is the shut chest every other page draws.
+    lid(x, z, rad) {
+      const i = chests.findIndex(c => c[0] === x && c[1] === z);
+      if (i < 0 || !lids.mesh) return;
+      lids.mesh.setMatrixAt(i, M.copy(lids.base[i]).multiply(LID.makeRotationX(-rad)));
+      lids.mesh.instanceMatrix.needsUpdate = true; dirty = true;
+    },
     project(x, z) {
       v.set(wx(x), stops[active].y, wz(z)).project(camera);
       return [(v.x * 0.5 + 0.5) * canvas.clientWidth, (-v.y * 0.5 + 0.5) * canvas.clientHeight];

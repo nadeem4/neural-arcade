@@ -18,17 +18,17 @@ export { roomSvg } from './room-svg.js';
 
 // The view interface: mountStage calls makeView(canvas, glCanvas) and drives what comes back (glCanvas is the canvas behind it, for the temple scene). Every view offers
 //   resize(), setPad(top, bottom, right), setFlat(on), wait(ms), reset()
-// and has two hooks the stage assigns, onTap(what) and onLand(move, { x, y, gain }). setFlat opens the map view in the grid room and the corridor and does nothing elsewhere.
+// and has two hooks the stage assigns, onTap(what) and onLand(move, { x, y, gain }). setFlat shows the flat 2D room in place of the 3D one in the grid room, the corridor and the chest room and does nothing elsewhere.
 // Each view also keeps its own verbs, and a new renderer for a room kind offers the same ones:
 //   corridor: scene, place, walk, tween, turn (as the grid's, there only where WebGL 2 draws the 3D corridor)
-//   chests:   lit, walkTo, open, flick, at
+//   chests:   lit, walkTo, open, flick, at, turn (as the grid's, there only where WebGL 2 draws the 3D chest room)
 //   grid:     state, set, walk, turn (the learner's sideways drag, in radians, there only where WebGL 2 draws the 3D room; the stage sends 0 when a scene starts)
 //   map:      set (room cards of the temple map; a chip press reaches onTap)
-// tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js, and that the grid and the corridor have turn only with WebGL 2 and a stop.
+// tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js, and that the grid, the corridor and the chest room have turn only with WebGL 2 and a stop.
 
 export const VIEWS = {
   corridor: (room, alt, stop) => (cv, gl) => makeCorridor(cv, gl, stop),
-  chests: () => makeChestRoom,
+  chests: (room, alt, stop) => (cv, gl) => makeChestRoom(cv, gl, stop),
   grid: (room, alt, stop) => makeRoomView(makeRoom(room.rows), alt, stop),
   map: () => makeMapView,
 };

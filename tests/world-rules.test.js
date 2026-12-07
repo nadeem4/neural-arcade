@@ -45,12 +45,13 @@ describe('worlds', () => {
     for (const [name, room] of Object.entries(ROOMS)) {
       const view = VIEWS[room.view](room, undefined, 2)(fakeCanvas(), fakeCanvas());
       for (const fn of ['resize', 'setPad', 'setFlat', 'wait', 'reset']) expect(view[fn], `${name} view ${fn}`).toBeTypeOf('function');
-      if (room.view === 'grid' || room.view === 'corridor') expect(view.turn(0.3), `${name} view turn`).toBeTypeOf('number');
+      if (room.view !== 'map') expect(view.turn(0.3), `${name} view turn`).toBeTypeOf('number');
       expect(() => { view.setFlat(true); view.setPad(0, 0, 0); view.reset(); }, name).not.toThrow();
     }
     const grid = (stop, gl) => VIEWS.grid(ROOMS.chamber, undefined, stop)(fakeCanvas(), gl);
     expect(grid(2, { ...fakeCanvas(), getContext: () => null }).turn, 'no WebGL 2').toBeUndefined();
     expect(grid(undefined, fakeCanvas()).turn, 'no stop, so no 3D room').toBeUndefined();
+    expect(VIEWS.chests(ROOMS['chest-room'], undefined, 1)(fakeCanvas(), { ...fakeCanvas(), getContext: () => null }).turn, 'chests, no WebGL 2').toBeUndefined();
     expect(VIEWS.corridor(ROOMS.corridor, undefined, 0)(fakeCanvas(), { ...fakeCanvas(), getContext: () => null }).turn, 'corridor, no WebGL 2').toBeUndefined();
   });
 
