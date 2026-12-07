@@ -168,20 +168,22 @@ export function makeCorridor(canvas, gl, stop) {
     if (coverKey !== open.join()) { coverKey = open.join(); lens.cover(open); }
     if (putAt !== `${hero.r},${hero.c}`) { putAt = `${hero.r},${hero.c}`; lens.putTile(hero.r, hero.c); }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
-    sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, shade.width, shade.height);
-    sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.fillStyle = `rgba(5,6,14,${scene.dark})`; sctx.fillRect(0, 0, W, H);
-    sctx.globalCompositeOperation = 'destination-out';
-    glow(sctx, ...at(...rc(DOOR)), tw * 1.1, 'rgba(0,0,0,.8)');
-    for (const s of PITS) if (shown(s)) glow(sctx, ...at(...rc(s)), tw * 0.7, 'rgba(0,0,0,.7)');
-    if (hero.fall < 1) glow(sctx, ...at(hero.r, hero.c), tw * (scene.out ? 0.75 : 1.4), scene.out ? 'rgba(0,0,0,.6)' : 'rgba(0,0,0,.92)');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.drawImage(shade, 0, 0, W, H);
+    if (scene.out) {
+      sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, shade.width, shade.height);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.fillStyle = `rgba(5,6,14,${scene.dark * 0.6})`; sctx.fillRect(0, 0, W, H);
+      sctx.globalCompositeOperation = 'destination-out';
+      if (hero.fall < 1) glow(sctx, ...at(hero.r, hero.c), tw * 0.9, 'rgba(0,0,0,.9)');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.drawImage(shade, 0, 0, W, H);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     route(at, Math.max(3, tw * 0.05));
     scene.arrows.forEach(([a, alpha], s) => arrow(...rc(s), a, alpha, lens.corner));
     if (scene.target !== null) target(...rc(scene.target), lens.corner);
     if (scene.you !== null) reachable(0.78 + 0.22 * Math.sin(t * 3), lens.corner);
+    const [sx, sy] = at(...rc(START)), [dx, dy] = at(...rc(DOOR));
+    pill('Start', [sx, sy + tw * 0.3], 'rgba(255,255,255,.88)', '#11141a');
+    pill('+10', [dx, dy - tw * 0.5], '#ffcf5a', '#2a1a00');
     if (scene.badges) {
-      const [dx, dy] = at(...rc(DOOR));
-      pill('+10', [dx, dy - tw * 0.5], '#ffcf5a', '#2a1a00');
       for (const s of PITS) if (shown(s)) { const [x, y] = at(...rc(s)); pill('−10', [x, y - tw * 0.35], 'rgba(255,120,90,.95)', '#2a0700'); }
     }
   }
