@@ -37,7 +37,7 @@ Release targets:
 - `about/`: the About page; `index.html` is home and `games/index.html` browses all games
 - `category/`: a redirect stub, as is `concepts/index.html`
 - `concepts/`: one lesson page per live lesson in `concepts/<id>/` (index.html generated from config + writeup.html + page.js)
-- `assets/`: shared code and styles (studio.css, site.js, game.css + game-page.js, home.js, video.js); stage/ is the stage shell (`mountStage`, with `stage.css`) with nothing about one series in it; games.js lists the games; tracks/ holds the three track configs (lessons live only there), page builder (build.js) and progress; vendor/three/ is the one pinned three.js r160, imported by path in Reward City, with its `addons/` (r160, unchanged) behind an import map on the reinforcement-learning page
+- `assets/`: shared code and styles (studio.css, site.js, game.css + game-page.js, home.js, video.js); stage/ is the stage shell (`mountStage`, with `stage.css`) with nothing about one series in it; games.js lists the games; tracks/ holds the three track configs (lessons live only there), page builder (build.js) and progress; vendor/three/ is the one pinned three.js r160, imported by path in Reward City, with its `addons/` (r160, unchanged) behind an import map on the reinforcement-learning page and on every temple lesson page
 - `worlds/`: one folder per series that plays on the stage (`temple/lens.js` puts the 3D temple behind a grid room); `temple/` holds its room maps (`rooms.js`), art, drawing code and `mount(root, build, roomName, alt)` (`index.js`); `temple/map/` is the 3D game screen on the reinforcement-learning track page (layout, state, menu, props, intro, sound, scene, screen, sides, hero, screen.css), with the CC0 dungeon models in `worlds/temple/art/kit/`
 - `neural-networks/`: generated track page
 - `reinforcement-learning/`: generated track page
@@ -53,6 +53,7 @@ Release targets:
 - A lesson's `stage.html` is one `<div class="st-root" data-stage="<world>">` and its `page.js` calls `mount(root, build, '<room>', alt?)`
 - A lesson's `sim.js` holds its sentences, seeds and numbers only
 - A new room is one entry in `rooms.js`
+- A grid room draws its floor in 3D: `worlds/temple/lens.js` puts the temple scene (`scene.js` in lesson mode) on a canvas behind the stage canvas, and the room view draws only its marks over it; flat scenes, lessons 23, 24 and 26, and a browser with no WebGL 2 stay 2D
 - A change of look touches files under `worlds/<name>/` and nothing else, except the temple's tokens and `st-` rules in `assets/stage.css`; a new world adds its `data-stage` name to the stage.css check in `assets/tracks/build.js`; `tests/world-rules.test.js` enforces this
 - Art is CC0 and its licence file sits in `art/`
 
