@@ -11,7 +11,8 @@ export function mapState(done, track) {
   const ids = nextLesson(done, track)?.id;
   const next = lessons.find(l => l.id === ids) ?? null;
   const here = next ? stopOf(next.n) : STOPS.length - 1;
-  const doneIn = STOPS.map((_, i) => lessons.filter(l => stopOf(l.n) === i && done.includes(l.id)).length);
+  const inStop = i => lessons.filter(l => stopOf(l.n) === i);
+  const doneIn = STOPS.map((_, i) => inStop(i).filter(l => done.includes(l.id)).length);
   return {
     track,
     first: lessons[0],
@@ -22,6 +23,7 @@ export function mapState(done, track) {
     here,
     lit: STOPS.map((_, i) => i <= here || doneIn[i] > 0),
     done: doneIn,
+    totals: STOPS.map((_, i) => inStop(i).length),
     at: LAYOUT[here].at,
   };
 }

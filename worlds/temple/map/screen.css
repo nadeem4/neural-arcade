@@ -60,6 +60,7 @@
 #world .tm-pin.done i { border-color: var(--tm-gold); background: var(--tm-gold); color: var(--tm-ink); }
 #world .tm-pin.on i, #world .tm-pin.cur i { border-color: var(--tm-gold); box-shadow: 0 0 0 4px rgba(255, 207, 90, .3); }
 #world .tm-pin span { display: none; padding: 6px 10px; border-radius: 12px; background: rgba(24, 21, 28, .92); border: 1px solid var(--tm-line); font-weight: 600; white-space: nowrap; }
+#world .tm-pin[data-side=left] span { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); text-align: right; }
 #world .tm-pin strong { display: block; font: 500 12px var(--mono); color: var(--tm-ember); }
 #world .tm-pin em { display: block; font: 400 12px var(--mono); font-style: normal; color: var(--tm-dim); }
 

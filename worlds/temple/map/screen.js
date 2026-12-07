@@ -1,19 +1,22 @@
 import { mapState, enterLesson } from './state.js';
+import { sides } from './sides.js';
 import { LAYOUT } from './layout.js';
 import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml } from './menu.js';
 import { STOPS } from '../stops.js';
 import { loadProgress } from '../../../assets/tracks/progress.js';
 
 // Shows the temple screen in `el`: the menu over a poster at once, the 3D scene behind it. Returns refresh(), which reads progress again.
-export function mountWorld(el, track, { base = '../', storage, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+  const base = '../';
   let done = loadProgress(storage), s = mapState(done, track);
   el.innerHTML = worldHtml(s, base);
   el.hidden = false;
   const $ = sel => el.querySelector(sel);
   const [title, bar, strip, panel, pinsEl, canvas, fps] = ['.tm-title', '.tm-bar', '.tm-strip', '.tm-panel', '.tm-pins', '.tm-cv', '.tm-fps'].map($);
 
-  let scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
+  let lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
   const pins = () => [...pinsEl.children];
+  const paintPins = () => { pinsEl.innerHTML = pinsHtml(s); lastAt = ''; };
 
   const showStrip = () => {
     $('.tm-name').innerHTML = stripNameHtml(s, cur);
@@ -56,13 +59,13 @@ export function mountWorld(el, track, { base = '../', storage, calm = matchMedia
     s = mapState(done, track);
     title.innerHTML = titleHtml(s, base);
     $('.tm-count').innerHTML = `<b>${s.count} / ${s.total}</b>lessons done`;
-    pinsEl.innerHTML = pinsHtml(s);
+    paintPins();
     scene?.setState(s);
     scene?.stand(s.at);
     cur = s.here;
     if (mode === 'map') { showStrip(); if (active >= 0) select(active); }
   };
-  pinsEl.innerHTML = pinsHtml(s);
+  paintPins();
 
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-go],[data-room],[data-step],[data-open]');
@@ -92,7 +95,18 @@ export function mountWorld(el, track, { base = '../', storage, calm = matchMedia
       const { createScene } = await import('./scene.js');
       const sc = createScene(canvas, {
         calm,
-        onFrame: at => at.forEach(([x, y], i) => { pinsEl.children[i].style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }),
+        onFrame: at => {
+          const key = at.join();
+          if (key === lastAt) return;
+          lastAt = key;
+          const els = pins();
+          const flip = sides(at.map(([x, y], i) => ({ x, y, w: els[i].lastChild.offsetWidth })));
+          at.forEach(([x, y], i) => {
+            els[i].style.transform = `translate(${x}px, ${y}px)`;
+            const side = flip[i] ? 'left' : '';
+            if ((els[i].dataset.side ?? '') !== side) side ? els[i].dataset.side = side : delete els[i].dataset.side;
+          });
+        },
         onFps: n => { if (showFps) fps.textContent = `${n} frames a second`; },
       });
       sc.setState(s);

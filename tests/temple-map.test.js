@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ROOMS } from '../worlds/temple/rooms.js';
+import { sides } from '../worlds/temple/map/sides.js';
 import { LAYOUT, PATH, DOORS_N, DOORS_W } from '../worlds/temple/map/layout.js';
 import { mapState, enterLesson } from '../worlds/temple/map/state.js';
 import { trackById } from '../assets/tracks/index.js';
@@ -21,19 +21,18 @@ const tileAt = (x, z) => {
 };
 
 describe('temple map layout', () => {
-  it('every stop draws a room of rooms.js, or holds its own rows where rooms.js has none', () => {
-    expect(LAYOUT).toHaveLength(10);
-    for (const s of LAYOUT) {
-      expect(ROOMS[s.room], s.room).toBeDefined();
-      const real = ROOMS[s.room].rows;
-      if (real) {
-        const drawn = real.map(row => row.replace(/S/g, '.').replace(s.room === 'corridor' ? /T/g : /^$/, '.'));
-        expect(s.rows, s.room).toEqual(drawn);
-      } else {
-        expect(s.rows.length).toBeGreaterThan(0);
-        expect(new Set(s.rows.map(r => r.length)).size).toBe(1);
-      }
-    }
+  it('every stop draws its room with the start tile and the corridor door as plain floor', () => {
+    const drawn = {
+      corridor: ['......P..', '...P.....'],
+      chamber: ['...T', 'N...', '....', '...P'],
+      hall: ['......', '......', '......', '......', '.....T', '.PPPP.'],
+      cavern: ['............', '............', '............', '.....P....P.', '...P........', '...........P', '.....P......', '......P.....', '.........P..', '....P.......', '......P.....', '...........T'],
+      mosaic: ['.......', '.#####.', '.gggggT'],
+      'chest-room': ['C.C.C', '.....', '.....'],
+      stairs: ['.....', '.....', '.....'],
+    };
+    expect(LAYOUT.map(s => s.room)).toEqual(['corridor', 'chest-room', 'chamber', 'hall', 'hall', 'cavern', 'chamber', 'hall', 'mosaic', 'stairs']);
+    for (const s of LAYOUT) expect(s.rows, s.room).toEqual(drawn[s.room]);
   });
 
   it('the explorer walks one tile at a time, never twice on a tile, never over a pit or a pillar', () => {
@@ -58,6 +57,13 @@ describe('temple map layout', () => {
     const room = (x, z) => LAYOUT.find(s => x >= s.x && x < s.x + s.rows[0].length && z >= s.z && z < s.z + s.rows.length);
     for (const [x, z] of DOORS_N) expect(z, `north door ${x},${z}`).toBe(room(x, z).z);
     for (const [x, z] of DOORS_W) expect(x, `west door ${x},${z}`).toBe(room(x, z).x);
+  });
+});
+
+describe('temple map pin labels', () => {
+  it('a label that would cover another pin or label flips left; clear ones stay right', () => {
+    const w = 100;
+    expect(sides([{ x: 100, y: 100, w }, { x: 150, y: 110, w }, { x: 100, y: 400, w }, { x: 600, y: 300, w }])).toEqual([true, false, false, false]);
   });
 });
 

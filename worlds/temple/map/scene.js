@@ -227,7 +227,11 @@ export function createScene(canvas, { calm, onFrame, onFps }) {
   };
 
   const lights = () => flames.forEach((p, i) => { p.visible = wide() || !!state?.lit[i]; });
+  let sized = '';
   const resize = () => {
+    const size = `${canvas.clientWidth}x${canvas.clientHeight}`;
+    if (size === sized) return;
+    sized = size;
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     camera.updateProjectionMatrix();
@@ -266,7 +270,7 @@ export function createScene(canvas, { calm, onFrame, onFps }) {
       const W = canvas.clientWidth, H = canvas.clientHeight;
       onFrame(stops.map(s => {
         v.set(s.cx, s.y + CELL * 0.5, s.cz).project(camera);
-        return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H];
+        return [Math.round((v.x * 0.5 + 0.5) * W * 10) / 10, Math.round((-v.y * 0.5 + 0.5) * H * 10) / 10];
       }));
     }
     frames++; since += dt; first = false;
