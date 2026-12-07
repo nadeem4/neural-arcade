@@ -4,23 +4,23 @@ import { LAYOUT } from './map/layout.js';
 export const cellOf = (stop, row, col) => [stop.x + col, stop.z + row];
 
 let shared = null;
-const sceneFor = (gl, listener) => (shared ??= import('./map/scene.js').then(async ({ createScene }) => {
+const listener = {};
+const sceneFor = gl => (shared ??= import('./map/scene.js').then(async ({ createScene }) => {
   const scene = await createScene(gl, { calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onFrame: () => listener.on?.(), onFps() {} });
   await scene.addHero();
   return scene;
 }).catch(() => null));
-const listener = {};
 
 // The temple scene behind a lesson's canvas, or null when there is no WebGL 2 or the scene fails to load.
 // P(r, c) takes the room view's turned grid coordinates (turnCell, with tile corners on whole numbers) and gives the canvas point.
 export async function makeLens(gl, stop, map) {
   if (!gl.getContext('webgl2')) return null;
-  const scene = await sceneFor(gl, listener);
+  const scene = await sceneFor(gl);
   if (!scene) return null;
   const at = LAYOUT[stop];
   scene.lesson(stop);
-  const P = (r, c) => scene.project(at.x + map.nCols - r - 0.5, at.z + c - 0.5);
-  const lens = {
+  const P = (r, c) => { const [x, z] = cellOf(at, c, map.nCols - r); return scene.project(x - 0.5, z - 0.5); };
+  return {
     P,
     tile() {
       const r = Math.floor(map.nCols / 2), c = Math.floor(map.nRows / 2), pts = [P(r, c), P(r + 1, c), P(r, c + 1), P(r + 1, c + 1)];
@@ -28,12 +28,11 @@ export async function makeLens(gl, stop, map) {
       return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
     },
     onFrame(fn) { listener.on = fn; },
-    put: (r, c) => scene.put(at.x + map.nCols - r - 1, at.z + c),
+    put: (r, c) => scene.put(...cellOf(at, c, map.nCols - r - 1)),
     fall: ms => scene.fall(ms),
     turn: rad => scene.turn(rad),
     setPad: (t, b, r) => scene.setPad(t, b, r),
     resize: () => scene.resize(),
     show(on) { gl.style.visibility = on ? '' : 'hidden'; if (on) scene.start(); else scene.stop(); },
   };
-  return lens;
 }
