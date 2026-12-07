@@ -20,14 +20,14 @@ export { roomSvg } from './room-svg.js';
 //   resize(), setPad(top, bottom, right), setFlat(on), wait(ms), reset()
 // and has two hooks the stage assigns, onTap(what) and onLand(move, { x, y, gain }). setFlat opens the map view in a grid room and does nothing elsewhere.
 // Each view also keeps its own verbs, and a new renderer for a room kind offers the same ones:
-//   corridor: scene, place, walk, tween
+//   corridor: scene, place, walk, tween, turn (as the grid's, there only where WebGL 2 draws the 3D corridor)
 //   chests:   lit, walkTo, open, flick, at
 //   grid:     state, set, walk, turn (the learner's sideways drag, in radians, there only where WebGL 2 draws the 3D room; the stage sends 0 when a scene starts)
 //   map:      set (room cards of the temple map; a chip press reaches onTap)
-// tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js, and that the grid has turn only with WebGL 2 and a stop.
+// tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js, and that the grid and the corridor have turn only with WebGL 2 and a stop.
 
 export const VIEWS = {
-  corridor: () => makeCorridor,
+  corridor: (room, alt, stop) => (cv, gl) => makeCorridor(cv, gl, stop),
   chests: () => makeChestRoom,
   grid: (room, alt, stop) => makeRoomView(makeRoom(room.rows), alt, stop),
   map: () => makeMapView,

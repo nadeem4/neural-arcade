@@ -22,9 +22,19 @@ export async function makeLens(gl, stop, map) {
   if (!scene) return null;
   const at = LAYOUT[stop];
   scene.lesson(stop);
+  const corner = (row, col) => scene.project(at.x + col - 0.5, at.z + row - 0.5);
   const P = (r, c) => { const [x, z] = tileCell(at, map.nCols, r - 1, c); return scene.project(x - 0.5, z - 0.5); };
   return {
     P,
+    // The corridor names tiles by their own (row, col), which is the map's, so it needs no turned grid.
+    corner,
+    tileAt(row, col) {
+      const pts = [corner(row, col), corner(row + 1, col), corner(row, col + 1), corner(row + 1, col + 1)];
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+    },
+    putTile: (row, col) => scene.put(...cellOf(at, row, col)),
+    cover: pits => scene.cover(pits.map(([row, col]) => cellOf(at, row, col))),
     tile() {
       const r = Math.floor(map.nCols / 2), c = Math.floor(map.nRows / 2), pts = [P(r, c), P(r + 1, c), P(r, c + 1), P(r + 1, c + 1)];
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);

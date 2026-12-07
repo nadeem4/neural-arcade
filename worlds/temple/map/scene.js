@@ -14,7 +14,7 @@ const doorN = new Set(DOORS_N.map(d => key(...d))), doorW = new Set(DOORS_W.map(
 const wx = x => (x - (MAP_W - 1) / 2) * CELL, wz = z => (z - (MAP_D - 1) / 2) * CELL;
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
-const P = new THREE.Vector3(), V = new THREE.Vector3();
+const P = new THREE.Vector3(), V = new THREE.Vector3(), GONE = new THREE.Matrix4().makeScale(0, 0, 0);
 const place = (mesh, i, x, y, z, turn = 0) => mesh.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, turn), ONE));
 
 const KIT = ['wall', 'wall_corner', 'floor_tile_large', 'floor_tile_big_spikes', 'pillar', 'torch_mounted', 'chest_gold', 'barrel_large', 'coin_stack_medium'];
@@ -191,7 +191,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     });
     return made;
   };
-  const props = [];
+  const props = [], covers = { pits: [], meshes: [] };
   const drawKit = () => {
     for (const g of Object.values(kit)) g.scene.traverse(o => { if (o.isMesh) { o.material.roughness = 0.42; o.material.metalness = 0.05; } });
     const spin = () => Math.floor(rand() * 4) * Math.PI / 2, shade = new THREE.Color(), PAINT = new THREE.Color(0.35, 0.95, 0.9);
@@ -199,6 +199,10 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     const floor = cells.filter(c => !c[2]), pits = cells.filter(c => c[2]);
     instance('floor_tile_large', floor.map(tile), i => (floor[i][3] ? PAINT : shade.setScalar(0.85 + rand() * 0.2)));
     instance('floor_tile_big_spikes', pits.map(tile));
+    const lead = stops[0], hidden = pits.filter(([x, z]) => x < lead.x + lead.w && z < lead.z + lead.d);
+    covers.pits = hidden.map(([x, z]) => [x, z]);
+    covers.meshes = instance('floor_tile_large', hidden.map(([x, z]) => [wx(x), yAt([x, z]) + 0.05, wz(z), 0]));
+    covers.base = covers.meshes.map(m => hidden.map((_, i) => { const a = new THREE.Matrix4(); m.getMatrixAt(i, a); return a; }));
     // Stepped rooms stand on dark plinths, so no gap shows between one level and the next.
     const plinths = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, DEEP, CELL), new THREE.MeshStandardMaterial({ color: 0x1b1713, roughness: 1 }), cells.length);
     cells.forEach(([x, z], i) => place(plinths, i, wx(x), yAt([x, z]) - DEEP / 2 - 0.06, wz(z)));
@@ -502,6 +506,14 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
       lastPut = performance.now(); fall = null; dirty = true;
     },
     fall(ms) { fall = { t0: performance.now(), ms }; },
+    // The corridor's pits look like plain floor, except those in `open` (map cells [x, z]) where the explorer has fallen in.
+    cover(open) {
+      covers.meshes.forEach((m, k) => {
+        covers.pits.forEach(([x, z], i) => m.setMatrixAt(i, open.some(([ox, oz]) => ox === x && oz === z) ? GONE : covers.base[k][i]));
+        m.instanceMatrix.needsUpdate = true;
+      });
+      dirty = true;
+    },
     project(x, z) {
       v.set(wx(x), stops[active].y, wz(z)).project(camera);
       return [(v.x * 0.5 + 0.5) * canvas.clientWidth, (-v.y * 0.5 + 0.5) * canvas.clientHeight];
