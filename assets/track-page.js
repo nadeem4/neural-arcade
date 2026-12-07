@@ -12,12 +12,6 @@ export function renderTrack(doc, track, storage) {
   if (world) el.querySelector('#world').replaceWith(world);
 }
 
-const hasWebgl2 = () => {
-  const gl = document.createElement('canvas').getContext('webgl2');
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return !!gl;
-};
-
 if (typeof document !== 'undefined') {
   mountSite('../');
   const track = trackById(document.body.dataset.track);
@@ -26,7 +20,8 @@ if (typeof document !== 'undefined') {
     try { storage = localStorage; } catch { /* blocked: render with no progress */ }
     renderTrack(document, track, storage);
     const el = document.getElementById('world');
-    if (el && hasWebgl2()) {
+    const html = document.documentElement;
+    if (el && html.classList.contains('gl2')) {
       import('../worlds/temple/map/screen.js').then(({ mountWorld }) => {
         document.getElementById('track').classList.add('has-world');
         const world = mountWorld(el, track, { storage });
@@ -37,7 +32,7 @@ if (typeof document !== 'undefined') {
         place();
         addEventListener('resize', place);
         addEventListener('pageshow', e => { if (e.persisted) { renderTrack(document, track, storage); world.refresh(); } });
-      });
+      }).catch(() => html.classList.remove('gl2'));
     }
   }
 }

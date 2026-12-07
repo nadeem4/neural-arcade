@@ -67,7 +67,9 @@ ${rows}
 </section>`;
   }).join('\n');
 
-  return `${track.world ? '<div id="world" data-world="temple" hidden></div>\n' : ''}<div class="tk">
+  // The mark runs before the rows are parsed, so a browser that will show the temple never paints them first.
+  const gl2 = '<script>try { const g = document.createElement(\'canvas\').getContext(\'webgl2\'); if (g) { g.getExtension(\'WEBGL_lose_context\')?.loseContext(); document.documentElement.classList.add(\'gl2\'); } } catch {}</script>\n';
+  return `${track.world ? `<div id="world" data-world="temple" hidden></div>\n${gl2}` : ''}<div class="tk">
 <div class="tkh">
   <h1>${esc(track.title)}</h1>
   <p class="lead">${esc(track.blurb)}</p>
