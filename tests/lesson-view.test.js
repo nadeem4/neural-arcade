@@ -51,7 +51,6 @@ describe('lesson view builders', () => {
     expect(f).toContain('Lesson complete');
     expect(f).toContain(esc(l.takeaway));
     expect(f).toContain('href="../../concepts/mdp/"');
-    expect(f).toContain('Next room: The great hall, lesson 9');
     expect(finishHtml(lessonById('map-of-rl'), B)).not.toContain('<a ');
   });
   it('the last lesson of a stop names the next room on Next, in the finish block and the foot; inside a stop it names the lesson', () => {

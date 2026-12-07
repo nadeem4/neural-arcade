@@ -111,7 +111,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     OPEN: {
       story: 'A bridge with no rows',
       title: 'The table runs out',
-      body: 'The explorer comes out of the cavern into the arrow chamber. Until now it kept a number for every move and took the move with the biggest number, as in lesson 19. Ahead is a narrow bridge, where a move is a lean and a lean can be any amount. The explorer needs a new way to choose.',
+      body: 'The explorer comes out of the cavern into the arrow chamber, where no numbers are written on the tiles. In lesson 19 its network still gave every move a number, and it took the biggest. Ahead is a narrow bridge, where a move is a lean and a lean can be any amount. The explorer needs a new way to choose.',
       rules: [['alert', 'On the bridge a move is a lean, and a lean can be any amount.'], ['arrow', 'In this lesson the explorer keeps no numbers for its moves. It keeps odds: how often it makes each move.'], ['coin', `A big chest pays ${REWARD.big} gold and a small chest pays ${REWARD.small}. Gold is worth a tenth less for every step it takes to reach.`]],
       sync: () => { room({}); chips('', ''); },
     },

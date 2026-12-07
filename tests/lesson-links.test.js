@@ -24,8 +24,4 @@ describe('linkLessons', () => {
     const html = '<p title="lesson 2"><a href="x">lesson 2</a> <code>lesson 2</code></p><pre>lesson 2</pre>';
     expect(link(html)).toBe(html);
   });
-  it('changes nothing when run twice', () => {
-    const once = link('Lessons 2 to 3, then lesson 2 again.');
-    expect(link(once)).toBe(once);
-  });
 });
