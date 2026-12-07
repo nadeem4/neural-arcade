@@ -21,6 +21,17 @@ describe('lesson tiles on the temple floor', () => {
   }
 });
 
+describe('corridor tiles on the temple floor', () => {
+  it('stop 0: each tile lands on a floor cell of the map and each pit on a pit cell', () => {
+    const at = LAYOUT[0];
+    expect(at.room).toBe('corridor');
+    ROOMS.corridor.rows.forEach((row, r) => [...row].forEach((ch, c) => {
+      const [x, z] = cellOf(at, r, c), cell = at.rows[z - at.z][x - at.x];
+      expect(cell, `corridor ${r},${c}`).toBe(ch === 'P' ? 'P' : '.');
+    }));
+  });
+});
+
 describe('room view tiles on the temple floor', () => {
   for (const [stop, room] of GRID_STOPS) {
     it(`stop ${stop} (${room}): the tile in lesson row R, column C is the map cell [x + C, z + R]`, () => {
