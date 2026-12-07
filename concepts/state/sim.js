@@ -10,7 +10,8 @@ export const BIG = at('T'), SMALL = at('N'), PIT = at('P');
 export const LOST = PIT - 1;
 export const TOUR = [LOST, BIG - 1, SMALL + CHAMBER.nCols];
 export const CHEST_WORD = ['zero', 'one', 'two', 'three'][CHAMBER.cells.filter(c => c === 'T' || c === 'N').length];
-export const ALT = `A tiled chamber of ${CHAMBER.nStates} numbered tiles. The explorer stands on ${tile(START)}, the big chest is on ${tile(BIG)}, the small chest is on ${tile(SMALL)} and a pit is on ${tile(PIT)}.`;
+export const LAYOUT_ALT = `The explorer stands on ${tile(START)}, the big chest is on ${tile(BIG)}, the small chest is on ${tile(SMALL)} and a pit is on ${tile(PIT)}.`;
+export const ALT = `A tiled chamber of ${CHAMBER.nStates} numbered tiles. ${LAYOUT_ALT}`;
 
 const MOVES = [0, 1, 2, 3];
 const RIGHT = 3;
