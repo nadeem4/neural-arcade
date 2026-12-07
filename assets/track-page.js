@@ -27,7 +27,6 @@ if (typeof document !== 'undefined') {
         const world = mountWorld(el, track, { storage });
         const place = () => {
           el.style.setProperty('--tm-top', `${el.getBoundingClientRect().top + scrollY}px`);
-          el.style.setProperty('--tm-sb', `${innerWidth - document.documentElement.clientWidth}px`);
         };
         place();
         addEventListener('resize', place);
