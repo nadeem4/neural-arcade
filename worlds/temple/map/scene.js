@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D } from './layout.js';
 import { makeHero } from './hero.js';
+import { propSpots } from './props.js';
 
 const CELL = 2, DEEP = 3, WALL = 3.2, STEP = 0.75;
 const BASE_YAW = 0.678, MAP_TILT = 0.898;
@@ -12,10 +13,19 @@ const doorN = new Set(DOORS_N.map(d => key(...d))), doorW = new Set(DOORS_W.map(
 const wx = x => (x - (MAP_W - 1) / 2) * CELL, wz = z => (z - (MAP_D - 1) / 2) * CELL;
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
-const place = (mesh, i, x, y, z, turn = 0) => mesh.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), Q.setFromAxisAngle(UP, turn), ONE));
+const P = new THREE.Vector3(), V = new THREE.Vector3();
+const place = (mesh, i, x, y, z, turn = 0) => mesh.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, turn), ONE));
 
-// The temple, built from layout.js. `canvas` is drawn by one renderer; `calm` is reduced motion.
-export function createScene(canvas, { calm, onFrame, onFps }) {
+const KIT = ['wall', 'wall_corner', 'floor_tile_large', 'floor_tile_big_spikes', 'pillar', 'torch_mounted', 'chest_gold', 'barrel_large', 'coin_stack_medium'];
+const loadKit = async () => {
+  const loader = new GLTFLoader();
+  const got = await Promise.all(KIT.map(n => loader.loadAsync(new URL(`../art/kit/${n}.glb`, import.meta.url).href)));
+  return Object.fromEntries(KIT.map((n, i) => [n, got[i]]));
+};
+
+// The temple, built from layout.js out of the CC0 kit, or out of plain boxes if a kit file fails to load. `canvas` is drawn by one renderer; `calm` is reduced motion.
+export async function createScene(canvas, { calm, onFrame, onFps }) {
+  const kit = await loadKit().catch(() => null);
   const wide = () => canvas.clientWidth >= WIDE;
   const shadows = wide();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -37,37 +47,6 @@ export function createScene(canvas, { calm, onFrame, onFps }) {
     t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
     return t;
   };
-  const grit = (g, x, y, w, h, n) => {
-    for (let i = 0; i < n; i++) {
-      const v = rand();
-      g.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.12})` : `rgba(0,0,0,${(0.5 - v) * 0.35})`;
-      const s = 1 + rand() * 2.5;
-      g.fillRect(x + rand() * w, y + rand() * h, s, s);
-    }
-  };
-  const slabTex = canvasTex(512, 512, (g, w) => {
-    const h = w / 2;
-    for (const [x, y] of [[0, 0], [h, 0], [0, h], [h, h]]) {
-      const l = 120 + rand() * 30;
-      g.fillStyle = `rgb(${l},${l * 0.97},${l * 0.92})`; g.fillRect(x, y, h, h);
-      grit(g, x, y, h, h, 1800);
-      g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.2;
-      let cx = x + rand() * h, cy = y + rand() * h;
-      g.beginPath(); g.moveTo(cx, cy);
-      for (let k = 0; k < 5; k++) { cx += (rand() - 0.5) * 50; cy += (rand() - 0.5) * 50; g.lineTo(Math.min(x + h, Math.max(x, cx)), Math.min(y + h, Math.max(y, cy))); }
-      g.stroke();
-      g.strokeStyle = 'rgba(8,6,4,.9)'; g.lineWidth = 7; g.strokeRect(x, y, h, h);
-    }
-  });
-  const brickTex = canvasTex(256, 384, (g, w, h) => {
-    g.fillStyle = '#17140f'; g.fillRect(0, 0, w, h);
-    for (let r = 0; r < 8; r++) for (let c = -1; c < 2; c++) {
-      const x = c * 128 + (r % 2) * 64, y = r * 48, l = 96 + rand() * 40;
-      g.fillStyle = `rgb(${l},${l * 0.97},${l * 0.93})`;
-      g.fillRect(x + 3, y + 3, 122, 42);
-      grit(g, x + 3, y + 3, 122, 42, 160);
-    }
-  });
 
   // Each room sits one step lower than the room before it; passage tiles between two rooms are the stairs. The last room climbs back up.
   const level = new Map(), cells = [], walls = [], chests = [], pillars = [];
@@ -80,7 +59,7 @@ export function createScene(canvas, { calm, onFrame, onFps }) {
       level.set(key(x, z), s.rise ? base + c * STEP : base);
       cells.push([x, z, ch === 'P', ch === 'g']);
       if (ch === '#') pillars.push([x, z]);
-      if (ch === 'C' || ch === 'T' || ch === 'N') chests.push([x, z, { C: 1, T: 1.3, N: 0.75 }[ch]]);
+      if (ch === 'C' || ch === 'T' || ch === 'N') chests.push([x, z, { C: 1, T: 1.3, N: 0.7 }[ch]]);
       if (s.rise) return;
       if (r === 0 && !doorN.has(key(x, z))) walls.push([wx(x), y, wz(z) - CELL / 2 - 0.2, 0]);
       if (c === 0 && !doorW.has(key(x, z))) walls.push([wx(x) - CELL / 2 - 0.2, y, wz(z), Math.PI / 2]);
@@ -96,53 +75,159 @@ export function createScene(canvas, { calm, onFrame, onFps }) {
     run = [];
   });
 
-  const shade = new THREE.Color();
-  const stone = new THREE.MeshStandardMaterial({ map: slabTex, bumpMap: slabTex, bumpScale: 3, roughness: 0.93 });
-  const slabs = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.97, DEEP, CELL * 0.97), stone, cells.length);
-  slabs.receiveShadow = true; slabs.castShadow = true;
-  cells.forEach(([x, z, pit, paint], i) => {
-    place(slabs, i, wx(x), yAt([x, z]) - DEEP / 2 - (pit ? 1.7 : rand() * 0.04), wz(z), Math.floor(rand() * 4) * Math.PI / 2);
-    if (paint) slabs.setColorAt(i, shade.setRGB(0.35, 0.95, 0.9));
-    else slabs.setColorAt(i, shade.setScalar(pit ? 0.25 : 0.78 + rand() * 0.3));
-  });
-  scene.add(slabs);
-
-  const brick = new THREE.MeshStandardMaterial({ map: brickTex, bumpMap: brickTex, bumpScale: 4, roughness: 0.95 });
-  const wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, WALL + DEEP, 0.5), brick, walls.length);
-  wallMesh.receiveShadow = true; wallMesh.castShadow = true;
-  walls.forEach(([x, y, z, turn], i) => place(wallMesh, i, x, y + (WALL - DEEP) / 2, z, turn));
-  scene.add(wallMesh);
-  const pillarMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.8, WALL * 0.8, CELL * 0.8), brick, pillars.length);
-  pillarMesh.castShadow = true;
-  pillars.forEach(([x, z], i) => place(pillarMesh, i, wx(x), yAt([x, z]) + WALL * 0.4, wz(z)));
-  scene.add(pillarMesh);
-
   const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  const steel = new THREE.MeshStandardMaterial({ color: 0xb9c0c8, metalness: 0.9, roughness: 0.35, envMap: env });
-  const pits = cells.filter(c => c[2]);
-  const spikes = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 1.1, 6), steel, pits.length * 9);
-  // The red of a pit is an unlit lining, so the pits cost no lights.
-  const lining = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.99, 1.7, CELL * 0.99), new THREE.MeshBasicMaterial({ color: 0x5c110c, side: THREE.BackSide }), pits.length);
-  pits.forEach(([x, z], p) => {
-    const y = yAt([x, z]);
-    for (let k = 0; k < 9; k++) place(spikes, p * 9 + k, wx(x) + (k % 3 - 1) * 0.55, y - 1.15, wz(z) + (Math.floor(k / 3) - 1) * 0.55);
-    place(lining, p, wx(x), y - 0.86, wz(z));
-  });
-  scene.add(spikes, lining);
-
   const wood = new THREE.MeshStandardMaterial({ color: 0x7a4e2a, roughness: 0.8 });
   const brass = new THREE.MeshStandardMaterial({ color: 0xd2a13c, metalness: 0.9, roughness: 0.35, envMap: env });
   const iron = new THREE.MeshStandardMaterial({ color: 0x24262b, metalness: 0.7, roughness: 0.6 });
   const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; return m; };
-  chests.forEach(([x, z, size]) => {
-    const chest = new THREE.Group();
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.1, 16), wood);
-    lid.rotation.z = Math.PI / 2; lid.position.y = 0.6; lid.castShadow = true;
-    chest.add(box(1.1, 0.6, 0.68, wood, 0, 0.3, 0), lid, box(0.16, 0.2, 0.06, brass, 0, 0.55, 0.36), box(1.13, 0.06, 0.71, brass, 0, 0.6, 0));
-    [-0.42, 0, 0.42].forEach(dx => chest.add(box(0.09, 0.62, 0.71, brass, dx, 0.3, 0)));
-    chest.position.set(wx(x), yAt([x, z]), wz(z));
-    chest.scale.setScalar(size);
-    scene.add(chest);
+
+  const drawBoxes = () => {
+    const grit = (g, x, y, w, h, n) => {
+      for (let i = 0; i < n; i++) {
+        const v = rand();
+        g.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.12})` : `rgba(0,0,0,${(0.5 - v) * 0.35})`;
+        const s = 1 + rand() * 2.5;
+        g.fillRect(x + rand() * w, y + rand() * h, s, s);
+      }
+    };
+    const slabTex = canvasTex(512, 512, (g, w) => {
+      const h = w / 2;
+      for (const [x, y] of [[0, 0], [h, 0], [0, h], [h, h]]) {
+        const l = 120 + rand() * 30;
+        g.fillStyle = `rgb(${l},${l * 0.97},${l * 0.92})`; g.fillRect(x, y, h, h);
+        grit(g, x, y, h, h, 1800);
+        g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.2;
+        let cx = x + rand() * h, cy = y + rand() * h;
+        g.beginPath(); g.moveTo(cx, cy);
+        for (let k = 0; k < 5; k++) { cx += (rand() - 0.5) * 50; cy += (rand() - 0.5) * 50; g.lineTo(Math.min(x + h, Math.max(x, cx)), Math.min(y + h, Math.max(y, cy))); }
+        g.stroke();
+        g.strokeStyle = 'rgba(8,6,4,.9)'; g.lineWidth = 7; g.strokeRect(x, y, h, h);
+      }
+    });
+    const brickTex = canvasTex(256, 384, (g, w, h) => {
+      g.fillStyle = '#17140f'; g.fillRect(0, 0, w, h);
+      for (let r = 0; r < 8; r++) for (let c = -1; c < 2; c++) {
+        const x = c * 128 + (r % 2) * 64, y = r * 48, l = 96 + rand() * 40;
+        g.fillStyle = `rgb(${l},${l * 0.97},${l * 0.93})`;
+        g.fillRect(x + 3, y + 3, 122, 42);
+        grit(g, x + 3, y + 3, 122, 42, 160);
+      }
+    });
+
+    const shade = new THREE.Color();
+    const stone = new THREE.MeshStandardMaterial({ map: slabTex, bumpMap: slabTex, bumpScale: 3, roughness: 0.93 });
+    const slabs = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.97, DEEP, CELL * 0.97), stone, cells.length);
+    slabs.receiveShadow = true; slabs.castShadow = true;
+    cells.forEach(([x, z, pit, paint], i) => {
+      place(slabs, i, wx(x), yAt([x, z]) - DEEP / 2 - (pit ? 1.7 : rand() * 0.04), wz(z), Math.floor(rand() * 4) * Math.PI / 2);
+      if (paint) slabs.setColorAt(i, shade.setRGB(0.35, 0.95, 0.9));
+      else slabs.setColorAt(i, shade.setScalar(pit ? 0.25 : 0.78 + rand() * 0.3));
+    });
+    scene.add(slabs);
+
+    const brick = new THREE.MeshStandardMaterial({ map: brickTex, bumpMap: brickTex, bumpScale: 4, roughness: 0.95 });
+    const wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, WALL + DEEP, 0.5), brick, walls.length);
+    wallMesh.receiveShadow = true; wallMesh.castShadow = true;
+    walls.forEach(([x, y, z, turn], i) => place(wallMesh, i, x, y + (WALL - DEEP) / 2, z, turn));
+    scene.add(wallMesh);
+    const pillarMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.8, WALL * 0.8, CELL * 0.8), brick, pillars.length);
+    pillarMesh.castShadow = true;
+    pillars.forEach(([x, z], i) => place(pillarMesh, i, wx(x), yAt([x, z]) + WALL * 0.4, wz(z)));
+    scene.add(pillarMesh);
+
+    const steel = new THREE.MeshStandardMaterial({ color: 0xb9c0c8, metalness: 0.9, roughness: 0.35, envMap: env });
+    const pits = cells.filter(c => c[2]);
+    const spikes = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 1.1, 6), steel, pits.length * 9);
+    // The red of a pit is an unlit lining, so the pits cost no lights.
+    const lining = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.99, 1.7, CELL * 0.99), new THREE.MeshBasicMaterial({ color: 0x5c110c, side: THREE.BackSide }), pits.length);
+    pits.forEach(([x, z], p) => {
+      const y = yAt([x, z]);
+      for (let k = 0; k < 9; k++) place(spikes, p * 9 + k, wx(x) + (k % 3 - 1) * 0.55, y - 1.15, wz(z) + (Math.floor(k / 3) - 1) * 0.55);
+      place(lining, p, wx(x), y - 0.86, wz(z));
+    });
+    scene.add(spikes, lining);
+
+    chests.forEach(([x, z, size]) => {
+      const chest = new THREE.Group();
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.1, 16), wood);
+      lid.rotation.z = Math.PI / 2; lid.position.y = 0.6; lid.castShadow = true;
+      chest.add(box(1.1, 0.6, 0.68, wood, 0, 0.3, 0), lid, box(0.16, 0.2, 0.06, brass, 0, 0.55, 0.36), box(1.13, 0.06, 0.71, brass, 0, 0.6, 0));
+      [-0.42, 0, 0.42].forEach(dx => chest.add(box(0.09, 0.62, 0.71, brass, dx, 0.3, 0)));
+      chest.position.set(wx(x), yAt([x, z]), wz(z));
+      chest.scale.setScalar(size);
+      scene.add(chest);
+    });
+  };
+
+  const S = kit ? CELL / new THREE.Box3().setFromObject(kit.floor_tile_large.scene).getSize(V).x : 1;
+  const instance = (name, spots, tint) => {
+    if (!spots.length) return;
+    kit[name].scene.updateMatrixWorld(true);
+    kit[name].scene.traverse(o => {
+      if (!o.isMesh) return;
+      const m = new THREE.InstancedMesh(o.geometry, o.material, spots.length);
+      spots.forEach(([x, y, z, turn = 0, size = S], i) => {
+        m.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, turn), V.setScalar(size)).multiply(o.matrixWorld));
+        if (tint) m.setColorAt(i, tint(i));
+      });
+      m.castShadow = m.receiveShadow = true;
+      scene.add(m);
+    });
+  };
+  const drawKit = () => {
+    for (const g of Object.values(kit)) g.scene.traverse(o => { if (o.isMesh) { o.material.roughness = 0.42; o.material.metalness = 0.05; } });
+    const spin = () => Math.floor(rand() * 4) * Math.PI / 2, shade = new THREE.Color(), PAINT = new THREE.Color(0.35, 0.95, 0.9);
+    const tile = ([x, z]) => [wx(x), yAt([x, z]), wz(z), spin()];
+    const floor = cells.filter(c => !c[2]), pits = cells.filter(c => c[2]);
+    instance('floor_tile_large', floor.map(tile), i => (floor[i][3] ? PAINT : shade.setScalar(0.85 + rand() * 0.2)));
+    instance('floor_tile_big_spikes', pits.map(tile));
+    // Stepped rooms stand on dark plinths, so no gap shows between one level and the next.
+    const plinths = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, DEEP, CELL), new THREE.MeshStandardMaterial({ color: 0x1b1713, roughness: 1 }), cells.length);
+    cells.forEach(([x, z], i) => place(plinths, i, wx(x), yAt([x, z]) - DEEP / 2 - 0.06, wz(z)));
+    scene.add(plinths);
+    instance('wall', walls);
+    instance('wall_corner', stops.filter(t => !t.rise && !doorN.has(key(t.x, t.z)) && !doorW.has(key(t.x, t.z))).map(t => [wx(t.x) - CELL / 2 - 0.2, t.y, wz(t.z) - CELL / 2 - 0.2, Math.PI / 2, S * 1.03]));
+    instance('pillar', pillars.map(([x, z]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.2]));
+    instance('chest_gold', chests.map(([x, z, size]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.5 * size]));
+    if (wide()) {
+      const { barrels, coins } = propSpots();
+      instance('barrel_large', barrels.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn]));
+      instance('coin_stack_medium', coins.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn, S * 1.3]));
+    }
+  };
+  if (kit) drawKit(); else drawBoxes();
+
+  // One thing in each repeated room that tells its story, from plain shapes.
+  const paper = new THREE.MeshStandardMaterial({ color: 0xe9dfc5, roughness: 0.9 });
+  const leather = new THREE.MeshStandardMaterial({ color: 0x4a2a1c, roughness: 0.8 });
+  const lectern = open => {
+    const g = new THREE.Group(), top = new THREE.Group();
+    top.position.y = 0.95; top.rotation.x = 0.35;
+    top.add(box(0.7, 0.06, 0.55, wood, 0, 0, 0));
+    if (open) top.add(box(0.3, 0.04, 0.42, paper, -0.17, 0.05, 0), box(0.3, 0.04, 0.42, paper, 0.17, 0.05, 0), box(0.05, 0.05, 0.44, leather, 0, 0.045, 0));
+    g.add(box(0.5, 0.9, 0.4, wood, 0, 0.45, 0), top);
+    return g;
+  };
+  const table = () => {
+    const g = new THREE.Group();
+    g.add(box(1.4, 0.08, 0.9, wood, 0, 0.75, 0), box(0.9, 0.02, 0.6, paper, 0, 0.8, 0), box(0.09, 0.03, 0.09, new THREE.MeshStandardMaterial({ color: 0xb23a2c }), 0.25, 0.82, -0.1));
+    [[-0.6, -0.35], [0.6, -0.35], [-0.6, 0.35], [0.6, 0.35]].forEach(([x, z]) => g.add(box(0.08, 0.75, 0.08, wood, x, 0.375, z)));
+    return g;
+  };
+  const inlay = new THREE.Shape([[-0.3, -0.06], [0.12, -0.06], [0.12, -0.16], [0.38, 0], [0.12, 0.16], [0.12, 0.06], [-0.3, 0.06]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const arrows = (x, y, z) => {
+    const m = new THREE.InstancedMesh(new THREE.ShapeGeometry(inlay).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xcfa24a }), 4);
+    for (let k = 0; k < 4; k++) place(m, k, x + Math.cos(k * Math.PI / 2) * 0.45, y + 0.06, z - Math.sin(k * Math.PI / 2) * 0.45, k * Math.PI / 2);
+    return m;
+  };
+  propSpots().story.forEach(({ x, z, kind }) => {
+    const [px, py, pz] = [wx(x), yAt([x, z]), wz(z)];
+    if (kind === 'arrows') return scene.add(arrows(px, py, pz));
+    const g = kind === 'table' ? table() : lectern(kind === 'book');
+    g.position.set(px, py, pz);
+    g.rotation.y = BASE_YAW;
+    g.scale.setScalar(1.35);
+    scene.add(g);
   });
 
   // The lit path: one line along the walk, gold as far as the explorer has come.
@@ -172,6 +257,7 @@ export function createScene(canvas, { calm, onFrame, onFps }) {
   const moon = new THREE.DirectionalLight(0x8ea4d8, 0.35);
   moon.position.set(6, 12, 8);
   scene.add(moon);
+  const torches = [];
   const flames = stops.map(s => {
     const span = Math.max(s.w, s.d);
     if (s.rise) {
@@ -179,9 +265,11 @@ export function createScene(canvas, { calm, onFrame, onFps }) {
       scene.add(box(0.2, 2.6, CELL * 1.2, new THREE.MeshBasicMaterial({ color: 0xa9c4e8, fog: false, transparent: true, opacity: 0.8 }), wx(top[0]) + CELL * 0.7, yAt(top) + 1.7, wz(top[1])));
     } else [s.x + 1, s.x + s.w - 2].forEach(x => {
       if (doorN.has(key(x, s.z))) return;
-      const y = s.y + 1.9, z = wz(s.z) - CELL / 2 + 0.25;
+      const y = s.y + (kit ? 1.45 : 1.9), z = wz(s.z) - CELL / 2 + 0.25;
       const h = halo(1.5); h.position.set(wx(x), y + 0.15, z + 0.05);
-      scene.add(box(0.1, 0.5, 0.1, iron, wx(x), y - 0.3, z), box(0.22, 0.1, 0.22, iron, wx(x), y - 0.05, z), h);
+      scene.add(h);
+      if (kit) torches.push([wx(x), s.y + 1.2, wz(s.z) - CELL / 2]);
+      else scene.add(box(0.1, 0.5, 0.1, iron, wx(x), y - 0.3, z), box(0.22, 0.1, 0.22, iron, wx(x), y - 0.05, z));
     });
     const p = new THREE.PointLight(s.rise ? 0xcfe3ff : 0xff9a45, 2.2 * span * span, CELL * (span + 3), 2);
     p.position.set(s.cx, s.y + 2.5 + span * 0.3, s.cz);
@@ -189,6 +277,8 @@ export function createScene(canvas, { calm, onFrame, onFps }) {
     scene.add(p);
     return p;
   });
+
+  if (kit) instance('torch_mounted', torches);
 
   const hero = new THREE.Group();
   scene.add(hero);

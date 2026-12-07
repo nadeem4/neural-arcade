@@ -93,7 +93,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
   const ready = (async () => {
     try {
       const { createScene } = await import('./scene.js');
-      const sc = createScene(canvas, {
+      const sc = await createScene(canvas, {
         calm,
         onFrame: at => {
           const key = at.join();

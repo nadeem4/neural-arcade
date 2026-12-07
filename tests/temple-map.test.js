@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { sides } from '../worlds/temple/map/sides.js';
+import { propSpots } from '../worlds/temple/map/props.js';
 import { LAYOUT, PATH, DOORS_N, DOORS_W } from '../worlds/temple/map/layout.js';
 import { mapState, enterLesson } from '../worlds/temple/map/state.js';
 import { trackById } from '../assets/tracks/index.js';
@@ -56,6 +57,37 @@ describe('temple map layout', () => {
     const room = (x, z) => LAYOUT.find(s => x >= s.x && x < s.x + s.rows[0].length && z >= s.z && z < s.z + s.rows.length);
     for (const [x, z] of DOORS_N) expect(z, `north door ${x},${z}`).toBe(room(x, z).z);
     for (const [x, z] of DOORS_W) expect(x, `west door ${x},${z}`).toBe(room(x, z).x);
+  });
+});
+
+describe('temple map props', () => {
+  const onPath = new Set(PATH.map(([x, z]) => `${x},${z}`));
+  const doors = new Set([...DOORS_N, ...DOORS_W].map(([x, z]) => `${x},${z}`));
+  const all = () => { const p = propSpots(); return [...p.barrels, ...p.coins, ...p.story]; };
+
+  it('the same tiles come back on every call, with some barrels and coins', () => {
+    expect(propSpots()).toEqual(propSpots());
+    expect(propSpots().barrels.length).toBeGreaterThan(0);
+    expect(propSpots().coins.length).toBeGreaterThan(0);
+  });
+
+  it('no prop sits on the walk, a pit, a chest, a pillar, a door, the stairs or outside a room, or shares a tile', () => {
+    const seen = new Set();
+    for (const { x, z } of all()) {
+      const k = `${x},${z}`;
+      expect(onPath.has(k), `${k} on the walk`).toBe(false);
+      expect(doors.has(k), `${k} at a door`).toBe(false);
+      expect(tileAt(x, z), `${k} tile`).toBe('.');
+      expect(LAYOUT.find(s => x >= s.x && x < s.x + s.rows[0].length && z >= s.z && z < s.z + s.rows.length).rise, `${k} on the stairs`).toBeUndefined();
+      expect(seen.has(k), `${k} twice`).toBe(false);
+      seen.add(k);
+    }
+  });
+
+  it('the great hall gets a book, the hall without the rulebook an empty stand, the arrow chamber arrows and the map room a table', () => {
+    const story = propSpots().story;
+    const stopOf = ({ x, z }) => LAYOUT.findIndex(s => x >= s.x && x < s.x + s.rows[0].length && z >= s.z && z < s.z + s.rows.length);
+    expect(story.map(p => [stopOf(p), p.kind]).sort((a, b) => a[0] - b[0])).toEqual([[3, 'book'], [4, 'stand'], [6, 'arrows'], [7, 'table']]);
   });
 });
 
