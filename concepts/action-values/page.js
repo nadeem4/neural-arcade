@@ -84,7 +84,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'Which way from here?',
       title: 'A number is not a direction',
-      body: `Every tile on the safe path has a value now. The explorer stands on ${tile(X)}, right above a pit, and has to pick a move.`,
+      body: `The explorer is still in the hall without the rulebook. Lesson 14 left a value on every tile of the safe path. The explorer stands on ${tile(X)}, right above a pit, and has to pick a move.`,
       rules: [['drop', 'The floor is wet, and the explorer does not know the odds of a slide.'], ['move', 'The explorer may try any of the four moves on a tile.'], ['arrow', 'After the first move, it follows the safe arrows to the end.']],
       sync: () => { hall({}); chips('', ''); },
     },

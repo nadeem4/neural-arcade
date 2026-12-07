@@ -131,7 +131,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
     OPEN: {
       story: 'A new room',
       title: 'The same chests, in a new order',
-      body: 'Every key is a choice: the chest that looks best so far, or a chest you know less about.',
+      body: 'The explorer is still in the chest room, and the three chests are back in a new order. From lesson 3 it carries one idea: a chest is worth what it pays on average. Every key is a choice: the chest that looks best so far, or a chest you know less about.',
       rules: [['key', `You have ${SPEND} keys, and one key opens one chest once.`], ['coin', 'One chest pays more on average than the other two.'], ['ask', `Nothing says which chest that is. Your aim is the most gold from ${SPEND} keys.`]],
       sync() { cur = -1; chips('', ''); view.lit([false, false, false]); },
     },

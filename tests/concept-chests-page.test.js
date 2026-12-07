@@ -15,7 +15,7 @@ async function open(lesson) {
   const els = {}, lab = { set outerHTML(html) { h.lab.push(html); } };
   const root = { ...makeEl(), querySelector: sel => { const k = /data-st="(\w+)"/.exec(sel)?.[1]; return k ? (els[k] ??= makeEl()) : sel === '.st-lab' ? lab : null; }, dispatchEvent() {} };
   const enabled = () => { const m = [...els.ctl.innerHTML.matchAll(/<button[^>]*data-act="([^"]+)"([^>]*)>/g)].find(b => !/disabled/.test(b[2])); return m && { dataset: { act: m[1] }, focus() {} }; };
-  globalThis.document = { querySelector: () => root };
+  globalThis.document = { querySelector: () => root, body: { dataset: {} } };
   vi.resetModules();
   await import(`../concepts/${lesson}/page.js`);
   els.ctl.querySelector = enabled;

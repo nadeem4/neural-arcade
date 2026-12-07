@@ -51,9 +51,19 @@ describe('lesson view builders', () => {
     expect(f).toContain('Lesson complete');
     expect(f).toContain(esc(l.takeaway));
     expect(f).toContain('href="../../concepts/mdp/"');
-    expect(f).toContain('Next lesson');
-    expect(f).toContain('Next: Lesson 9: The four rules of a task: the MDP');
     expect(finishHtml(lessonById('map-of-rl'), B)).not.toContain('<a ');
+  });
+  it('the last lesson of a stop names the next room on Next, in the finish block and the foot; inside a stop it names the lesson', () => {
+    const last = lessonById('exploration');
+    for (const html of [finishHtml(last, B), footHtml(last, B)]) {
+      expect(html).toContain('href="../../concepts/state/"');
+      expect(html).toContain('Next room: The tiled chamber, lesson 5');
+    }
+    const inside = lessonById('bandit');
+    for (const html of [finishHtml(inside, B), footHtml(inside, B)]) {
+      expect(html).toContain('Next: Lesson 4: ');
+      expect(html).not.toContain('Next room');
+    }
   });
   it('a lesson with its own stage carries the finish block inside #play; a banner lesson does not', () => {
     const own = lessonBodyHtml(l, { ...args, stageHtml: '<div class="own-stage">S</div>' });

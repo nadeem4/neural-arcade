@@ -93,7 +93,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
     OPEN: {
       story: 'Deeper in the temple',
       title: 'Three chests, no labels',
-      body: 'Nothing in the room says which chest is worth a key.',
+      body: 'The corridor ends in the chest room. The explorer brings the loop of lesson 2: act, read the answer, act again. Nothing in the room says which chest is worth a key.',
       rules: [['key', 'One key opens one chest, once.'], ['coin', 'The chest pays between 0 and 18 gold coins.'], ['again', 'Then it fills up again, and next time it may pay a different amount.']],
       sync() { cur = -1; chips('', ''); view.lit([false, false, false]); },
     },

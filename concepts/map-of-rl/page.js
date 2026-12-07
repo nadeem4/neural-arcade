@@ -67,7 +67,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'The stairs out of the temple',
       title: 'The whole temple on one map',
-      body: 'From the top of the stairs you can see every room you walked through. Each room holds a few methods, and three questions tell you which room a problem belongs in.',
+      body: 'These are the stairs out of the temple. The explorer carries one warning from lesson 25: it does what the gold says. From the top of the stairs you can see every room you walked through. Each room holds a few methods, and three questions tell you which room a problem belongs in.',
       rules: [['ask', 'Three switches stand for the three questions.'], ['star', 'A room lights up when one of its methods fits the answers.'], ['door', 'The first rooms hold the ideas every method uses, so they are always lit.']],
       sync: () => { view.reset(); chips('', ''); },
     },

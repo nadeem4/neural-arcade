@@ -78,7 +78,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'The map room',
       title: 'A stone map of the hall',
-      body: 'Nobody gives the explorer the rules of the wet floor. It writes down what happens to it, and those notes become its own rulebook.',
+      body: 'This is the map room, where the wet hall is drawn as a stone map. From lesson 22 the explorer carries one idea: a walk can teach more than once. Nobody gives it the rules of the wet floor. It writes down what happens to it, and those notes become its own rulebook.',
       rules: [['percent', 'The floor is wet: 8 moves in 10 go straight and 2 in 10 slip to a side.'], ['coin', 'The chest is worth 10 gold, a pit costs 10 and every step costs 0.1.'], ['percent', 'The explorer makes 2 random moves in 10 while it learns.']],
       sync: () => { map({}); chips('', ''); },
     },

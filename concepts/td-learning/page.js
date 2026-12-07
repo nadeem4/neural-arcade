@@ -81,7 +81,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'Learning on the way',
       title: 'Why wait for the chest?',
-      body: 'Monte Carlo learned nothing until a walk was over. The explorer wants to learn while it is still walking, one step at a time.',
+      body: 'The explorer is still in the hall without the rulebook. In lesson 13 it learned nothing until a walk was over. Now it wants to learn while it is still walking, one step at a time.',
       rules: [['drop', 'The floor is wet, and the explorer does not know the odds of a slide.'], ['arrow', 'The explorer follows the safe arrows.'], ['percent', 'After each step, a value moves a tenth of the way to its target.']],
       sync: () => { n = 0; show(START); chips('', ''); },
     },

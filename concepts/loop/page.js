@@ -172,7 +172,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       story: 'The lantern is lit',
       title: 'One walk, slowed down',
       start: 'Slow the walk down',
-      body: 'The explorer knows this corridor now. You watch one of its walks, slowed right down.',
+      body: 'The explorer is still in the corridor. From lesson 1 it carries the arrows it learned from points alone, with no map. Now you watch one of its walks, slowed right down.',
       rules: [['arrow', 'First the explorer picks a move.'], ['chat', 'Then the temple answers, with points and a new tile.'], ['go', 'You press a button for each half, so nothing moves until you are ready.']],
       sync() { base(); chips('', ''); },
     },

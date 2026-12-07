@@ -81,7 +81,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'No arrows, no book',
       title: 'No arrows this time',
-      body: 'The water has drained and the floor is dry, so a move goes where it is sent. The arrows washed away with it. The explorer starts with nothing: every Q-value is 0, and 2 of its moves in 10 are random.',
+      body: 'The explorer is still in the hall without the rulebook, but the water has drained and the floor is dry, so a move goes where it is sent. The arrows washed away with it. The explorer keeps one idea from lesson 15, that a move has a value, and starts with nothing else: every Q-value is 0, and 2 of its moves in 10 are random.',
       rules: [['move', 'The floor is dry now, so a move goes where it is sent.'], ['percent', "2 of the explorer's moves in 10 are random."], ['coin', 'The chest pays 10 gold, a pit takes 10, a step costs 0.1, and the discount is 0.9.']],
       sync: () => { hall({}); chips('', ''); },
     },

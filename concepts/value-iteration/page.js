@@ -70,7 +70,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     OPEN: {
       story: 'The book and a blank floor',
       title: 'Every tile at once',
-      body: 'The value of a tile leans on the value of the next tile, and that one leans on the tile after it. The explorer writes zero on every tile and lets the equation correct them. One sweep is the Spread of lesson 8, now on the wet hall.',
+      body: 'The explorer is still in the great hall, with the one-step rule of lesson 10. The value of a tile leans on the value of the next tile, and that one leans on the tile after it. The explorer writes zero on every tile and lets the equation correct them. One sweep is the Spread of lesson 8, now on the wet hall.',
       rules: [['book', 'The rulebook lists the odds and the reward of every move on every tile.'], ['drop', 'On the wet floor, 8 moves in 10 go where they were sent, and 1 in 10 slides to each side.'], ['coin', 'The chest pays 10 gold, a pit takes 10, a step costs 0.1, and the discount is 0.9.']],
       sync: () => { hall({ labels: numbers(0) }); chips('', ''); },
     },

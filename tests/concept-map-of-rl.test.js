@@ -84,7 +84,7 @@ describe('the page', () => {
   it('finishes only when the three doors have been opened', async () => {
     const els = {}, events = [];
     const root = { ...makeEl(), querySelector: sel => { const k = /data-st="(\w+)"/.exec(sel)?.[1]; return k ? (els[k] ??= makeEl()) : null; }, dispatchEvent: e => events.push(e.type) };
-    globalThis.document = { querySelector: () => root };
+    globalThis.document = { querySelector: () => root, body: { dataset: {} } };
     vi.resetModules();
     await import('../concepts/map-of-rl/page.js');
     const press = (key, value) => els.nav.onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });

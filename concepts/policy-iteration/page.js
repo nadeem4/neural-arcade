@@ -72,7 +72,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     OPEN: {
       story: 'The short path, again',
       title: 'Arrows first',
-      body: 'In the last lesson the arrows were right long before the numbers settled. This time the explorer works on the arrows themselves, starting from the short path.',
+      body: 'The explorer is still in the great hall. In lesson 11 the arrows were right long before the numbers settled. This time the explorer works on the arrows themselves, starting from the short path.',
       rules: [['book', 'The rulebook lists the odds and the reward of every move on every tile.'], ['arrow', 'The arrows start as the short path, which runs beside the pits.'], ['coin', 'The chest pays 10 gold, a pit takes 10, a step costs 0.1, and the discount is 0.9.']],
       sync: () => { show(0); chips('', ''); },
     },

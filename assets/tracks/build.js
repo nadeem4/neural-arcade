@@ -7,6 +7,7 @@ import { lessonBodyHtml } from './lesson-view.js';
 import { flatLessons, lessonLabel } from './model.js';
 import { highlightPython } from './python.js';
 import { typesetMath } from './math.js';
+import { linkLessons } from './links.js';
 
 const SITE_ALT = 'Neural Arcade: small browser games where tiny neural networks learn in front of you';
 
@@ -32,8 +33,9 @@ export function trackPageHtml(track, games) {
 // (its Read link goes to the game's How it works).
 export function lessonPageHtml(lesson, games, files) {
   const writeup = files.read(`concepts/${lesson.id}/writeup.html`);
-  const writeupHtml = typesetMath((writeup ?? '').replace(/\s+$/, '')
-    .replace(/(<pre class="code"><code>)([\s\S]*?)(<\/code><\/pre>)/g, (_, a, code, b) => a + highlightPython(code) + b));
+  const inTrack = flatLessons().filter(l => l.trackId === lesson.trackId);
+  const writeupHtml = linkLessons(typesetMath((writeup ?? '').replace(/\s+$/, '')
+    .replace(/(<pre class="code"><code>)([\s\S]*?)(<\/code><\/pre>)/g, (_, a, code, b) => a + highlightPython(code) + b)), inTrack, lesson.id, '../');
   const own = files.exists(`concepts/${lesson.id}/share.png`);
   const image = own ? `concepts/${lesson.id}/share.png` : `games/${lesson.game}/share.png`;
   const stageHtml = files.read(`concepts/${lesson.id}/stage.html`)?.replace(/\s+$/, '');

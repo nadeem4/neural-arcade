@@ -71,7 +71,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'Ten walks, used again',
       title: 'A walk is thrown away too soon',
-      body: 'Until now the explorer learned from a walk once and then forgot it. Real walks can be costly, so here the explorer walks 10 times and learns from those same 10 walks several times. For every step it asks: did the rest of the walk bring more gold than the number on this tile expected? Lesson 21 looked only one step ahead. This uses the whole rest of the walk.',
+      body: 'The explorer is still in the arrow chamber, with the tile numbers of lesson 21. Until now it learned from a walk once and then forgot it. Real walks can be costly, so here the explorer walks 10 times and learns from those same 10 walks several times. For every step it asks: did the rest of the walk bring more gold than the number on this tile expected? Lesson 21 looked only one step ahead. This uses the whole rest of the walk.',
       rules: [['coin', 'The explorer walks 10 times, then learns from those same 10 walks more than once.'], ['arrow', 'The walks were made with the old arrows. Each time they are used again, the arrows have moved further from the arrows that made them.'], ['alert', 'A band limits the walks: they may not keep pushing an arrow that is already a fifth bigger or a fifth smaller than it was when they were made.']],
       sync: () => { room(blank); chips('', ''); },
     },

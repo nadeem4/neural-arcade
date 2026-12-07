@@ -116,7 +116,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
     OPEN: {
       story: 'Behind the chest room',
       title: 'A door behind the chests',
-      body: 'The explorer steps through the door into a tiled chamber. Every tile has a number, and every move puts the explorer on a different tile.',
+      body: 'The explorer steps through the door behind the chests into the tiled chamber. It carries the habit of lesson 4: try things to learn what pays. Every tile has a number, and every move puts the explorer on a different tile.',
       rules: [['move', 'One press moves the explorer one tile: Up, Right, Left or Down.'], ['coin', 'The big chest pays 10 gold and the small chest pays 3.'], ['alert', 'The pit takes 10 gold, and every step burns 0.1 gold of lantern oil.']],
       sync: () => view.set({ at: START }),
     },

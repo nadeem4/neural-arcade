@@ -93,7 +93,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'The map room',
       title: 'Ghosts on the map',
-      body: `The explorer has walked the hall ${S.WALKS} times. Its rulebook and its numbers are rough. Before a real step it can send ghosts ahead on the stone map.`,
+      body: `The explorer is still in the map room, with the rulebook of lesson 23. It has walked the hall ${S.WALKS} times. Its rulebook and its numbers are rough. Before a real step it can send ghosts ahead on the stone map.`,
       rules: [['coin', `Each first move gets ${S.GHOSTS} ghosts.`], ['arrow', 'After its first move a ghost follows the arrows the explorer already has. It stops where the rulebook has no line.'], ['percent', 'The explorer takes the first move whose ghosts earned the most gold.']],
       sync: () => { map(null); chips('', ''); },
     },
