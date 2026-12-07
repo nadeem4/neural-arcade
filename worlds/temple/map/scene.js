@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, clampTurn } from './layout.js';
+import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, clampTurn, lessonDist } from './layout.js';
 import { makeHero } from './hero.js';
 import { propSpots } from './props.js';
 import { introAt } from './intro.js';
@@ -328,10 +328,8 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
   const fitLesson = () => {
     const s = stops[active], W = canvas.clientWidth, H = canvas.clientHeight;
     if (!W || !H) return;
-    const fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), aspect = fw / fh;
-    const span = (s.w + s.d) * CELL * 0.71 + CELL * 0.5;
-    const need = Math.max(span / aspect, span * 0.78 + CELL * 1.5);
-    Object.assign(goal, { x: s.cx, y: s.y, z: s.cz, dist: need / fov() * 1.1 * H / fh, yaw: BASE_YAW + turned, tilt: MAP_TILT });
+    const fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), half = fov() / 2 / H;
+    Object.assign(goal, { x: s.cx, y: s.y, z: s.cz, dist: lessonDist(s.w * CELL, s.d * CELL, BASE_YAW, MAP_TILT, half * fw, half * fh, 0.85), yaw: BASE_YAW + turned, tilt: MAP_TILT });
     camera.setViewOffset(W, H, W / 2 - fw / 2, H / 2 - (pad[0] + fh / 2), W, H);
     dirty = true;
   };

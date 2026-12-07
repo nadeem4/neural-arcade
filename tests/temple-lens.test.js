@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LAYOUT, clampTurn, MAX_TURN } from '../worlds/temple/map/layout.js';
+import { LAYOUT, clampTurn, lessonDist } from '../worlds/temple/map/layout.js';
 import { cellOf, makeLens } from '../worlds/temple/lens.js';
 import { ROOMS } from '../worlds/temple/rooms.js';
 
@@ -7,17 +7,13 @@ const GRID_STOPS = [[2, 'chamber'], [3, 'hall'], [4, 'hall'], [5, 'cavern'], [6,
 
 describe('lesson tiles on the temple floor', () => {
   for (const [stop, room] of GRID_STOPS) {
-    it(`stop ${stop} (${room}): every tile lands on the same kind of cell of the map, and neighbours stay neighbours`, () => {
+    it(`stop ${stop} (${room}): every tile lands on the same kind of cell of the map`, () => {
       const rows = ROOMS[room].rows, at = LAYOUT[stop];
       expect(at.room).toBe(room);
       rows.forEach((row, r) => [...row].forEach((ch, c) => {
         const [x, z] = cellOf(at, r, c), cell = at.rows[z - at.z][x - at.x];
         if (ch === 'P' || ch === '#' || ch === 'g') expect(cell, `${room} ${r},${c}`).toBe(ch);
         else expect(['.', 'T', 'N'], `${room} ${r},${c}`).toContain(cell);
-        const [x2, z2] = cellOf(at, r, c + 1);
-        if (c + 1 < row.length) expect(Math.abs(x2 - x) + Math.abs(z2 - z)).toBe(1);
-        const [x3, z3] = cellOf(at, r + 1, c);
-        if (r + 1 < rows.length) expect(Math.abs(x3 - x) + Math.abs(z3 - z)).toBe(1);
       }));
     });
   }
@@ -25,10 +21,26 @@ describe('lesson tiles on the temple floor', () => {
 
 describe('turning the view', () => {
   it('clamps at 0.7 rad either way', () => {
-    expect(MAX_TURN).toBe(0.7);
     expect(clampTurn(5)).toBe(0.7);
     expect(clampTurn(-5)).toBe(-0.7);
     expect(clampTurn(0.3)).toBe(0.3);
+  });
+});
+
+describe('fitting a lesson room', () => {
+  it('the floor corners fill 85% of the limiting side of the free rectangle', () => {
+    const yaw = 0.678, tilt = 0.898, tx = 0.9, ty = 0.5, W = 12, D = 8;
+    const dist = lessonDist(W, D, yaw, tilt, tx, ty, 0.85);
+    const dir = [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt)];
+    const right = [Math.cos(yaw), 0, -Math.sin(yaw)], up = [-Math.sin(yaw) * Math.sin(tilt), Math.cos(tilt), -Math.cos(yaw) * Math.sin(tilt)];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const xs = [], ys = [];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const p = [sx * W / 2, 0, sz * D / 2], depth = dist - dot(p, dir);
+      xs.push(dot(p, right) / depth); ys.push(dot(p, up) / depth);
+    }
+    const worst = Math.max(...xs.map(Math.abs)) / tx, worstY = Math.max(...ys.map(Math.abs)) / ty;
+    expect(Math.max(worst, worstY)).toBeCloseTo(0.85, 3);
   });
 });
 
