@@ -6,6 +6,11 @@ export const cellOf = (stop, row, col) => [stop.x + col, stop.z + row];
 // The room view's turned grid (r down-left, c down-right, nCols rows) names a tile by (r, c); this is the map cell under it.
 export const tileCell = (stop, nCols, r, c) => cellOf(stop, c, nCols - 1 - r);
 
+const span = (at, a, b) => {
+  const pts = [at(a, b), at(a + 1, b), at(a, b + 1), at(a + 1, b + 1)], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+};
+
 let shared = null;
 const listener = {};
 const sceneFor = gl => (shared ??= import('./map/scene.js').then(async ({ createScene }) => {
@@ -28,18 +33,10 @@ export async function makeLens(gl, stop, map) {
     P,
     // The corridor names tiles by their own (row, col), which is the map's, so it needs no turned grid.
     corner,
-    tileAt(row, col) {
-      const pts = [corner(row, col), corner(row + 1, col), corner(row, col + 1), corner(row + 1, col + 1)];
-      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-      return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
-    },
+    tileAt: (row, col) => span(corner, row, col),
     putTile: (row, col) => scene.put(...cellOf(at, row, col)),
     cover: pits => scene.cover(pits.map(([row, col]) => cellOf(at, row, col))),
-    tile() {
-      const r = Math.floor(map.nCols / 2), c = Math.floor(map.nRows / 2), pts = [P(r, c), P(r + 1, c), P(r, c + 1), P(r + 1, c + 1)];
-      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-      return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
-    },
+    tile: () => span(P, Math.floor(map.nCols / 2), Math.floor(map.nRows / 2)),
     onFrame(fn) { listener.on = fn; },
     put: (r, c) => scene.put(...tileCell(at, map.nCols, r, c)),
     fall: ms => scene.fall(ms),

@@ -200,7 +200,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
       m.instanceMatrix.needsUpdate = true;
     });
     covers.spikes.forEach((m, k) => {
-      covers.pits.forEach((p, i) => m.setMatrixAt(covers.first + i, isOpen(p) ? covers.spiked[k][i] : GONE));
+      covers.pits.forEach((p, i) => m.setMatrixAt(i, isOpen(p) ? covers.spiked[k][i] : GONE));
       m.instanceMatrix.needsUpdate = true;
     });
   };
@@ -212,14 +212,12 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     instance('floor_tile_large', floor.map(tile), i => (floor[i][3] ? PAINT : shade.setScalar(0.85 + rand() * 0.2)));
     const spiked = instance('floor_tile_big_spikes', pits.map(tile));
     const lead = stops[0], inLead = ([x, z]) => x < lead.x + lead.w && z < lead.z + lead.d, hidden = pits.filter(inLead);
-    const first = pits.findIndex(inLead);
     covers.pits = hidden.map(([x, z]) => [x, z]);
-    covers.spiked = spiked.map(m => hidden.map((_, i) => { const a = new THREE.Matrix4(); m.getMatrixAt(first + i, a); return a; }));
+    covers.spiked = spiked.map(m => hidden.map((_, i) => { const a = new THREE.Matrix4(); m.getMatrixAt(i, a); return a; }));
     covers.spikes = spiked;
-    covers.first = first;
-    setCovers(covers.pits);
     covers.meshes = instance('floor_tile_large', hidden.map(([x, z]) => [wx(x), yAt([x, z]) + 0.05, wz(z), 0]));
     covers.base = covers.meshes.map(m => hidden.map((_, i) => { const a = new THREE.Matrix4(); m.getMatrixAt(i, a); return a; }));
+    setCovers(covers.pits);
     // Stepped rooms stand on dark plinths, so no gap shows between one level and the next.
     const plinths = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, DEEP, CELL), new THREE.MeshStandardMaterial({ color: 0x1b1713, roughness: 1 }), cells.length);
     cells.forEach(([x, z], i) => place(plinths, i, wx(x), yAt([x, z]) - DEEP / 2 - 0.06, wz(z)));
@@ -523,7 +521,6 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
       lastPut = performance.now(); fall = null; dirty = true;
     },
     fall(ms) { fall = { t0: performance.now(), ms }; },
-    // The corridor's pits look like plain floor, except those in `open` (map cells [x, z]) where the explorer has fallen in.
     cover(open) { setCovers(open); dirty = true; },
     project(x, z) {
       v.set(wx(x), stops[active].y, wz(z)).project(camera);

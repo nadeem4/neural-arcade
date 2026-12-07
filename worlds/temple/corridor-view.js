@@ -53,7 +53,7 @@ export function makeCorridor(canvas, gl, stop) {
       const gain = st.out === 'door' ? 10 : st.out === 'pit' ? -10 : 0, [x, y] = spot(r1, c1);
       if (!scene.quiet) view.onLand?.({ outcome: st.out }, { x, y: y - (three() ? tileW() * 0.7 : 86 * K), gain });
       each?.(st);
-      if (st.out === 'pit') { scene.found.add(st.s2); if (three()) lens.fall(Math.max(260, ms)); await tween(Math.max(260, ms), k => { if (mine === epoch) hero.fall = k; }); if (mine !== epoch) return; }
+      if (st.out === 'pit') { scene.found.add(st.s2); if (three()) { lens.putTile(r1, c1); putAt = `${r1},${c1}`; lens.fall(Math.max(260, ms)); } await tween(Math.max(260, ms), k => { if (mine === epoch) hero.fall = k; }); if (mine !== epoch) return; }
     }
   }
 
@@ -199,7 +199,6 @@ export function makeCorridor(canvas, gl, stop) {
   if (canTurn) makeLens(gl, stop, { nCols: NC, nRows: NR }).then(l => {
     if (!l) return;
     lens = l;
-    l.onFrame(() => { if (onScreen && !flat) frame3(); });
     l.setPad(want.t, want.b, want.r);
     l.show(onScreen && !flat);
     size();

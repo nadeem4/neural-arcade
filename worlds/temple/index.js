@@ -18,7 +18,7 @@ export { roomSvg } from './room-svg.js';
 
 // The view interface: mountStage calls makeView(canvas, glCanvas) and drives what comes back (glCanvas is the canvas behind it, for the temple scene). Every view offers
 //   resize(), setPad(top, bottom, right), setFlat(on), wait(ms), reset()
-// and has two hooks the stage assigns, onTap(what) and onLand(move, { x, y, gain }). setFlat opens the map view in a grid room and does nothing elsewhere.
+// and has two hooks the stage assigns, onTap(what) and onLand(move, { x, y, gain }). setFlat opens the map view in the grid room and the corridor and does nothing elsewhere.
 // Each view also keeps its own verbs, and a new renderer for a room kind offers the same ones:
 //   corridor: scene, place, walk, tween, turn (as the grid's, there only where WebGL 2 draws the 3D corridor)
 //   chests:   lit, walkTo, open, flick, at
