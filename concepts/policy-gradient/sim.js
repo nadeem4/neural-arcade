@@ -10,7 +10,7 @@ import { CHAMBER, START, BIG, SMALL, LAYOUT_ALT, toward } from '../state/sim.js'
 
 export const SEEDS = { hill: 3, one: 12, pair: [7, 5] };
 export const RATE = 0.3, CAP = 12;
-export const ARROW_ALT = `A second chamber with the same floor, where every tile has four arrows.${LAYOUT_ALT}`;
+export const ARROW_ALT = `A second chamber with the same floor, where every tile has four arrows. ${LAYOUT_ALT}`;
 export const nudge = (theta, s, a, p, push) => p.forEach((pk, k) => { theta[s][k] += RATE * push * ((k === a) - pk); });
 const HILL_RATE = 0.15;
 export const GOLD = { big: REWARD.big, small: REWARD.small, pit: 0 };
