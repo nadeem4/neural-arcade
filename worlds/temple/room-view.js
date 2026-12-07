@@ -24,6 +24,7 @@ export const arrowSvg = a => {
 export function makeRoomView(MAP, label, stop) {
   return function makeView(cv, gl) {
     const ctx = cv.getContext('2d'), lightCv = document.createElement('canvas'), lc = lightCv.getContext('2d');
+    const canTurn = stop !== undefined && !!gl.getContext('webgl2');
     let W = 0, H = 0, dpr = 1, art = null, flat = false, lens = null, putAt = '', goal = [0, 0, 0], pad = [0, 0, 0], visible = true, raf = 0;
     const mark = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
     const state = new Proxy({ at: MAP.start, ...BLANK }, { set(t, k, v) { t[k] = v; mark(); return true; } });
@@ -162,7 +163,7 @@ export function makeRoomView(MAP, label, stop) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (let st = 0; st < MAP.nStates; st++) {
         if (MAP.cells[st] === '#') continue;
-        const [x, y] = centre(st), ch = MAP.cells[st];
+        const [x, y] = centre(st), ch = MAP.cells[st], { r, c } = turnCell(MAP, st);
         if (state.nums) text(String(st + 1), x, y + th * (ch === '.' ? .3 : .46), Math.max(10, tw * .1), .8);
         const odds = state.odds[st];
         if (state.labels[st] != null && (st !== state.at || odds)) {
@@ -170,7 +171,7 @@ export function makeRoomView(MAP, label, stop) {
           let dy = flat ? .42 : .24;
           if (odds) dy = 0;
           else if (state.arrows[st] == null) dy = -.02;
-          text(state.labels[st], odds ? x - tw * .46 : x, y + th * dy, flat && under ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
+          text(state.labels[st], odds ? (solid ? x - tw * .46 : x + (P(r + 1, c)[0] - x) * .92) : x, y + th * dy, flat && under ? Math.min(Math.max(12, tw * .14), Math.max(10, tw * .3)) : Math.max(12, tw * .14));
         }
       }
       if (state.badges) for (let st = 0; st < MAP.nStates; st++) {
@@ -210,11 +211,10 @@ export function makeRoomView(MAP, label, stop) {
       onTap: null,
       onLand: null,
       resize: size,
-      setFlat(on) { flat = on; lens?.show(!on); putAt = ''; mark(); },
+      setFlat(on) { flat = on; lens?.show(visible && !on); putAt = ''; mark(); },
       setPad(top, bottom, right) { goal = [top, bottom, right]; lens?.setPad(top, bottom, right); mark(); },
-      turn: rad => lens?.turn(rad) ?? 0,
       set(patch) { Object.assign(state, BLANK, patch); },
-      reset() { view.set({ at: MAP.start }); lens?.turn(0); },
+      reset() { view.set({ at: MAP.start }); },
       wait: ms => tween(ms, () => {}),
       async walk(steps, { beat = 260 } = {}) {
         for (const c of steps) {
@@ -227,6 +227,7 @@ export function makeRoomView(MAP, label, stop) {
         }
       },
     };
+    if (canTurn) view.turn = rad => lens?.turn(rad) ?? 0;
     cv.addEventListener('click', e => {
       const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, { tw, centre } = layout();
       let best = -1, bd = tw * .55;
@@ -234,7 +235,7 @@ export function makeRoomView(MAP, label, stop) {
       if (best >= 0) view.onTap?.(best);
     });
     loadArt(ART).then(a => { art = a; mark(); });
-    makeLens(gl, stop, MAP).then(l => {
+    if (canTurn) makeLens(gl, stop, MAP).then(l => {
       if (!l) return;
       lens = l;
       l.onFrame(() => { if (visible && !flat) { cancelAnimationFrame(raf); raf = 0; frame(); } });

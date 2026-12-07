@@ -22,9 +22,9 @@ export { roomSvg } from './room-svg.js';
 // Each view also keeps its own verbs, and a new renderer for a room kind offers the same ones:
 //   corridor: scene, place, walk, tween
 //   chests:   lit, walkTo, open, flick, at
-//   grid:     state, set, walk, turn (the learner's sideways drag, in radians; the stage sends 0 when a scene starts)
+//   grid:     state, set, walk, turn (the learner's sideways drag, in radians, there only where WebGL 2 draws the 3D room; the stage sends 0 when a scene starts)
 //   map:      set (room cards of the temple map; a chip press reaches onTap)
-// tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js, and turn on the grid.
+// tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js, and that the grid has turn only with WebGL 2 and a stop.
 
 export const VIEWS = {
   corridor: () => makeCorridor,
@@ -33,9 +33,13 @@ export const VIEWS = {
   map: () => makeMapView,
 };
 
+// The map room (lessons 23 and 24) is drawn as a flat stone map, so it takes no 3D room behind it.
+const MAP_ROOM = 7;
+
 export const mount = (root, build, roomName, alt) => {
   const room = ROOMS[roomName];
   const id = document.body.dataset.lesson, self = lessonById(id);
+  const at = stopOf(self?.n), stop = at === MAP_ROOM ? undefined : at;
   const inTrack = flatLessons().filter(l => l.trackId === self?.trackId);
-  mountStage(root, build, { where: 'the temple', stops: STOPS, makeView: VIEWS[room.view](room, alt, stopOf(self?.n)), link: html => linkLessons(html, inTrack, id, '../') });
+  mountStage(root, build, { where: 'the temple', stops: STOPS, makeView: VIEWS[room.view](room, alt, stop), link: html => linkLessons(html, inTrack, id, '../') });
 };

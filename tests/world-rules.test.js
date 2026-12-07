@@ -48,6 +48,9 @@ describe('worlds', () => {
       if (room.view === 'grid') expect(view.turn(0.3), `${name} view turn`).toBeTypeOf('number');
       expect(() => { view.setFlat(true); view.setPad(0, 0, 0); view.reset(); }, name).not.toThrow();
     }
+    const grid = (stop, gl) => VIEWS.grid(ROOMS.chamber, undefined, stop)(fakeCanvas(), gl);
+    expect(grid(2, { ...fakeCanvas(), getContext: () => null }).turn, 'no WebGL 2').toBeUndefined();
+    expect(grid(undefined, fakeCanvas()).turn, 'no stop, so no 3D room').toBeUndefined();
   });
 
   it('colours and fonts live in a world or a stylesheet', () => {
