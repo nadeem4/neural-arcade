@@ -6,10 +6,11 @@ import { roomSvg } from '../../worlds/temple/index.js';
 import { ROOMS } from '../../worlds/temple/rooms.js';
 import { stepEnv, REWARD } from '../../games/maze/sim.js';
 import { GAMMA, NAMES, run, f1, f2 } from '../../games/maze/lesson-room.js';
-import { CHAMBER, START, BIG, SMALL, toward } from '../state/sim.js';
+import { CHAMBER, START, BIG, SMALL, LAYOUT_ALT, toward } from '../state/sim.js';
 
 export const SEEDS = { hill: 3, one: 12, pair: [7, 5] };
 export const RATE = 0.3, CAP = 12;
+export const ARROW_ALT = `A second chamber with the same floor, where every tile has four arrows. ${LAYOUT_ALT}`;
 export const nudge = (theta, s, a, p, push) => p.forEach((pk, k) => { theta[s][k] += RATE * push * ((k === a) - pk); });
 const HILL_RATE = 0.15;
 export const GOLD = { big: REWARD.big, small: REWARD.small, pit: 0 };
@@ -134,7 +135,7 @@ export const tapeHtml = walks => {
   return walks.length ? `<em>Worth${more ? ` (${more} earlier)` : ''}</em>${show.map(w => `<span class="${TAPE[w.outcome] || ''}">${f1(worth(w))}</span>`).join('')}` : '';
 };
 
-export const pairHtml = pair => `<div class="st-pair">${pair.map((p, i) => { const who = ['First', 'Second'][i]; return `<figure>${roomSvg(ROOMS.chamber.rows, oddsOf(p.theta), `${who} explorer: the chamber after ${p.walks.length} walks.`)}<figcaption>${who} explorer</figcaption></figure>`; }).join('')}</div>`;
+export const pairHtml = pair => `<div class="st-pair">${pair.map((p, i) => { const who = ['First', 'Second'][i]; return `<figure>${roomSvg(ROOMS.chamber.rows, oddsOf(p.theta), `${who} explorer: the arrow chamber after ${p.walks.length} walks.`)}<figcaption>${who} explorer</figcaption></figure>`; }).join('')}</div>`;
 
 // The write-up's picture: one tile, equal arrows, then after one walk to the small chest and after one walk to the big chest.
 export const trioHtml = () => {

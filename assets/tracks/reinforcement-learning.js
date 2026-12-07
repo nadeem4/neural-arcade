@@ -4,6 +4,7 @@ const w = (game, says, show = false) => ({ game, says, show });
 
 export default {
   id: 'reinforcement-learning',
+  world: 'temple',
   title: 'Reinforcement learning',
   blurb: 'Learning by reward, in one room that grows: from one choice to deep RL.',
   game: 'maze',

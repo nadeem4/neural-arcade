@@ -1,9 +1,9 @@
-// Lesson 22 on the temple stage: four scenes in the tiled chamber, where ten walks are used again, first with no band, then inside a band, and the recorded explorers count the cost. The rules and the lines they print live in ./sim.js.
+// Lesson 22 on the temple stage: four scenes in the arrow chamber, where ten walks are used again, first with no band, then inside a band, and the recorded explorers count the cost. The rules and the lines they print live in ./sim.js.
 import { mount } from '../../worlds/temple/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import { zeros } from '../../games/maze/sampling.js';
-import { ALT, CHAMBER, START } from '../state/sim.js';
-import { GOLD, makeOdds, oddsOf } from '../policy-gradient/sim.js';
+import { CHAMBER, START } from '../state/sim.js';
+import { ARROW_ALT, GOLD, makeOdds, oddsOf } from '../policy-gradient/sim.js';
 import { labels } from '../actor-critic/sim.js';
 import * as P from './sim.js';
 import runs from './runs.js';
@@ -65,7 +65,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
   }];
 
   return {
-    place: 2,
+    place: 6,
     STEPS,
     reset,
     OPEN: {
@@ -76,4 +76,4 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
       sync: () => { room(blank); chips('', ''); },
     },
   };
-}, 'chamber', ALT);
+}, 'chamber', ARROW_ALT);

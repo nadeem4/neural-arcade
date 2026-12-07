@@ -1,9 +1,9 @@
-// Lesson 20 on the temple stage: five scenes, the last four in the tiled chamber, where the explorer keeps odds for each move and gold bends them. The rules and the lines they print live in ./sim.js.
+// Lesson 20 on the temple stage: five scenes, the last four in the arrow chamber, where the explorer keeps odds for each move and gold bends them. The rules and the lines they print live in ./sim.js.
 import { mount } from '../../worlds/temple/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import { REWARD } from '../../games/maze/sim.js';
 import { f1, f2 } from '../../games/maze/lesson-room.js';
-import { ALT, START } from '../state/sim.js';
+import { START } from '../state/sim.js';
 import * as G from './sim.js';
 
 const trio = document.querySelector('[data-pg="trio"]');
@@ -51,7 +51,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     means: 'The explorer cannot see the line. Each walk is one rough hint about which way is up, and the hints added together are the policy gradient.',
     sync() { room({}); chips(`Goes right: ${G.pct(G.chance(hill))}`, `${f1(G.avgGold(G.chance(hill)))} gold a walk`); },
   }, {
-    title: 'Walk the chamber',
+    title: 'Walk the arrow chamber',
     task: 'Now a whole room, with a big chest far away, a small chest nearby and a pit. Every tile has four arrows, and a thicker arrow is a move the explorer makes more often. Press Walk, then Turn the odds. Do it three times.',
     controls: () => btn('Walk', 'walk', { off: !one.turned || one.walks.length >= 3 }) + btn('Turn the odds', 'turn', { off: one.turned }),
     act: async v => {
@@ -105,7 +105,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
   }];
 
   return {
-    place: 2,
+    place: 6,
     STEPS,
     reset,
     OPEN: {
@@ -116,4 +116,4 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       sync: () => { room({}); chips('', ''); },
     },
   };
-}, 'chamber', ALT);
+}, 'chamber', G.ARROW_ALT);

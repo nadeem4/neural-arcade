@@ -5,7 +5,9 @@ import { makeChestRoom } from './chest-view.js';
 import { makeMapView } from './map-view.js';
 import { makeRoomView } from './room-view.js';
 import { ROOMS } from './rooms.js';
+import { STOPS } from './stops.js';
 
+export { STOPS };
 export { arrowSvg } from './room-view.js';
 export { still } from './iso.js';
 export { PAY_ICONS, chartInner, VB } from './score-art.js';
@@ -21,7 +23,6 @@ export { roomSvg } from './room-svg.js';
 //   grid:     state, set, walk
 //   map:      set (room cards of the temple map; a chip press reaches onTap)
 // tests/world-rules.test.js checks the five functions and the two hooks for every room in rooms.js.
-export const STOPS = ['The corridor', 'The chest room', 'The tiled chamber', 'The great hall', 'The hall without the rulebook', 'The cavern', 'The map room', 'The mosaic room', 'The stairs out'];
 
 export const VIEWS = {
   corridor: () => makeCorridor,

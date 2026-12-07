@@ -1,9 +1,9 @@
-// Lesson 21 on the temple stage: four scenes in the tiled chamber, where every tile shows a number beside its arrows and one surprise per step corrects both. The rules and the lines they print live in ./sim.js.
+// Lesson 21 on the temple stage: four scenes in the arrow chamber, where every tile shows a number beside its arrows and one surprise per step corrects both. The rules and the lines they print live in ./sim.js.
 import { mount } from '../../worlds/temple/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import { f1 } from '../../games/maze/lesson-room.js';
-import { ALT, START } from '../state/sim.js';
-import { GOLD, makeOdds, oddsOf } from '../policy-gradient/sim.js';
+import { START } from '../state/sim.js';
+import { ARROW_ALT, GOLD, makeOdds, oddsOf } from '../policy-gradient/sim.js';
 import * as A from './sim.js';
 
 const judge = { theta: makeOdds(), V: A.numbersOnly() };
@@ -75,7 +75,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
   }];
 
   return {
-    place: 2,
+    place: 6,
     STEPS,
     reset,
     OPEN: {
@@ -86,4 +86,4 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
       sync: () => room(one),
     },
   };
-}, 'chamber', ALT);
+}, 'chamber', ARROW_ALT);

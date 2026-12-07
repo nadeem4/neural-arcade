@@ -67,7 +67,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
   }];
 
   return {
-    place: 7,
+    place: 8,
     STEPS,
     reset,
     auto: { 2: () => { fine = R.lowestFine(); STEPS[1].sync(); }, 3: () => { perTile = R.loopPay(); STEPS[2].sync(); } },

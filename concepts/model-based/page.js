@@ -71,7 +71,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
   }];
 
   return {
-    place: 6,
+    place: 7,
     map: ROOM,
     STEPS,
     reset,
