@@ -12,7 +12,7 @@ afterEach(() => { vi.unstubAllGlobals(); made.length = 0; });
 describe('the temple screen sound', () => {
   it('asks for no music until sound is begun', () => {
     vi.stubGlobal('Audio', FakeAudio);
-    const snd = makeMapSound('');
+    const snd = makeMapSound();
     snd.hush(true);
     snd.hush(false);
     expect(made).toHaveLength(0);
@@ -34,7 +34,7 @@ describe('the temple screen sound', () => {
     vi.stubGlobal('AudioContext', FakeContext);
     vi.stubGlobal('Audio', FakeAudio);
     vi.stubGlobal('localStorage', { getItem: () => null, setItem: (k, v) => saved.push([k, v]) });
-    const snd = makeMapSound('');
+    const snd = makeMapSound();
     snd.begin();
     snd.hush(true);
     snd.hush(false);
@@ -45,16 +45,16 @@ describe('the temple screen sound', () => {
   it('makes no Audio when the saved choice is off', () => {
     vi.stubGlobal('Audio', FakeAudio);
     vi.stubGlobal('localStorage', { getItem: () => 'off', setItem() {} });
-    makeMapSound('').begin();
+    makeMapSound().begin();
     expect(made).toHaveLength(0);
   });
 
-  it('plays the loop named by ?music=, and stops it when the screen is hidden', () => {
+  it('plays the music loop, and stops it when the screen is hidden', () => {
     vi.stubGlobal('Audio', FakeAudio);
-    const snd = makeMapSound('?music=3');
+    const snd = makeMapSound();
     snd.begin();
     expect(made).toHaveLength(1);
-    expect(made[0].src).toMatch(/art\/music-3\.mp3$/);
+    expect(made[0].src).toMatch(/art\/music\.mp3$/);
     expect(made[0].playing).toBe(true);
     snd.hush(true);
     expect(made[0].playing).toBe(false);
