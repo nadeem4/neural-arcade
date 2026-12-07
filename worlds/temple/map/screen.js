@@ -1,7 +1,9 @@
 import { mapState, enterLesson } from './state.js';
 import { sides } from './sides.js';
 import { LAYOUT } from './layout.js';
-import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml } from './menu.js';
+import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml, partLine } from './menu.js';
+import { introLength } from './intro.js';
+import { makeMapSound } from './sound.js';
 import { STOPS } from '../stops.js';
 import { loadProgress } from '../../../assets/tracks/progress.js';
 
@@ -12,7 +14,27 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
   el.innerHTML = worldHtml(s, base);
   el.hidden = false;
   const $ = sel => el.querySelector(sel);
-  const [title, bar, strip, panel, pinsEl, canvas, fps] = ['.tm-title', '.tm-bar', '.tm-strip', '.tm-panel', '.tm-pins', '.tm-cv', '.tm-fps'].map($);
+  const [title, bar, strip, panel, pinsEl, canvas, fps, film] = ['.tm-title', '.tm-bar', '.tm-strip', '.tm-panel', '.tm-pins', '.tm-cv', '.tm-fps', '.tm-film'].map($);
+  const params = new URLSearchParams(location.search), rec = params.has('record');
+  if (rec) document.documentElement.classList.add('tm-rec');
+  const snd = makeMapSound();
+  const paintSound = () => el.querySelectorAll('[data-snd]').forEach(b => { b.textContent = snd.on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', snd.on); });
+  const [capLabel, capTitle, capText] = el.querySelectorAll('.tm-cap > *');
+  let shown = null, lit = 0, stepAt = 0;
+  const caption = c => {
+    if (c === shown) return;
+    shown = c;
+    capLabel.parentNode.classList.toggle('off', !c);
+    if (c) { capLabel.textContent = c.label ?? partLine(track, c.stop); capTitle.textContent = c.title; capText.textContent = c.text; }
+  };
+  const introFrame = s => {
+    caption(s.caption);
+    if (s.lit > lit) snd.play('chime');
+    lit = s.lit;
+    const step = Math.floor(s.pos * 0.65);
+    if (s.moving && step !== stepAt) snd.play('step');
+    stepAt = step;
+  };
 
   let lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
   const pins = () => [...pinsEl.children];
@@ -45,20 +67,28 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
       else wantMap = true;
       return;
     }
+    const before = mode;
     mode = m;
-    scene?.setMode(m);
+    if (m === 'intro') {
+      shown = null; lit = 0; stepAt = 0;
+      scene.startIntro({ frame: introFrame, end: () => setMode('map') });
+      $('.tm-top [data-go]').focus({ preventScroll: true });
+    } else scene.setMode(m);
     title.hidden = m !== 'title';
+    film.hidden = m !== 'intro';
     bar.hidden = strip.hidden = pinsEl.hidden = m !== 'map';
     if (m !== 'map') { active = -1; panel.hidden = true; pins().forEach(p => p.classList.remove('on', 'cur')); }
     else showStrip();
     if (m === 'title') $('.tm-first').focus({ preventScroll: true });
+    if (m === 'map' && before === 'intro') $('.tm-strip [data-open]')?.focus({ preventScroll: true });
   };
 
   const refresh = () => {
     done = loadProgress(storage);
     s = mapState(done, track);
     title.innerHTML = titleHtml(s, base);
-    $('.tm-count').innerHTML = `<b>${s.count} / ${s.total}</b>lessons done`;
+    paintSound();
+    $('.tm-count').innerHTML = `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
     paintPins();
     scene?.setState(s);
     scene?.stand(s.at);
@@ -66,11 +96,14 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     if (mode === 'map') { showStrip(); if (active >= 0) select(active); }
   };
   paintPins();
+  paintSound();
 
   el.addEventListener('click', e => {
-    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open]');
+    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-snd]');
     if (!b) return;
-    if (b.dataset.go) setMode(b.dataset.go);
+    if ('snd' in b.dataset) { snd.press(); paintSound(); }
+    else if (b.dataset.go === 'intro') { snd.begin(); paintSound(); setMode('intro'); }
+    else if (b.dataset.go) setMode(b.dataset.go);
     else if (b.dataset.room) select(+b.dataset.room);
     else if (b.dataset.step) { cur = (cur + +b.dataset.step + STOPS.length) % STOPS.length; showStrip(); }
     else select(cur);
@@ -82,12 +115,13 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
   });
   el.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (active >= 0) select(-1);
+    if (mode === 'intro') setMode('map');
+    else if (active >= 0) select(-1);
     else if (mode === 'map') setMode('title');
   });
 
   const room = /^#room-(\d+)$/.exec(location.hash)?.[1] - 1;
-  const showFps = new URLSearchParams(location.search).has('fps');
+  const showFps = params.has('fps');
   fps.hidden = !showFps;
 
   const ready = (async () => {
@@ -120,11 +154,21 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
       return;
     }
     el.classList.add('tm-3d');
+    new ResizeObserver(() => scene.resize()).observe(canvas);
+    if (rec) {
+      await scene.addHero().catch(() => {});
+      setMode('intro');
+      window.__tm = { frames: n => Math.ceil(introLength(calm) / 1000 * n), seek: ms => { caption(scene.seek(ms).caption); } };
+      return;
+    }
     let seen = true;
-    const sync = () => (seen && !document.hidden ? scene.start() : scene.stop());
+    const sync = () => {
+      const on = seen && !document.hidden;
+      on ? scene.start() : scene.stop();
+      snd.hush(!on);
+    };
     new IntersectionObserver(([x]) => { seen = x.isIntersecting; sync(); }).observe(el);
     document.addEventListener('visibilitychange', sync);
-    new ResizeObserver(() => scene.resize()).observe(canvas);
     sync();
     scene.addHero().catch(() => {});
     if (room >= 0 && room < STOPS.length) {

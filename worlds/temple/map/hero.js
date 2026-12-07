@@ -129,6 +129,11 @@ export function makeHero(THREE, ranger, anims, envMap) {
     if (now) actions[now].fadeOut(0.25);
     now = name;
   };
+  // No fade, so a pose depends only on the time the mixer is set to.
+  const pose = name => {
+    for (const n in actions) { actions[n].setEffectiveWeight(n === name ? 1 : 0); actions[n].play(); }
+    now = name;
+  };
 
-  return { root, mixer, play, light, flame, height };
+  return { root, mixer, play, pose, light, flame, height };
 }
