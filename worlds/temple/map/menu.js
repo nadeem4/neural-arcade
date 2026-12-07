@@ -10,6 +10,7 @@ const full = (s, i) => s.done[i] === s.totals[i];
 
 const SPEAKER = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="tm-x" d="M11 6l4 4M15 6l-4 4"/></svg>';
 const LIST = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>';
+const PLAY = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
 const sound = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' aria-label="Sound"' : ''}>${SPEAKER}<span${bar ? ' class="tm-w"' : ''}>Sound: off</span></button>`;
 
 export const countHtml = s => `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
@@ -65,7 +66,7 @@ ${rooms}</div></dialog>`;
 
 export function cardHtml(s, i, done, base, enter) {
   const ls = lessonsOf(s.track, i);
-  const row = l => `<li>${rowHtml(l, done, s.next, base)}<p class="tm-learn">${esc(l.learn)}</p>${l.video ? `<button class="tm-btn" type="button" data-video="${esc(l.video)}" data-title="${esc(lessonLabel(l))}">Play video</button>` : ''}</li>`;
+  const row = l => `<li>${rowHtml(l, done, s.next, base)}<p class="tm-learn">${esc(l.learn)}</p>${l.video ? `<button class="tm-btn tm-play" type="button" data-video="${esc(l.video)}" data-title="${esc(lessonLabel(l))}">${PLAY}Play video</button>` : ''}</li>`;
   return `<p class="tm-label">${esc(partLine(s.track, i))}</p><h2>${esc(STOPS[i])}</h2><p>${esc(LAYOUT[i].beat)}</p>
 <div class="tm-row"><a class="tm-btn tm-go" href="${lessonHref(enter, base)}">${full(s, i) ? 'Play it again' : `Enter: lesson ${enter.n}`}</a><button class="tm-btn" type="button" data-room="-1">Back to the map</button></div>
 <div class="tm-row">${i > 0 ? `<button class="tm-btn" type="button" data-room="${i - 1}">Previous room</button>` : ''}${i < STOPS.length - 1 ? `<button class="tm-btn" type="button" data-room="${i + 1}">Next room</button>` : ''}</div>

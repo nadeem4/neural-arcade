@@ -230,7 +230,7 @@ describe('temple map room card', () => {
     expect(card(rl, 2)).not.toContain('data-video');
     const html = card(withVideo, 2);
     expect(html.match(/data-video=/g)).toHaveLength(1);
-    expect(html).toContain(`<button class="tm-btn" type="button" data-video="abcdefghijk" data-title="Lesson 5: ${esc(lessonById(ids[4]).title)}">Play video</button>`);
+    expect(html).toMatch(new RegExp(`<button class="tm-btn tm-play" type="button" data-video="abcdefghijk" data-title="Lesson 5: ${esc(lessonById(ids[4]).title)}"><svg[^]*?</svg>Play video</button>`));
     expect(html).not.toMatch(/<a [^>]*>(?:(?!<\/a>).)*data-video/);
   });
 });

@@ -64,7 +64,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
   };
   const setMode = m => {
     if (m === 'map' && !scene) {
-      if (failed) document.getElementById('lessons')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+      if (failed) { opener = document.activeElement; $('.tm-drawer').showModal(); }
       else wantMap = true;
       return;
     }

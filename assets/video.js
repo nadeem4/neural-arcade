@@ -21,7 +21,6 @@ const el = (tag, cls, text) => {
   return e;
 };
 
-// One modal dialog over the whole page, at every width. Closing removes it and puts focus back where it was.
 export function openVideo(id, title) {
   const back = document.activeElement;
   const dlg = el('dialog', 'video-dialog');

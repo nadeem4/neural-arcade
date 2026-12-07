@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { embedUrl, iframeAttrs, openVideo } from '../assets/video.js';
 
-// A tiny stand-in for the DOM: elements that hold children, attributes and listeners.
 function fakeEl(tag) {
   const on = {};
   const el = {

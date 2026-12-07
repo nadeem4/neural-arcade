@@ -51,6 +51,7 @@
 #world .tm-bar .tm-btn, #world .tm-count { white-space: nowrap; }
 #world .tm-bar .tm-btn { padding: 0 12px; }
 #world .tm-btn svg { width: 16px; height: 16px; flex: none; }
+#world .tm-btn.tm-play { border-style: dashed; border-color: var(--tm-gold); color: var(--tm-gold); }
 #world [data-snd][aria-pressed=true] .tm-x { display: none; }
 #world .tm-w { display: none; }
 #world .tm-bar[hidden] { display: none; }
