@@ -93,7 +93,7 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   let q = 0, lastHt, lastHb;
   const fit = () => q ||= requestAnimationFrame(() => {
     q = 0;
-    if (!ph) return view.setPad(20, intro.offsetHeight - 40, 0);
+    if (!ph) return view.setPad(12, intro.offsetHeight - 100, 0);
     const on = sheet.offsetHeight > 0, ht = top.offsetHeight, hb = bot.offsetHeight - 34;
     if (ht !== lastHt) box.style.setProperty('--ht', (lastHt = ht) + 'px');
     if (hb !== lastHb) box.style.setProperty('--hb', (lastHb = hb) + 'px');

@@ -17,6 +17,8 @@ const LID_OPEN = 1.9;
 export function makeChestRoom(canvas, gl, stop) {
   const ctx = canvas.getContext('2d'), shade = document.createElement('canvas'), sctx = shade.getContext('2d');
   const canTurn = stop !== undefined && !!gl.getContext('webgl2');
+  // While the 3D room loads the box stays dark, so the 2D room never shows first and swaps.
+  let waiting = canTurn;
   let W = 0, dpr = 1, art = null, K = 1, OX = 0, OY = 0, onScreen = true, lit = [false, false, false], lens = null, flat = false, putAt = '', lidAt3 = null, stats = ['', '', ''], paid = null;
   const want = { t: 0, b: 0, r: 0 }, pad = { t: 0, b: 0, r: 0 };
   const hero = { r: STAND, c: CC[1], face: 0, col: 0 };
@@ -151,7 +153,7 @@ export function makeChestRoom(canvas, gl, stop) {
     if (!W) size();
     if (!W || !onScreen) return;
     if (three()) return frame3(ts);
-    if (!art) return;
+    if (!art || (waiting && !flat)) return;
     for (const k in pad) pad[k] = still || Math.abs(want[k] - pad[k]) < 0.5 ? want[k] : pad[k] + (want[k] - pad[k]) * 0.2;
     const aw = W - pad.r, ah = Math.max(120, canvas.clientHeight - pad.t - pad.b);
     K = Math.min(aw / WORLD.w, ah / WORLD.h, 1.25); OX = (aw - WORLD.w * K) / 2 - WORLD.x * K; OY = pad.t + (ah - WORLD.h * K) / 2 - WORLD.y * K;
@@ -199,6 +201,7 @@ export function makeChestRoom(canvas, gl, stop) {
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; lens?.show(onScreen && !flat); }).observe(canvas);
   loadArt(ART_URL).then(a => { art = a; });
   if (canTurn) makeLens(gl, stop, { nCols: NC, nRows: NR }).then(l => {
+    waiting = false;
     if (!l) return;
     lens = l;
     l.setPad(want.t, want.b, want.r);
