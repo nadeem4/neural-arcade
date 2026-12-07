@@ -4,7 +4,7 @@ import { propSpots } from '../worlds/temple/map/props.js';
 import { LAYOUT, PATH, DOORS_N, DOORS_W } from '../worlds/temple/map/layout.js';
 import { mapState, enterLesson } from '../worlds/temple/map/state.js';
 import { trackById } from '../assets/tracks/index.js';
-import { trackPageHtml } from '../assets/tracks/build.js';
+import { trackPageHtml, lessonPageHtml } from '../assets/tracks/build.js';
 import { GAMES } from '../assets/games.js';
 import { lessonById } from '../assets/tracks/model.js';
 import { finishHtml } from '../assets/tracks/lesson-view.js';
@@ -164,6 +164,14 @@ describe('temple map page', () => {
     });
     expect(page).toContain('data-lesson="sarsa"');
     expect(page).toContain('All lessons');
+  });
+
+  it('a lesson page carries the import map only when its stage is the temple', () => {
+    const files = stage => ({ read: p => (p.endsWith('stage.html') ? stage : ''), exists: () => false });
+    const lesson = lessonById('sarsa');
+    const map = JSON.parse(lessonPageHtml(lesson, GAMES, files('<div class="st-root" data-stage="temple"></div>')).match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+    expect(map).toEqual({ three: '../../assets/vendor/three/three.module.min.js', 'three/addons/': '../../assets/vendor/three/addons/' });
+    expect(lessonPageHtml(lesson, GAMES, files(undefined))).not.toContain('importmap');
   });
 
   it('a track without a world is as before', () => {

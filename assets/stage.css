@@ -12,6 +12,8 @@
 
 .st-box { position: relative; height: clamp(620px, 90vh, 720px); background: var(--night); color: var(--parch); border-radius: 12px; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 .st-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.st-box canvas { touch-action: pan-y; }
+.st-box canvas[data-st="gl"] { pointer-events: none; }
 .st-box.st-play canvas { cursor: pointer; }
 .st-box.st-shake canvas { animation: st-shake .34s; }
 @keyframes st-shake { 20% { transform: translate(-7px, 3px); } 40% { transform: translate(6px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }

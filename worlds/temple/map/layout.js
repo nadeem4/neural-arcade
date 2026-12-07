@@ -3,6 +3,22 @@ import { ROOMS } from '../rooms.js';
 export const MAP_W = 20;
 export const MAP_D = 31;
 
+export const MAX_TURN = 0.7;
+export const clampTurn = t => Math.max(-MAX_TURN, Math.min(MAX_TURN, t));
+
+// Camera distance at which a floor of width w and depth d, seen at yaw and tilt, fills `fill` of the free rectangle's limiting side; tx and ty are the half tangents of that rectangle.
+export function lessonDist(w, d, yaw, tilt, tx, ty, fill) {
+  const dir = [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt)];
+  const right = [Math.cos(yaw), -Math.sin(yaw)], up = [-Math.sin(yaw) * Math.sin(tilt), Math.cos(tilt), -Math.cos(yaw) * Math.sin(tilt)];
+  let dist = 0;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const x = sx * w / 2, z = sz * d / 2, ahead = x * dir[0] + z * dir[2];
+    const across = Math.abs(x * right[0] + z * right[1]) / (fill * tx), high = Math.abs(x * up[0] + z * up[2]) / (fill * ty);
+    dist = Math.max(dist, Math.max(across, high) + ahead);
+  }
+  return dist;
+}
+
 const CHEST_ROOM_ROWS = ['C.C.C', '.....', '.....'];
 const STAIRS_ROWS = ['.....', '.....', '.....'];
 

@@ -43,10 +43,14 @@ describe('worlds', () => {
     const { ROOMS } = await import('../worlds/temple/rooms.js');
     const { VIEWS } = await import('../worlds/temple/index.js');
     for (const [name, room] of Object.entries(ROOMS)) {
-      const view = VIEWS[room.view](room)(fakeCanvas());
+      const view = VIEWS[room.view](room, undefined, 2)(fakeCanvas(), fakeCanvas());
       for (const fn of ['resize', 'setPad', 'setFlat', 'wait', 'reset']) expect(view[fn], `${name} view ${fn}`).toBeTypeOf('function');
+      if (room.view === 'grid') expect(view.turn(0.3), `${name} view turn`).toBeTypeOf('number');
       expect(() => { view.setFlat(true); view.setPad(0, 0, 0); view.reset(); }, name).not.toThrow();
     }
+    const grid = (stop, gl) => VIEWS.grid(ROOMS.chamber, undefined, stop)(fakeCanvas(), gl);
+    expect(grid(2, { ...fakeCanvas(), getContext: () => null }).turn, 'no WebGL 2').toBeUndefined();
+    expect(grid(undefined, fakeCanvas()).turn, 'no stop, so no 3D room').toBeUndefined();
   });
 
   it('colours and fonts live in a world or a stylesheet', () => {
