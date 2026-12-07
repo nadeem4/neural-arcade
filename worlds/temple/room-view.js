@@ -239,7 +239,7 @@ export function makeRoomView(MAP, label, stop) {
     loadArt(ART).then(a => { art = a; mark(); });
     if (canTurn) makeLens(gl, stop, MAP).then(l => {
       waiting = false;
-      if (!l) return mark();
+      if (!l) return cv.isConnected && mark();
       lens = l;
       l.onFrame(() => { if (visible && !flat) { cancelAnimationFrame(raf); raf = 0; frame(); } });
       l.setPad(...goal);
