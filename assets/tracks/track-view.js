@@ -67,7 +67,7 @@ ${rows}
 </section>`;
   }).join('\n');
 
-  return `<div class="tk">
+  return `${track.world ? '<div id="world" data-world="temple" hidden></div>\n' : ''}<div class="tk">
 <div class="tkh">
   <h1>${esc(track.title)}</h1>
   <p class="lead">${esc(track.blurb)}</p>
@@ -85,7 +85,7 @@ ${outline}
   </nav>
 </aside>
 <div class="tkparts">
-${parts}
+${track.world ? '<h2 class="tk-all" id="lessons">All lessons</h2>\n' : ''}${parts}
 </div>
 </div>`;
 }

@@ -45,13 +45,13 @@ describe('lesson view builders', () => {
     expect(w.match(/class="cur"/g)).toHaveLength(1);
     expect(w).toContain(`data-id="${l.id}" class="cur"`);
   });
-  it('finish block is hidden, holds the takeaway and links forward; the last live lesson has no link', () => {
+  it('finish block is hidden, holds the takeaway and links forward; the last live lesson links only back to the temple', () => {
     const f = finishHtml(l, B);
     expect(f).toMatch(/^<div class="finish" id="finish" hidden>/);
     expect(f).toContain('Lesson complete');
     expect(f).toContain(esc(l.takeaway));
     expect(f).toContain('href="../../concepts/mdp/"');
-    expect(finishHtml(lessonById('map-of-rl'), B)).not.toContain('<a ');
+    expect(finishHtml(lessonById('map-of-rl'), B).match(/<a /g)).toHaveLength(1);
   });
   it('the last lesson of a stop names the next room on Next, in the finish block and the foot; inside a stop it names the lesson', () => {
     const last = lessonById('exploration');
@@ -71,13 +71,13 @@ describe('lesson view builders', () => {
     expect(play).toContain('id="finish"');
     expect(lessonBodyHtml(l, args)).not.toContain('id="finish"');
   });
-  it('foot: Previous, Mark as done, Next; the last lesson goes back to the track', () => {
+  it('foot: Previous, Mark as done, Next; the last lesson goes back to the temple', () => {
     const f = footHtml(l, B);
     expect(f).toContain('href="../../concepts/policy/"');
     expect(f.indexOf('id="markDone"')).toBeLessThan(f.indexOf('fnext'));
     expect(footHtml(lessonById('learning-by-reward'), B)).not.toContain('Previous');
     const last = footHtml(lessonById('map-of-rl'), B);
-    expect(last).toContain('Back to all lessons');
+    expect(last).toContain('Back to the temple');
     expect(last).toContain('href="../../reinforcement-learning/"');
   });
   it('video slot: own video, else coming soon, never the game video', () => {

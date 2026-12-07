@@ -40,3 +40,7 @@ a.lrow:active { background: var(--track); }
   .tkparts { grid-column: 1; }
   .outline { display: grid; }
 }
+
+/* With the temple screen showing, its menu and bar replace the heading card's lead and button. */
+#track.has-world .tkh .lead, #track.has-world .card .btn.primary { display: none; }
+.tk-all { margin: 32px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; scroll-margin-top: 16px; }

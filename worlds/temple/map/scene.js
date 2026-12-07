@@ -1,0 +1,319 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D } from './layout.js';
+import { makeHero } from './hero.js';
+
+const CELL = 2, DEEP = 3, WALL = 3.2, STEP = 0.75;
+const BASE_YAW = 0.678, MAP_TILT = 0.898;
+const WIDE = 861;
+const key = (x, z) => `${x},${z}`;
+const doorN = new Set(DOORS_N.map(d => key(...d))), doorW = new Set(DOORS_W.map(d => key(...d)));
+const wx = x => (x - (MAP_W - 1) / 2) * CELL, wz = z => (z - (MAP_D - 1) / 2) * CELL;
+
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
+const place = (mesh, i, x, y, z, turn = 0) => mesh.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), Q.setFromAxisAngle(UP, turn), ONE));
+
+// The temple, built from layout.js. `canvas` is drawn by one renderer; `calm` is reduced motion.
+export function createScene(canvas, { calm, onFrame, onFps }) {
+  const wide = () => canvas.clientWidth >= WIDE;
+  const shadows = wide();
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, shadows ? 2 : 1.5));
+  renderer.shadowMap.enabled = shadows;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07060a);
+  scene.fog = new THREE.FogExp2(0x07060a, 0.02);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
+
+  let rnd = 7;
+  const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+  const canvasTex = (w, h, draw) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+    return t;
+  };
+  const grit = (g, x, y, w, h, n) => {
+    for (let i = 0; i < n; i++) {
+      const v = rand();
+      g.fillStyle = v > 0.5 ? `rgba(255,255,255,${(v - 0.5) * 0.12})` : `rgba(0,0,0,${(0.5 - v) * 0.35})`;
+      const s = 1 + rand() * 2.5;
+      g.fillRect(x + rand() * w, y + rand() * h, s, s);
+    }
+  };
+  const slabTex = canvasTex(512, 512, (g, w) => {
+    const h = w / 2;
+    for (const [x, y] of [[0, 0], [h, 0], [0, h], [h, h]]) {
+      const l = 120 + rand() * 30;
+      g.fillStyle = `rgb(${l},${l * 0.97},${l * 0.92})`; g.fillRect(x, y, h, h);
+      grit(g, x, y, h, h, 1800);
+      g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 1.2;
+      let cx = x + rand() * h, cy = y + rand() * h;
+      g.beginPath(); g.moveTo(cx, cy);
+      for (let k = 0; k < 5; k++) { cx += (rand() - 0.5) * 50; cy += (rand() - 0.5) * 50; g.lineTo(Math.min(x + h, Math.max(x, cx)), Math.min(y + h, Math.max(y, cy))); }
+      g.stroke();
+      g.strokeStyle = 'rgba(8,6,4,.9)'; g.lineWidth = 7; g.strokeRect(x, y, h, h);
+    }
+  });
+  const brickTex = canvasTex(256, 384, (g, w, h) => {
+    g.fillStyle = '#17140f'; g.fillRect(0, 0, w, h);
+    for (let r = 0; r < 8; r++) for (let c = -1; c < 2; c++) {
+      const x = c * 128 + (r % 2) * 64, y = r * 48, l = 96 + rand() * 40;
+      g.fillStyle = `rgb(${l},${l * 0.97},${l * 0.93})`;
+      g.fillRect(x + 3, y + 3, 122, 42);
+      grit(g, x + 3, y + 3, 122, 42, 160);
+    }
+  });
+
+  // Each room sits one step lower than the room before it; passage tiles between two rooms are the stairs. The last room climbs back up.
+  const level = new Map(), cells = [], walls = [], chests = [], pillars = [];
+  const stops = LAYOUT.map((s, i) => {
+    const w = s.rows[0].length, d = s.rows.length;
+    const base = s.rise ? -(i - 1) * STEP + STEP : -i * STEP;
+    const y = s.rise ? base + STEP * 2 : base;
+    s.rows.forEach((row, r) => [...row].forEach((ch, c) => {
+      const x = s.x + c, z = s.z + r;
+      level.set(key(x, z), s.rise ? base + c * STEP : base);
+      cells.push([x, z, ch === 'P', ch === 'g']);
+      if (ch === '#') pillars.push([x, z]);
+      if (ch === 'C' || ch === 'T' || ch === 'N') chests.push([x, z, { C: 1, T: 1.3, N: 0.75 }[ch]]);
+      if (s.rise) return;
+      if (r === 0 && !doorN.has(key(x, z))) walls.push([wx(x), y, wz(z) - CELL / 2 - 0.2, 0]);
+      if (c === 0 && !doorW.has(key(x, z))) walls.push([wx(x) - CELL / 2 - 0.2, y, wz(z), Math.PI / 2]);
+    }));
+    return { ...s, w, d, y, cx: wx(s.x + (w - 1) / 2), cz: wz(s.z + (d - 1) / 2) };
+  });
+  const yAt = ([x, z]) => level.get(key(x, z));
+  let run = [];
+  PATH.forEach((c, i) => {
+    if (!level.has(key(...c))) { run.push(c); return; }
+    const from = yAt(PATH[i - run.length - 1] || c), to = yAt(c);
+    run.forEach((t, k) => { level.set(key(...t), from + (to - from) * (k + 1) / (run.length + 1)); cells.push([...t, false, false]); });
+    run = [];
+  });
+
+  const shade = new THREE.Color();
+  const stone = new THREE.MeshStandardMaterial({ map: slabTex, bumpMap: slabTex, bumpScale: 3, roughness: 0.93 });
+  const slabs = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.97, DEEP, CELL * 0.97), stone, cells.length);
+  slabs.receiveShadow = true; slabs.castShadow = true;
+  cells.forEach(([x, z, pit, paint], i) => {
+    place(slabs, i, wx(x), yAt([x, z]) - DEEP / 2 - (pit ? 1.7 : rand() * 0.04), wz(z), Math.floor(rand() * 4) * Math.PI / 2);
+    if (paint) slabs.setColorAt(i, shade.setRGB(0.35, 0.95, 0.9));
+    else slabs.setColorAt(i, shade.setScalar(pit ? 0.25 : 0.78 + rand() * 0.3));
+  });
+  scene.add(slabs);
+
+  const brick = new THREE.MeshStandardMaterial({ map: brickTex, bumpMap: brickTex, bumpScale: 4, roughness: 0.95 });
+  const wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, WALL + DEEP, 0.5), brick, walls.length);
+  wallMesh.receiveShadow = true; wallMesh.castShadow = true;
+  walls.forEach(([x, y, z, turn], i) => place(wallMesh, i, x, y + (WALL - DEEP) / 2, z, turn));
+  scene.add(wallMesh);
+  const pillarMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.8, WALL * 0.8, CELL * 0.8), brick, pillars.length);
+  pillarMesh.castShadow = true;
+  pillars.forEach(([x, z], i) => place(pillarMesh, i, wx(x), yAt([x, z]) + WALL * 0.4, wz(z)));
+  scene.add(pillarMesh);
+
+  const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const steel = new THREE.MeshStandardMaterial({ color: 0xb9c0c8, metalness: 0.9, roughness: 0.35, envMap: env });
+  const pits = cells.filter(c => c[2]);
+  const spikes = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 1.1, 6), steel, pits.length * 9);
+  // The red of a pit is an unlit lining, so the pits cost no lights.
+  const lining = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 0.99, 1.7, CELL * 0.99), new THREE.MeshBasicMaterial({ color: 0x5c110c, side: THREE.BackSide }), pits.length);
+  pits.forEach(([x, z], p) => {
+    const y = yAt([x, z]);
+    for (let k = 0; k < 9; k++) place(spikes, p * 9 + k, wx(x) + (k % 3 - 1) * 0.55, y - 1.15, wz(z) + (Math.floor(k / 3) - 1) * 0.55);
+    place(lining, p, wx(x), y - 0.86, wz(z));
+  });
+  scene.add(spikes, lining);
+
+  const wood = new THREE.MeshStandardMaterial({ color: 0x7a4e2a, roughness: 0.8 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xd2a13c, metalness: 0.9, roughness: 0.35, envMap: env });
+  const iron = new THREE.MeshStandardMaterial({ color: 0x24262b, metalness: 0.7, roughness: 0.6 });
+  const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; return m; };
+  chests.forEach(([x, z, size]) => {
+    const chest = new THREE.Group();
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.1, 16), wood);
+    lid.rotation.z = Math.PI / 2; lid.position.y = 0.6; lid.castShadow = true;
+    chest.add(box(1.1, 0.6, 0.68, wood, 0, 0.3, 0), lid, box(0.16, 0.2, 0.06, brass, 0, 0.55, 0.36), box(1.13, 0.06, 0.71, brass, 0, 0.6, 0));
+    [-0.42, 0, 0.42].forEach(dx => chest.add(box(0.09, 0.62, 0.71, brass, dx, 0.3, 0)));
+    chest.position.set(wx(x), yAt([x, z]), wz(z));
+    chest.scale.setScalar(size);
+    scene.add(chest);
+  });
+
+  // The lit path: one line along the walk, gold as far as the explorer has come.
+  const GOLD = new THREE.Color(0xffcf5a), DULL = new THREE.Color(0x6b6258);
+  const trail = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.05, CELL + 0.3), new THREE.MeshBasicMaterial(), PATH.length - 1);
+  PATH.slice(1).forEach((c, i) => { const a = PATH[i]; place(trail, i, (wx(a[0]) + wx(c[0])) / 2, Math.max(yAt(a), yAt(c)) + 0.05, (wz(a[1]) + wz(c[1])) / 2, a[0] === c[0] ? 0 : Math.PI / 2); });
+  scene.add(trail);
+  let trailAt = -2;
+  const setTrail = to => {
+    if (to === trailAt) return;
+    trailAt = to;
+    for (let i = 0; i < PATH.length - 1; i++) trail.setColorAt(i, i < to ? GOLD : DULL);
+    trail.instanceColor.needsUpdate = true;
+  };
+
+  const glowTex = canvasTex(64, 64, (g, w) => {
+    const c = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    c.addColorStop(0, 'rgba(255,210,130,1)'); c.addColorStop(0.3, 'rgba(255,150,50,.5)'); c.addColorStop(1, 'rgba(255,120,30,0)');
+    g.fillStyle = c; g.fillRect(0, 0, w, w);
+  });
+  const halo = size => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    sp.scale.setScalar(size);
+    return sp;
+  };
+  scene.add(new THREE.HemisphereLight(0x4a5a8c, 0x120c08, 0.5));
+  const moon = new THREE.DirectionalLight(0x8ea4d8, 0.35);
+  moon.position.set(6, 12, 8);
+  scene.add(moon);
+  const flames = stops.map(s => {
+    const span = Math.max(s.w, s.d);
+    if (s.rise) {
+      const top = [s.x + s.w - 1, s.z + 1];
+      scene.add(box(0.2, 2.6, CELL * 1.2, new THREE.MeshBasicMaterial({ color: 0xa9c4e8, fog: false, transparent: true, opacity: 0.8 }), wx(top[0]) + CELL * 0.7, yAt(top) + 1.7, wz(top[1])));
+    } else [s.x + 1, s.x + s.w - 2].forEach(x => {
+      if (doorN.has(key(x, s.z))) return;
+      const y = s.y + 1.9, z = wz(s.z) - CELL / 2 + 0.25;
+      const h = halo(1.5); h.position.set(wx(x), y + 0.15, z + 0.05);
+      scene.add(box(0.1, 0.5, 0.1, iron, wx(x), y - 0.3, z), box(0.22, 0.1, 0.22, iron, wx(x), y - 0.05, z), h);
+    });
+    const p = new THREE.PointLight(s.rise ? 0xcfe3ff : 0xff9a45, 2.2 * span * span, CELL * (span + 3), 2);
+    p.position.set(s.cx, s.y + 2.5 + span * 0.3, s.cz);
+    p.userData.base = p.intensity; p.userData.lit = 0.3;
+    scene.add(p);
+    return p;
+  });
+
+  const hero = new THREE.Group();
+  scene.add(hero);
+  let warrior = null;
+  let heroPos = 0, heroGoal = 0, speed = 4, arrive = null;
+  const placeHero = dir => {
+    const i = Math.min(Math.floor(heroPos), PATH.length - 1), f = heroPos - i;
+    const a = PATH[i], b = PATH[Math.min(i + 1, PATH.length - 1)];
+    hero.position.set(wx(a[0] + (b[0] - a[0]) * f), yAt(a) + (yAt(b) - yAt(a)) * f, wz(a[1] + (b[1] - a[1]) * f));
+    const [p, n] = f === 0 && dir < 0 ? [PATH[Math.max(i - 1, 0)], a] : [a, b];
+    const dx = (n[0] - p[0]) * dir, dz = (n[1] - p[1]) * dir;
+    if (dx || dz) hero.rotation.y = Math.atan2(dx, dz);
+  };
+  placeHero(1);
+
+  const cam = { x: 0, y: 0, z: 0, dist: 100, yaw: BASE_YAW, tilt: MAP_TILT }, goal = { ...cam };
+  let mode = 'title', active = -1, state = null, first = true;
+  const fov = () => 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const frame = () => {
+    const aspect = canvas.clientWidth / canvas.clientHeight, focus = active >= 0;
+    const w = focus ? stops[active].w + 2 : MAP_W, d = focus ? stops[active].d + 2 : MAP_D;
+    const across = (w + d) * CELL * 0.74;
+    const need = Math.max(across * 0.76 / aspect, across * 0.62 + CELL * 2);
+    goal.dist = need / fov() * (focus ? 1.2 : 1.34);
+    goal.x = focus ? stops[active].cx : 0; goal.z = focus ? stops[active].cz : 0; goal.y = focus ? stops[active].y : -3;
+    goal.yaw = BASE_YAW; goal.tilt = MAP_TILT;
+    if (!focus && !wide()) {
+      goal.yaw = 0; goal.y = -5;
+      goal.dist = Math.max((MAP_W + 2) * CELL / aspect, (MAP_D + 2) * CELL * Math.sin(MAP_TILT)) / fov();
+    }
+    if (focus) {
+      const gx = Math.sin(BASE_YAW), gz = Math.cos(BASE_YAW);
+      if (wide()) { goal.x += gz * goal.dist * 0.1; goal.z -= gx * goal.dist * 0.1; }
+      else { goal.x += gx * goal.dist * 0.09; goal.z += gz * goal.dist * 0.09; }
+    }
+  };
+
+  const lights = () => flames.forEach((p, i) => { p.visible = wide() || !!state?.lit[i]; });
+  const resize = () => {
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    camera.updateProjectionMatrix();
+    if (mode === 'map') frame();
+    lights();
+  };
+
+  const clock = new THREE.Clock(), v = new THREE.Vector3();
+  let frames = 0, since = 0, raf = 0;
+  const tick = () => {
+    const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
+    const gap = heroGoal - heroPos, moving = Math.abs(gap) > 1e-3;
+    if (moving) {
+      heroPos += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
+      placeHero(Math.sign(gap));
+      if (Math.abs(heroGoal - heroPos) < 1e-3) { arrive?.(); arrive = null; }
+    }
+    if (warrior) { warrior.play(moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.update(dt); }
+    if (mode === 'title') {
+      Object.assign(goal, { x: hero.position.x, y: hero.position.y + 1, z: hero.position.z, dist: CELL * (wide() ? 13 : 17), tilt: 0.5, yaw: BASE_YAW + (calm ? 0.3 : Math.sin(now / 9000) * 0.45) });
+      if (wide()) { goal.x -= Math.cos(goal.yaw) * CELL * 3.2; goal.z += Math.sin(goal.yaw) * CELL * 3.2; }
+    }
+    const k = calm || first ? 1 : 1 - Math.exp(-dt * 3.5);
+    for (const p in cam) cam[p] += (goal[p] - cam[p]) * k;
+    const ct = Math.cos(cam.tilt);
+    camera.position.set(cam.x + Math.sin(cam.yaw) * ct * cam.dist, cam.y + Math.sin(cam.tilt) * cam.dist, cam.z + Math.cos(cam.yaw) * ct * cam.dist);
+    camera.lookAt(cam.x, cam.y, cam.z);
+    scene.fog.density = 0.42 / cam.dist;
+    flames.forEach((p, i) => {
+      p.userData.lit += ((state?.lit[i] ? 1 : mode === 'map' ? 0.55 : 0.3) - p.userData.lit) * (calm || first ? 1 : 1 - Math.exp(-dt * 2));
+      p.intensity = p.userData.base * p.userData.lit * (calm ? 1 : 1 + Math.sin(now / 90 + i * 2) * 0.06 + Math.sin(now / 43 + i) * 0.03);
+    });
+    if (warrior && !calm) warrior.light.intensity = 13 * (1 + Math.sin(now / 90) * 0.06 + Math.sin(now / 43) * 0.03);
+    renderer.render(scene, camera);
+    if (mode === 'map') {
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      onFrame(stops.map(s => {
+        v.set(s.cx, s.y + CELL * 0.5, s.cz).project(camera);
+        return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H];
+      }));
+    }
+    frames++; since += dt; first = false;
+    if (since >= 1) { onFps(Math.round(frames / since)); frames = 0; since = 0; }
+    raf = requestAnimationFrame(tick);
+  };
+
+  const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+  return {
+    start() { if (!raf) { clock.getDelta(); raf = requestAnimationFrame(tick); } },
+    stop() { cancelAnimationFrame(raf); raf = 0; },
+    resize,
+    setState(s) {
+      state = s;
+      setTrail(stops[s.here].at);
+      lights();
+    },
+    setMode(m) {
+      mode = m;
+      if (m !== 'map') active = -1;
+      if (m === 'map') frame();
+    },
+    focus(i) { active = i; frame(); },
+    stand(at) { heroPos = heroGoal = at; placeHero(1); },
+    walk(to) {
+      heroGoal = to;
+      if (calm) { heroPos = to; placeHero(1); return Promise.resolve(); }
+      return new Promise(r => { arrive = r; });
+    },
+    pick(clientX, clientY) {
+      const r = canvas.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2((clientX - r.left) / r.width * 2 - 1, -(clientY - r.top) / r.height * 2 + 1), camera);
+      return stops.findIndex(s => {
+        ground.constant = -s.y;
+        return ray.ray.intersectPlane(ground, hit) && Math.abs(hit.x - s.cx) <= s.w * CELL / 2 && Math.abs(hit.z - s.cz) <= s.d * CELL / 2;
+      });
+    },
+    async addHero() {
+      const loader = new GLTFLoader();
+      const [ranger, anims] = await Promise.all(['hero_ranger.glb', 'hero_anims.glb'].map(n => loader.loadAsync(new URL(`../art/${n}`, import.meta.url).href)));
+      warrior = makeHero(THREE, ranger, anims, env);
+      Object.assign(warrior.light, { intensity: 13, distance: 15, decay: 2, castShadow: shadows });
+      warrior.light.shadow.mapSize.set(512, 512);
+      warrior.light.shadow.bias = -0.01;
+      warrior.light.shadow.camera.near = 0.3;
+      warrior.flame.add(halo(3.5));
+      hero.add(warrior.root);
+    },
+  };
+}

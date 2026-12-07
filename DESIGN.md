@@ -296,6 +296,9 @@ On a lesson page the facade has a white 76px play disc with a `stage` triangle, 
 
 A two-column pair: "Watch it learn" with the video, and "How it works" with a primary button. Without a video only the read column shows, full width. The facade (`assets/video.js`) is a 16:9 rounded box with the YouTube thumbnail, a 76px orange play disc and a dark pill label "Watch: how it learns"; a click swaps in the iframe.
 
+### Temple game screen
+The reinforcement-learning page opens on a dark 3D screen (`#world`, radius 12px, in both themes) with its own tokens set on `#world` and used only through `tm-` rules in `worlds/temple/map/screen.css`: gold `#ffcf5a`, ember `#ff8a6b`, background `#0b0a0e`, panel `#18151c`, line `#3a3340`, text `#f1eadc`, dim text `#b3a99b`, ink on gold `#1a1408`. Cinzel (OFL, 700) is the one added face, for the title, the menu lines and room names only; labels use the site mono at 12px, everything else the site sans at 14px. Targets are 44px; one breakpoint at 861px. On a phone the temple runs down the screen, pins show only their number and a bottom strip (previous, room name, next) replaces the labels; the room card is a sheet over the lower part. A pin is a button: gold fill when its room is done, ember ring for the room the explorer is in. The lesson finish block gains a second, quiet button after Next: "Back to the temple".
+
 ### Crumb and pager
 Crumb: 14px `ink-2` text, links underlined at 4px offset with a 44px tap height (padding on the inline link, so the line does not grow), "Track / Game" on game pages (the first track that names the game). Pager: chips, hidden when there is one page.
 
