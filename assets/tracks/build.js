@@ -8,8 +8,15 @@ import { flatLessons, lessonLabel } from './model.js';
 import { highlightPython } from './python.js';
 import { typesetMath } from './math.js';
 import { linkLessons } from './links.js';
+import { headerHtml } from '../site.js';
 
 const THREE_MAP = { three: 'assets/vendor/three/three.module.min.js', 'three/addons/': 'assets/vendor/three/addons/' };
+const TEMPLE_PRELOAD = [
+  '<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster.jpg" media="(min-width: 861px)">',
+  '<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster-narrow.jpg" media="(max-width: 860px)">',
+  ...['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2'].map(h => `<link rel="preload" as="font" type="font/woff2" crossorigin href="../${h}">`),
+  ...['worlds/temple/map/screen.js', 'worlds/temple/map/scene.js', THREE_MAP.three].map(h => `<link rel="modulepreload" href="../${h}">`),
+].map(l => `${l}\n`).join('');
 const SITE_ALT = 'Neural Arcade: small browser games where tiny neural networks learn in front of you';
 
 export function trackPageHtml(track, games) {
@@ -20,6 +27,8 @@ export function trackPageHtml(track, games) {
     depth: 1,
     styles: ['assets/track.css', ...(track.world ? ['worlds/temple/map/screen.css'] : [])],
     importMap: track.world ? THREE_MAP : null,
+    head: track.world ? TEMPLE_PRELOAD : '',
+    header: track.world ? headerHtml('../', track.id) : '',
     siteKey: track.id,
     bodyAttrs: `data-track="${track.id}"`,
     mainAttrs: 'id="track" class="wrap"',

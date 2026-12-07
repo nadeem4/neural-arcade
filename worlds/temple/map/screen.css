@@ -1,19 +1,22 @@
 /* The temple game screen on the reinforcement-learning track page. Every rule is scoped to #world. */
-@font-face { font-family: "Cinzel"; src: url("../art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("../art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
 
 #world {
   --tm-gold: #ffcf5a; --tm-ember: #ff8a6b; --tm-bg: #0b0a0e; --tm-panel: #18151c; --tm-line: #3a3340;
   --tm-fg: #f1eadc; --tm-dim: #b3a99b; --tm-ink: #1a1408;
-  position: relative; overflow: hidden; margin-inline: calc(50% - 50vw + var(--tm-sb, 0px) / 2); height: calc(100svh - var(--tm-top, 96px)); min-height: 520px;
+  position: relative; overflow: hidden; margin-inline: calc(50% - 50vw); height: calc(100svh - var(--tm-top, 96px)); min-height: 520px;
   background: var(--tm-bg); color: var(--tm-fg); font-size: 14px; line-height: 1.4;
 }
-#world[hidden] { display: none; }
+html:not(.gl2) #world { display: none; }
+html.gl2 { overflow-y: scroll; }
 #world * { box-sizing: border-box; }
 #world .tm-poster, #world .tm-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #world .tm-poster { object-fit: cover; }
 #world .tm-cv { opacity: 0; transition: opacity .6s; }
 #world.tm-3d .tm-cv { opacity: 1; }
-#world.tm-3d .tm-poster { visibility: hidden; }
+#world.tm-3d .tm-poster { visibility: hidden; transition: visibility 0s .6s; }
+#world .tm-lower { transition: opacity .3s; }
+#world:not(.tm-on) .tm-lower { opacity: 0; pointer-events: none; }
 #world .tm-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55) 100%); }
 #world h1, #world h2 { font-family: "Cinzel", Georgia, serif; font-weight: 700; margin: 0; letter-spacing: .02em; color: var(--tm-fg); }
 #world h1 { font-size: 22px; line-height: 1.2; }
@@ -102,7 +105,7 @@
 #world .tm-fps { position: absolute; right: 12px; top: 64px; padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, .7); font: 500 12px var(--mono); color: var(--tm-gold); }
 #world .tm-fps[hidden] { display: none; }
 
-#world:not(.tm-3d) .tm-intro { display: none; }
+#world.tm-fail .tm-intro { display: none; }
 #world .tm-bar .tm-row { flex-wrap: nowrap; }
 
 #world .tm-film { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
@@ -135,5 +138,5 @@ html.tm-rec #world .tm-cap { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #world .tm-cv, #world .tm-cap { transition: none; }
+  #world .tm-cv, #world .tm-cap, #world .tm-lower, #world .tm-poster { transition: none; }
 }

@@ -16,7 +16,7 @@ const sound = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' ari
 export const countHtml = s => `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
 
 export const worldHtml = (s, base, done) => `<a class="tm-skip" href="#lessons" data-drawer>Skip to the list of lessons</a>
-<img class="tm-poster" src="${base}worlds/temple/art/map-poster.jpg" alt="" width="1280" height="720">
+<picture><source media="(max-width: 860px)" srcset="${base}worlds/temple/art/map-poster-narrow.jpg"><img class="tm-poster" fetchpriority="high" src="${base}worlds/temple/art/map-poster.jpg" alt="" width="1600" height="696"></picture>
 <canvas class="tm-cv" role="img" aria-label="The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them."></canvas>
 <div class="tm-vig"></div>
 <div class="tm-pins" hidden></div>
@@ -33,7 +33,7 @@ export function titleHtml(s, base) {
   const sub = n ? `Lesson ${n.n}: ${esc(n.title)}, in ${esc(STOPS[s.here].toLowerCase())}.` : 'You finished all 26 lessons. Start again from the corridor.';
   const go = n ?? s.first;
   return `<div class="tm-crest"><p class="tm-label">Reinforcement learning</p><h1>The Sunken Temple</h1><p>One explorer, ten rooms, 26 lessons. Every room teaches one more way to learn from reward.</p></div>
-<div><nav class="tm-menu" aria-label="Main menu">
+<div class="tm-lower"><nav class="tm-menu" aria-label="Main menu">
 <a class="tm-item tm-first" href="${lessonHref(go, base)}"><span>${esc(s.line)}<small>${sub}</small></span></a>
 <button class="tm-item tm-intro" type="button" data-go="intro"><span>Watch the intro<small>A walk through all ten rooms, about a minute and a half.</small></span></button>
 <button class="tm-item" type="button" data-go="map"><span>Choose a room<small>Open the map and enter any room you like.</small></span></button>

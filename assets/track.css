@@ -43,5 +43,5 @@ a.lrow:active { background: var(--track); }
 
 /* With WebGL 2 the temple screen is the page from the first paint; the rows stay in the markup for a browser with no WebGL 2. */
 .gl2 #track > :not(#world) { display: none; }
-body:has(#track.has-world) { overflow-x: clip; }
+.gl2 body { overflow-x: clip; }
 .tk-all { margin: 32px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; scroll-margin-top: 16px; }

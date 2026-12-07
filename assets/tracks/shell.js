@@ -26,7 +26,7 @@ export function shareTagsHtml({ title, description, path, image = 'assets/share.
 
 // A whole document. `depth` is the number of folders below the site root.
 export function pageHtml({ title, description, path, depth, styles = [], siteKey, mainHtml, scripts = [],
-  bodyAttrs = '', mainAttrs = 'class="wrap"', image = 'assets/share.png', imageAlt, importMap = null }) {
+  bodyAttrs = '', mainAttrs = 'class="wrap"', image = 'assets/share.png', imageAlt, importMap = null, head = '', header = '' }) {
   const base = '../'.repeat(depth);
   const css = ['assets/studio.css', ...styles].map(h => `<link rel="stylesheet" href="${base}${h}">`).join('\n');
   const js = scripts.map(s => `<script type="module" src="${s.startsWith('./') ? s : base + s}"></script>`).join('\n');
@@ -40,10 +40,10 @@ export function pageHtml({ title, description, path, depth, styles = [], siteKey
 ${shareTagsHtml({ title, description, path, image, imageAlt })}
 <link rel="icon" href="${base}assets/icon.svg" type="image/svg+xml">
 ${css}
-${importMap ? `<script type="importmap">${JSON.stringify({ imports: Object.fromEntries(Object.entries(importMap).map(([k, v]) => [k, base + v])) })}</script>\n` : ''}<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+${head}${importMap ? `<script type="importmap">${JSON.stringify({ imports: Object.fromEntries(Object.entries(importMap).map(([k, v]) => [k, base + v])) })}</script>\n` : ''}<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body${bodyAttrs ? ' ' + bodyAttrs : ''}>
-<header data-site="${siteKey}"></header>
+<header data-site="${siteKey}">${header}</header>
 
 <main ${mainAttrs}>
 ${mainHtml}

@@ -155,7 +155,6 @@ describe('temple map page', () => {
   const page = trackPageHtml(rl, GAMES);
 
   it('a track with a world carries the screen, its import map and its stylesheet, and keeps the rows', () => {
-    expect(page).toMatch(/<main[^>]*>\s*<div id="world" data-world="temple" hidden><\/div>/);
     expect(page).toContain('worlds/temple/map/screen.css');
     const map = JSON.parse(page.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
     expect(map).toEqual({
@@ -164,6 +163,32 @@ describe('temple map page', () => {
     });
     expect(page).toContain('data-lesson="sarsa"');
     expect(page).toContain('All lessons');
+  });
+
+  it('writes the site header into the page, so the screen is not pushed down when the page module runs', () => {
+    expect(page).toMatch(/<header data-site="reinforcement-learning"><div class="wrap top">/);
+    expect(trackPageHtml(trackById('neural-networks'), GAMES)).toContain('<header data-site="neural-networks"></header>');
+  });
+
+  it('starts the downloads the screen needs in the head, before any script runs', () => {
+    const head = page.slice(0, page.indexOf('</head>'));
+    for (const href of ['worlds/temple/map/screen.js', 'worlds/temple/map/scene.js', 'assets/vendor/three/three.module.min.js']) {
+      expect(head).toContain(`<link rel="modulepreload" href="../${href}">`);
+    }
+    expect(head).toContain('<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster.jpg" media="(min-width: 861px)">');
+    expect(head).toContain('<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster-narrow.jpg" media="(max-width: 860px)">');
+    for (const href of ['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2']) {
+      expect(head).toContain(`<link rel="preload" as="font" type="font/woff2" crossorigin href="../${href}">`);
+    }
+    expect(head.indexOf('as="image"')).toBeLessThan(head.indexOf('as="font"'));
+    expect(head.indexOf('as="font"')).toBeLessThan(head.indexOf('rel="modulepreload"'));
+    expect(trackPageHtml(trackById('neural-networks'), GAMES)).not.toContain('rel="preload"');
+  });
+
+  it('has one h1 in the title screen and one in the rows', () => {
+    const world = page.slice(page.indexOf('<div id="world"'), page.indexOf('<div class="tk">'));
+    expect(world.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(page.slice(page.indexOf('<div class="tk">')).match(/<h1[\s>]/g)).toHaveLength(1);
   });
 
   it('a lesson page carries the import map only when its stage is the temple', () => {
