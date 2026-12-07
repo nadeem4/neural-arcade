@@ -10,6 +10,24 @@ const later = { ...rl, parts: [...rl.parts, { title: 'Later', lessons: [{ id: SO
 
 const rowOf = (html, id) => html.slice(html.indexOf(`data-lesson="${id}"`)).split('</li>')[0];
 
+describe('a track with a world', () => {
+  const run = (html, gl) => {
+    const cls = new Set();
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+    new Function('document', script)({ documentElement: { classList: { add: c => cls.add(c) } }, createElement: () => ({ getContext: () => gl }) });
+    return cls;
+  };
+  it('marks a browser with WebGL 2 before the rows, so they never paint under the temple', () => {
+    const html = trackBodyHtml(rl, { done: [], base: '../' });
+    expect(html.indexOf('<script>')).toBeLessThan(html.indexOf('class="tk"'));
+    expect(run(html, { getExtension: () => null })).toEqual(new Set(['gl2']));
+    expect(run(html, null)).toEqual(new Set());
+  });
+  it('a track with no world has no such mark', () => {
+    expect(trackBodyHtml(nn, { done: [], base: '../' })).not.toContain('<script>');
+  });
+});
+
 describe('track body', () => {
   const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
   it('shows progress and the continue button', () => {
