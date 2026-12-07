@@ -116,6 +116,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
       scene = sc;
     } catch {
       failed = true;
+      if (wantMap) setMode('map');
       return;
     }
     el.classList.add('tm-3d');

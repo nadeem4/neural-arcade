@@ -8,8 +8,8 @@ const live = track => flatLessons([track]).filter(l => l.status === 'live');
 // What the screen shows for a set of done lessons: Continue, where the explorer stands, which rooms burn, how far the gold line runs.
 export function mapState(done, track) {
   const lessons = live(track);
-  const ids = nextLesson(done, track)?.id;
-  const next = lessons.find(l => l.id === ids) ?? null;
+  const nextId = nextLesson(done, track)?.id;
+  const next = lessons.find(l => l.id === nextId) ?? null;
   const here = next ? stopOf(next.n) : STOPS.length - 1;
   const inStop = i => lessons.filter(l => stopOf(l.n) === i);
   const doneIn = STOPS.map((_, i) => inStop(i).filter(l => done.includes(l.id)).length);

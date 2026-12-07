@@ -32,8 +32,8 @@ export function titleHtml(s, base) {
 }
 
 export const pinsHtml = s => STOPS.map((name, i) => {
-  const ok = full(s, i), left = s.done[i];
-  return `<button class="tm-pin${ok ? ' done' : i === s.here ? ' here' : ''}" type="button" data-room="${i}" aria-label="Room ${i + 1}: ${esc(name)}, ${left} of ${s.totals[i]} lessons done"><i>${ok ? '&#10003;' : i + 1}</i><span>${i === s.here && !ok ? '<strong>You are here</strong>' : ''}${esc(name)}<em>${range(i)}</em></span></button>`;
+  const ok = full(s, i), doneHere = s.done[i];
+  return `<button class="tm-pin${ok ? ' done' : i === s.here ? ' here' : ''}" type="button" data-room="${i}" aria-label="Room ${i + 1}: ${esc(name)}, ${doneHere} of ${s.totals[i]} lessons done"><i>${ok ? '&#10003;' : i + 1}</i><span>${i === s.here && !ok ? '<strong>You are here</strong>' : ''}${esc(name)}<em>${range(i)}</em></span></button>`;
 }).join('');
 
 export const stripNameHtml = (s, i) => `${i === s.here ? '<strong>You are here</strong>' : ''}${i + 1}. ${esc(STOPS[i])}<em>${range(i)}</em>`;

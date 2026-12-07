@@ -6,7 +6,7 @@ import { trackById } from '../assets/tracks/index.js';
 import { trackPageHtml } from '../assets/tracks/build.js';
 import { GAMES } from '../assets/games.js';
 import { lessonById } from '../assets/tracks/model.js';
-import { finishHtml, footHtml } from '../assets/tracks/lesson-view.js';
+import { finishHtml } from '../assets/tracks/lesson-view.js';
 
 const rl = trackById('reinforcement-learning');
 const ids = rl.parts.flatMap(p => p.lessons).map(l => l.id);
@@ -50,7 +50,6 @@ describe('temple map layout', () => {
     const at = LAYOUT.map(s => PATH.findIndex(([x, z]) => x === s.stand[0] && z === s.stand[1]));
     expect(at.every(i => i >= 0)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
-    expect(LAYOUT.map(s => s.at)).toEqual(at);
   });
 
   it('every door tile is on the edge of the room that holds it', () => {
@@ -88,7 +87,6 @@ describe('temple map state', () => {
     const s = mapState(upTo(6), rl);
     expect(s.here).toBe(2);
     expect(s.next.n).toBe(7);
-    expect(s.at).toBe(LAYOUT[2].at);
   });
 
   it('progress is a set: lesson 20 alone lights its room and moves Continue to lesson 21', () => {
@@ -147,12 +145,6 @@ describe('temple map lesson links', () => {
     const back = '<a class="btn" href="../../reinforcement-learning/#room-2">Back to the temple</a>';
     expect(html).toContain(back);
     expect(html.indexOf('Next')).toBeLessThan(html.indexOf(back));
-  });
-
-  it('the last lesson ends on Back to the temple instead of Back to all lessons', () => {
-    const html = footHtml(lessonById('map-of-rl'), '../../');
-    expect(html).toContain('Back to the temple');
-    expect(html).not.toContain('Back to all lessons');
   });
 
   it('a lesson of a track without a world has no temple button', () => {

@@ -80,13 +80,13 @@
 #world .tm-panel li u { text-decoration: none; font: 500 12px var(--mono); color: var(--tm-dim); }
 #world .tm-panel li a.done u { color: var(--tm-gold); }
 
-#world .tm-fps { position: absolute; right: 12px; bottom: 12px; padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, .7); font: 500 12px var(--mono); color: var(--tm-gold); }
+#world .tm-fps { position: absolute; right: 12px; top: 64px; padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, .7); font: 500 12px var(--mono); color: var(--tm-gold); }
 #world .tm-fps[hidden] { display: none; }
 
 @media (min-width: 861px) {
   #world { height: calc(100svh - 120px); }
   #world .tm-title { padding: 40px 48px; }
-  #world h1 { font-size: 22px; }
+  #world .tm-fps { top: auto; bottom: 12px; }
   #world .tm-pin span { display: block; }
   #world .tm-strip { display: none; }
   #world .tm-panel { left: auto; right: 16px; bottom: 16px; top: 64px; width: 360px; max-height: none; }
