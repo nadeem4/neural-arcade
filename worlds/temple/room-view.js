@@ -25,6 +25,8 @@ export function makeRoomView(MAP, label, stop) {
   return function makeView(cv, gl) {
     const ctx = cv.getContext('2d'), lightCv = document.createElement('canvas'), lc = lightCv.getContext('2d');
     const canTurn = stop !== undefined && !!gl.getContext('webgl2');
+    // While the 3D room loads the box stays dark, so the 2D room never shows first and swaps.
+    let waiting = canTurn;
     let W = 0, H = 0, dpr = 1, art = null, flat = false, lens = null, putAt = '', goal = [0, 0, 0], pad = [0, 0, 0], visible = true, raf = 0;
     const mark = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
     const state = new Proxy({ at: MAP.start, ...BLANK }, { set(t, k, v) { t[k] = v; mark(); return true; } });
@@ -194,7 +196,7 @@ export function makeRoomView(MAP, label, stop) {
     };
     function frame() {
       raf = 0;
-      if (!visible || !W || !art) return;
+      if (!visible || !W || !art || (waiting && !flat)) return;
       pad = goal.map((t, i) => (Math.abs(t - pad[i]) < .5 ? t : pad[i] + (t - pad[i]) * .22));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawRoom();
@@ -236,7 +238,8 @@ export function makeRoomView(MAP, label, stop) {
     });
     loadArt(ART).then(a => { art = a; mark(); });
     if (canTurn) makeLens(gl, stop, MAP).then(l => {
-      if (!l) return;
+      waiting = false;
+      if (!l) return cv.isConnected && mark();
       lens = l;
       l.onFrame(() => { if (visible && !flat) { cancelAnimationFrame(raf); raf = 0; frame(); } });
       l.setPad(...goal);

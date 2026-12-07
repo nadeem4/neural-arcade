@@ -16,9 +16,10 @@ reset();
 
 mount(root, ({ view, chips, btn, said, resync }) => {
   const can = () => [0, 1, 2].map(i => !working && cur >= 0 && cur < 3 && !d[cur] && RULES[cur](i));
-  const padNow = () => cardsHtml(seen, { avg, f1, opens, can: can(), hit, plain: !(cur >= 2 || (cur === 1 && d[1])), means: cur === 3 ? KINDS.map(MEAN) : null });
+  const plain = () => !(cur >= 2 || (cur === 1 && d[1]));
+  const padNow = () => cardsHtml(seen, { avg, f1, opens, can: can(), hit, plain: plain(), means: cur === 3 ? KINDS.map(MEAN) : null });
   const chip = () => chips(cur === 2 ? `${ICON.key}Keys ${KEYS - spent()}` : `${ICON.chest}Opened ${count(seen)}`, `${ICON.coin}Gold ${total(seen)}`);
-  const show = () => { view.lit(can()); const el = root.querySelector('[data-pad]'); if (el) el.outerHTML = padNow(); };
+  const show = () => { view.lit(can()); view.stats(seen.map(a => (a.length && !plain() ? `avg ${f1(avg(a))}` : ''))); const el = root.querySelector('[data-pad]'); if (el) el.outerHTML = padNow(); };
   const run = async fn => { working = true; show(); try { await fn(); } finally { working = false; show(); } };
   const again = () => btn(`${ICON.again}Again`, 'again');
 

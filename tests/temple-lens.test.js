@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { LAYOUT, clampTurn, lessonDist } from '../worlds/temple/map/layout.js';
-import { cellOf, tileCell, makeLens } from '../worlds/temple/lens.js';
+import { cellOf, tileCell, chestCols, makeLens } from '../worlds/temple/lens.js';
 import { makeRoom } from '../games/maze/lesson-room.js';
 import { turnCell } from '../worlds/temple/draw.js';
 import { ROOMS } from '../worlds/temple/rooms.js';
@@ -29,6 +29,15 @@ describe('corridor tiles on the temple floor', () => {
       const [x, z] = cellOf(at, r, c), cell = at.rows[z - at.z][x - at.x];
       expect(cell, `corridor ${r},${c}`).toBe(ch === 'P' ? 'P' : '.');
     }));
+  });
+});
+
+describe('chest room tiles on the temple floor', () => {
+  it('stop 1: chest i of the lesson is the i-th chest cell of the map, left to right', () => {
+    const at = LAYOUT[1];
+    expect(at.room).toBe('chest-room');
+    expect(chestCols(1)).toEqual([0, 2, 4]);
+    for (const c of chestCols(1)) { const [x, z] = cellOf(at, 0, c); expect(at.rows[z - at.z][x - at.x]).toBe('C'); }
   });
 });
 
