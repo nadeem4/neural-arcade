@@ -17,7 +17,7 @@ const LID_OPEN = 1.9;
 export function makeChestRoom(canvas, gl, stop) {
   const ctx = canvas.getContext('2d'), shade = document.createElement('canvas'), sctx = shade.getContext('2d');
   const canTurn = stop !== undefined && !!gl.getContext('webgl2');
-  let W = 0, dpr = 1, art = null, K = 1, OX = 0, OY = 0, onScreen = true, lit = [false, false, false], lens = null, flat = false, putAt = '', lidAt3 = null;
+  let W = 0, dpr = 1, art = null, K = 1, OX = 0, OY = 0, onScreen = true, lit = [false, false, false], lens = null, flat = false, putAt = '', lidAt3 = null, stats = ['', '', ''], paid = null;
   const want = { t: 0, b: 0, r: 0 }, pad = { t: 0, b: 0, r: 0 };
   const hero = { r: STAND, c: CC[1], face: 0, col: 0 };
   const lids = [0, 1, 2].map(() => ({ t0: -1e9, dur: 1 })), coins = [];
@@ -51,8 +51,9 @@ export function makeChestRoom(canvas, gl, stop) {
     setFlat(on) { flat = on; lens?.show(onScreen && !on); putAt = ''; lidAt3 = null; },
     setPad(t, b, r) { want.t = t; want.b = b; want.r = r; lens?.setPad(t, b, r); },
     lit(a) { lit = a; },
+    stats(a) { stats = a; },
     at(i) { hero.c = CC[i]; hero.col = 0; hero.face = 0; },
-    reset() { Object.assign(hero, { c: CC[1], face: 0, col: 0 }); lids.forEach((_, i) => { lids[i] = { t0: -1e9, dur: 1 }; }); coins.length = 0; lit = [false, false, false]; },
+    reset() { Object.assign(hero, { c: CC[1], face: 0, col: 0 }); lids.forEach((_, i) => { lids[i] = { t0: -1e9, dur: 1 }; }); coins.length = 0; lit = [false, false, false]; stats = ['', '', '']; paid = null; },
     async walkTo(i) {
       const c0 = hero.c, d = Math.abs(CC[i] - c0);
       if (d > 0.01) {
@@ -63,6 +64,7 @@ export function makeChestRoom(canvas, gl, stop) {
     },
     async open(i, p, fast) {
       lids[i] = { t0: performance.now(), dur: fast ? 420 : 900 };
+      paid = { i, p, t0: performance.now() };
       await wait(fast ? 80 : 170);
       burst(i, p);
       const [x, y] = three() ? [chestAt(i)[0], chestAt(i)[1] - tileW() * 0.6] : toScreen(Q(CR, CC[i], 60));
@@ -123,7 +125,8 @@ export function makeChestRoom(canvas, gl, stop) {
 
   function frame3(ts) {
     const now = performance.now(), t = still ? 0 : ts / 1000, tw = tileW(), open = lids.map(l => lidAt(l, now)), c3 = col3();
-    if (putAt !== String(c3)) { putAt = String(c3); lens.putTile(1, c3); }
+    const at = `${c3}|${hero.face}`;
+    if (putAt !== at) { putAt = at; if (hero.face === 0) lens.putTile(1.02, c3); lens.putTile(1, c3); }
     open.forEach((u, i) => { if (!lidAt3 || lidAt3[i] !== u) lens.lid(i, u * LID_OPEN); });
     lidAt3 = open;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -136,6 +139,8 @@ export function makeChestRoom(canvas, gl, stop) {
     }
     ctx.globalCompositeOperation = 'source-over';
     drawCoins(now);
+    stats.forEach((text, i) => { if (text) { const [x, y] = chestAt(i); pill(text, x, y + tw * 0.4, 'rgba(244,236,220,.92)', '#14110b', true); } });
+    if (paid && now - paid.t0 < 1800) { const [x, y] = chestAt(paid.i); pill(paid.p ? `+${paid.p}` : '0', x, y - tw * 1.15, paid.p ? '#ffcf5a' : 'rgba(255,120,90,.95)', '#2a1a00', true); }
     NAMES.forEach((n, i) => { const [x, y] = chestAt(i); pill(lit[i] && tw > 70 ? `Open ${n}` : n, x, y - tw * 0.8 - (lit[i] ? 3 * Math.sin(t * 3 + i) : 0), lit[i] ? '#ffcf5a' : 'rgba(244,236,220,.92)', '#14110b', true); });
   }
 
@@ -175,6 +180,7 @@ export function makeChestRoom(canvas, gl, stop) {
     drawCoins(now);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // A chest that may be opened wears a gold label that bobs; on a narrow stage the label keeps the bare name so the three do not collide.
+    stats.forEach((text, i) => { if (text) { const [x, y] = Q(CR + 0.45, CC[i], 0); pill(text, x, y, 'rgba(244,236,220,.92)', '#14110b'); } });
     NAMES.forEach((n, i) => { const [x, y] = Q(CR, CC[i], 74 + (lit[i] ? 3 * Math.sin(t * 3 + i) : 0)); pill(lit[i] && K > 0.6 ? `Open ${n}` : n, x, y, lit[i] ? '#ffcf5a' : 'rgba(244,236,220,.92)', '#14110b'); });
   }
 
