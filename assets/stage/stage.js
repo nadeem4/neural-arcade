@@ -65,8 +65,11 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   };
   let angle = 0;
   const cv = $('cv');
+  let swallow = false;
+  cv.addEventListener('click', e => { if (swallow) e.stopImmediatePropagation(); }, { capture: true });
   cv.addEventListener('pointerdown', down => {
     const from = angle;
+    swallow = false;
     let turning = false;
     const move = e => {
       const dx = e.clientX - down.clientX;
@@ -76,7 +79,7 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
     };
     const up = () => {
       cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up);
-      if (turning) cv.addEventListener('click', e => e.stopImmediatePropagation(), { capture: true, once: true });
+      swallow = turning;
     };
     cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   });
