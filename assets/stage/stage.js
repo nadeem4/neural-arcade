@@ -1,8 +1,8 @@
 // The stage: one dark box with a room, two chips, an opening card, scenes with a task, a result sheet,
 // Back and Next, "Watch instead", a sound switch and (when the lesson has a map) a room and map switch.
 //
-// mountStage(root, build, world): `world` is { where, stops, makeView, link } (`where` ends the trail's spoken label, e.g. "the temple"; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas)` returns the lesson's view. The stage uses its
-// reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right) and the hooks onTap(tile) and
+// mountStage(root, build, world): `world` is { where, stops, makeView, link } (`where` ends the trail's spoken label, e.g. "the temple"; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
+// reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right), turn(rad) when it has one (a sideways drag of more than 8 px on the canvas sends the angle, 300 px a radian; the view returns the angle it kept; a new scene sends 0) and the hooks onTap(tile) and
 // onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
 // title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, sync, during and play.
@@ -20,6 +20,7 @@ export const bell = cells => `<div class="st-bell">${cells.map(c => (typeof c ==
 
 const markup = where => `<ol class="st-trail" data-st="trail" aria-label="Where this lesson is in ${where}"></ol>
 <div class="st-box" data-st="box" aria-label="Play this lesson">
+  <canvas data-st="gl" aria-hidden="true"></canvas>
   <canvas data-st="cv" role="img"></canvas>
   <div class="st-floats" data-st="floats" aria-hidden="true"></div>
   <div class="st-top" data-st="top">
@@ -46,7 +47,7 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   root.innerHTML = markup(where);
   const $ = name => root.querySelector(`[data-st="${name}"]`);
   const [box, sheet, bot, top, intro, nav, ctl] = ['box', 'sheet', 'bot', 'top', 'intro', 'nav', 'ctl'].map($);
-  const view = makeView($('cv')), audio = makeSound(), wide = () => matchMedia('(min-width: 861px)').matches;
+  const view = makeView($('cv'), $('gl')), audio = makeSound(), wide = () => matchMedia('(min-width: 861px)').matches;
   let ph = 0, busy = false, folded = false, rang = false, flat = false, picked = false;
 
   const btn = (label, value, { off = false, on = null, aria = '' } = {}) => `<button class="st-b st-act" type="button" data-act="${value}"${aria ? ` aria-label="${aria}"` : ''}${on === null ? '' : ` aria-pressed="${on}"`}${busy || off ? ' disabled' : ''}>${on !== null || /^<svg/.test(label) ? '' : ICON.play}${label}</button>`;
@@ -62,6 +63,23 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
     $('snd').setAttribute('aria-label', audio.muted ? 'Turn sound on' : 'Turn sound off');
     $('snd').innerHTML = `${ICON.sound(!audio.muted)}<span class="st-lb">${audio.muted ? 'Sound off' : 'Sound on'}</span>`;
   };
+  let angle = 0;
+  const cv = $('cv');
+  cv.addEventListener('pointerdown', down => {
+    const from = angle;
+    let turning = false;
+    const move = e => {
+      const dx = e.clientX - down.clientX;
+      if (!turning && (!view.turn || Math.abs(dx) <= 8 || Math.abs(dx) < Math.abs(e.clientY - down.clientY))) return;
+      if (!turning) { turning = true; cv.setPointerCapture(down.pointerId); }
+      angle = view.turn(from + dx / 300) ?? 0;
+    };
+    const up = () => {
+      cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up);
+      if (turning) cv.addEventListener('click', e => e.stopImmediatePropagation(), { capture: true, once: true });
+    };
+    cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  });
   const paintView = () => {
     const one = (name, icon, label, on) => `<button type="button" data-view="${name}" aria-label="${label} view" aria-pressed="${on}">${icon}<span class="st-lb">${label}</span></button>`;
     $('viewSeg').innerHTML = one('room', ICON.room, 'Room', !flat) + one('map', ICON.grid, 'Map', flat);
@@ -115,7 +133,7 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   }
 
   function go(n, forward) {
-    ph = n; folded = false;
+    ph = n; folded = false; angle = view.turn?.(0) ?? 0;
     show(!!(n && S().flat) || picked);
     if (!n) { L.OPEN.sync(); return paint(); }
     const s = S();
@@ -192,7 +210,7 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   $('ik').textContent = OPEN.story;
   $('how').innerHTML = OPEN.rules.map(([i, t]) => `<li>${ICON[i]}${link(t)}</li>`).join('');
   $('ih').textContent = OPEN.title; $('ip').innerHTML = link(val(OPEN.body));
-  $('viewSeg').hidden = !L.map;
+  $('viewSeg').hidden = !L.map && !view.turn;
   paintSound(); paintView();
   go(0, false);
 }

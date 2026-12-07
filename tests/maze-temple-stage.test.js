@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mountStage } from '../assets/stage/stage.js';
 
-const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, querySelector: () => null });
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, addEventListener() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}, link) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
   const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };

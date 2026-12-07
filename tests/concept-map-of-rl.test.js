@@ -73,7 +73,7 @@ describe('scene 3, the whole walk', () => {
 
 describe('the page', () => {
   const flush = () => new Promise(r => setTimeout(r, 0));
-  const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, querySelector: () => null });
+  const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, addEventListener() {}, querySelector: () => null });
 
   beforeEach(() => {
     globalThis.matchMedia = () => ({ matches: false });

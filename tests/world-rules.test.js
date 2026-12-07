@@ -43,8 +43,9 @@ describe('worlds', () => {
     const { ROOMS } = await import('../worlds/temple/rooms.js');
     const { VIEWS } = await import('../worlds/temple/index.js');
     for (const [name, room] of Object.entries(ROOMS)) {
-      const view = VIEWS[room.view](room)(fakeCanvas());
+      const view = VIEWS[room.view](room, undefined, 2)(fakeCanvas(), fakeCanvas());
       for (const fn of ['resize', 'setPad', 'setFlat', 'wait', 'reset']) expect(view[fn], `${name} view ${fn}`).toBeTypeOf('function');
+      if (room.view === 'grid') expect(view.turn(0.3), `${name} view turn`).toBeTypeOf('number');
       expect(() => { view.setFlat(true); view.setPad(0, 0, 0); view.reset(); }, name).not.toThrow();
     }
   });

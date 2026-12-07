@@ -1,9 +1,10 @@
 // The temple's room on a canvas: tiles and walls in a three-quarter view (or a flat map), the explorer, chests, pit,
-// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrow when it has one, at the left corner when it has four), a gold tint per tile (`tint`, 0 to 1), ghost dots (`dots`, a list of `{ s, g, share }`: on tile `s`, in the colour `--ghost-<g>` of first move `g`, as big as `share`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). A `#` tile is a pillar and a `g` tile painted floor, coloured by `--mosaic` and `--mosaic-2`. `makeRoomView(map, label)` returns a `makeView(canvas)` for mountStage.
+// arrows, four weighted arrows per tile (`odds`, each as thick as its odds; `hot` lists the steps `{ s, a }` drawn in gold), tile numbers, text under a tile (`labels`, below its arrow when it has one, at the left corner when it has four), a gold tint per tile (`tint`, 0 to 1), ghost dots (`dots`, a list of `{ s, g, share }`: on tile `s`, in the colour `--ghost-<g>` of first move `g`, as big as `share`, 0 to 1) and price badges (`gains`, the gold of each chest and the pit, REWARD unless a lesson says otherwise). A `#` tile is a pillar and a `g` tile painted floor, coloured by `--mosaic` and `--mosaic-2`. `makeRoomView(map, label, stop)` returns a `makeView(canvas, glCanvas)` for mountStage. Where WebGL 2 works the room is the temple's own room `stop`, drawn by the scene behind the canvas (lens.js), and this canvas draws only the marks over it; the flat map view and a browser without WebGL 2 draw the whole room here.
 import { REWARD } from '../../games/maze/sim.js';
 import { screenDir, turnCell, loadArt, CELL, TW, TH, TOP_Y } from './draw.js';
 import { glow, still } from './iso.js';
 import { oddsArrow, place, arrowFill } from './arrow-shape.js';
+import { makeLens } from './lens.js';
 
 const EW = 64, EH = 96;
 const ART = new URL('./art/', import.meta.url).href;
@@ -20,20 +21,25 @@ export const arrowSvg = a => {
   return `<svg class="st-arw" viewBox="-14 -9 28 18" width="28" height="18" aria-hidden="true"><polygon points="${pts.join(' ')}" fill="currentColor"/></svg>`;
 };
 
-export function makeRoomView(MAP, label) {
-  return function makeView(cv) {
+export function makeRoomView(MAP, label, stop) {
+  return function makeView(cv, gl) {
     const ctx = cv.getContext('2d'), lightCv = document.createElement('canvas'), lc = lightCv.getContext('2d');
-    let W = 0, H = 0, dpr = 1, art = null, flat = false, goal = [0, 0, 0], pad = [0, 0, 0], visible = true, raf = 0;
+    let W = 0, H = 0, dpr = 1, art = null, flat = false, lens = null, putAt = '', goal = [0, 0, 0], pad = [0, 0, 0], visible = true, raf = 0;
     const mark = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
     const state = new Proxy({ at: MAP.start, ...BLANK }, { set(t, k, v) { t[k] = v; mark(); return true; } });
     cv.setAttribute('aria-label', label);
 
+    const three = () => lens && !flat;
     function layout() {
       const w = Math.max(120, cv.clientWidth - pad[2]), h = Math.max(120, cv.clientHeight - pad[0] - pad[1]), T = pad[0];
       if (flat) {
         const tw = Math.min(w / (MAP.nCols + .6), h / (MAP.nRows + .6)), x0 = (w - MAP.nCols * tw) / 2, y0 = T + (h - MAP.nRows * tw) / 2;
         const P = (r, c) => [x0 + (MAP.nCols - r) * tw, y0 + c * tw];
         return { tw, th: tw / 2, P, centre: s => { const { r, c } = turnCell(MAP, s); return P(r + .5, c + .5); } };
+      }
+      if (three()) {
+        const [tw, th] = lens.tile(), P = lens.P;
+        return { tw, th, P, centre: s => { const { r, c } = turnCell(MAP, s); return P(r + .5, c + .5); } };
       }
       const R = MAP.nCols, C = MAP.nRows, n = (R + C) / 2, tw = Math.min(w / (n + .8), h / (n / 2 + 1.25)), th = tw / 2;
       const ox = w / 2 - ((C - R) * tw) / 4, oy = T + (h - n * th - tw) / 2 + tw * .9;
@@ -62,10 +68,12 @@ export function makeRoomView(MAP, label) {
 
     function drawRoom() {
       const { tw, th, P, centre } = layout(), s = tw / TW, at = (r, c) => P(r + .5, c + .5);
-      ctx.fillStyle = '#07080f'; ctx.fillRect(0, 0, W, H);
-      if (!flat) glow(ctx, W / 2, P(0, 0)[1] + (MAP.nCols * th) / 2, W * .55, 'rgba(60,48,40,.35)');
+      const solid = !three();
+      if (solid) { ctx.fillStyle = '#07080f'; ctx.fillRect(0, 0, W, H); } else ctx.clearRect(0, 0, W, H);
+      if (!flat && solid) glow(ctx, W / 2, P(0, 0)[1] + (MAP.nCols * th) / 2, W * .55, 'rgba(60,48,40,.35)');
       const tile = (i, [x, y], k = 1, anchor = TOP_Y) => ctx.drawImage(art.tiles, i * TW, 0, TW, TH, x - (TW / 2) * s * k, y - anchor * s * k, TW * s * k, TH * s * k);
       const pose = explorerPose(), pos = at(pose.r, pose.c);
+      if (!solid && putAt !== `${pose.r},${pose.c}`) { putAt = `${pose.r},${pose.c}`; lens.put(pose.r, pose.c); }
       const paint = getComputedStyle(cv);
       const inlay = ([x, y], hw, hh) => {
         ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath();
@@ -87,7 +95,7 @@ export function makeRoomView(MAP, label) {
         ctx.globalAlpha = pose.alpha;
         ctx.drawImage(art.explorer, pose.col * EW, pose.row * EH, EW, EH, pos[0] - 32 * k, pos[1] + pose.sink * tw * .2 - 50 * k, EW * k, EH * k);
         ctx.globalAlpha = 1;
-      } else {
+      } else if (solid) {
         const items = [];
         for (let r = 0; r < MAP.nCols; r++) items.push([r - .9, () => tile(CELL.wallE, at(r, 0))]);
         for (let c = 0; c < MAP.nRows; c++) items.push([c - .9, () => tile(CELL.wallS, at(0, c))]);
@@ -180,6 +188,7 @@ export function makeRoomView(MAP, label) {
     const size = () => {
       dpr = Math.min(devicePixelRatio || 1, 3); W = cv.clientWidth; H = cv.clientHeight;
       cv.width = lightCv.width = Math.max(1, Math.round(W * dpr)); cv.height = lightCv.height = Math.max(1, Math.round(H * dpr));
+      lens?.resize();
       mark();
     };
     function frame() {
@@ -201,10 +210,11 @@ export function makeRoomView(MAP, label) {
       onTap: null,
       onLand: null,
       resize: size,
-      setFlat(on) { flat = on; mark(); },
-      setPad(top, bottom, right) { goal = [top, bottom, right]; mark(); },
+      setFlat(on) { flat = on; lens?.show(!on); putAt = ''; mark(); },
+      setPad(top, bottom, right) { goal = [top, bottom, right]; lens?.setPad(top, bottom, right); mark(); },
+      turn: rad => lens?.turn(rad) ?? 0,
       set(patch) { Object.assign(state, BLANK, patch); },
-      reset() { view.set({ at: MAP.start }); },
+      reset() { view.set({ at: MAP.start }); lens?.turn(0); },
       wait: ms => tween(ms, () => {}),
       async walk(steps, { beat = 260 } = {}) {
         for (const c of steps) {
@@ -213,7 +223,7 @@ export function makeRoomView(MAP, label) {
           state.move = null; state.at = c.s2;
           const [x, y] = layout().centre(c.s2);
           view.onLand?.(c, { x, y: y - layout().th, gain: c.outcome ? state.gains[c.outcome] : 0 });
-          if (c.outcome) { state.outcome = c.outcome; await tween(500, k => { state.e = k * .4; }); }
+          if (c.outcome) { state.outcome = c.outcome; if (c.outcome === 'pit') lens?.fall(500); await tween(500, k => { state.e = k * .4; }); }
         }
       },
     };
@@ -224,7 +234,15 @@ export function makeRoomView(MAP, label) {
       if (best >= 0) view.onTap?.(best);
     });
     loadArt(ART).then(a => { art = a; mark(); });
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) mark(); }).observe(cv);
+    makeLens(gl, stop, MAP).then(l => {
+      if (!l) return;
+      lens = l;
+      l.onFrame(() => { if (visible && !flat) { cancelAnimationFrame(raf); raf = 0; frame(); } });
+      l.setPad(...goal);
+      l.show(visible && !flat);
+      size();
+    });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; lens?.show(visible && !flat); if (visible) mark(); }).observe(cv);
     return view;
   };
 }

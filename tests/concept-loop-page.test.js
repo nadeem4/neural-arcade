@@ -5,7 +5,7 @@ vi.mock('../worlds/temple/corridor-view.js', () => ({
   makeCorridor: () => ({ scene: h.scene, place() {}, tween: async () => {}, wait: async () => {}, walk: async () => { await h.gate; }, reset() {}, resize() {}, setFlat() {}, setPad() {} }),
 }));
 
-const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, querySelector: () => null });
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, addEventListener() {}, querySelector: () => null });
 const flush = () => new Promise(r => setTimeout(r, 0));
 
 async function open() {
