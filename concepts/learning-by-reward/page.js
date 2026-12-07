@@ -150,7 +150,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       story: 'The story begins',
       title: 'Nobody left a map',
       start: 'Step into the corridor',
-      body: 'An explorer walks into an old temple, and the door shuts behind it.',
+      body: 'An explorer walks into an old temple, and the door shuts behind it. This is the corridor, the first of the temple\'s ten rooms.',
       rules: [['arrow', 'You walk the explorer one tile at a time.'], ['door', 'The lit door at the far end is the way out.'], ['ask', 'Nobody says what is on the tiles between. You find out by walking.']],
       sync() { base(); view.place(START); chips('', ''); },
     },

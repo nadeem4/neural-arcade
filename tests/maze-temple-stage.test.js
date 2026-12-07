@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mountStage } from '../assets/stage/stage.js';
 
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, querySelector: () => null });
-function setup(buildSteps, extra = {}) {
+function setup(buildSteps, extra = {}, link) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
   const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
   const calls = { sync: [], reset: 0, viewReset: 0 };
@@ -11,7 +11,7 @@ function setup(buildSteps, extra = {}) {
     place: 2, map: null, reset() { calls.reset++; },
     OPEN: { story: 'Behind the chest room', title: 'A door', body: () => 'Step through.', rules: [['coin', 'Chests pay gold.']], sync() { calls.sync.push('open'); } },
     STEPS: buildSteps(calls, api), ...extra,
-  }), { where: 'the temple', stops: ['One', 'Two', 'Three'], makeView });
+  }), { where: 'the temple', stops: ['One', 'Two', 'Three'], makeView, link });
   const tap = (name, key, value) => els[name].onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });
   return { els, events, calls, doc, start: () => els.start.onclick(), next: () => tap('nav', 'go', 'next'), back: () => tap('nav', 'go', 'back'), watch: () => tap('nav', 'go', 'watch'), again: () => tap('nav', 'go', 'again') };
 }
@@ -45,6 +45,21 @@ describe('mountStage', () => {
     expect(t.els.intro.hidden).toBe(true);
     expect(t.els.cap.innerHTML).toContain('Scene 1 of 2');
     expect(t.els.res.innerHTML).toContain('Tale 1');
+  });
+
+  it('runs the opening card text and a scene tale and means through link, and leaves the task alone', () => {
+    const link = html => html.replaceAll('lesson 3', '<a>lesson 3</a>');
+    const gate = { ok: false };
+    const t = setup(() => [{ title: 'T', task: 'Do lesson 3.', done: () => gate.ok, tale: 'Tale of lesson 3.', means: 'Means lesson 3.', sync() {} }],
+      { OPEN: { story: 'S', title: 'T', body: 'Body of lesson 3.', rules: [['coin', 'Rule of lesson 3.']], sync() {} } }, link);
+    expect(t.els.ip.innerHTML).toBe('Body of <a>lesson 3</a>.');
+    expect(t.els.how.innerHTML).toContain('Rule of <a>lesson 3</a>.');
+    t.start();
+    expect(t.els.cap.innerHTML).toContain('Do lesson 3.');
+    gate.ok = true;
+    t.back(); t.next();
+    expect(t.els.res.innerHTML).toContain('Tale of <a>lesson 3</a>.');
+    expect(t.els.res.innerHTML).toContain('Means <a>lesson 3</a>.');
   });
 
   it('a scene with flat opens the map view, and leaving it returns to the last choice of the learner', () => {

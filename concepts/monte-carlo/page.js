@@ -76,7 +76,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'The rulebook is lost',
       title: 'The book is gone',
-      body: 'Water has reached the wall, and the rulebook is pulp. The floor is still wet and the odds are lost. The explorer still has the safe arrows, and it can still walk.',
+      body: 'This is the hall without the rulebook. Water has reached the wall of the great hall, and the rulebook is pulp. The floor is still wet and the odds are lost. The explorer still has the safe arrows of lesson 12, and it can still walk.',
       rules: [['drop', 'The floor is still wet, and the odds of a slide went with the book.'], ['arrow', 'The explorer follows the safe arrows, one row further from the pits.'], ['coin', 'The chest pays 10 gold, a pit takes 10, a step costs 0.1, and the discount is 0.9.']],
       sync: () => { n = 0; show(START); chips('', ''); },
     },

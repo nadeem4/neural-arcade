@@ -86,7 +86,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     OPEN: {
       story: 'The lantern burns oil',
       title: 'Two chests in one room',
-      body: `Back in the tiled chamber, the explorer sees both chests. The small one is ${WALKS.small.length} steps away and the big one is ${WALKS.big.length}.`,
+      body: `The explorer is still in the tiled chamber. From lesson 5 it carries one idea: the best move belongs to the tile it stands on. Now it sees both chests. The small one is ${WALKS.small.length} steps away and the big one is ${WALKS.big.length}.`,
       rules: [['coin', 'The small chest is near and pays 3 gold. The big chest is far and pays 10.'], ['flame', 'Every step burns 0.1 gold of lantern oil.'], ['alert', 'A walk ends at a chest, or in the pit, which takes 10 gold.']],
       sync: openSync,
     },

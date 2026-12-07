@@ -92,7 +92,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     OPEN: {
       story: 'The explorer carves arrows',
       title: 'Arrows on every tile',
-      body: 'Back in the tiled chamber, the explorer carves one arrow into every floor tile. From now on it only has to read the arrow under its feet.',
+      body: 'The explorer is still in the tiled chamber. In lesson 6 it learned to add up the gold of a walk. Now it carves one arrow into every floor tile, and from then on it only has to read the arrow under its feet.',
       rules: [['arrow', 'Each tile carries one arrow, and the explorer follows the arrow it stands on.'], ['coin', 'The chests pay 10 and 3 gold, the pit takes 10, and each step costs 0.1.'], ['percent', `Gold counts for ${GAMMA} of its worth for each step it arrives later.`]],
       sync: () => { view.set({ at: START, arrows: arrowsOf(polById('right').pol) }); chips('', ''); },
     },

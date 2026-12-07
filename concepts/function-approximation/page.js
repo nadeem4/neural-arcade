@@ -73,7 +73,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'The cavern',
       title: 'Too many tiles for a table',
-      body: () => `Behind the great hall the temple opens into a cavern of ${CFLOOR.length} tiles. A table learns a move only when the explorer tries it, and it had to try each move in the hall many times. The lantern oil will run out long before the explorer has tried every move on every tile here.`,
+      body: () => `Beyond the hall without the rulebook the temple opens into the cavern, a room of ${CFLOOR.length} tiles. The explorer brings the table of lessons 15 to 17, and a table learns a move only when the explorer tries it. It had to try each move in the hall many times. The lantern oil will run out long before it has tried every move on every tile here.`,
       rules: [['grid', 'The cavern has 134 tiles, too many to try every move on.'], ['flame', 'The chest glows, and the glow fades with every step away from it.'], ['move', 'The floor is dry, so a move goes where it is sent.']],
       sync: () => { cave({}); chips('', ''); },
     },

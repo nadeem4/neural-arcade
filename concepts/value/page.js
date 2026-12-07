@@ -85,7 +85,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     OPEN: {
       story: 'A blank floor',
       title: 'Numbers on the tiles',
-      body: 'The explorer wants to know how good each tile is without walking to every chest to find out. It starts from the chests and works backward, writing a number on each tile.',
+      body: 'The explorer is still in the tiled chamber, with the arrows of lesson 7 on its floor. It wants to know how good each tile is without walking to every chest to find out. It starts from the chests and works backward, writing a number on each tile.',
       rules: [['coin', 'The chests pay 10 and 3 gold, the pit takes 10, and each step costs 0.1.'], ['percent', 'Gold counts for 0.9 of its worth for each step it arrives later.'], ['arrow', 'From every tile the explorer takes the best move it can.']],
       sync: () => { view.set({ at: START }); chips('', ''); },
     },

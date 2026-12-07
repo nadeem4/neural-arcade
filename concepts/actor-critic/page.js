@@ -81,7 +81,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     OPEN: {
       story: 'A number on every tile',
       title: 'Luck decided too much',
-      body: 'In the last lesson two explorers followed one rule and ended with different habits, because a whole walk was judged by the gold at its end. Here the explorer judges every step. It writes on each tile the gold it expects from there, and after each step it asks whether the step went better or worse than it expected.',
+      body: 'The explorer is still in the arrow chamber. In lesson 20 two explorers followed one rule and ended with different habits, because a whole walk was judged by the gold at its end. Here the explorer judges every step. It writes on each tile the gold it expects from there, and after each step it asks whether the step went better or worse than it expected.',
       rules: [['eye', 'Every tile holds a number: the gold the explorer expects from there. All of them start at 0.'], ['alert', 'After each step the explorer works out its surprise: what it got, less what it expected.'], ['arrow', 'One surprise changes two things: the number on the tile and the arrow the explorer just used.']],
       sync: () => room(one),
     },

@@ -93,7 +93,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, resy
     OPEN: {
       story: 'A book on the wall',
       title: 'The rulebook in hand',
-      body: 'The explorer now holds the rulebook of the hall. It asks whether a tile can be scored without walking all the way to the chest.',
+      body: 'The explorer is still in the great hall. From lesson 9 it holds the rulebook of the hall. It asks whether a tile can be scored without walking all the way to the chest.',
       rules: [['book', 'The rulebook lists the odds and the reward of every move on every tile.'], ['drop', 'On the wet floor, 8 moves in 10 go where they were sent, and 1 in 10 slides to each side.'], ['coin', 'The chest pays 10 gold, a pit takes 10, a step costs 0.1, and the discount is 0.9.']],
       sync: () => { hall({ lit: [X] }); chips('', ''); },
     },

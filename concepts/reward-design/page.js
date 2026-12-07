@@ -74,7 +74,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     OPEN: {
       story: 'The mosaic room',
       title: 'You place the gold',
-      body: 'In every room so far, somebody else placed the gold. In this room you do. The explorer has to reach the chest, and the temple keepers want their painted floor kept clean. You decide what the explorer is paid for.',
+      body: 'This is the mosaic room. The explorer arrives with the rulebook and the look-ahead of lessons 23 and 24. In every room so far, somebody else placed the gold. In this room you do. The explorer has to reach the chest, and the temple keepers want their painted floor kept clean. You decide what the explorer is paid for.',
       rules: [['arrow', 'The explorer keeps whatever earns more gold and drops whatever earns less.'], ['ask', 'It never knows what you meant. It only knows the gold.'], ['loop', `A fresh explorer learns each set of rewards from nothing, in ${R.EPISODES} walks.`]],
       sync: () => { room(null); chips('', ''); },
     },

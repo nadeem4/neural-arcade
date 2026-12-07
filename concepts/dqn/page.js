@@ -77,7 +77,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'The dead end',
       title: 'A corner the clues cannot read',
-      body: () => `On ${tile(TRAP)} a pit lies below and the wall is on the right. Walking into the wall leaves the explorer where it is, and its own tile is brighter than either free tile beside it. So the explorer of lesson 18 walks into the wall for ever. Somebody chose its two clues by hand, and here they are not enough.`,
+      body: () => `The explorer is still in the cavern, with the two clues of lesson 18. On ${tile(TRAP)} a pit lies below and the wall is on the right. Walking into the wall leaves the explorer where it is, and its own tile is brighter than either free tile beside it. So the explorer walks into the wall for ever. Somebody chose its two clues by hand, and here they are not enough.`,
       rules: [['alert', 'In one corner the brightest move is a walk into the wall.'], ['eye', 'The explorer senses its place and what lies on each of its four sides.'], ['book', 'It can keep a journal of every step it takes.']],
       sync: () => { cave({ at: TRAP, lit: D.lost }); chips('', ''); },
     },

@@ -95,7 +95,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     OPEN: {
       story: 'Down the stairs',
       title: 'The rules of the hall',
-      body: 'The explorer takes the stairs down into a wide hall. The big chest is at the far end, and a row of pits runs beside the straight way to it. Before it plans a path, the explorer writes down the rules of the hall.',
+      body: 'The explorer takes the stairs down into the great hall, carrying the tile numbers of lesson 8. The big chest is at the far end, and a row of pits runs beside the straight way to it. Before it plans a path, the explorer writes down the rules of the hall.',
       rules: [['coin', 'The hall has one chest that pays 10 gold and four pits that each take 10.'], ['drop', 'On the wet floor, 8 moves in 10 go where they were sent, and 1 in 10 slides to each side.'], ['flame', 'Each step costs 0.1 gold, and later gold counts for 0.9 of its worth per step.']],
       sync: () => { hall({}); chips('', ''); },
     },

@@ -73,7 +73,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     OPEN: {
       story: 'The edge of the pits',
       title: 'The shortest path has a price',
-      body: 'The arrows of lesson 16 run along the edge of the pits. They never point into one. The explorer still makes 2 random moves in 10, and a random move does not read arrows.',
+      body: 'The explorer is still in the hall without the rulebook. The arrows of lesson 16 run along the edge of the pits. They never point into one. The explorer still makes 2 random moves in 10, and a random move does not read arrows.',
       rules: [['move', 'The floor is dry, so a move goes where it is sent.'], ['percent', "2 of the explorer's moves in 10 are still random."], ['alert', 'A random move beside a pit can end the walk.']],
       sync: () => { hall({ arrows: arrowsOf(QL.q) }); chips('', ''); },
     },

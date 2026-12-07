@@ -1,7 +1,7 @@
 // The stage: one dark box with a room, two chips, an opening card, scenes with a task, a result sheet,
 // Back and Next, "Watch instead", a sound switch and (when the lesson has a map) a room and map switch.
 //
-// mountStage(root, build, world): `world` is { where, stops, makeView } (`where` ends the trail's spoken label, e.g. "the temple"); `makeView(canvas)` returns the lesson's view. The stage uses its
+// mountStage(root, build, world): `world` is { where, stops, makeView, link } (`where` ends the trail's spoken label, e.g. "the temple"; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas)` returns the lesson's view. The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right) and the hooks onTap(tile) and
 // onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
@@ -42,7 +42,7 @@ const markup = where => `<ol class="st-trail" data-st="trail" aria-label="Where 
   </div>
 </div>`;
 
-export function mountStage(root, build, { where, stops, makeView }) {
+export function mountStage(root, build, { where, stops, makeView, link = html => html }) {
   root.innerHTML = markup(where);
   const $ = name => root.querySelector(`[data-st="${name}"]`);
   const [box, sheet, bot, top, intro, nav, ctl] = ['box', 'sheet', 'bot', 'top', 'intro', 'nav', 'ctl'].map($);
@@ -94,7 +94,7 @@ export function mountStage(root, build, { where, stops, makeView }) {
     const s = S(), ok = ready(), n = L.STEPS.length, was = root.ownerDocument?.activeElement?.dataset?.act;
     $('segs').innerHTML = L.STEPS.map((_, i) => `<i${i < ph ? ' class="st-on"' : ''}></i>`).join('');
     $('cap').innerHTML = `<p class="st-k">Scene ${ph} of ${n}</p><b>${s.title}</b>${ok ? '' : `<p>${val(s.task)}</p>`}`;
-    $('res').innerHTML = ok ? `${val(s.tale) ? `<p>${val(s.tale)}</p>` : ''}${val(s.extra)}<p class="st-sum">${val(s.means)}</p>` : val(s.live);
+    $('res').innerHTML = ok ? `${val(s.tale) ? `<p>${link(val(s.tale))}</p>` : ''}${val(s.extra)}<p class="st-sum">${link(val(s.means))}</p>` : val(s.live);
     sheet.hidden = !$('res').textContent.trim();
     sheet.scrollTop = 0;
     const fold = $('fold');
@@ -190,8 +190,8 @@ export function mountStage(root, build, { where, stops, makeView }) {
   $('trail').innerHTML = stops.map((s, i) => `<li class="${i < L.place ? 'st-past' : i === L.place ? 'st-here' : ''}"${i === L.place ? ' aria-current="step"' : ''}><span>${s}</span></li>`).join('');
   if (OPEN.start) $('start').innerHTML = ICON.play + OPEN.start;
   $('ik').textContent = OPEN.story;
-  $('how').innerHTML = OPEN.rules.map(([i, t]) => `<li>${ICON[i]}${t}</li>`).join('');
-  $('ih').textContent = OPEN.title; $('ip').textContent = val(OPEN.body);
+  $('how').innerHTML = OPEN.rules.map(([i, t]) => `<li>${ICON[i]}${link(t)}</li>`).join('');
+  $('ih').textContent = OPEN.title; $('ip').innerHTML = link(val(OPEN.body));
   $('viewSeg').hidden = !L.map;
   paintSound(); paintView();
   go(0, false);
