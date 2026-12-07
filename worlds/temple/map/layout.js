@@ -3,6 +3,9 @@ import { ROOMS } from '../rooms.js';
 export const MAP_W = 20;
 export const MAP_D = 31;
 
+export const MAX_TURN = 0.7;
+export const clampTurn = t => Math.max(-MAX_TURN, Math.min(MAX_TURN, t));
+
 const CHEST_ROOM_ROWS = ['C.C.C', '.....', '.....'];
 const STAIRS_ROWS = ['.....', '.....', '.....'];
 

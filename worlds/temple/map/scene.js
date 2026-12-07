@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D } from './layout.js';
+import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, clampTurn } from './layout.js';
 import { makeHero } from './hero.js';
 import { propSpots } from './props.js';
 import { introAt } from './intro.js';
@@ -175,7 +175,8 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
 
   const S = kit ? CELL / new THREE.Box3().setFromObject(kit.floor_tile_large.scene).getSize(V).x : 1;
   const instance = (name, spots, tint) => {
-    if (!spots.length) return;
+    const made = [];
+    if (!spots.length) return made;
     kit[name].scene.updateMatrixWorld(true);
     kit[name].scene.traverse(o => {
       if (!o.isMesh) return;
@@ -186,8 +187,11 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
       });
       m.castShadow = m.receiveShadow = true;
       scene.add(m);
+      made.push(m);
     });
+    return made;
   };
+  const props = [];
   const drawKit = () => {
     for (const g of Object.values(kit)) g.scene.traverse(o => { if (o.isMesh) { o.material.roughness = 0.42; o.material.metalness = 0.05; } });
     const spin = () => Math.floor(rand() * 4) * Math.PI / 2, shade = new THREE.Color(), PAINT = new THREE.Color(0.35, 0.95, 0.9);
@@ -205,8 +209,8 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     instance('chest_gold', chests.map(([x, z, size]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.5 * size]));
     if (wide()) {
       const { barrels, coins } = propSpots();
-      instance('barrel_large', barrels.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn]));
-      instance('coin_stack_medium', coins.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn, S * 1.3]));
+      props.push(...instance('barrel_large', barrels.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn])));
+      props.push(...instance('coin_stack_medium', coins.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn, S * 1.3])));
     }
   };
   if (kit) drawKit(); else drawBoxes();
@@ -236,11 +240,12 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
   };
   propSpots().story.forEach(({ x, z, kind }) => {
     const [px, py, pz] = [wx(x), yAt([x, z]), wz(z)];
-    if (kind === 'arrows') return scene.add(arrows(px, py, pz));
+    if (kind === 'arrows') { const a = arrows(px, py, pz); props.push(a); return scene.add(a); }
     const g = kind === 'table' ? table() : lectern(kind === 'book');
     g.position.set(px, py, pz);
     g.rotation.y = BASE_YAW;
     g.scale.setScalar(1.35);
+    props.push(g);
     scene.add(g);
   });
 
@@ -318,8 +323,21 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
 
   const cam = { x: 0, y: 0, z: 0, dist: 100, yaw: BASE_YAW, tilt: MAP_TILT }, goal = { ...cam };
   let mode = 'title', active = -1, state = null, first = true;
+  let pad = [0, 0, 0], turned = 0, lastPut = -1e9, heroBase = 0, fall = null, dirty = false, settling = false;
+  // A lesson's room fills the free rectangle the stage leaves (pad: top, bottom, right), seen from the map's angle and turned by the learner.
+  const fitLesson = () => {
+    const s = stops[active], W = canvas.clientWidth, H = canvas.clientHeight;
+    if (!W || !H) return;
+    const fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), aspect = fw / fh;
+    const span = (s.w + s.d) * CELL * 0.71 + CELL * 0.5;
+    const need = Math.max(span / aspect, span * 0.78 + CELL * 1.5);
+    Object.assign(goal, { x: s.cx, y: s.y, z: s.cz, dist: need / fov() * 1.1 * H / fh, yaw: BASE_YAW + turned, tilt: MAP_TILT });
+    camera.setViewOffset(W, H, W / 2 - fw / 2, H / 2 - (pad[0] + fh / 2), W, H);
+    dirty = true;
+  };
   const fov = () => 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const frame = () => {
+    if (mode === 'lesson') return fitLesson();
     const aspect = canvas.clientWidth / canvas.clientHeight, focus = active >= 0;
     const w = focus ? stops[active].w + 2 : MAP_W, d = focus ? stops[active].d + 2 : MAP_D;
     const across = (w + d) * CELL * 0.74;
@@ -338,7 +356,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     }
   };
 
-  const lights = () => flames.forEach((p, i) => { p.visible = wide() || !!state?.lit[i]; });
+  const lights = () => flames.forEach((p, i) => { p.visible = wide() || (mode === 'lesson' ? i === active : !!state?.lit[i]); });
   let sized = '';
   const resize = () => {
     const size = `${canvas.clientWidth}x${canvas.clientHeight}`;
@@ -348,7 +366,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     post?.setSize(canvas.clientWidth, canvas.clientHeight);
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     camera.updateProjectionMatrix();
-    if (mode === 'map') frame();
+    if (mode === 'map' || mode === 'lesson') frame();
     lights();
   };
 
@@ -409,8 +427,8 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
       introOn.frame(s);
       if (s.done) introOn.end();
     } else {
-      const gap = heroGoal - heroPos, moving = Math.abs(gap) > 1e-3;
-      if (moving) {
+      const gap = heroGoal - heroPos, walking = Math.abs(gap) > 1e-3, moving = walking || now - lastPut < 120;
+      if (walking) {
         heroPos += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
         placeHero(Math.sign(gap));
         if (Math.abs(heroGoal - heroPos) < 1e-3) { arrive?.(); arrive = null; }
@@ -420,13 +438,21 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
         Object.assign(goal, { x: hero.position.x, y: hero.position.y + 1, z: hero.position.z, dist: CELL * (wide() ? 13 : 17), tilt: 0.5, yaw: BASE_YAW + (calm ? 0.3 : Math.sin(now / 9000) * 0.45) });
         if (wide()) { goal.x -= Math.cos(goal.yaw) * CELL * 3.2; goal.z += Math.sin(goal.yaw) * CELL * 3.2; }
       }
+      if (fall) {
+        const t = (now - fall.t0) / fall.ms, down = calm ? 1 : Math.min(1, t * t);
+        hero.position.y = heroBase - 2.4 * (t < 1 ? down : Math.max(0, 1 - (t - 1) * 4));
+        if (t >= 1.25) { hero.position.y = heroBase; fall = null; }
+        dirty = true;
+      }
       const k = calm || first ? 1 : 1 - Math.exp(-dt * 3.5);
+      settling = Object.keys(cam).some(p => Math.abs(goal[p] - cam[p]) > 1e-3);
       for (const p in cam) cam[p] += (goal[p] - cam[p]) * k;
       aim();
-      flames.forEach((p, i) => { p.userData.lit += ((state?.lit[i] ? 1 : mode === 'map' ? 0.55 : 0.3) - p.userData.lit) * (calm || first ? 1 : 1 - Math.exp(-dt * 2)); });
+      flames.forEach((p, i) => { p.userData.lit += ((mode === 'lesson' ? (i === active ? 1 : 0.08) : state?.lit[i] ? 1 : mode === 'map' ? 0.55 : 0.3) - p.userData.lit) * (calm || first ? 1 : 1 - Math.exp(-dt * 2)); });
       dust.position.y = Math.sin(now / 5000) * 0.5;
       flicker(now);
       draw();
+      if (mode === 'lesson' && (settling || dirty)) { dirty = false; onFrame(); }
       if (mode === 'map') {
         const W = canvas.clientWidth, H = canvas.clientHeight;
         onFrame(stops.map(s => {
@@ -460,8 +486,27 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
         heroPos = heroGoal = state.at; placeHero(1);
       }
       mode = m;
-      if (m !== 'map') active = -1;
+      if (m !== 'map' && m !== 'lesson') { active = -1; camera.clearViewOffset(); }
+      trail.visible = m !== 'lesson';
+      props.forEach(o => { o.visible = m !== 'lesson'; });
       if (m === 'map') frame();
+    },
+    lesson(stop) {
+      active = stop; turned = 0; this.setMode('lesson'); frame(); lights();
+    },
+    setPad(top, bottom, right) { pad = [top, bottom, right]; if (mode === 'lesson') frame(); },
+    turn(rad) { turned = clampTurn(rad); goal.yaw = BASE_YAW + turned; dirty = true; return turned; },
+    put(x, z) {
+      const dx = wx(x) - hero.position.x, dz = wz(z) - hero.position.z;
+      if (Math.abs(dx) + Math.abs(dz) > 1e-4) hero.rotation.y = Math.atan2(dx, dz);
+      heroBase = level.get(key(Math.round(x), Math.round(z))) ?? stops[active].y;
+      hero.position.set(wx(x), heroBase, wz(z));
+      lastPut = performance.now(); fall = null; dirty = true;
+    },
+    fall(ms) { fall = { t0: performance.now(), ms }; },
+    project(x, z) {
+      v.set(wx(x), stops[active].y, wz(z)).project(camera);
+      return [(v.x * 0.5 + 0.5) * canvas.clientWidth, (-v.y * 0.5 + 0.5) * canvas.clientHeight];
     },
     focus(i) { active = i; frame(); },
     stand(at) { heroPos = heroGoal = at; placeHero(1); },

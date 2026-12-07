@@ -1,0 +1,39 @@
+import { LAYOUT } from './map/layout.js';
+
+// Lesson tile (row, col) of a room is the map cell (stop.x + col, stop.z + row): the lesson's rows and the stop's rows are the same grid.
+export const cellOf = (stop, row, col) => [stop.x + col, stop.z + row];
+
+let shared = null;
+const sceneFor = (gl, listener) => (shared ??= import('./map/scene.js').then(async ({ createScene }) => {
+  const scene = await createScene(gl, { calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onFrame: () => listener.on?.(), onFps() {} });
+  await scene.addHero();
+  return scene;
+}).catch(() => null));
+const listener = {};
+
+// The temple scene behind a lesson's canvas, or null when there is no WebGL 2 or the scene fails to load.
+// P(r, c) takes the room view's turned grid coordinates (turnCell, with tile corners on whole numbers) and gives the canvas point.
+export async function makeLens(gl, stop, map) {
+  if (!gl.getContext('webgl2')) return null;
+  const scene = await sceneFor(gl, listener);
+  if (!scene) return null;
+  const at = LAYOUT[stop];
+  scene.lesson(stop);
+  const P = (r, c) => scene.project(at.x + map.nCols - r - 0.5, at.z + c - 0.5);
+  const lens = {
+    P,
+    tile() {
+      const r = Math.floor(map.nCols / 2), c = Math.floor(map.nRows / 2), pts = [P(r, c), P(r + 1, c), P(r, c + 1), P(r + 1, c + 1)];
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+    },
+    onFrame(fn) { listener.on = fn; },
+    put: (r, c) => scene.put(at.x + map.nCols - r - 1, at.z + c),
+    fall: ms => scene.fall(ms),
+    turn: rad => scene.turn(rad),
+    setPad: (t, b, r) => scene.setPad(t, b, r),
+    resize: () => scene.resize(),
+    show(on) { gl.style.visibility = on ? '' : 'hidden'; if (on) scene.start(); else scene.stop(); },
+  };
+  return lens;
+}
