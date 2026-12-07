@@ -36,7 +36,7 @@ describe('a track with a world', () => {
     const html = trackBodyHtml(rl, { done: [], base: '../' });
     expect(html).toMatch(/<div id="world" data-world="temple">\s*<a class="tm-skip"/);
     expect(html).toContain('<source media="(max-width: 860px)" srcset="../worlds/temple/art/map-poster-narrow.jpg">');
-    expect(html).toContain('class="tm-poster" src="../worlds/temple/art/map-poster.jpg"');
+    expect(html).toContain('class="tm-poster" fetchpriority="high" src="../worlds/temple/art/map-poster.jpg"');
     expect(html).toContain('The Sunken Temple');
     expect(html).toContain('Begin the descent');
     expect(html).toContain('Watch the intro');

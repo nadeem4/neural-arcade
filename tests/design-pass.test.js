@@ -84,7 +84,6 @@ describe('home share text', () => {
 });
 
 describe('track and lesson page guards', () => {
-  // the temple title screen carries its own h1 and a lesson list, tested in temple-map.test.js
   const h1s = html => (html.match(/<h1[\s>]/g) || []).length;
   const lessons = flatLessons();
   it('tokens only and a reduced-motion block where they animate', () => {

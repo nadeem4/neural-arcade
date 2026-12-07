@@ -12,10 +12,10 @@ import { headerHtml } from '../site.js';
 
 const THREE_MAP = { three: 'assets/vendor/three/three.module.min.js', 'three/addons/': 'assets/vendor/three/addons/' };
 const TEMPLE_PRELOAD = [
+  '<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster.jpg" media="(min-width: 861px)">',
+  '<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster-narrow.jpg" media="(max-width: 860px)">',
+  ...['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2'].map(h => `<link rel="preload" as="font" type="font/woff2" crossorigin href="../${h}">`),
   ...['worlds/temple/map/screen.js', 'worlds/temple/map/scene.js', THREE_MAP.three].map(h => `<link rel="modulepreload" href="../${h}">`),
-  '<link rel="preload" as="image" href="../worlds/temple/art/map-poster.jpg" media="(min-width: 861px)">',
-  '<link rel="preload" as="image" href="../worlds/temple/art/map-poster-narrow.jpg" media="(max-width: 860px)">',
-  '<link rel="preload" as="font" type="font/woff2" crossorigin href="../worlds/temple/art/cinzel-latin-wght.woff2">',
 ].map(l => `${l}\n`).join('');
 const SITE_ALT = 'Neural Arcade: small browser games where tiny neural networks learn in front of you';
 

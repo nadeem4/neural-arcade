@@ -96,6 +96,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     if (mode === 'map') { showStrip(); if (active >= 0) select(active); }
   };
   refresh();
+  void el.offsetHeight;
   el.classList.add('tm-on');
 
   el.addEventListener('click', e => {
@@ -159,10 +160,10 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
       if (want === 'map') setMode('map');
       return;
     }
+    await scene.addHero().catch(() => {});
     el.classList.add('tm-3d');
     new ResizeObserver(() => scene.resize()).observe(canvas);
     if (rec) {
-      await scene.addHero().catch(() => {});
       setMode('intro');
       window.__tm = { frames: n => Math.ceil(introLength(calm) / 1000 * n), seek: ms => { caption(scene.seek(ms).caption); } };
       return;
@@ -176,7 +177,6 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     new IntersectionObserver(([x]) => { seen = x.isIntersecting; sync(); }).observe(el);
     document.addEventListener('visibilitychange', sync);
     sync();
-    scene.addHero().catch(() => {});
     if (room >= 0 && room < STOPS.length) {
       setMode('map');
       if (s.here > room) { scene.stand(LAYOUT[room].at); await scene.walk(s.at); select(s.here); }

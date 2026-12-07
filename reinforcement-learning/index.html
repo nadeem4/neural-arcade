@@ -23,12 +23,13 @@
 <link rel="stylesheet" href="../assets/studio.css">
 <link rel="stylesheet" href="../assets/track.css">
 <link rel="stylesheet" href="../worlds/temple/map/screen.css">
+<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster.jpg" media="(min-width: 861px)">
+<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster-narrow.jpg" media="(max-width: 860px)">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../worlds/temple/art/cinzel-latin-wght.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/schibsted-grotesk-latin-wght-normal.woff2">
 <link rel="modulepreload" href="../worlds/temple/map/screen.js">
 <link rel="modulepreload" href="../worlds/temple/map/scene.js">
 <link rel="modulepreload" href="../assets/vendor/three/three.module.min.js">
-<link rel="preload" as="image" href="../worlds/temple/art/map-poster.jpg" media="(min-width: 861px)">
-<link rel="preload" as="image" href="../worlds/temple/art/map-poster-narrow.jpg" media="(max-width: 860px)">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../worlds/temple/art/cinzel-latin-wght.woff2">
 <script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
@@ -40,7 +41,7 @@
 
 <main id="track" class="wrap">
 <div id="world" data-world="temple"><a class="tm-skip" href="#lessons" data-drawer>Skip to the list of lessons</a>
-<picture><source media="(max-width: 860px)" srcset="../worlds/temple/art/map-poster-narrow.jpg"><img class="tm-poster" src="../worlds/temple/art/map-poster.jpg" alt="" width="1600" height="696"></picture>
+<picture><source media="(max-width: 860px)" srcset="../worlds/temple/art/map-poster-narrow.jpg"><img class="tm-poster" fetchpriority="high" src="../worlds/temple/art/map-poster.jpg" alt="" width="1600" height="696"></picture>
 <canvas class="tm-cv" role="img" aria-label="The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them."></canvas>
 <div class="tm-vig"></div>
 <div class="tm-pins" hidden></div>

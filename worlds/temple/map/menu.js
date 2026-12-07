@@ -16,7 +16,7 @@ const sound = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' ari
 export const countHtml = s => `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
 
 export const worldHtml = (s, base, done) => `<a class="tm-skip" href="#lessons" data-drawer>Skip to the list of lessons</a>
-<picture><source media="(max-width: 860px)" srcset="${base}worlds/temple/art/map-poster-narrow.jpg"><img class="tm-poster" src="${base}worlds/temple/art/map-poster.jpg" alt="" width="1600" height="696"></picture>
+<picture><source media="(max-width: 860px)" srcset="${base}worlds/temple/art/map-poster-narrow.jpg"><img class="tm-poster" fetchpriority="high" src="${base}worlds/temple/art/map-poster.jpg" alt="" width="1600" height="696"></picture>
 <canvas class="tm-cv" role="img" aria-label="The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them."></canvas>
 <div class="tm-vig"></div>
 <div class="tm-pins" hidden></div>

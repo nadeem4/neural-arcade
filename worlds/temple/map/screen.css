@@ -1,5 +1,5 @@
 /* The temple game screen on the reinforcement-learning track page. Every rule is scoped to #world. */
-@font-face { font-family: "Cinzel"; src: url("../art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("../art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
 
 #world {
   --tm-gold: #ffcf5a; --tm-ember: #ff8a6b; --tm-bg: #0b0a0e; --tm-panel: #18151c; --tm-line: #3a3340;
