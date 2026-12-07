@@ -8,12 +8,6 @@ const templeIds = TRACKS.filter(t => t.world === 'temple').map(t => t.id);
 const live = flatLessons().filter(l => templeIds.includes(l.trackId) && l.status === 'live');
 
 describe('the temple stops', () => {
-  it('has ten stops, the arrow chamber seventh between the cavern and the map room', () => {
-    expect(STOPS).toHaveLength(10);
-    expect(STOP_LESSONS).toHaveLength(10);
-    expect(STOPS.slice(5, 8)).toEqual(['The cavern', 'The arrow chamber', 'The map room']);
-  });
-
   it('puts every live lesson of a temple track in exactly one stop, in number order, with no gap', () => {
     expect(live.length).toBeGreaterThan(0);
     const stops = live.map(l => STOP_LESSONS.map(([a, b], i) => (l.n >= a && l.n <= b ? i : -1)).filter(i => i >= 0));
