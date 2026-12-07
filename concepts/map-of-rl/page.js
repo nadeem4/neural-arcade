@@ -56,7 +56,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
   }];
 
   return {
-    place: 8,
+    place: 9,
     STEPS,
     reset,
     auto: {
