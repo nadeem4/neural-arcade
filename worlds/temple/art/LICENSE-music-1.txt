@@ -1,0 +1,5 @@
+Dark Cavern Ambient 001
+Author: Paul Wortmann
+Source: https://opengameart.org/content/dark-cavern-ambient
+Licence: CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/ , stated on the source page.
+Changes: mono, 22 kHz, 32 kbps mp3, 2 s fade in and out.

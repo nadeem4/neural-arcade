@@ -301,6 +301,8 @@ The reinforcement-learning page opens on a dark 3D screen (`#world`, radius 12px
 
 The temple itself is built from the CC0 KayKit dungeon kit (`worlds/temple/art/kit/`): stone floor tiles, brick walls with corner caps, pillars, wall torches, gold chests, spike tiles for pits, and barrels and coin stacks on a few open tiles from 861px. Each room keeps the orange tint of its own point light (cool blue-white on the stairs), the lit path is a grey line that turns gold as far as the explorer has come, and the kit's materials are set to roughness 0.42 and metalness 0.05 to match the dim, warm hall look. The great hall has an open book on a stand, the hall without the rulebook the same stand empty, the map room a table with a map and the arrow chamber four gold arrows inlaid in the floor.
 
+The intro (the "Watch the intro" menu item) draws a 9% black letterbox bar top and bottom, with Sound and "Skip the intro" buttons under the top bar and the caption above the bottom bar: the part in 12px mono gold, the room name in Cinzel (22px, 28px from 861px), the sentence in 17px sans, centred, 52 characters wide at most, over a dark text shadow, fading in 0.4s (not at all under reduced motion). The Sound button is the same pill as Menu and shows "Sound: on" or "Sound: off"; it sits at the end of the title's foot, beside Menu on the map bar and top left of the intro.
+
 ### Crumb and pager
 Crumb: 14px `ink-2` text, links underlined at 4px offset with a 44px tap height (padding on the inline link, so the line does not grow), "Track / Game" on game pages (the first track that names the game). Pager: chips, hidden when there is one page.
 

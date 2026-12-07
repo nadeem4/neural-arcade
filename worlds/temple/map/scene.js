@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D } from './layout.js';
 import { makeHero } from './hero.js';
 import { propSpots } from './props.js';
+import { introAt } from './intro.js';
 
 const CELL = 2, DEEP = 3, WALL = 3.2, STEP = 0.75;
 const BASE_YAW = 0.678, MAP_TILT = 0.898;
@@ -23,6 +24,17 @@ const loadKit = async () => {
   return Object.fromEntries(KIT.map((n, i) => [n, got[i]]));
 };
 
+// Glow: bloom on a half-float target. Only built at 861px and wider, where a phone cannot reach it.
+const glow = async (renderer, scene, camera) => {
+  const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all(
+    ['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass'].map(n => import(`three/addons/postprocessing/${n}.js`)));
+  const post = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+  post.addPass(new RenderPass(scene, camera));
+  post.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.4, 0.7, 0.82));
+  post.addPass(new OutputPass());
+  return post;
+};
+
 // The temple, built from layout.js out of the CC0 kit, or out of plain boxes if a kit file fails to load. `canvas` is drawn by one renderer; `calm` is reduced motion.
 export async function createScene(canvas, { calm, onFrame, onFps }) {
   const kit = await loadKit().catch(() => null);
@@ -37,6 +49,8 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
   scene.background = new THREE.Color(0x07060a);
   scene.fog = new THREE.FogExp2(0x07060a, 0.02);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
+  // shortcut: the glow is decided when the page loads, so a phone turned to 861px wide keeps none until a reload.
+  const post = shadows ? await glow(renderer, scene, camera).catch(() => null) : null;
 
   let rnd = 7;
   const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
@@ -294,6 +308,14 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
   };
   placeHero(1);
 
+  const DUST = 900, dustAt = new Float32Array(DUST * 3);
+  for (let i = 0; i < DUST; i++) dustAt.set([(rand() - 0.5) * MAP_W * CELL, rand() * 9 - 7, (rand() - 0.5) * MAP_D * CELL], i * 3);
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustAt, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: glowTex, size: 0.22, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  dust.visible = shadows;
+  scene.add(dust);
+
   const cam = { x: 0, y: 0, z: 0, dist: 100, yaw: BASE_YAW, tilt: MAP_TILT }, goal = { ...cam };
   let mode = 'title', active = -1, state = null, first = true;
   const fov = () => 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -323,45 +345,94 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     if (size === sized) return;
     sized = size;
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    post?.setSize(canvas.clientWidth, canvas.clientHeight);
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     camera.updateProjectionMatrix();
     if (mode === 'map') frame();
     lights();
   };
 
-  const clock = new THREE.Clock(), v = new THREE.Vector3();
-  let frames = 0, since = 0, raf = 0;
-  const tick = () => {
-    const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
-    const gap = heroGoal - heroPos, moving = Math.abs(gap) > 1e-3;
-    if (moving) {
-      heroPos += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
-      placeHero(Math.sign(gap));
-      if (Math.abs(heroGoal - heroPos) < 1e-3) { arrive?.(); arrive = null; }
-    }
-    if (warrior) { warrior.play(moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.update(dt); }
-    if (mode === 'title') {
-      Object.assign(goal, { x: hero.position.x, y: hero.position.y + 1, z: hero.position.z, dist: CELL * (wide() ? 13 : 17), tilt: 0.5, yaw: BASE_YAW + (calm ? 0.3 : Math.sin(now / 9000) * 0.45) });
-      if (wide()) { goal.x -= Math.cos(goal.yaw) * CELL * 3.2; goal.z += Math.sin(goal.yaw) * CELL * 3.2; }
-    }
-    const k = calm || first ? 1 : 1 - Math.exp(-dt * 3.5);
-    for (const p in cam) cam[p] += (goal[p] - cam[p]) * k;
+  const aim = () => {
     const ct = Math.cos(cam.tilt);
     camera.position.set(cam.x + Math.sin(cam.yaw) * ct * cam.dist, cam.y + Math.sin(cam.tilt) * cam.dist, cam.z + Math.cos(cam.yaw) * ct * cam.dist);
     camera.lookAt(cam.x, cam.y, cam.z);
     scene.fog.density = 0.42 / cam.dist;
-    flames.forEach((p, i) => {
-      p.userData.lit += ((state?.lit[i] ? 1 : mode === 'map' ? 0.55 : 0.3) - p.userData.lit) * (calm || first ? 1 : 1 - Math.exp(-dt * 2));
-      p.intensity = p.userData.base * p.userData.lit * (calm ? 1 : 1 + Math.sin(now / 90 + i * 2) * 0.06 + Math.sin(now / 43 + i) * 0.03);
-    });
-    if (warrior && !calm) warrior.light.intensity = 13 * (1 + Math.sin(now / 90) * 0.06 + Math.sin(now / 43) * 0.03);
-    renderer.render(scene, camera);
-    if (mode === 'map') {
-      const W = canvas.clientWidth, H = canvas.clientHeight;
-      onFrame(stops.map(s => {
-        v.set(s.cx, s.y + CELL * 0.5, s.cz).project(camera);
-        return [Math.round((v.x * 0.5 + 0.5) * W * 10) / 10, Math.round((-v.y * 0.5 + 0.5) * H * 10) / 10];
-      }));
+  };
+  const flicker = t => {
+    for (let i = 0; i < flames.length; i++) {
+      const p = flames[i];
+      p.intensity = p.userData.base * p.userData.lit * (calm ? 1 : 1 + Math.sin(t / 90 + i * 2) * 0.06 + Math.sin(t / 43 + i) * 0.03);
+    }
+    if (warrior && !calm) warrior.light.intensity = 13 * (1 + Math.sin(t / 90) * 0.06 + Math.sin(t / 43) * 0.03);
+  };
+  const draw = () => (post ? post.render() : renderer.render(scene, camera));
+
+  // The intro reads its own time only. The camera and the room lights ease in fixed steps of 1/60 s replayed from the start, so a frame at a given time never depends on how the page got there.
+  const FIXED = 1000 / 60, K_CAM = 1 - Math.exp(-1.8 / 60), K_LIT = 1 - Math.exp(-2 / 60);
+  const st = {}, sim = { n: -1 };
+  let introMs = 0, introOn = null;
+  const aimAt = (x, y, z, dist, tilt, yaw) => { goal.x = x; goal.y = y; goal.z = z; goal.dist = dist; goal.tilt = tilt; goal.yaw = yaw; };
+  const stepSim = n => {
+    const ms = n * FIXED, fit = Math.min(1, canvas.clientWidth / canvas.clientHeight);
+    introAt(ms, calm, st);
+    heroPos = st.pos; placeHero(1);
+    if (st.camera === 'overview') { frame(); if (wide()) goal.yaw = BASE_YAW + 0.25; }
+    else if (st.camera === 'circle') {
+      const r = stops[st.stop];
+      aimAt(r.cx, r.y, r.cz, CELL * (Math.max(r.w, r.d) * 1.5 + 9) / fit, 0.8, BASE_YAW + (calm ? 0 : Math.sin(st.t / 4000) * 0.35));
+    } else aimAt(hero.position.x, hero.position.y + 1, hero.position.z, CELL * 8 / fit, 0.5, BASE_YAW + (calm ? 0 : Math.sin(ms / 6000) * 0.4));
+    const snap = calm || n === 0;
+    for (const p in cam) cam[p] += (goal[p] - cam[p]) * (snap ? 1 : K_CAM);
+    for (let i = 0; i < flames.length; i++) flames[i].userData.lit += ((i < st.lit ? 1 : 0.3) - flames[i].userData.lit) * (snap ? 1 : K_LIT);
+  };
+  const drawIntro = ms => {
+    const n = Math.floor(ms / FIXED);
+    if (n < sim.n) sim.n = -1;
+    while (sim.n < n) stepSim(++sim.n);
+    introAt(ms, calm, st);
+    heroPos = st.pos; placeHero(1);
+    setTrail(Math.floor(st.pos));
+    if (warrior) { warrior.pose(st.moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.setTime(ms / 1000); }
+    dust.position.y = Math.sin(ms / 5000) * 0.5;
+    aim(); flicker(ms); draw();
+    return st;
+  };
+
+  const clock = new THREE.Clock(), v = new THREE.Vector3();
+  let frames = 0, since = 0, raf = 0;
+  const tick = () => {
+    const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
+    if (mode === 'intro') {
+      introMs += dt * 1000;
+      const s = drawIntro(introMs);
+      introOn.frame(s);
+      if (s.done) introOn.end();
+    } else {
+      const gap = heroGoal - heroPos, moving = Math.abs(gap) > 1e-3;
+      if (moving) {
+        heroPos += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
+        placeHero(Math.sign(gap));
+        if (Math.abs(heroGoal - heroPos) < 1e-3) { arrive?.(); arrive = null; }
+      }
+      if (warrior) { warrior.play(moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.update(dt); }
+      if (mode === 'title') {
+        Object.assign(goal, { x: hero.position.x, y: hero.position.y + 1, z: hero.position.z, dist: CELL * (wide() ? 13 : 17), tilt: 0.5, yaw: BASE_YAW + (calm ? 0.3 : Math.sin(now / 9000) * 0.45) });
+        if (wide()) { goal.x -= Math.cos(goal.yaw) * CELL * 3.2; goal.z += Math.sin(goal.yaw) * CELL * 3.2; }
+      }
+      const k = calm || first ? 1 : 1 - Math.exp(-dt * 3.5);
+      for (const p in cam) cam[p] += (goal[p] - cam[p]) * k;
+      aim();
+      flames.forEach((p, i) => { p.userData.lit += ((state?.lit[i] ? 1 : mode === 'map' ? 0.55 : 0.3) - p.userData.lit) * (calm || first ? 1 : 1 - Math.exp(-dt * 2)); });
+      dust.position.y = Math.sin(now / 5000) * 0.5;
+      flicker(now);
+      draw();
+      if (mode === 'map') {
+        const W = canvas.clientWidth, H = canvas.clientHeight;
+        onFrame(stops.map(s => {
+          v.set(s.cx, s.y + CELL * 0.5, s.cz).project(camera);
+          return [Math.round((v.x * 0.5 + 0.5) * W * 10) / 10, Math.round((-v.y * 0.5 + 0.5) * H * 10) / 10];
+        }));
+      }
     }
     frames++; since += dt; first = false;
     if (since >= 1) { onFps(Math.round(frames / since)); frames = 0; since = 0; }
@@ -378,7 +449,15 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
       setTrail(stops[s.here].at);
       lights();
     },
+    startIntro(on) {
+      mode = 'intro'; active = -1; introMs = 0; sim.n = -1; introOn = on;
+    },
+    seek: drawIntro,
     setMode(m) {
+      if (mode === 'intro' && m !== 'intro') {
+        setTrail(stops[state.here].at);
+        heroPos = heroGoal = state.at; placeHero(1);
+      }
       mode = m;
       if (m !== 'map') active = -1;
       if (m === 'map') frame();

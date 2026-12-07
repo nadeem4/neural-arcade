@@ -1,0 +1,5 @@
+Dungeon Ambience
+Author: yd
+Source: https://opengameart.org/content/dungeon-ambience
+Licence: CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/ , stated on the source page.
+Changes: first 110 s, mono, 22 kHz, 32 kbps mp3, 2 s fade in and out.
