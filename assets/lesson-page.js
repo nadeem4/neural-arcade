@@ -1,4 +1,4 @@
-// Lesson page runtime. The generator bakes in everything from config; this runs Done, the way line and the finish block.
+// Lesson page runtime. The generator bakes in everything from config; this runs Share, Done, the way line and the finish block.
 // Importing video.js wires the click-to-play facade already on the page.
 import './video.js';
 import { mountSite } from './site.js';
@@ -6,7 +6,20 @@ import { lessonById } from './tracks/model.js';
 import { loadProgress, saveProgress, toggleDone } from './tracks/progress.js';
 import { markDoneLabel } from './tracks/lesson-view.js';
 
+function wireShare(doc) {
+  const said = doc.getElementById('shareSaid');
+  doc.getElementById('share')?.addEventListener('click', async () => {
+    try {
+      if (navigator.share) { await navigator.share({ title: doc.title, url: location.href }); return; }
+      await navigator.clipboard.writeText(location.href);
+      said.textContent = 'Link copied.';
+      setTimeout(() => { said.textContent = ''; }, 2000);
+    } catch { /* the learner closed the share menu, or the browser blocked the clipboard */ }
+  });
+}
+
 export function mountLessonPage({ id, doc = document, storage = globalThis.localStorage }) {
+  wireShare(doc);
   const lesson = lessonById(id);
   if (!lesson || lesson.status !== 'live') return;
 

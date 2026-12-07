@@ -41,6 +41,8 @@ const inTemple = l => trackById(l.trackId).world === 'temple';
 
 const templeLink = (l, base, cls, toRoom) => `<a class="${cls}" href="${trackHref(l.trackId, base)}${toRoom ? `#room-${stopOf(l.n) + 1}` : ''}">Back to the temple</a>`;
 
+const topHtml = (lesson, base) => `<p class="ltop">${inTemple(lesson) ? templeLink(lesson, base, 'btn', true) : ''}<button class="btn" id="share" type="button">Share</button><span id="shareSaid" role="status"></span></p>`;
+
 // On a track with a temple world, the last lesson of a stop names the room that follows.
 const nextLabel = (l, from) => inTemple(l) && stopOf(l.n) !== stopOf(from.n)
   ? `<span class="n-s">Next room</span><span class="n-l">Next room: ${esc(STOPS[stopOf(l.n)])}, lesson ${l.n}</span>`
@@ -95,6 +97,7 @@ export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stage
   const idea = lesson.question ? `<section class="idea"><h2>The idea</h2><p>${esc(lesson.says)}</p></section>
 ` : '';
   return `<section class="lhead">
+  ${topHtml(lesson, base)}
   <div class="crumb">${crumbHtml(lesson, base)}</div>
   <h1>${esc(lessonLabel(lesson))}</h1>
   ${lead}

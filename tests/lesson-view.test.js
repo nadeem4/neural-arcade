@@ -71,6 +71,16 @@ describe('lesson view builders', () => {
     expect(play).toContain('id="finish"');
     expect(lessonBodyHtml(l, args)).not.toContain('id="finish"');
   });
+  it('a lesson of the temple track starts with Back to the temple, at its room, and Share', () => {
+    const head = lessonBodyHtml(l, args).match(/<section class="lhead">\s*([\s\S]*?)<div class="crumb">/)[1];
+    expect(head.trim()).toBe('<p class="ltop"><a class="btn" href="../../reinforcement-learning/#room-3">Back to the temple</a><button class="btn" id="share" type="button">Share</button><span id="shareSaid" role="status"></span></p>');
+  });
+  it('a lesson of another track starts with Share and no temple link', () => {
+    const basics = lessonBodyHtml(lessonById('learning-from-examples'), args);
+    const head = basics.match(/<section class="lhead">\s*([\s\S]*?)<div class="crumb">/)[1];
+    expect(head).toContain('id="share"');
+    expect(head).not.toContain('Back to the temple');
+  });
   it('foot: Previous, Mark as done, Next; the last lesson goes back to the temple', () => {
     const f = footHtml(l, B);
     expect(f).toContain('href="../../concepts/policy/"');

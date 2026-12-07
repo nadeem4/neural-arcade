@@ -41,6 +41,7 @@ a.lrow:active { background: var(--track); }
   .outline { display: grid; }
 }
 
-/* With the temple screen showing, its menu and bar replace the heading card's lead and button. */
-#track.has-world .tkh, #track.has-world .card .btn.primary { display: none; }
+/* With the temple screen showing it is the page; the rows stay in the markup for a browser with no WebGL 2. */
+#track.has-world > :not(#world) { display: none; }
+body:has(#track.has-world) { overflow-x: clip; }
 .tk-all { margin: 32px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; scroll-margin-top: 16px; }
