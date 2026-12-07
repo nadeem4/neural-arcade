@@ -8,6 +8,9 @@ import { trackPageHtml } from '../assets/tracks/build.js';
 import { GAMES } from '../assets/games.js';
 import { lessonById } from '../assets/tracks/model.js';
 import { finishHtml } from '../assets/tracks/lesson-view.js';
+import { worldHtml, drawerHtml, cardHtml, countHtml } from '../worlds/temple/map/menu.js';
+import { STOPS } from '../worlds/temple/stops.js';
+import { esc } from '../assets/tracks/shell.js';
 
 const rl = trackById('reinforcement-learning');
 const ids = rl.parts.flatMap(p => p.lessons).map(l => l.id);
@@ -183,3 +186,69 @@ describe('temple map lesson links', () => {
     expect(finishHtml(lessonById('learning-from-examples'), '../../')).not.toContain('Back to the temple');
   });
 });
+
+describe('temple map drawer', () => {
+  const done = upTo(5);
+  const s = mapState(done, rl);
+  const html = drawerHtml(s, done, '../');
+  const sections = html.split('<h3').slice(1);
+  const idsIn = part => [...part.matchAll(/href="\.\.\/concepts\/([\w-]+)\/"/g)].map(m => m[1]);
+
+  it('holds every lesson of the track once, in order, under its room name', () => {
+    expect(sections.map(x => x.match(/^[^>]*>([^<]*)</)[1])).toEqual(STOPS);
+    expect(sections.map(x => idsIn(x).length)).toEqual([2, 2, 4, 4, 5, 2, 3, 2, 1, 1]);
+    expect(sections.flatMap(idsIn)).toEqual(ids);
+  });
+
+  it('marks the explorer room with You are here, once, and shows Done and Next on rows', () => {
+    expect(html.match(/You are here/g)).toHaveLength(1);
+    expect(sections[2]).toContain('You are here');
+    expect(html.match(/<u>Done<\/u>/g)).toHaveLength(5);
+    expect(html.match(/<u>Next<\/u>/g)).toHaveLength(1);
+  });
+
+  it('shows the count and a Continue link to the next lesson; with all done it offers lesson 1 again', () => {
+    expect(html).toContain('5 / 26 done');
+    expect(html).toContain(`<a class="tm-btn tm-go" href="../concepts/${ids[5]}/">Continue: lesson 6</a>`);
+    const all = drawerHtml(mapState(ids, rl), ids, '../');
+    expect(all).toContain(`<a class="tm-btn tm-go" href="../concepts/${ids[0]}/">Play it again</a>`);
+  });
+});
+
+describe('temple map room card', () => {
+  const done = upTo(5);
+  const s = mapState(done, rl);
+  const withVideo = { ...rl, parts: rl.parts.map(p => ({ ...p, lessons: p.lessons.map(l => (l.id === ids[4] ? { ...l, video: 'abcdefghijk' } : l)) })) };
+  const card = (track, i) => cardHtml(mapState(done, track), i, done, '../', enterLesson(i, done, track));
+
+  it('gives each lesson its learn line under the title', () => {
+    const html = card(rl, 2);
+    for (const id of ids.slice(4, 8)) expect(html).toContain(`<p class="tm-learn">${esc(lessonById(id).learn)}</p>`);
+  });
+
+  it('shows Play video only on a lesson that has a video, outside the row link', () => {
+    expect(card(rl, 2)).not.toContain('data-video');
+    const html = card(withVideo, 2);
+    expect(html.match(/data-video=/g)).toHaveLength(1);
+    expect(html).toContain(`<button class="tm-btn" type="button" data-video="abcdefghijk" data-title="Lesson 5: ${esc(lessonById(ids[4]).title)}">Play video</button>`);
+    expect(html).not.toMatch(/<a [^>]*>(?:(?!<\/a>).)*data-video/);
+  });
+});
+
+describe('temple map bar', () => {
+  const five = () => mapState(upTo(5), rl);
+  it('the count says lessons done only from 861 px, and the bar holds Menu, sound, Lessons and the count', () => {
+    expect(countHtml(five())).toBe('<b>5 / 26</b><span class="tm-w">lessons </span>done');
+    const html = worldHtml(five(), '../', upTo(5));
+    expect(html).toContain('<p class="tm-count"><b>5 / 26</b><span class="tm-w">lessons </span>done</p>');
+    const bar = html.match(/<header class="tm-bar"[\s\S]*?<\/header>/)[0];
+    expect(bar.indexOf('data-go="title"')).toBeLessThan(bar.indexOf('data-snd'));
+    expect(bar.indexOf('data-snd')).toBeLessThan(bar.indexOf('data-drawer'));
+    expect(bar.indexOf('data-drawer')).toBeLessThan(bar.indexOf('tm-count'));
+  });
+
+  it('the skip link opens the drawer', () => {
+    expect(worldHtml(five(), '../', [])).toContain('<a class="tm-skip" href="#lessons" data-drawer>');
+  });
+});
+

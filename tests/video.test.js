@@ -1,5 +1,24 @@
-import { describe, it, expect } from 'vitest';
-import { embedUrl, iframeAttrs } from '../assets/video.js';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { embedUrl, iframeAttrs, openVideo } from '../assets/video.js';
+
+// A tiny stand-in for the DOM: elements that hold children, attributes and listeners.
+function fakeEl(tag) {
+  const on = {};
+  const el = {
+    tag, attrs: {}, children: [], className: '', textContent: '', parent: null,
+    setAttribute(k, v) { el.attrs[k] = v; },
+    append(...kids) { for (const k of kids) { k.parent = el; el.children.push(k); } },
+    addEventListener(type, fn) { on[type] = fn; },
+    remove() { el.parent.children.splice(el.parent.children.indexOf(el), 1); },
+    showModal() { el.opened = true; },
+    close() { el.opened = false; on.close?.(); },
+    find: t => (el.tag === t ? el : el.children.map(c => c.find(t)).find(Boolean)),
+    text: () => el.textContent + el.children.map(c => c.text()).join(''),
+  };
+  return el;
+}
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('video facade', () => {
   it('builds the privacy-friendly embed url with autoplay', () => {
@@ -15,5 +34,16 @@ describe('video facade', () => {
     expect(a.title).toBe('Coin Runner explainer');
     expect(a.allow).toBe('autoplay; encrypted-media; picture-in-picture; fullscreen');
     expect(a.allowfullscreen).toBe(true);
+  });
+  it('openVideo shows the title and the player in a modal dialog over the page, and closing removes it', () => {
+    const body = fakeEl('body');
+    vi.stubGlobal('document', { body, createElement: fakeEl, activeElement: null });
+    openVideo('K1I7QxfrgIk', 'Lesson 5: State');
+    const [dlg] = body.children;
+    expect(dlg.opened).toBe(true);
+    expect(dlg.text()).toContain('Lesson 5: State');
+    expect(dlg.find('iframe').attrs.src).toBe(embedUrl('K1I7QxfrgIk'));
+    dlg.close();
+    expect(body.children).toHaveLength(0);
   });
 });

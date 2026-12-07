@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { mountLessonPage } from '../assets/lesson-page.js';
 import { flatLessons } from '../assets/tracks/model.js';
 
@@ -21,13 +21,17 @@ function fakeDoc() {
     const on = new Set();
     return { dataset: { id }, classList: { toggle: (c, v) => (v ? on.add(c) : on.delete(c)), has: c => on.has(c) } };
   });
-  const els = { markDone, foot, finish, play };
-  return { markDone, foot, finish, play, segs, doc: { getElementById: id => els[id] ?? null, querySelectorAll: () => segs } };
+  const share = { handler: null, addEventListener(type, fn) { if (type === 'click') this.handler = fn; }, click() { return this.handler(); } };
+  const said = { textContent: '' };
+  const els = { markDone, foot, finish, play, share, shareSaid: said };
+  return { markDone, foot, finish, play, share, said, segs, doc: { title: 'Value', getElementById: id => els[id] ?? null, querySelectorAll: () => segs } };
 }
 const store = initial => {
   let v = initial;
   return { getItem: () => v, setItem: (_, x) => { v = x; }, get: () => v };
 };
+
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('mountLessonPage', () => {
   it('shows saved progress and toggles Mark as done', () => {
@@ -87,5 +91,36 @@ describe('mountLessonPage', () => {
     const { doc, markDone } = fakeDoc();
     mountLessonPage({ id: 'value', base: '../../', doc, storage: store('{"x"') });
     expect(markDone.getAttribute('aria-pressed')).toBe('false');
+  });
+  it('Share opens the phone share menu with the page title and link when there is one', async () => {
+    const { doc, share } = fakeDoc();
+    const send = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { share: send });
+    vi.stubGlobal('location', { href: 'https://x.test/concepts/value/' });
+    mountLessonPage({ id: 'value', doc, storage: store(null) });
+    await share.click();
+    expect(send).toHaveBeenCalledWith({ title: 'Value', url: 'https://x.test/concepts/value/' });
+  });
+  it('without a share menu, Share copies the link, says so for 2 seconds, and a closed menu says nothing', async () => {
+    vi.useFakeTimers();
+    const { doc, share, said } = fakeDoc();
+    const copy = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { clipboard: { writeText: copy } });
+    vi.stubGlobal('location', { href: 'https://x.test/concepts/value/' });
+    mountLessonPage({ id: 'value', doc, storage: store(null) });
+    await share.click();
+    expect(copy).toHaveBeenCalledWith('https://x.test/concepts/value/');
+    expect(said.textContent).toBe('Link copied.');
+    vi.advanceTimersByTime(2000);
+    expect(said.textContent).toBe('');
+    vi.stubGlobal('navigator', { share: async () => { throw new Error('AbortError'); } });
+    await expect(share.click()).resolves.toBeUndefined();
+    expect(said.textContent).toBe('');
+  });
+  it('a page with no Mark as done button still gets Share', () => {
+    const { doc, share } = fakeDoc();
+    const bare = { ...doc, getElementById: id => (id === 'markDone' ? null : doc.getElementById(id)) };
+    mountLessonPage({ id: 'value', doc: bare, storage: store(null) });
+    expect(share.handler).toBeTypeOf('function');
   });
 });

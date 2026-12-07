@@ -1,24 +1,25 @@
 import { mapState, enterLesson } from './state.js';
 import { sides } from './sides.js';
 import { LAYOUT } from './layout.js';
-import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml, partLine } from './menu.js';
+import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml, partLine, drawerHtml, countHtml } from './menu.js';
 import { introLength } from './intro.js';
 import { makeMapSound } from './sound.js';
 import { STOPS } from '../stops.js';
 import { loadProgress } from '../../../assets/tracks/progress.js';
+import { openVideo } from '../../../assets/video.js';
 
 // Shows the temple screen in `el`: the menu over a poster at once, the 3D scene behind it. Returns refresh(), which reads progress again.
 export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
   const base = '../';
   let done = loadProgress(storage), s = mapState(done, track);
-  el.innerHTML = worldHtml(s, base);
+  el.innerHTML = worldHtml(s, base, done);
   el.hidden = false;
   const $ = sel => el.querySelector(sel);
   const [title, bar, strip, panel, pinsEl, canvas, fps, film] = ['.tm-title', '.tm-bar', '.tm-strip', '.tm-panel', '.tm-pins', '.tm-cv', '.tm-fps', '.tm-film'].map($);
   const params = new URLSearchParams(location.search), rec = params.has('record');
   if (rec) document.documentElement.classList.add('tm-rec');
   const snd = makeMapSound();
-  const paintSound = () => el.querySelectorAll('[data-snd]').forEach(b => { b.textContent = snd.on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', snd.on); });
+  const paintSound = () => el.querySelectorAll('[data-snd]').forEach(b => { b.lastChild.textContent = snd.on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', snd.on); });
   const [capLabel, capTitle, capText] = el.querySelectorAll('.tm-cap > *');
   let shown = null, lit = 0, stepAt = 0;
   const caption = c => {
@@ -36,7 +37,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     stepAt = step;
   };
 
-  let lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
+  let opener = null, lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
   const pins = () => [...pinsEl.children];
   const paintPins = () => { pinsEl.innerHTML = pinsHtml(s); lastAt = ''; };
 
@@ -88,7 +89,8 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     s = mapState(done, track);
     title.innerHTML = titleHtml(s, base);
     paintSound();
-    $('.tm-count').innerHTML = `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
+    $('.tm-count').innerHTML = countHtml(s);
+    $('.tm-drawer').outerHTML = drawerHtml(s, done, base);
     paintPins();
     scene?.setState(s);
     scene?.stand(s.at);
@@ -99,22 +101,27 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
   paintSound();
 
   el.addEventListener('click', e => {
-    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-snd]');
+    if (e.target.matches('.tm-drawer')) { e.target.close(); return; }
+    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-snd],[data-drawer],[data-drawer-close],[data-video]');
     if (!b) return;
-    if ('snd' in b.dataset) { snd.press(); paintSound(); }
+    if ('drawer' in b.dataset) { e.preventDefault(); opener = b; select(-1); $('.tm-drawer').showModal(); }
+    else if ('drawerClose' in b.dataset) $('.tm-drawer').close();
+    else if (b.dataset.video) openVideo(b.dataset.video, b.dataset.title);
+    else if ('snd' in b.dataset) { snd.press(); paintSound(); }
     else if (b.dataset.go === 'intro') { snd.begin(); paintSound(); setMode('intro'); }
     else if (b.dataset.go) setMode(b.dataset.go);
     else if (b.dataset.room) select(+b.dataset.room);
     else if (b.dataset.step) { cur = (cur + +b.dataset.step + STOPS.length) % STOPS.length; showStrip(); }
     else select(cur);
   });
+  el.addEventListener('close', e => { if (e.target.matches('.tm-drawer')) opener?.focus({ preventScroll: true }); }, true);
   canvas.addEventListener('click', e => {
     if (mode !== 'map') return;
     const i = scene.pick(e.clientX, e.clientY);
     if (i >= 0 && i !== active) select(i);
   });
   el.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || e.target.closest('dialog[open]')) return;
     if (mode === 'intro') setMode('map');
     else if (active >= 0) select(-1);
     else if (mode === 'map') setMode('title');

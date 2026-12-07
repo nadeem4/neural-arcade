@@ -68,10 +68,12 @@
   .fnext { flex: none; }
 }
 
-/* the video: a white play disc on the thumbnail, in a dialog from 861px up */
+/* the video: a white play disc on the thumbnail; playing opens a dialog at every width */
 .side > section { display: grid; gap: 14px; min-width: 0; }
 #watch button::before { background: var(--signal-ink); box-shadow: 0 12px 30px -8px rgba(13, 16, 21, .5); }
 #watch button::after { background: var(--stage); }
+.ltop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+#shareSaid { font-size: 14px; color: var(--ink-2); }
 .video-soon { margin: 0; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--surface); border: 1px dashed var(--line); color: var(--ink-2); font-weight: 600; }
 .wild-lead { margin: 0; color: var(--ink-2); }
 .wild-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
