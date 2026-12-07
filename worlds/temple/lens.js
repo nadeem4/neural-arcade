@@ -3,6 +3,9 @@ import { LAYOUT } from './map/layout.js';
 // Lesson tile (row, col) of a room is the map cell (stop.x + col, stop.z + row): the lesson's rows and the stop's rows are the same grid.
 export const cellOf = (stop, row, col) => [stop.x + col, stop.z + row];
 
+// The room view's turned grid (r down-left, c down-right, nCols rows) names a tile by (r, c); this is the map cell under it.
+export const tileCell = (stop, nCols, r, c) => cellOf(stop, c, nCols - 1 - r);
+
 let shared = null;
 const listener = {};
 const sceneFor = gl => (shared ??= import('./map/scene.js').then(async ({ createScene }) => {
@@ -19,7 +22,7 @@ export async function makeLens(gl, stop, map) {
   if (!scene) return null;
   const at = LAYOUT[stop];
   scene.lesson(stop);
-  const P = (r, c) => { const [x, z] = cellOf(at, c, map.nCols - r); return scene.project(x - 0.5, z - 0.5); };
+  const P = (r, c) => { const [x, z] = tileCell(at, map.nCols, r - 1, c); return scene.project(x - 0.5, z - 0.5); };
   return {
     P,
     tile() {
@@ -28,7 +31,7 @@ export async function makeLens(gl, stop, map) {
       return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
     },
     onFrame(fn) { listener.on = fn; },
-    put: (r, c) => scene.put(...cellOf(at, c, map.nCols - r - 1)),
+    put: (r, c) => scene.put(...tileCell(at, map.nCols, r, c)),
     fall: ms => scene.fall(ms),
     turn: rad => scene.turn(rad),
     setPad: (t, b, r) => scene.setPad(t, b, r),

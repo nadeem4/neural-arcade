@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { LAYOUT, clampTurn, lessonDist } from '../worlds/temple/map/layout.js';
-import { cellOf, makeLens } from '../worlds/temple/lens.js';
+import { cellOf, tileCell, makeLens } from '../worlds/temple/lens.js';
+import { makeRoom } from '../games/maze/lesson-room.js';
+import { turnCell } from '../worlds/temple/draw.js';
 import { ROOMS } from '../worlds/temple/rooms.js';
 
 const GRID_STOPS = [[2, 'chamber'], [3, 'hall'], [4, 'hall'], [5, 'cavern'], [6, 'chamber'], [7, 'hall'], [8, 'mosaic']];
@@ -14,6 +16,18 @@ describe('lesson tiles on the temple floor', () => {
         const [x, z] = cellOf(at, r, c), cell = at.rows[z - at.z][x - at.x];
         if (ch === 'P' || ch === '#' || ch === 'g') expect(cell, `${room} ${r},${c}`).toBe(ch);
         else expect(['.', 'T', 'N'], `${room} ${r},${c}`).toContain(cell);
+      }));
+    });
+  }
+});
+
+describe('room view tiles on the temple floor', () => {
+  for (const [stop, room] of GRID_STOPS) {
+    it(`stop ${stop} (${room}): the tile in lesson row R, column C is the map cell [x + C, z + R]`, () => {
+      const rows = ROOMS[room].rows, map = makeRoom(rows), at = LAYOUT[stop];
+      rows.forEach((row, R) => [...row].forEach((ch, C) => {
+        const { r, c } = turnCell(map, R * row.length + C);
+        expect(tileCell(at, map.nCols, r, c), `${room} ${R},${C}`).toEqual([at.x + C, at.z + R]);
       }));
     });
   }
