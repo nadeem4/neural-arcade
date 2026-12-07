@@ -29,10 +29,13 @@ if (typeof document !== 'undefined') {
     if (el && hasWebgl2()) {
       import('../worlds/temple/map/screen.js').then(({ mountWorld }) => {
         document.getElementById('track').classList.add('has-world');
-        const place = () => el.style.setProperty('--tm-top', `${el.getBoundingClientRect().top + scrollY}px`);
+        const world = mountWorld(el, track, { storage });
+        const place = () => {
+          el.style.setProperty('--tm-top', `${el.getBoundingClientRect().top + scrollY}px`);
+          el.style.setProperty('--tm-sb', `${innerWidth - document.documentElement.clientWidth}px`);
+        };
         place();
         addEventListener('resize', place);
-        const world = mountWorld(el, track, { storage });
         addEventListener('pageshow', e => { if (e.persisted) { renderTrack(document, track, storage); world.refresh(); } });
       });
     }
