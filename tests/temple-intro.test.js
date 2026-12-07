@@ -66,4 +66,14 @@ describe('the temple intro', () => {
     expect(rows.some(r => r.moving)).toBe(false);
     expect(rows.some(r => r.camera === 'follow')).toBe(false);
   });
+
+  it('never moves the explorer more than one walking step between two frames, so the camera has nothing to chase backwards', () => {
+    let prev = introAt(0).pos, worst = 0;
+    for (let ms = 1000 / 60; ms <= introLength(false); ms += 1000 / 60) {
+      const pos = introAt(ms).pos;
+      worst = Math.max(worst, Math.abs(pos - prev));
+      prev = pos;
+    }
+    expect(worst).toBeLessThan(3.2 / 60 * 1.01);
+  });
 });

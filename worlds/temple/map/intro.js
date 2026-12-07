@@ -16,7 +16,7 @@ function build(calm) {
     const caption = { title: STOPS[i], text: s.beat, stop: i };
     if (!calm) {
       add((s.at - at) / SPEED * 1000, { to: s.at, lit: i, camera: 'follow', moving: true });
-      add(PAUSE, { lit: i + 1, camera: 'follow' });
+      add(PAUSE, { from: s.at, to: s.at, lit: i + 1, camera: 'follow' });
     }
     at = s.at;
     add(HOLD, { from: at, to: at, lit: i + 1, camera: 'circle', stop: i, caption });
