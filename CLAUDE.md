@@ -37,7 +37,7 @@ Release targets:
 - `category/`: a redirect stub, as is `concepts/index.html`
 - `concepts/`: one lesson page per live lesson in `concepts/<id>/` (index.html generated from config + writeup.html + page.js)
 - `assets/`: shared code and styles (studio.css, site.js, game.css + game-page.js, home.js, video.js); stage/ is the stage shell (`mountStage`, with `stage.css`) with nothing about one series in it; games.js lists the games; tracks/ holds the three track configs (lessons live only there), page builder (build.js) and progress; vendor/three/ is the one pinned three.js r160, imported by path in Reward City, with its `addons/` (r160, unchanged) behind an import map on the reinforcement-learning page
-- `worlds/`: one folder per series that plays on the stage; `temple/` holds its room maps (`rooms.js`), art, drawing code and `mount(root, build, roomName, alt)` (`index.js`); `temple/map/` is the 3D game screen on the reinforcement-learning track page (layout, state, menu, scene, screen, sides, hero, screen.css)
+- `worlds/`: one folder per series that plays on the stage; `temple/` holds its room maps (`rooms.js`), art, drawing code and `mount(root, build, roomName, alt)` (`index.js`); `temple/map/` is the 3D game screen on the reinforcement-learning track page (layout, state, menu, props, scene, screen, sides, hero, screen.css), with the CC0 dungeon models in `worlds/temple/art/kit/`
 - `neural-networks/`: generated track page
 - `reinforcement-learning/`: generated track page
 - `physical-ai/`: generated track page
