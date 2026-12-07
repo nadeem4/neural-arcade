@@ -42,7 +42,7 @@ Pick a card to play.
 
 ## Learning tracks
 
-A track is a set of short lessons in order. Each lesson is one idea you play, on its own stage or on one of the games, and your progress is saved in the browser.
+A track is a set of short lessons in order. Each lesson is one idea you play, on its own stage or on one of the games, and your progress is saved in the browser. The reinforcement-learning track opens on a 3D map of the temple where you pick a room or continue where you left off.
 
 <p align="center">
   <a href="https://arcade.codewithnk.com/neural-networks/"><img src="assets/readme/track-neural-networks.png" width="32%" alt="Neural networks: start the track"></a>

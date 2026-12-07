@@ -1,0 +1,51 @@
+import { STOPS, STOP_LESSONS, stopOf } from '../stops.js';
+import { LAYOUT } from './layout.js';
+import { flatLessons, lessonHref } from '../../../assets/tracks/model.js';
+import { esc } from '../../../assets/tracks/shell.js';
+
+const lessonsOf = (track, i) => flatLessons([track]).filter(l => stopOf(l.n) === i);
+const range = i => { const [a, b] = STOP_LESSONS[i]; return a === b ? `Lesson ${a}` : `Lessons ${a} to ${b}`; };
+const partLine = (track, i) => [...new Map(lessonsOf(track, i).map(l => [l.partIndex, `Part ${l.partIndex + 1}: ${l.partTitle}`])).values()].join('; ');
+const full = (s, i) => s.done[i] === s.totals[i];
+
+export const worldHtml = (s, base) => `<a class="tm-skip" href="#lessons">Skip to the list of lessons</a>
+<img class="tm-poster" src="${base}worlds/temple/art/map-poster.jpg" alt="" width="1280" height="720">
+<canvas class="tm-cv" role="img" aria-label="The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them."></canvas>
+<div class="tm-vig"></div>
+<div class="tm-pins" hidden></div>
+<section class="tm-title" id="tm-title">${titleHtml(s, base)}</section>
+<header class="tm-bar" hidden><button class="tm-btn" type="button" data-go="title">Menu</button><p class="tm-count"><b>${s.count} / ${s.total}</b>lessons done</p></header>
+<nav class="tm-strip" hidden aria-label="Rooms"><button class="tm-btn" type="button" data-step="-1" aria-label="Previous room">&lsaquo;</button><button class="tm-btn tm-name" type="button" data-open></button><button class="tm-btn" type="button" data-step="1" aria-label="Next room">&rsaquo;</button></nav>
+<section class="tm-panel" id="tm-panel" hidden tabindex="-1" aria-label="Room"></section>
+<p class="tm-fps" hidden></p>`;
+
+export function titleHtml(s, base) {
+  const n = s.next;
+  const sub = n ? `Lesson ${n.n}: ${esc(n.title)}, in ${esc(STOPS[s.here].toLowerCase())}.` : 'You finished all 26 lessons. Start again from the corridor.';
+  const go = n ?? s.first;
+  return `<div class="tm-crest"><p class="tm-label">Reinforcement learning</p><h1>The Sunken Temple</h1><p>One explorer, ten rooms, 26 lessons. Every room teaches one more way to learn from reward.</p></div>
+<div><nav class="tm-menu" aria-label="Main menu">
+<a class="tm-item tm-first" href="${lessonHref(go, base)}"><span>${esc(s.line)}<small>${sub}</small></span></a>
+<button class="tm-item" type="button" data-go="map"><span>Choose a room<small>Open the map and enter any room you like.</small></span></button>
+</nav>
+<div class="tm-foot"><span class="tm-pips" aria-hidden="true">${STOPS.map((_, i) => `<i class="${full(s, i) ? 'done' : i === s.here && n ? 'here' : ''}"></i>`).join('')}</span><span>${s.count} of ${s.total} lessons done</span></div></div>`;
+}
+
+export const pinsHtml = s => STOPS.map((name, i) => {
+  const ok = full(s, i), doneHere = s.done[i];
+  return `<button class="tm-pin${ok ? ' done' : i === s.here ? ' here' : ''}" type="button" data-room="${i}" aria-label="Room ${i + 1}: ${esc(name)}, ${doneHere} of ${s.totals[i]} lessons done"><i>${ok ? '&#10003;' : i + 1}</i><span>${i === s.here && !ok ? '<strong>You are here</strong>' : ''}${esc(name)}<em>${range(i)}</em></span></button>`;
+}).join('');
+
+export const stripNameHtml = (s, i) => `${i === s.here ? '<strong>You are here</strong>' : ''}${i + 1}. ${esc(STOPS[i])}<em>${range(i)}</em>`;
+
+export function cardHtml(s, i, done, base, enter) {
+  const ls = lessonsOf(s.track, i);
+  const row = l => {
+    const ok = done.includes(l.id), nxt = s.next?.id === l.id;
+    return `<li><a class="${ok ? 'done' : ''}" href="${lessonHref(l, base)}"><b>${l.n}</b>${esc(l.title)}<u>${ok ? 'Done' : nxt ? 'Next' : ''}</u></a></li>`;
+  };
+  return `<p class="tm-label">${esc(partLine(s.track, i))}</p><h2>${esc(STOPS[i])}</h2><p>${esc(LAYOUT[i].beat)}</p>
+<div class="tm-row"><a class="tm-btn tm-go" href="${lessonHref(enter, base)}">${full(s, i) ? 'Play it again' : `Enter: lesson ${enter.n}`}</a><button class="tm-btn" type="button" data-room="-1">Back to the map</button></div>
+<div class="tm-row">${i > 0 ? `<button class="tm-btn" type="button" data-room="${i - 1}">Previous room</button>` : ''}${i < STOPS.length - 1 ? `<button class="tm-btn" type="button" data-room="${i + 1}">Next room</button>` : ''}</div>
+<ol>${ls.map(row).join('')}</ol>`;
+}

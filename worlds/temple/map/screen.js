@@ -1,0 +1,138 @@
+import { mapState, enterLesson } from './state.js';
+import { sides } from './sides.js';
+import { LAYOUT } from './layout.js';
+import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml } from './menu.js';
+import { STOPS } from '../stops.js';
+import { loadProgress } from '../../../assets/tracks/progress.js';
+
+// Shows the temple screen in `el`: the menu over a poster at once, the 3D scene behind it. Returns refresh(), which reads progress again.
+export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+  const base = '../';
+  let done = loadProgress(storage), s = mapState(done, track);
+  el.innerHTML = worldHtml(s, base);
+  el.hidden = false;
+  const $ = sel => el.querySelector(sel);
+  const [title, bar, strip, panel, pinsEl, canvas, fps] = ['.tm-title', '.tm-bar', '.tm-strip', '.tm-panel', '.tm-pins', '.tm-cv', '.tm-fps'].map($);
+
+  let lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
+  const pins = () => [...pinsEl.children];
+  const paintPins = () => { pinsEl.innerHTML = pinsHtml(s); lastAt = ''; };
+
+  const showStrip = () => {
+    $('.tm-name').innerHTML = stripNameHtml(s, cur);
+    pins().forEach((p, k) => p.classList.toggle('cur', k === cur));
+  };
+  const select = i => {
+    const was = active;
+    active = i;
+    scene?.focus(i);
+    pins().forEach((p, k) => p.classList.toggle('on', k === i));
+    if (i === -1) {
+      panel.hidden = true;
+      if (was >= 0) pins()[was].focus({ preventScroll: true });
+      return;
+    }
+    cur = i;
+    showStrip();
+    panel.innerHTML = cardHtml(s, i, done, base, enterLesson(i, done, track));
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    panel.focus({ preventScroll: true });
+  };
+  const setMode = m => {
+    if (m === 'map' && !scene) {
+      if (failed) document.getElementById('lessons')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+      else wantMap = true;
+      return;
+    }
+    mode = m;
+    scene?.setMode(m);
+    title.hidden = m !== 'title';
+    bar.hidden = strip.hidden = pinsEl.hidden = m !== 'map';
+    if (m !== 'map') { active = -1; panel.hidden = true; pins().forEach(p => p.classList.remove('on', 'cur')); }
+    else showStrip();
+    if (m === 'title') $('.tm-first').focus({ preventScroll: true });
+  };
+
+  const refresh = () => {
+    done = loadProgress(storage);
+    s = mapState(done, track);
+    title.innerHTML = titleHtml(s, base);
+    $('.tm-count').innerHTML = `<b>${s.count} / ${s.total}</b>lessons done`;
+    paintPins();
+    scene?.setState(s);
+    scene?.stand(s.at);
+    cur = s.here;
+    if (mode === 'map') { showStrip(); if (active >= 0) select(active); }
+  };
+  paintPins();
+
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open]');
+    if (!b) return;
+    if (b.dataset.go) setMode(b.dataset.go);
+    else if (b.dataset.room) select(+b.dataset.room);
+    else if (b.dataset.step) { cur = (cur + +b.dataset.step + STOPS.length) % STOPS.length; showStrip(); }
+    else select(cur);
+  });
+  canvas.addEventListener('click', e => {
+    if (mode !== 'map') return;
+    const i = scene.pick(e.clientX, e.clientY);
+    if (i >= 0 && i !== active) select(i);
+  });
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (active >= 0) select(-1);
+    else if (mode === 'map') setMode('title');
+  });
+
+  const room = /^#room-(\d+)$/.exec(location.hash)?.[1] - 1;
+  const showFps = new URLSearchParams(location.search).has('fps');
+  fps.hidden = !showFps;
+
+  const ready = (async () => {
+    try {
+      const { createScene } = await import('./scene.js');
+      const sc = createScene(canvas, {
+        calm,
+        onFrame: at => {
+          const key = at.join();
+          if (key === lastAt) return;
+          lastAt = key;
+          const els = pins();
+          const flip = sides(at.map(([x, y], i) => ({ x, y, w: els[i].lastChild.offsetWidth })));
+          at.forEach(([x, y], i) => {
+            els[i].style.transform = `translate(${x}px, ${y}px)`;
+            const side = flip[i] ? 'left' : '';
+            if ((els[i].dataset.side ?? '') !== side) side ? els[i].dataset.side = side : delete els[i].dataset.side;
+          });
+        },
+        onFps: n => { if (showFps) fps.textContent = `${n} frames a second`; },
+      });
+      sc.setState(s);
+      sc.stand(s.at);
+      sc.resize();
+      sc.setMode(mode);
+      scene = sc;
+    } catch {
+      failed = true;
+      if (wantMap) setMode('map');
+      return;
+    }
+    el.classList.add('tm-3d');
+    let seen = true;
+    const sync = () => (seen && !document.hidden ? scene.start() : scene.stop());
+    new IntersectionObserver(([x]) => { seen = x.isIntersecting; sync(); }).observe(el);
+    document.addEventListener('visibilitychange', sync);
+    new ResizeObserver(() => scene.resize()).observe(canvas);
+    sync();
+    scene.addHero().catch(() => {});
+    if (room >= 0 && room < STOPS.length) {
+      setMode('map');
+      if (s.here > room) { scene.stand(LAYOUT[room].at); await scene.walk(s.at); select(s.here); }
+      else select(room);
+    } else if (wantMap) setMode('map');
+  })();
+
+  return { refresh, ready };
+}

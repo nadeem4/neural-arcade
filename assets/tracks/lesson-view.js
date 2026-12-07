@@ -37,22 +37,26 @@ export function ownLineHtml(lesson, stageHtml) {
   return own ? `<p class="own">${stageHtml ? 'In this lesson' : 'In this game'}: ${esc(own.says)}</p>` : '';
 }
 
+const inTemple = l => trackById(l.trackId).world === 'temple';
+
+const templeLink = (l, base, cls, toRoom) => `<a class="${cls}" href="${trackHref(l.trackId, base)}${toRoom ? `#room-${stopOf(l.n) + 1}` : ''}">Back to the temple</a>`;
+
 // On a track with a temple world, the last lesson of a stop names the room that follows.
-const nextLabel = (l, from) => trackById(l.trackId).world === 'temple' && stopOf(l.n) !== stopOf(from.n)
+const nextLabel = (l, from) => inTemple(l) && stopOf(l.n) !== stopOf(from.n)
   ? `<span class="n-s">Next room</span><span class="n-l">Next room: ${esc(STOPS[stopOf(l.n)])}, lesson ${l.n}</span>`
   : `<span class="n-s">Next lesson</span><span class="n-l">Next: ${esc(lessonLabel(l))}</span>`;
 
 // Shown by lesson-page.js once the stage dispatches lesson-finish.
 export function finishHtml(lesson, base) {
   const { next } = neighbours(lesson.id);
-  return `<div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">${esc(lesson.takeaway)}</p>${next ? `<a class="btn primary" href="${lessonHref(next, base)}">${nextLabel(next, lesson)}</a>` : ''}</div>`;
+  return `<div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">${esc(lesson.takeaway)}</p><p class="fin-go">${next ? `<a class="btn primary" href="${lessonHref(next, base)}">${nextLabel(next, lesson)}</a>` : ''}${inTemple(lesson) ? templeLink(lesson, base, 'btn', true) : ''}</p></div>`;
 }
 
 export function footHtml(lesson, base) {
   const { prev, next } = neighbours(lesson.id);
   const back = prev ? `<a class="btn quiet fprev" href="${lessonHref(prev, base)}">Previous<span class="sr"> lesson</span></a>` : '';
   const fwd = next ? `<a class="btn primary fnext" href="${lessonHref(next, base)}">${nextLabel(next, lesson)}</a>`
-    : `<a class="btn primary fnext" href="${trackHref(lesson.trackId, base)}">Back to all lessons</a>`;
+    : (inTemple(lesson) ? templeLink(lesson, base, 'btn primary fnext') : `<a class="btn primary fnext" href="${trackHref(lesson.trackId, base)}">Back to all lessons</a>`);
   return `${back ? `<p class="prev-up">${back}</p>` : ''}<div class="foot" id="foot">${back}${markDoneHtml(false)}${fwd}</div>`;
 }
 

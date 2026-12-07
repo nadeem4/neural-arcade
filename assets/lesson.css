@@ -43,6 +43,7 @@
 .finish { display: grid; justify-items: start; gap: 10px; padding-top: 14px; border-top: 2px solid var(--ink); animation: fin-in .3s ease-out; }
 .finish[hidden] { display: none; }
 .fin-label { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.fin-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 .fin-take { font-size: 22px; line-height: 1.45; font-weight: 600; max-width: 60ch; }
 .n-l { display: none; }
 @media (min-width: 861px) { .n-s { display: none; } .n-l { display: inline; } }

@@ -22,12 +22,15 @@
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/studio.css">
 <link rel="stylesheet" href="../assets/track.css">
+<link rel="stylesheet" href="../worlds/temple/map/screen.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-track="reinforcement-learning">
 <header data-site="reinforcement-learning"></header>
 
 <main id="track" class="wrap">
+<div id="world" data-world="temple" hidden></div>
 <div class="tk">
 <div class="tkh">
   <h1>Reinforcement learning</h1>
@@ -54,6 +57,7 @@
   </nav>
 </aside>
 <div class="tkparts">
+<h2 class="tk-all" id="lessons">All lessons</h2>
 <section class="part" id="part-1">
   <h2><span class="num">Part 1</span> What is reinforcement learning?</h2>
   <ol class="rows">
