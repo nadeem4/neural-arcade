@@ -394,6 +394,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     setTrail(Math.floor(st.pos));
     if (warrior) { warrior.pose(st.moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.setTime(ms / 1000); }
     dust.position.y = Math.sin(ms / 5000) * 0.5;
+    if (!wide()) flames.forEach((p, i) => { p.visible = i < st.lit; });
     aim(); flicker(ms); draw();
     return st;
   };

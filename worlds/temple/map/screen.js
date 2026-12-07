@@ -67,6 +67,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
       else wantMap = true;
       return;
     }
+    const before = mode;
     mode = m;
     if (m === 'intro') {
       shown = null; lit = 0; stepAt = 0;
@@ -79,6 +80,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     if (m !== 'map') { active = -1; panel.hidden = true; pins().forEach(p => p.classList.remove('on', 'cur')); }
     else showStrip();
     if (m === 'title') $('.tm-first').focus({ preventScroll: true });
+    if (m === 'map' && before === 'intro') $('.tm-strip [data-open]')?.focus({ preventScroll: true });
   };
 
   const refresh = () => {
@@ -86,7 +88,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     s = mapState(done, track);
     title.innerHTML = titleHtml(s, base);
     paintSound();
-    $('.tm-count').innerHTML = `<b>${s.count} / ${s.total}</b>lessons done`;
+    $('.tm-count').innerHTML = `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
     paintPins();
     scene?.setState(s);
     scene?.stand(s.at);

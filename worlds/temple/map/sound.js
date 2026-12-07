@@ -21,7 +21,7 @@ export function makeMapSound(search = location.search) {
       fx.toggle();
       sync();
     },
-    hush(hidden) { away = hidden; sync(); },
+    hush(hidden) { away = hidden; fx.hush(hidden); sync(); },
     play: what => fx.play(what),
   };
 }

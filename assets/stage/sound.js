@@ -33,6 +33,7 @@ export function makeSound() {
         if (muted) ac.suspend();
       } catch { ac = null; /* no Web Audio: the stage stays silent */ }
     },
+    hush(away) { if (ac) away || muted ? ac.suspend() : ac.resume(); },
     toggle() {
       muted = !muted;
       if (ac) muted ? ac.suspend() : ac.resume();
