@@ -37,11 +37,22 @@ export function ownLineHtml(lesson, stageHtml) {
   return own ? `<p class="own">${stageHtml ? 'In this lesson' : 'In this game'}: ${esc(own.says)}</p>` : '';
 }
 
-const inTemple = l => trackById(l.trackId).world === 'temple';
+export const inTemple = l => trackById(l.trackId).world === 'temple';
 
 const templeLink = (l, base, cls, toRoom) => `<a class="${cls}" href="${trackHref(l.trackId, base)}${toRoom ? `#room-${stopOf(l.n) + 1}` : ''}">Back to the temple</a>`;
 
-const topHtml = (lesson, base) => `<p class="ltop">${inTemple(lesson) ? templeLink(lesson, base, 'btn', true) : ''}<button class="btn" id="share" type="button">Share</button><span id="shareSaid" role="status"></span></p>`;
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  back: svg('<path d="m15 6-6 6 6 6"/>'),
+  list: svg('<path d="M4 6h16M4 12h16M4 18h10"/>'),
+  share: svg('<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'),
+};
+
+const topHtml = (lesson, base) => {
+  const temple = inTemple(lesson);
+  const back = temple ? `<a class="btn back" href="${trackHref(lesson.trackId, base)}#room-${stopOf(lesson.n) + 1}">${ICONS.back}Back to the temple</a><button class="btn" type="button" id="openLessons" aria-haspopup="dialog">${ICONS.list}Lessons</button>` : '';
+  return `<p class="ltop">${back}<button class="btn icon" type="button" id="share" aria-label="Share this lesson">${ICONS.share}</button><span id="shareSaid" role="status"></span></p>`;
+};
 
 // On a track with a temple world, the last lesson of a stop names the room that follows.
 const nextLabel = (l, from) => inTemple(l) && stopOf(l.n) !== stopOf(from.n)

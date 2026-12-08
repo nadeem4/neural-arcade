@@ -5,7 +5,7 @@ const unmarked = [];
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove(c) { unmarked.push(c); } }, append(n) { this.appended = n; }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, on: {}, addEventListener(type, fn) { (this.on[type] ??= []).push(fn); }, removeEventListener(type, fn) { this.on[type] = (this.on[type] ?? []).filter(f => f !== fn); }, setPointerCapture() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}, link, world = {}) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
-  const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { const name = /data-st="(\w+)"/.exec(sel)?.[1]; return name ? (els[name] ??= makeEl()) : world.loader ?? null; }, dispatchEvent(e) { events.push(e.type); } };
+  const root = { ...makeEl(), addEventListener() {}, ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { const name = /data-st="(\w+)"/.exec(sel)?.[1]; return name ? (els[name] ??= makeEl()) : world.loader ?? null; }, dispatchEvent(e) { events.push(e.type); } };
   const calls = { sync: [], reset: 0, viewReset: 0 };
   const makeView = () => (calls.view = { reset() { calls.viewReset++; }, resize() {}, setFlat(on) { (calls.flat ??= []).push(on); }, setPad() {}, wait: async () => {}, turn: rad => rad });
   mountStage(root, api => ({
@@ -63,6 +63,22 @@ describe('mountStage', () => {
     expect(t.els.floats.innerHTML).toMatch(/st-pit[^>]*>[^<]*0</);
     t.calls.view.onLand({ outcome: 'coins' }, { x: 1, y: 2, gain: 5 });
     expect(t.els.floats.innerHTML).toContain('+5');
+  });
+
+  it('the view buttons and the sound button are icons with a name and a tip, and the sound tip and state follow mute', () => {
+    const t = setup(scenes(1));
+    for (const [name, label] of [['room', 'Room view'], ['map', 'Map view']]) {
+      expect(t.els.viewSeg.innerHTML).toContain(`data-view="${name}" aria-label="${label}" aria-pressed="${name === 'room'}" data-tip="${label}"`);
+    }
+    expect(t.els.viewSeg.innerHTML).not.toContain('st-lb');
+    expect(t.els.snd.innerHTML).not.toContain('st-lb');
+    expect(t.els.snd.attrs).toMatchObject({ 'aria-label': 'Sound', 'aria-pressed': true });
+    expect(t.els.snd.dataset.tip).toBe('Sound is on');
+    t.els.snd.onclick();
+    expect(t.els.snd.attrs['aria-pressed']).toBe(false);
+    expect(t.els.snd.dataset.tip).toBe('Sound is off');
+    t.els.snd.onclick();
+    expect(t.els.snd.dataset.tip).toBe('Sound is on');
   });
 
   it('shows the opening card first, and Start leads to scene 1', () => {

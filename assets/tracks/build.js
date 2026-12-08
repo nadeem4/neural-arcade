@@ -3,7 +3,7 @@ import { TRACKS } from './index.js';
 import { GAMES } from '../games.js';
 import { pageHtml } from './shell.js';
 import { trackBodyHtml } from './track-view.js';
-import { lessonBodyHtml } from './lesson-view.js';
+import { inTemple, lessonBodyHtml } from './lesson-view.js';
 import { flatLessons, lessonLabel } from './model.js';
 import { highlightPython } from './python.js';
 import { typesetMath } from './math.js';
@@ -28,7 +28,7 @@ export function trackPageHtml(track, games) {
     description: track.blurb,
     path: `${track.id}/`,
     depth: 1,
-    styles: ['assets/track.css', ...(track.world ? ['assets/stage/loader.css', 'worlds/temple/map/screen.css'] : [])],
+    styles: ['assets/track.css', ...(track.world ? ['assets/stage/loader.css', 'worlds/temple/map/drawer.css', 'worlds/temple/map/screen.css'] : [])],
     importMap: track.world ? THREE_MAP : null,
     head: track.world ? templePreload('../', ['worlds/temple/map/screen.js']) : '',
     header: track.world ? headerHtml('../', track.id) : '',
@@ -66,7 +66,9 @@ export function lessonPageHtml(lesson, games, files) {
     depth: 2,
     head: temple ? templePreload('../../', []) : '',
     header: headerHtml('../../', lesson.trackId),
-    styles: ['assets/concept.css', 'assets/lesson.css', ...(temple ? ['assets/stage/loader.css', 'assets/stage.css'] : [])],
+    styles: ['assets/concept.css', 'assets/lesson.css',
+      ...(temple ? ['assets/stage/loader.css', 'assets/stage.css'] : []),
+      ...(inTemple(lesson) ? ['worlds/temple/map/drawer.css'] : [])],
     importMap: temple ? THREE_MAP : null,
     siteKey: lesson.trackId,
     bodyAttrs: `data-lesson="${lesson.id}"`,

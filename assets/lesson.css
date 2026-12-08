@@ -73,6 +73,9 @@
 #watch button::before { background: var(--signal-ink); box-shadow: 0 12px 30px -8px rgba(13, 16, 21, .5); }
 #watch button::after { background: var(--stage); }
 .ltop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.ltop .btn { white-space: nowrap; gap: 6px; padding: 0 12px; }
+.ltop .icon { width: 46px; padding: 0; justify-content: center; }
+.ltop .back { padding-left: 10px; }
 #shareSaid { font-size: 14px; color: var(--ink-2); }
 .video-soon { margin: 0; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--surface); border: 1px dashed var(--line); color: var(--ink-2); font-weight: 600; }
 .wild-lead { margin: 0; color: var(--ink-2); }

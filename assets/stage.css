@@ -18,7 +18,7 @@
 .st-box.st-shake canvas { animation: st-shake .34s; }
 @keyframes st-shake { 20% { transform: translate(-7px, 3px); } 40% { transform: translate(6px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }
 .st-box.st-wait .st-intro { opacity: 0; visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .st-box.st-shake canvas, .st-fl { animation: none; } .st-intro { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .st-box.st-shake canvas, .st-fl { animation: none; } .st-intro { transition: none; } .st-root [data-tip]::after { transition: none; } }
 
 .st-top { position: absolute; inset: 0 0 auto; padding: 12px 14px 0; display: grid; gap: 8px; pointer-events: none; }
 .st-segs { display: flex; gap: 4px; }
@@ -29,12 +29,20 @@
 .st-chip { display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1 var(--mono); padding: 8px 10px; border-radius: 6px; background: var(--glass); border: 1px solid var(--hair); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .st-chip:empty { display: none; }
 .st-chip svg { width: 14px; height: 14px; }
-.st-snd { pointer-events: auto; min-width: 44px; min-height: 44px; border-radius: 50%; border: 1px solid var(--hair); background: var(--glass); color: var(--parch); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.st-snd, .st-vs button { position: relative; pointer-events: auto; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.st-vs button { width: 44px; height: 44px; border: 0; background: transparent; color: var(--parch-2); }
+.st-snd { width: 48px; height: 48px; border: 1px solid var(--hair); background: var(--glass); color: var(--parch); }
+.st-snd[aria-pressed="false"] { color: var(--parch-2); }
 .st-snd svg { width: 20px; height: 20px; }
-.st-vs { pointer-events: auto; display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--glass); border: 1px solid var(--hair); }
-.st-vs button { min-width: 44px; min-height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--parch-2); display: grid; place-items: center; cursor: pointer; padding: 0; }
-.st-vs button svg { width: 18px; height: 18px; }
+.st-vs { pointer-events: auto; display: inline-flex; padding: 1px; border-radius: 999px; background: var(--glass); border: 1px solid var(--hair); }
+.st-vs button svg { width: 20px; height: 20px; }
+.st-vs button:hover { color: var(--parch); background: rgba(255, 255, 255, .08); }
 .st-vs button[aria-pressed="true"] { background: var(--parch); color: #14110b; }
+.st-root [data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 8px; border-radius: 6px; background: #000; color: var(--parch); font: 500 14px var(--sans); pointer-events: none; z-index: 5; opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s; }
+.st-root .st-snd[data-tip]::after { left: auto; right: 0; transform: none; }
+.st-root [data-tip]:focus-visible::after { opacity: 1; visibility: visible; transition: opacity .12s .4s, visibility 0s .4s; }
+@media (hover: hover) and (pointer: fine) { .st-root [data-tip]:hover::after { opacity: 1; visibility: visible; transition: opacity .12s .4s, visibility 0s .4s; } }
+.st-root .st-notip::after { display: none; }
 .st-lb { display: none; }
 
 .st-floats { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
