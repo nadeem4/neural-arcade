@@ -1,0 +1,20 @@
+/* The loading screen of the temple: the title screen of the reinforcement-learning track and the box of every temple lesson. */
+@font-face { font-family: "Cinzel"; src: url("../../worlds/temple/art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+.st-ld {
+  --ld-gold: #ffcf5a; --ld-bg: #0b0a0e; --ld-line: #3a3340; --ld-fg: #f3ece0; --ld-dim: #b9afa3;
+  position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px 16px; border-radius: 12px; text-align: center;
+  background: radial-gradient(ellipse at 50% 45%, #1b1720 0%, var(--ld-bg) 70%); color: var(--ld-fg); transition: opacity .6s ease;
+}
+#world > .st-ld, .st-box > .st-ld { border-radius: 0; }
+.st-ld.st-out { opacity: 0; pointer-events: none; }
+.st-ld * { box-sizing: border-box; }
+.st-ld p { margin: 0; }
+.st-ld h2 { margin: 0; font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: clamp(26px, 5vw, 40px); line-height: 1.15; letter-spacing: .02em; color: var(--ld-fg); }
+.st-ld-k { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ld-gold); }
+.st-ld-sub { font-size: 17px; color: var(--ld-dim); }
+.st-ld-track { width: min(320px, 70vw); height: 4px; margin-top: 10px; border-radius: 999px; background: var(--ld-line); overflow: hidden; }
+.st-ld-track i { display: block; height: 100%; width: 0; min-width: 4px; border-radius: 999px; background: var(--ld-gold); transition: width .25s linear; }
+.st-ld-say { min-height: 1.4em; font-size: 14px; color: var(--ld-dim); }
+.st-ld a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 14px; color: var(--ld-gold); }
+@media (prefers-reduced-motion: reduce) { .st-ld, .st-ld-track i { transition: none; } }

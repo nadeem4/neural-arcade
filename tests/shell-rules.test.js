@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const FILES = ['assets/lesson.css', 'assets/track.css', 'assets/concept.css', 'assets/stage.css', 'worlds/temple/map/drawer.css'];
+const FILES = ['assets/lesson.css', 'assets/track.css', 'assets/concept.css', 'assets/stage.css', 'assets/stage/loader.css', 'worlds/temple/map/drawer.css'];
 const src = Object.fromEntries(FILES.map(f => [f, readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')]));
 
 const lineAt = (text, i) => text.slice(0, i).split('\n').length;

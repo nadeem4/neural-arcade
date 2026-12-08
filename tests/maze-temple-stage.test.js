@@ -1,17 +1,18 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mountStage } from '../assets/stage/stage.js';
 
-const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, querySelector: () => null });
-function setup(buildSteps, extra = {}, link) {
+const unmarked = [];
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove(c) { unmarked.push(c); } }, append(n) { this.appended = n; }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, on: {}, addEventListener(type, fn) { (this.on[type] ??= []).push(fn); }, removeEventListener(type, fn) { this.on[type] = (this.on[type] ?? []).filter(f => f !== fn); }, setPointerCapture() {}, querySelector: () => null });
+function setup(buildSteps, extra = {}, link, world = {}) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
-  const root = { ...makeEl(), addEventListener() {}, ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { return (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()); }, dispatchEvent(e) { events.push(e.type); } };
+  const root = { ...makeEl(), addEventListener() {}, ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { const name = /data-st="(\w+)"/.exec(sel)?.[1]; return name ? (els[name] ??= makeEl()) : world.loader ?? null; }, dispatchEvent(e) { events.push(e.type); } };
   const calls = { sync: [], reset: 0, viewReset: 0 };
-  const makeView = () => (calls.view = { reset() { calls.viewReset++; }, resize() {}, setFlat(on) { (calls.flat ??= []).push(on); }, setPad() {}, wait: async () => {} });
+  const makeView = () => (calls.view = { reset() { calls.viewReset++; }, resize() {}, setFlat(on) { (calls.flat ??= []).push(on); }, setPad() {}, wait: async () => {}, turn: rad => rad });
   mountStage(root, api => ({
     place: 2, map: null, reset() { calls.reset++; },
     OPEN: { story: 'Behind the chest room', title: 'A door', body: () => 'Step through.', rules: [['coin', 'Chests pay gold.']], sync() { calls.sync.push('open'); } },
     STEPS: buildSteps(calls, api), ...extra,
-  }), { where: 'the temple', stops: ['One', 'Two', 'Three'], makeView, link });
+  }), { where: 'the temple', stops: ['One', 'Two', 'Three'], makeView, link, loaded: world.loaded });
   const tap = (name, key, value) => els[name].onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });
   return { els, events, calls, doc, start: () => els.start.onclick(), next: () => tap('nav', 'go', 'next'), back: () => tap('nav', 'go', 'back'), watch: () => tap('nav', 'go', 'watch'), again: () => tap('nav', 'go', 'again') };
 }
@@ -25,6 +26,35 @@ beforeEach(() => {
 });
 
 describe('mountStage', () => {
+  it('takes the loader and the wait mark away only when the view is ready', async () => {
+    unmarked.length = 0;
+    const added = [], bar = { style: {} }, say = {};
+    const loader = { ...makeEl(), querySelector: s => (s.includes('track') ? bar : say), classList: { add: c => added.push(c) } };
+    let ready, paint;
+    const loaded = p => { paint = p; return new Promise(r => { ready = r; }); };
+    const t = setup(scenes(1), {}, undefined, { loader, loaded });
+    paint(3, 12);
+    await flush();
+    expect([bar.style.width, added]).toEqual(['25%', []]);
+    expect(unmarked).not.toContain('st-wait');
+    ready();
+    await flush();
+    await flush();
+    expect(added).toEqual(['st-out']);
+    expect(unmarked).toContain('st-wait');
+  });
+
+  it('a click right after a drag is swallowed, but a tap after the next press is not', () => {
+    const t = setup(scenes(1)), cv = t.els.cv, swallowed = [];
+    const click = () => { let stopped = false; cv.on.click.forEach(fn => fn({ stopImmediatePropagation() { stopped = true; } })); return stopped; };
+    const press = (x, y = 0) => { cv.on.pointerdown.forEach(fn => fn({ clientX: 0, clientY: 0, pointerId: 1 })); cv.on.pointermove.forEach(fn => fn({ clientX: x, clientY: y })); cv.on.pointerup.forEach(fn => fn({})); };
+    press(60);
+    swallowed.push(click());
+    press(2);
+    swallowed.push(click());
+    expect(swallowed).toEqual([true, false]);
+  });
+
   it('a landing with no gain floats nothing, but a pit landing with none floats a 0', () => {
     const t = setup(scenes(1));
     t.calls.view.onLand({ outcome: null }, { x: 1, y: 2, gain: 0 });

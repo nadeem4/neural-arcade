@@ -1,20 +1,19 @@
 import { mapState, enterLesson } from './state.js';
 import { sides } from './sides.js';
 import { LAYOUT } from './layout.js';
-import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml, partLine, countHtml } from './menu.js';
+import { titleHtml, pinsHtml, stripNameHtml, cardHtml, partLine, countHtml } from './menu.js';
 import { drawerHtml, openDrawer } from './drawer.js';
 import { introLength } from './intro.js';
 import { makeMapSound } from './sound.js';
 import { STOPS } from '../stops.js';
 import { loadProgress } from '../../../assets/tracks/progress.js';
 import { openVideo } from '../../../assets/video.js';
+import { makeLoader, counter } from '../../../assets/stage/loader.js';
 
-// Shows the temple screen in `el`: the menu over a poster at once, the 3D scene behind it. Returns refresh(), which reads progress again.
+// Wires the temple screen already written into `el` by the page (the loader, the title and the menu), brings it up to date with progress and loads the 3D scene behind it; the loader goes and the menu fades in once the scene and the explorer have loaded, or failed to. Returns refresh(), which reads progress again.
 export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
   const base = '../';
   let done = loadProgress(storage), s = mapState(done, track);
-  el.innerHTML = worldHtml(s, base);
-  el.hidden = false;
   const $ = sel => el.querySelector(sel);
   const [title, bar, strip, panel, pinsEl, canvas, fps, film] = ['.tm-title', '.tm-bar', '.tm-strip', '.tm-panel', '.tm-pins', '.tm-cv', '.tm-fps', '.tm-film'].map($);
   const params = new URLSearchParams(location.search), rec = params.has('record');
@@ -38,7 +37,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     stepAt = step;
   };
 
-  let lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
+  let lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, want = null;
   const pins = () => [...pinsEl.children];
   const paintPins = () => { pinsEl.innerHTML = pinsHtml(s); lastAt = ''; };
 
@@ -64,9 +63,9 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     panel.focus({ preventScroll: true });
   };
   const setMode = m => {
-    if (m === 'map' && !scene) {
-      if (failed) openDrawer(el, drawerHtml(s, done, base), document.activeElement);
-      else wantMap = true;
+    if ((m === 'map' || m === 'intro') && !scene) {
+      if (failed) { if (m === 'map') openDrawer(el, drawerHtml(s, done, base), document.activeElement); }
+      else want = m;
       return;
     }
     const before = mode;
@@ -97,8 +96,9 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     cur = s.here;
     if (mode === 'map') { showStrip(); if (active >= 0) select(active); }
   };
-  paintPins();
-  paintSound();
+  refresh();
+  const loader = makeLoader($('.st-ld'));
+  const open = () => { el.classList.add('tm-on'); loader.done(); };
 
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-snd],[data-drawer],[data-video]');
@@ -130,9 +130,12 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
 
   const ready = (async () => {
     try {
-      const { createScene } = await import('./scene.js');
+      const { createScene, LOAD_TOTAL } = await import('./scene.js');
+      const tick = counter(LOAD_TOTAL, loader.progress);
+      tick();
       const sc = await createScene(canvas, {
         calm,
+        onLoad: tick,
         onFrame: at => {
           const key = at.join();
           if (key === lastAt) return;
@@ -154,13 +157,16 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
       scene = sc;
     } catch {
       failed = true;
-      if (wantMap) setMode('map');
+      el.classList.add('tm-fail');
+      open();
+      if (want === 'map') setMode('map');
       return;
     }
+    await scene.addHero().catch(() => {});
     el.classList.add('tm-3d');
+    open();
     new ResizeObserver(() => scene.resize()).observe(canvas);
     if (rec) {
-      await scene.addHero().catch(() => {});
       setMode('intro');
       window.__tm = { frames: n => Math.ceil(introLength(calm) / 1000 * n), seek: ms => { caption(scene.seek(ms).caption); } };
       return;
@@ -174,12 +180,11 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     new IntersectionObserver(([x]) => { seen = x.isIntersecting; sync(); }).observe(el);
     document.addEventListener('visibilitychange', sync);
     sync();
-    scene.addHero().catch(() => {});
     if (room >= 0 && room < STOPS.length) {
       setMode('map');
       if (s.here > room) { scene.stand(LAYOUT[room].at); await scene.walk(s.at); select(s.here); }
       else select(room);
-    } else if (wantMap) setMode('map');
+    } else if (want) setMode(want);
   })();
 
   return { refresh, ready };

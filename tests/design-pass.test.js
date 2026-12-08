@@ -93,7 +93,7 @@ describe('track and lesson page guards', () => {
     }
   });
   it('one h1 in every track and lesson body; lesson h1 is "Lesson N: Title"', () => {
-    for (const t of TRACKS) expect(h1s(trackBodyHtml(t, { done: [], base: '../' })), t.id).toBe(1);
+    for (const t of TRACKS) expect(h1s(trackBodyHtml({ ...t, world: undefined }, { done: [], base: '../' })), t.id).toBe(1);
     for (const l of lessons) {
       const html = lessonBodyHtml(l, { games: GAMES, base: '../../', writeupHtml: '' });
       expect(h1s(html), l.id).toBe(1);
@@ -103,7 +103,7 @@ describe('track and lesson page guards', () => {
   it('no lesson title is shown as a bare label without its number', () => {
     const says = new Set([...lessons.map(l => l.says), ...lessons.map(l => l.takeaway), ...lessons.map(l => l.learn), ...lessons.map(l => l.question), ...TRACKS.map(t => t.blurb)]);
     const pages = [
-      ...TRACKS.map(t => trackBodyHtml(t, { done: [], base: '../' })),
+      ...TRACKS.map(t => trackBodyHtml({ ...t, world: undefined }, { done: [], base: '../' })),
       ...TRACKS.map(t => trackRowHtml(t, [], '')),
       ...lessons.map(l => lessonBodyHtml(l, { games: GAMES, base: '../../', writeupHtml: '' })),
       continueHtml(continueTarget([])),

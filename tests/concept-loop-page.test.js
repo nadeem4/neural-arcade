@@ -5,11 +5,11 @@ vi.mock('../worlds/temple/corridor-view.js', () => ({
   makeCorridor: () => ({ scene: h.scene, place() {}, tween: async () => {}, wait: async () => {}, walk: async () => { await h.gate; }, reset() {}, resize() {}, setFlat() {}, setPad() {} }),
 }));
 
-const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, querySelector: () => null });
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, addEventListener() {}, querySelector: () => null });
 const flush = () => new Promise(r => setTimeout(r, 0));
 
 async function open() {
-  const els = {}, root = { ...makeEl(), addEventListener() {}, querySelector: sel => (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()), dispatchEvent() {} };
+  const els = {}, root = { ...makeEl(), addEventListener() {}, querySelector: sel => { const m = /data-st="(\w+)"/.exec(sel); return m ? (els[m[1]] ??= makeEl()) : null; }, dispatchEvent() {} };
   const enabled = () => { const m = [...els.ctl.innerHTML.matchAll(/<button[^>]*data-act="([^"]+)"([^>]*)>/g)].find(b => !/disabled/.test(b[2])); return m && { dataset: { act: m[1] }, focus() {} }; };
   globalThis.document = { querySelector: () => root, body: { dataset: {} } };
   vi.resetModules();

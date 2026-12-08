@@ -11,10 +11,10 @@ vi.mock('../worlds/temple/corridor-view.js', () => ({
 vi.mock('../worlds/temple/map-view.js', () => ({ makeMapView: () => ({ set() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} }) }));
 
 vi.mock('../worlds/temple/chest-view.js', () => ({
-  makeChestRoom: () => ({ walkTo: async () => {}, open: async () => {}, flick() {}, at() {}, lit() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} }),
+  makeChestRoom: () => ({ walkTo: async () => {}, open: async () => {}, flick() {}, at() {}, lit() {}, stats() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {} }),
 }));
 
-const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, querySelector: () => null });
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, addEventListener() {}, querySelector: () => null });
 const flush = () => new Promise(r => setTimeout(r, 0));
 
 async function open(lesson) {

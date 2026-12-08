@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D } from './layout.js';
+import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, clampTurn, lessonDist } from './layout.js';
 import { makeHero } from './hero.js';
 import { propSpots } from './props.js';
 import { introAt } from './intro.js';
@@ -14,13 +14,16 @@ const doorN = new Set(DOORS_N.map(d => key(...d))), doorW = new Set(DOORS_W.map(
 const wx = x => (x - (MAP_W - 1) / 2) * CELL, wz = z => (z - (MAP_D - 1) / 2) * CELL;
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
-const P = new THREE.Vector3(), V = new THREE.Vector3();
+const P = new THREE.Vector3(), V = new THREE.Vector3(), GONE = new THREE.Matrix4().makeScale(0, 0, 0), LID = new THREE.Matrix4();
 const place = (mesh, i, x, y, z, turn = 0) => mesh.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, turn), ONE));
 
 const KIT = ['wall', 'wall_corner', 'floor_tile_large', 'floor_tile_big_spikes', 'pillar', 'torch_mounted', 'chest_gold', 'barrel_large', 'coin_stack_medium'];
-const loadKit = async () => {
+const HERO = ['hero_ranger.glb', 'hero_anims.glb'];
+// The files a loading bar counts: this module with three, each kit model and the two hero files.
+export const LOAD_TOTAL = 1 + KIT.length + HERO.length;
+const loadKit = async onLoad => {
   const loader = new GLTFLoader();
-  const got = await Promise.all(KIT.map(n => loader.loadAsync(new URL(`../art/kit/${n}.glb`, import.meta.url).href)));
+  const got = await Promise.all(KIT.map(n => loader.loadAsync(new URL(`../art/kit/${n}.glb`, import.meta.url).href).then(g => { onLoad(); return g; })));
   return Object.fromEntries(KIT.map((n, i) => [n, got[i]]));
 };
 
@@ -36,8 +39,10 @@ const glow = async (renderer, scene, camera) => {
 };
 
 // The temple, built from layout.js out of the CC0 kit, or out of plain boxes if a kit file fails to load. `canvas` is drawn by one renderer; `calm` is reduced motion.
-export async function createScene(canvas, { calm, onFrame, onFps }) {
-  const kit = await loadKit().catch(() => null);
+export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () => {} }) {
+  const heroFiles = Promise.all(HERO.map(n => new GLTFLoader().loadAsync(new URL(`../art/${n}`, import.meta.url).href).then(g => { onLoad(); return g; })));
+  heroFiles.catch(() => {});
+  const kit = await loadKit(onLoad).catch(() => null);
   const wide = () => canvas.clientWidth >= WIDE;
   const shadows = wide();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -175,17 +180,35 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
 
   const S = kit ? CELL / new THREE.Box3().setFromObject(kit.floor_tile_large.scene).getSize(V).x : 1;
   const instance = (name, spots, tint) => {
-    if (!spots.length) return;
+    const made = [];
+    if (!spots.length) return made;
     kit[name].scene.updateMatrixWorld(true);
     kit[name].scene.traverse(o => {
       if (!o.isMesh) return;
       const m = new THREE.InstancedMesh(o.geometry, o.material, spots.length);
+      m.name = o.name;
       spots.forEach(([x, y, z, turn = 0, size = S], i) => {
         m.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, turn), V.setScalar(size)).multiply(o.matrixWorld));
         if (tint) m.setColorAt(i, tint(i));
       });
       m.castShadow = m.receiveShadow = true;
       scene.add(m);
+      made.push(m);
+    });
+    return made;
+  };
+  const lids = { mesh: null, base: [] };
+  const props = [], covers = { pits: [], meshes: [], spikes: [], spiked: [] };
+  // The corridor's pits look like plain floor (a floor tile over each, its spikes hidden) except those in `open`, map cells [x, z] where the explorer has fallen in. Every other page keeps the pits open.
+  const setCovers = open => {
+    const isOpen = ([x, z]) => open.some(([ox, oz]) => ox === x && oz === z);
+    covers.meshes.forEach((m, k) => {
+      covers.pits.forEach((p, i) => m.setMatrixAt(i, isOpen(p) ? GONE : covers.base[k][i]));
+      m.instanceMatrix.needsUpdate = true;
+    });
+    covers.spikes.forEach((m, k) => {
+      covers.pits.forEach((p, i) => m.setMatrixAt(i, isOpen(p) ? covers.spiked[k][i] : GONE));
+      m.instanceMatrix.needsUpdate = true;
     });
   };
   const drawKit = () => {
@@ -194,7 +217,14 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     const tile = ([x, z]) => [wx(x), yAt([x, z]), wz(z), spin()];
     const floor = cells.filter(c => !c[2]), pits = cells.filter(c => c[2]);
     instance('floor_tile_large', floor.map(tile), i => (floor[i][3] ? PAINT : shade.setScalar(0.85 + rand() * 0.2)));
-    instance('floor_tile_big_spikes', pits.map(tile));
+    const spiked = instance('floor_tile_big_spikes', pits.map(tile));
+    const lead = stops[0], inLead = ([x, z]) => x < lead.x + lead.w && z < lead.z + lead.d, hidden = pits.filter(inLead);
+    covers.pits = hidden.map(([x, z]) => [x, z]);
+    covers.spiked = spiked.map(m => hidden.map((_, i) => { const a = new THREE.Matrix4(); m.getMatrixAt(i, a); return a; }));
+    covers.spikes = spiked;
+    covers.meshes = instance('floor_tile_large', hidden.map(([x, z]) => [wx(x), yAt([x, z]) + 0.05, wz(z), 0]));
+    covers.base = covers.meshes.map(m => hidden.map((_, i) => { const a = new THREE.Matrix4(); m.getMatrixAt(i, a); return a; }));
+    setCovers(covers.pits);
     // Stepped rooms stand on dark plinths, so no gap shows between one level and the next.
     const plinths = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, DEEP, CELL), new THREE.MeshStandardMaterial({ color: 0x1b1713, roughness: 1 }), cells.length);
     cells.forEach(([x, z], i) => place(plinths, i, wx(x), yAt([x, z]) - DEEP / 2 - 0.06, wz(z)));
@@ -202,11 +232,13 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     instance('wall', walls);
     instance('wall_corner', stops.filter(t => !t.rise && !doorN.has(key(t.x, t.z)) && !doorW.has(key(t.x, t.z))).map(t => [wx(t.x) - CELL / 2 - 0.2, t.y, wz(t.z) - CELL / 2 - 0.2, Math.PI / 2, S * 1.03]));
     instance('pillar', pillars.map(([x, z]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.2]));
-    instance('chest_gold', chests.map(([x, z, size]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.5 * size]));
+    const lidMesh = instance('chest_gold', chests.map(([x, z, size]) => [wx(x), yAt([x, z]), wz(z), 0, S * 1.5 * size])).find(m => m.name === 'chest_gold_lid');
+    lids.mesh = lidMesh;
+    lids.base = lidMesh ? chests.map((_, i) => { const a = new THREE.Matrix4(); lidMesh.getMatrixAt(i, a); return a; }) : [];
     if (wide()) {
       const { barrels, coins } = propSpots();
-      instance('barrel_large', barrels.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn]));
-      instance('coin_stack_medium', coins.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn, S * 1.3]));
+      props.push(...instance('barrel_large', barrels.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn])));
+      props.push(...instance('coin_stack_medium', coins.map(({ x, z, turn }) => [wx(x), yAt([x, z]), wz(z), turn, S * 1.3])));
     }
   };
   if (kit) drawKit(); else drawBoxes();
@@ -236,11 +268,12 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
   };
   propSpots().story.forEach(({ x, z, kind }) => {
     const [px, py, pz] = [wx(x), yAt([x, z]), wz(z)];
-    if (kind === 'arrows') return scene.add(arrows(px, py, pz));
+    if (kind === 'arrows') { const a = arrows(px, py, pz); props.push(a); return scene.add(a); }
     const g = kind === 'table' ? table() : lectern(kind === 'book');
     g.position.set(px, py, pz);
     g.rotation.y = BASE_YAW;
     g.scale.setScalar(1.35);
+    props.push(g);
     scene.add(g);
   });
 
@@ -318,8 +351,19 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
 
   const cam = { x: 0, y: 0, z: 0, dist: 100, yaw: BASE_YAW, tilt: MAP_TILT }, goal = { ...cam };
   let mode = 'title', active = -1, state = null, first = true;
+  let pad = [0, 0, 0], turned = 0, lastPut = -1e9, heroBase = 0, fall = null, dirty = false, settling = false;
+  // A lesson's room fills the free rectangle the stage leaves (pad: top, bottom, right), seen from the map's angle and turned by the learner.
+  const fitLesson = () => {
+    const s = stops[active], W = canvas.clientWidth, H = canvas.clientHeight;
+    if (!W || !H) return;
+    const fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), half = fov() / 2 / H;
+    Object.assign(goal, { x: s.cx, y: s.y, z: s.cz, dist: lessonDist(s.w * CELL, s.d * CELL, BASE_YAW, MAP_TILT, half * fw, half * fh, 0.85), yaw: BASE_YAW + turned, tilt: MAP_TILT });
+    camera.setViewOffset(W, H, W / 2 - fw / 2, H / 2 - (pad[0] + fh / 2), W, H);
+    dirty = true;
+  };
   const fov = () => 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const frame = () => {
+    if (mode === 'lesson') return fitLesson();
     const aspect = canvas.clientWidth / canvas.clientHeight, focus = active >= 0;
     const w = focus ? stops[active].w + 2 : MAP_W, d = focus ? stops[active].d + 2 : MAP_D;
     const across = (w + d) * CELL * 0.74;
@@ -338,7 +382,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     }
   };
 
-  const lights = () => flames.forEach((p, i) => { p.visible = wide() || !!state?.lit[i]; });
+  const lights = () => flames.forEach((p, i) => { p.visible = wide() || (mode === 'lesson' ? i === active : !!state?.lit[i]); });
   let sized = '';
   const resize = () => {
     const size = `${canvas.clientWidth}x${canvas.clientHeight}`;
@@ -348,7 +392,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     post?.setSize(canvas.clientWidth, canvas.clientHeight);
     camera.aspect = canvas.clientWidth / canvas.clientHeight;
     camera.updateProjectionMatrix();
-    if (mode === 'map') frame();
+    if (mode === 'map' || mode === 'lesson') frame();
     lights();
   };
 
@@ -409,8 +453,8 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
       introOn.frame(s);
       if (s.done) introOn.end();
     } else {
-      const gap = heroGoal - heroPos, moving = Math.abs(gap) > 1e-3;
-      if (moving) {
+      const gap = heroGoal - heroPos, walking = Math.abs(gap) > 1e-3, moving = walking || now - lastPut < 120;
+      if (walking) {
         heroPos += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
         placeHero(Math.sign(gap));
         if (Math.abs(heroGoal - heroPos) < 1e-3) { arrive?.(); arrive = null; }
@@ -420,13 +464,21 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
         Object.assign(goal, { x: hero.position.x, y: hero.position.y + 1, z: hero.position.z, dist: CELL * (wide() ? 13 : 17), tilt: 0.5, yaw: BASE_YAW + (calm ? 0.3 : Math.sin(now / 9000) * 0.45) });
         if (wide()) { goal.x -= Math.cos(goal.yaw) * CELL * 3.2; goal.z += Math.sin(goal.yaw) * CELL * 3.2; }
       }
+      if (fall) {
+        const t = (now - fall.t0) / fall.ms, down = calm ? 1 : Math.min(1, t * t);
+        hero.position.y = heroBase - 2.4 * (t < 1 ? down : Math.max(0, 1 - (t - 1) * 4));
+        if (t >= 1.25) { hero.position.y = heroBase; fall = null; }
+        dirty = true;
+      }
       const k = calm || first ? 1 : 1 - Math.exp(-dt * 3.5);
+      settling = Object.keys(cam).some(p => Math.abs(goal[p] - cam[p]) > 1e-3);
       for (const p in cam) cam[p] += (goal[p] - cam[p]) * k;
       aim();
-      flames.forEach((p, i) => { p.userData.lit += ((state?.lit[i] ? 1 : mode === 'map' ? 0.55 : 0.3) - p.userData.lit) * (calm || first ? 1 : 1 - Math.exp(-dt * 2)); });
+      flames.forEach((p, i) => { p.userData.lit += ((mode === 'lesson' ? (i === active ? 1 : 0.08) : state?.lit[i] ? 1 : mode === 'map' ? 0.55 : 0.3) - p.userData.lit) * (calm || first ? 1 : 1 - Math.exp(-dt * 2)); });
       dust.position.y = Math.sin(now / 5000) * 0.5;
       flicker(now);
       draw();
+      if (mode === 'lesson' && (settling || dirty)) { dirty = false; onFrame(); }
       if (mode === 'map') {
         const W = canvas.clientWidth, H = canvas.clientHeight;
         onFrame(stops.map(s => {
@@ -460,8 +512,35 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
         heroPos = heroGoal = state.at; placeHero(1);
       }
       mode = m;
-      if (m !== 'map') active = -1;
+      if (m !== 'map' && m !== 'lesson') { active = -1; camera.clearViewOffset(); }
+      trail.visible = m !== 'lesson';
+      props.forEach(o => { o.visible = m !== 'lesson'; });
       if (m === 'map') frame();
+    },
+    lesson(stop) {
+      active = stop; turned = 0; this.setMode('lesson'); frame(); lights();
+    },
+    setPad(top, bottom, right) { pad = [top, bottom, right]; if (mode === 'lesson') frame(); },
+    turn(rad) { turned = clampTurn(rad); goal.yaw = BASE_YAW + turned; dirty = true; return turned; },
+    put(x, z) {
+      const dx = wx(x) - hero.position.x, dz = wz(z) - hero.position.z;
+      if (Math.abs(dx) + Math.abs(dz) > 1e-4) hero.rotation.y = Math.atan2(dx, dz);
+      heroBase = level.get(key(Math.round(x), Math.round(z))) ?? stops[active].y;
+      hero.position.set(wx(x), heroBase, wz(z));
+      lastPut = performance.now(); fall = null; dirty = true;
+    },
+    fall(ms) { fall = { t0: performance.now(), ms }; },
+    cover(open) { setCovers(open); dirty = true; },
+    // Opens the lid of the chest on map cell [x, z] by `rad` about its back hinge; 0 is the shut chest every other page draws.
+    lid(x, z, rad) {
+      const i = chests.findIndex(c => c[0] === x && c[1] === z);
+      if (i < 0 || !lids.mesh) return;
+      lids.mesh.setMatrixAt(i, M.copy(lids.base[i]).multiply(LID.makeRotationX(-rad)));
+      lids.mesh.instanceMatrix.needsUpdate = true; dirty = true;
+    },
+    project(x, z) {
+      v.set(wx(x), stops[active].y, wz(z)).project(camera);
+      return [(v.x * 0.5 + 0.5) * canvas.clientWidth, (-v.y * 0.5 + 0.5) * canvas.clientHeight];
     },
     focus(i) { active = i; frame(); },
     stand(at) { heroPos = heroGoal = at; placeHero(1); },
@@ -479,8 +558,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
       });
     },
     async addHero() {
-      const loader = new GLTFLoader();
-      const [ranger, anims] = await Promise.all(['hero_ranger.glb', 'hero_anims.glb'].map(n => loader.loadAsync(new URL(`../art/${n}`, import.meta.url).href)));
+      const [ranger, anims] = await heroFiles;
       warrior = makeHero(THREE, ranger, anims, env);
       Object.assign(warrior.light, { intensity: 13, distance: 15, decay: 2, castShadow: shadows });
       warrior.light.shadow.mapSize.set(512, 512);

@@ -22,16 +22,42 @@
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/studio.css">
 <link rel="stylesheet" href="../assets/track.css">
+<link rel="stylesheet" href="../assets/stage/loader.css">
 <link rel="stylesheet" href="../worlds/temple/map/drawer.css">
 <link rel="stylesheet" href="../worlds/temple/map/screen.css">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../worlds/temple/art/cinzel-latin-wght.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/schibsted-grotesk-latin-wght-normal.woff2">
+<link rel="modulepreload" href="../worlds/temple/map/screen.js">
+<link rel="modulepreload" href="../worlds/temple/map/scene.js">
+<link rel="modulepreload" href="../assets/vendor/three/three.module.min.js">
 <script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-track="reinforcement-learning">
-<header data-site="reinforcement-learning"></header>
+<header data-site="reinforcement-learning"><div class="wrap top">
+  <a class="logo" href="../"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><circle cx="8" cy="9" r="2.4" fill="var(--bg)"/><circle cx="8" cy="17" r="2.4" fill="var(--bg)"/><circle cx="18" cy="13" r="3" fill="var(--signal)"/><path d="M8 9 L18 13 L8 17" stroke="var(--bg)" stroke-width="1.4" fill="none"/></svg>Neural Arcade</a>
+  <nav aria-label="Main"><a href="../neural-networks/">Neural networks</a><a href="../reinforcement-learning/" aria-current="page">Reinforcement learning</a><a href="../physical-ai/">Physical AI</a><a href="../about/">About</a><button class="btn lamp" id="lamp" type="button" aria-label="Switch theme" title="Switch theme"><svg class="ic ic-sun" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ic ic-moon" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button></nav>
+</div></header>
 
 <main id="track" class="wrap">
-<div id="world" data-world="temple" hidden></div>
+<div id="world" data-world="temple"><a class="tm-skip" href="#lessons" data-drawer>Skip to the list of lessons</a>
+<canvas class="tm-cv" role="img" aria-label="The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them."></canvas>
+<div class="tm-vig"></div>
+<div class="tm-pins" hidden></div>
+<section class="tm-title" id="tm-title"><div class="tm-crest"><p class="tm-label">Reinforcement learning</p><h1>The Sunken Temple</h1><p>One explorer, ten rooms, 26 lessons. Every room teaches one more way to learn from reward.</p></div>
+<div class="tm-lower"><nav class="tm-menu" aria-label="Main menu">
+<a class="tm-item tm-first" href="../concepts/learning-by-reward/"><span>Begin the descent<small>Lesson 1: Learning by reward, in the corridor.</small></span></a>
+<button class="tm-item tm-intro" type="button" data-go="intro"><span>Watch the intro<small>A walk through all ten rooms, about a minute and a half.</small></span></button>
+<button class="tm-item" type="button" data-go="map"><span>Choose a room<small>Open the map and enter any room you like.</small></span></button>
+</nav>
+<div class="tm-foot"><span class="tm-pips" aria-hidden="true"><i class="here"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span>0 of 26 lessons done</span><button class="tm-btn" type="button" data-snd><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="tm-x" d="M11 6l4 4M15 6l-4 4"/></svg><span>Sound: off</span></button></div></div></section>
+<header class="tm-bar" hidden><div class="tm-row"><button class="tm-btn" type="button" data-go="title">Menu</button><button class="tm-btn" type="button" data-snd aria-label="Sound"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="tm-x" d="M11 6l4 4M15 6l-4 4"/></svg><span class="tm-w">Sound: off</span></button><button class="tm-btn" type="button" data-drawer><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Lessons</button></div><p class="tm-count"><b>0 / 26</b><span class="tm-w">lessons </span>done</p></header>
+<nav class="tm-strip" hidden aria-label="Rooms"><button class="tm-btn" type="button" data-step="-1" aria-label="Previous room">&lsaquo;</button><button class="tm-btn tm-name" type="button" data-open></button><button class="tm-btn" type="button" data-step="1" aria-label="Next room">&rsaquo;</button></nav>
+<section class="tm-panel" id="tm-panel" hidden tabindex="-1" aria-label="Room"></section>
+<div class="tm-film" hidden><div class="tm-cap off" aria-live="polite"><p class="tm-label"></p><h2></h2><p></p></div><div class="tm-top"><button class="tm-btn" type="button" data-snd><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="tm-x" d="M11 6l4 4M15 6l-4 4"/></svg><span>Sound: off</span></button><button class="tm-btn" type="button" data-go="map">Skip the intro</button></div></div>
+<p class="tm-fps" hidden></p>
+<div class="st-ld" role="status" aria-live="polite"><p class="st-ld-k">Reinforcement learning</p><h2>The Sunken Temple</h2><p class="st-ld-sub">One explorer, ten rooms.</p><div class="st-ld-track" aria-hidden="true"><i></i></div><p class="st-ld-say">Lighting the torches.</p><a href="#lessons" data-drawer>See all lessons</a></div></div>
+<script>try { const g = document.createElement('canvas').getContext('webgl2'); if (g) { g.getExtension('WEBGL_lose_context')?.loseContext(); const d = document.documentElement, w = document.getElementById('world'); d.classList.add('gl2'); w.style.setProperty('--tm-top', `${w.getBoundingClientRect().top + scrollY}px`); } } catch {}</script>
 <div class="tk">
 <div class="tkh">
   <h1>Reinforcement learning</h1>

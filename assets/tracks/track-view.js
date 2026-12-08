@@ -4,6 +4,8 @@ import { TRACKS } from './index.js';
 import { flatLessons, lessonLabel, lessonHref, trackHref } from './model.js';
 import { trackProgress, nextLesson } from './progress.js';
 import { esc } from './shell.js';
+import { mapState } from '../../worlds/temple/map/state.js';
+import { worldHtml } from '../../worlds/temple/map/menu.js';
 
 // Phosphor icons (MIT), as in game-page.js.
 const icon = d => `<svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
@@ -67,7 +69,9 @@ ${rows}
 </section>`;
   }).join('\n');
 
-  return `${track.world ? '<div id="world" data-world="temple" hidden></div>\n' : ''}<div class="tk">
+  // Runs before the rows are parsed, so a browser that will show the temple never paints them first, and sizes the screen so it does not resize later.
+  const gl2 = '<script>try { const g = document.createElement(\'canvas\').getContext(\'webgl2\'); if (g) { g.getExtension(\'WEBGL_lose_context\')?.loseContext(); const d = document.documentElement, w = document.getElementById(\'world\'); d.classList.add(\'gl2\'); w.style.setProperty(\'--tm-top\', `${w.getBoundingClientRect().top + scrollY}px`); } } catch {}</script>\n';
+  return `${track.world ? `<div id="world" data-world="temple">${worldHtml(mapState(done, track), base)}</div>\n${gl2}` : ''}<div class="tk">
 <div class="tkh">
   <h1>${esc(track.title)}</h1>
   <p class="lead">${esc(track.blurb)}</p>

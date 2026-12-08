@@ -4,7 +4,7 @@ import { propSpots } from '../worlds/temple/map/props.js';
 import { LAYOUT, PATH, DOORS_N, DOORS_W } from '../worlds/temple/map/layout.js';
 import { mapState, enterLesson } from '../worlds/temple/map/state.js';
 import { trackById } from '../assets/tracks/index.js';
-import { trackPageHtml } from '../assets/tracks/build.js';
+import { trackPageHtml, lessonPageHtml } from '../assets/tracks/build.js';
 import { GAMES } from '../assets/games.js';
 import { lessonById } from '../assets/tracks/model.js';
 import { finishHtml } from '../assets/tracks/lesson-view.js';
@@ -156,7 +156,6 @@ describe('temple map page', () => {
   const page = trackPageHtml(rl, GAMES);
 
   it('a track with a world carries the screen, its import map and its stylesheet, and keeps the rows', () => {
-    expect(page).toMatch(/<main[^>]*>\s*<div id="world" data-world="temple" hidden><\/div>/);
     expect(page).toContain('worlds/temple/map/screen.css');
     expect(page).toContain('worlds/temple/map/drawer.css');
     const map = JSON.parse(page.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
@@ -165,6 +164,38 @@ describe('temple map page', () => {
       'three/addons/': '../assets/vendor/three/addons/',
     });
     expect(page).toContain('data-lesson="sarsa"');
+  });
+
+  it('writes the site header into the page, so the screen is not pushed down when the page module runs', () => {
+    expect(page).toMatch(/<header data-site="reinforcement-learning"><div class="wrap top">/);
+    expect(trackPageHtml(trackById('neural-networks'), GAMES)).toContain('<header data-site="neural-networks"></header>');
+  });
+
+  it('starts the downloads the screen needs in the head, before any script runs', () => {
+    const head = page.slice(0, page.indexOf('</head>'));
+    for (const href of ['worlds/temple/map/screen.js', 'worlds/temple/map/scene.js', 'assets/vendor/three/three.module.min.js']) {
+      expect(head).toContain(`<link rel="modulepreload" href="../${href}">`);
+    }
+    for (const href of ['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2']) {
+      expect(head).toContain(`<link rel="preload" as="font" type="font/woff2" crossorigin href="../${href}">`);
+    }
+    expect(head).not.toContain('as="image"');
+    expect(head.indexOf('as="font"')).toBeLessThan(head.indexOf('rel="modulepreload"'));
+    expect(trackPageHtml(trackById('neural-networks'), GAMES)).not.toContain('rel="preload"');
+  });
+
+  it('has one h1 in the title screen and one in the rows', () => {
+    const world = page.slice(page.indexOf('<div id="world"'), page.indexOf('<div class="tk">'));
+    expect(world.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(page.slice(page.indexOf('<div class="tk">')).match(/<h1[\s>]/g)).toHaveLength(1);
+  });
+
+  it('a lesson page carries the import map only when its stage is the temple', () => {
+    const files = stage => ({ read: p => (p.endsWith('stage.html') ? stage : ''), exists: () => false });
+    const lesson = lessonById('sarsa');
+    const map = JSON.parse(lessonPageHtml(lesson, GAMES, files('<div class="st-root" data-stage="temple"></div>')).match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+    expect(map).toEqual({ three: '../../assets/vendor/three/three.module.min.js', 'three/addons/': '../../assets/vendor/three/addons/' });
+    expect(lessonPageHtml(lesson, GAMES, files(undefined))).not.toContain('importmap');
   });
 
   it('a track without a world is as before', () => {
@@ -291,7 +322,7 @@ describe('temple map bar', () => {
   const five = () => mapState(upTo(5), rl);
   it('the count says lessons done only from 861 px, and the bar holds Menu, sound, Lessons and the count', () => {
     expect(countHtml(five())).toBe('<b>5 / 26</b><span class="tm-w">lessons </span>done');
-    const html = worldHtml(five(), '../', upTo(5));
+    const html = worldHtml(five(), '../');
     expect(html).toContain('<p class="tm-count"><b>5 / 26</b><span class="tm-w">lessons </span>done</p>');
     const bar = html.match(/<header class="tm-bar"[\s\S]*?<\/header>/)[0];
     expect(bar.indexOf('data-go="title"')).toBeLessThan(bar.indexOf('data-snd'));
@@ -300,7 +331,7 @@ describe('temple map bar', () => {
   });
 
   it('the skip link opens the drawer', () => {
-    expect(worldHtml(five(), '../', [])).toContain('<a class="tm-skip" href="#lessons" data-drawer>');
+    expect(worldHtml(five(), '../')).toContain('<a class="tm-skip" href="#lessons" data-drawer>');
   });
 });
 

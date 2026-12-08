@@ -46,6 +46,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
   const swap = (sel, html) => { const el = root.querySelector(sel); if (el) el.outerHTML = html; };
   const show = () => {
     view.lit(can());
+    view.stats([0, 1, 2].map(i => { const a = cur === 3 ? [] : tape().filter(p => p.i === i).map(p => p.p); return a.length ? `avg ${f1(avg(a))}` : ''; }));
     if (cur === 3) return swap('.st-lab', lab());
     swap('[data-pad]', pad());
     const [keys, leg] = squares();

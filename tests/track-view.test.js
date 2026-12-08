@@ -10,6 +10,43 @@ const later = { ...rl, parts: [...rl.parts, { title: 'Later', lessons: [{ id: SO
 
 const rowOf = (html, id) => html.slice(html.indexOf(`data-lesson="${id}"`)).split('</li>')[0];
 
+describe('a track with a world', () => {
+  const run = (html, gl) => {
+    const cls = new Set(), vars = {};
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+    const world = { getBoundingClientRect: () => ({ top: 72 }), style: { setProperty: (k, v) => { vars[k] = v; } } };
+    new Function('document', 'scrollY', script)({
+      documentElement: { classList: { add: c => cls.add(c) } },
+      getElementById: id => (id === 'world' ? world : null),
+      createElement: () => ({ getContext: () => gl }),
+    }, 0);
+    return { cls, vars };
+  };
+  it('marks a browser with WebGL 2 before the rows, so they never paint under the temple', () => {
+    const html = trackBodyHtml(rl, { done: [], base: '../' });
+    expect(html.indexOf('<script>')).toBeLessThan(html.indexOf('class="tk"'));
+    expect(run(html, { getExtension: () => null }).cls).toEqual(new Set(['gl2']));
+    expect(run(html, null).cls).toEqual(new Set());
+  });
+  it('sets the top offset in the same script, so the screen does not resize once the page module runs', () => {
+    const html = trackBodyHtml(rl, { done: [], base: '../' });
+    expect(run(html, { getExtension: () => null }).vars).toEqual({ '--tm-top': '72px' });
+  });
+  it('writes the title screen for a learner with no progress into the page, shown from the first paint', () => {
+    const html = trackBodyHtml(rl, { done: [], base: '../' });
+    expect(html).toMatch(/<div id="world" data-world="temple">\s*<a class="tm-skip"/);
+    expect(html).toContain('<div class="st-ld" role="status" aria-live="polite"><p class="st-ld-k">Reinforcement learning</p><h2>The Sunken Temple</h2><p class="st-ld-sub">One explorer, ten rooms.</p>');
+    expect(html).toContain('<a href="#lessons" data-drawer>See all lessons</a>');
+    expect(html).not.toContain('poster');
+    expect(html).toContain('The Sunken Temple');
+    expect(html).toContain('Begin the descent');
+    expect(html).toContain('Watch the intro');
+  });
+  it('a track with no world has no such mark', () => {
+    expect(trackBodyHtml(nn, { done: [], base: '../' })).not.toContain('<script>');
+  });
+});
+
 describe('track body', () => {
   const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
   it('shows progress and the continue button', () => {
@@ -57,7 +94,7 @@ describe('track body', () => {
 
 describe('outline', () => {
   const html = trackBodyHtml(rl, { done: ['learning-by-reward', 'loop'], base: '../' });
-  const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+  const nav = html.slice(html.indexOf('<nav class="outline"'), html.indexOf('</nav>', html.indexOf('<nav class="outline"')));
   it('has one link per part to that part, with its count', () => {
     expect(nav).toContain('In this track');
     expect(nav.match(/<a /g)).toHaveLength(rl.parts.length);
@@ -67,7 +104,7 @@ describe('outline', () => {
   });
   it('says Soon for a part with no live lesson', () => {
     const out = trackBodyHtml(later, { done: [], base: '../' });
-    expect(out.slice(out.indexOf('<nav'), out.indexOf('</nav>'))).toContain('Soon');
+    expect(out.slice(out.indexOf('<nav class="outline"'), out.indexOf('</nav>', out.indexOf('<nav class="outline"')))).toContain('Soon');
   });
 });
 

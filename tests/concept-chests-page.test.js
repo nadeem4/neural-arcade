@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const h = vi.hoisted(() => ({ gate: null, opens: 0, lab: [] }));
+const h = vi.hoisted(() => ({ gate: null, opens: 0, lab: [], stats: [] }));
 vi.mock('../worlds/temple/chest-view.js', () => ({
   makeChestRoom: () => ({
-    walkTo: async () => { await h.gate; }, open: async () => { h.opens++; }, flick() {}, at() {}, lit() {}, reset() {}, resize() {}, setFlat() {}, setPad() {},
+    walkTo: async () => { await h.gate; }, open: async () => { h.opens++; }, flick() {}, at() {}, lit() {}, stats(a) { h.stats.push(a); }, reset() {}, resize() {}, setFlat() {}, setPad() {},
     wait: async () => { await h.gate; },
   }),
 }));
 
-const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, querySelector: () => null });
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, addEventListener() {}, querySelector: () => null });
 const flush = () => new Promise(r => setTimeout(r, 0));
 
 async function open(lesson) {
@@ -27,7 +27,7 @@ beforeEach(() => {
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.ResizeObserver = class { observe() {} };
   globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
-  Object.assign(h, { gate: null, opens: 0, lab: [] });
+  Object.assign(h, { gate: null, opens: 0, lab: [], stats: [] });
 });
 
 describe('the chest lessons', () => {
@@ -42,6 +42,7 @@ describe('the chest lessons', () => {
     expect(t.els.ctl.innerHTML).not.toMatch(/data-act="\d"(?![^>]*disabled)/);
     release(); await flush();
     expect(h.opens).toBe(1);
+    expect(h.stats.at(-1)).toEqual(['', '', '']);
   });
 
   it('Watch instead on the last scene of lesson 4 shows every way of choosing random keys in the lab', async () => {
