@@ -1,8 +1,6 @@
 /* The temple game screen on the reinforcement-learning track page. Every rule is scoped to #world. */
 
 #world {
-  --tm-gold: #ffcf5a; --tm-ember: #ff8a6b; --tm-bg: #0b0a0e; --tm-panel: #18151c; --tm-line: #3a3340;
-  --tm-fg: #f1eadc; --tm-dim: #b3a99b; --tm-ink: #1a1408;
   position: relative; overflow: hidden; margin-inline: calc(50% - 50vw + var(--tm-sb, 0px) / 2); height: calc(100svh - var(--tm-top, 96px)); min-height: 520px;
   background: var(--tm-bg); color: var(--tm-fg); font-size: 14px; line-height: 1.4;
 }

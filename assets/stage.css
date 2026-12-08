@@ -26,7 +26,8 @@
 .st-chip { display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1 var(--mono); padding: 8px 10px; border-radius: 6px; background: var(--glass); border: 1px solid var(--hair); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .st-chip:empty { display: none; }
 .st-chip svg { width: 14px; height: 14px; }
-.st-snd, .st-vs button { position: relative; pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--parch-2); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.st-snd, .st-vs button { position: relative; pointer-events: auto; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.st-vs button { width: 44px; height: 44px; border: 0; background: transparent; color: var(--parch-2); }
 .st-snd { width: 48px; height: 48px; border: 1px solid var(--hair); background: var(--glass); color: var(--parch); }
 .st-snd[aria-pressed="false"] { color: var(--parch-2); }
 .st-snd svg { width: 20px; height: 20px; }
