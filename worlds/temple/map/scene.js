@@ -18,9 +18,12 @@ const P = new THREE.Vector3(), V = new THREE.Vector3(), GONE = new THREE.Matrix4
 const place = (mesh, i, x, y, z, turn = 0) => mesh.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, turn), ONE));
 
 const KIT = ['wall', 'wall_corner', 'floor_tile_large', 'floor_tile_big_spikes', 'pillar', 'torch_mounted', 'chest_gold', 'barrel_large', 'coin_stack_medium'];
-const loadKit = async () => {
+const HERO = ['hero_ranger.glb', 'hero_anims.glb'];
+// The files a loading bar counts: this module with three, each kit model and the two hero files.
+export const LOAD_TOTAL = 1 + KIT.length + HERO.length;
+const loadKit = async onLoad => {
   const loader = new GLTFLoader();
-  const got = await Promise.all(KIT.map(n => loader.loadAsync(new URL(`../art/kit/${n}.glb`, import.meta.url).href)));
+  const got = await Promise.all(KIT.map(n => loader.loadAsync(new URL(`../art/kit/${n}.glb`, import.meta.url).href).then(g => { onLoad(); return g; })));
   return Object.fromEntries(KIT.map((n, i) => [n, got[i]]));
 };
 
@@ -36,8 +39,8 @@ const glow = async (renderer, scene, camera) => {
 };
 
 // The temple, built from layout.js out of the CC0 kit, or out of plain boxes if a kit file fails to load. `canvas` is drawn by one renderer; `calm` is reduced motion.
-export async function createScene(canvas, { calm, onFrame, onFps }) {
-  const kit = await loadKit().catch(() => null);
+export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () => {} }) {
+  const kit = await loadKit(onLoad).catch(() => null);
   const wide = () => canvas.clientWidth >= WIDE;
   const shadows = wide();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -554,7 +557,7 @@ export async function createScene(canvas, { calm, onFrame, onFps }) {
     },
     async addHero() {
       const loader = new GLTFLoader();
-      const [ranger, anims] = await Promise.all(['hero_ranger.glb', 'hero_anims.glb'].map(n => loader.loadAsync(new URL(`../art/${n}`, import.meta.url).href)));
+      const [ranger, anims] = await Promise.all(HERO.map(n => loader.loadAsync(new URL(`../art/${n}`, import.meta.url).href).then(g => { onLoad(); return g; })));
       warrior = makeHero(THREE, ranger, anims, env);
       Object.assign(warrior.light, { intensity: 13, distance: 15, decay: 2, castShadow: shadows });
       warrior.light.shadow.mapSize.set(512, 512);

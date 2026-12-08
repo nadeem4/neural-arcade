@@ -7,8 +7,9 @@ import { makeMapSound } from './sound.js';
 import { STOPS } from '../stops.js';
 import { loadProgress } from '../../../assets/tracks/progress.js';
 import { openVideo } from '../../../assets/video.js';
+import { makeLoader, counter } from '../../../assets/stage/loader.js';
 
-// Wires the temple screen already written into `el` by the page (the poster, the title and the menu), brings it up to date with progress and loads the 3D scene behind it. Returns refresh(), which reads progress again.
+// Wires the temple screen already written into `el` by the page (the loader, the title and the menu), brings it up to date with progress and loads the 3D scene behind it; the loader goes and the menu fades in once the scene and the explorer have loaded, or failed to. Returns refresh(), which reads progress again.
 export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
   const base = '../';
   let done = loadProgress(storage), s = mapState(done, track);
@@ -96,8 +97,8 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     if (mode === 'map') { showStrip(); if (active >= 0) select(active); }
   };
   refresh();
-  void el.offsetHeight;
-  el.classList.add('tm-on');
+  const loader = makeLoader($('.st-ld'));
+  const open = () => { el.classList.add('tm-on'); loader.done(); };
 
   el.addEventListener('click', e => {
     if (e.target.matches('.tm-drawer')) { e.target.close(); return; }
@@ -132,9 +133,12 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
 
   const ready = (async () => {
     try {
-      const { createScene } = await import('./scene.js');
+      const { createScene, LOAD_TOTAL } = await import('./scene.js');
+      const tick = counter(LOAD_TOTAL, loader.progress);
+      tick();
       const sc = await createScene(canvas, {
         calm,
+        onLoad: tick,
         onFrame: at => {
           const key = at.join();
           if (key === lastAt) return;
@@ -157,11 +161,13 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     } catch {
       failed = true;
       el.classList.add('tm-fail');
+      open();
       if (want === 'map') setMode('map');
       return;
     }
     await scene.addHero().catch(() => {});
     el.classList.add('tm-3d');
+    open();
     new ResizeObserver(() => scene.resize()).observe(canvas);
     if (rec) {
       setMode('intro');

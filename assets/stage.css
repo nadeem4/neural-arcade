@@ -17,7 +17,8 @@
 .st-box.st-play canvas { cursor: pointer; }
 .st-box.st-shake canvas { animation: st-shake .34s; }
 @keyframes st-shake { 20% { transform: translate(-7px, 3px); } 40% { transform: translate(6px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }
-@media (prefers-reduced-motion: reduce) { .st-box.st-shake canvas, .st-fl { animation: none; } }
+.st-box.st-wait .st-intro { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .st-box.st-shake canvas, .st-fl { animation: none; } .st-intro { transition: none; } }
 
 .st-top { position: absolute; inset: 0 0 auto; padding: 12px 14px 0; display: grid; gap: 8px; pointer-events: none; }
 .st-segs { display: flex; gap: 4px; }
@@ -42,7 +43,7 @@
 @keyframes st-rise { to { transform: translate(-50%, -260%); opacity: 0; } }
 
 .st-k { font: 700 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin: 0; }
-.st-intro { position: absolute; inset: auto 0 0; padding: 60px 20px 26px; background: linear-gradient(transparent, rgba(5, 6, 12, .94) 45%); display: grid; gap: 10px; justify-items: center; text-align: center; }
+.st-intro { transition: opacity .6s ease .2s; position: absolute; inset: auto 0 0; padding: 60px 20px 26px; background: linear-gradient(transparent, rgba(5, 6, 12, .94) 45%); display: grid; gap: 10px; justify-items: center; text-align: center; }
 .st-intro h2 { font-size: 22px; line-height: 1.15; margin: 0; letter-spacing: -.01em; color: var(--parch); }
 .st-intro p { margin: 0; max-width: 46ch; color: var(--parch-2); font-size: 14px; }
 .st-intro a, .st-res a { color: var(--gold); text-underline-offset: 3px; }

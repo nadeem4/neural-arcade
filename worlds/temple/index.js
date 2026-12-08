@@ -6,6 +6,7 @@ import { makeCorridor } from './corridor-view.js';
 import { makeChestRoom } from './chest-view.js';
 import { makeMapView } from './map-view.js';
 import { makeRoomView } from './room-view.js';
+import { whenLoaded } from './lens.js';
 import { ROOMS } from './rooms.js';
 import { STOPS, stopOf } from './stops.js';
 
@@ -41,5 +42,5 @@ export const mount = (root, build, roomName, alt) => {
   const id = document.body.dataset.lesson, self = lessonById(id);
   const at = stopOf(self?.n), stop = at === MAP_ROOM ? undefined : at;
   const inTrack = flatLessons().filter(l => l.trackId === self?.trackId);
-  mountStage(root, build, { where: 'the temple', stops: STOPS, makeView: VIEWS[room.view](room, alt, stop), link: html => linkLessons(html, inTrack, id, '../') });
+  mountStage(root, build, { where: 'the temple', stops: STOPS, makeView: VIEWS[room.view](room, alt, stop), loaded: whenLoaded, link: html => linkLessons(html, inTrack, id, '../') });
 };

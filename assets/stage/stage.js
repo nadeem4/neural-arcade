@@ -1,7 +1,7 @@
 // The stage: one dark box with a room, two chips, an opening card, scenes with a task, a result sheet,
 // Back and Next, "Watch instead", a sound switch and (when the lesson has a map) a room and map switch.
 //
-// mountStage(root, build, world): `world` is { where, stops, makeView, link } (`where` ends the trail's spoken label, e.g. "the temple"; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
+// mountStage(root, build, world): `world` is { where, stops, makeView, loaded, link } (`loaded(paint)` calls paint(done, total) as the view's files arrive and settles when the view is ready, and is a promise that has already settled when left out; the generated page puts a `.st-ld` loader inside `root`, which the stage moves over the box until then; `where` ends the trail's spoken label, e.g. "the temple"; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right), turn(rad) when it has one (a sideways drag of more than 8 px on the canvas sends the angle, 300 px a radian; the view returns the angle it kept; a new scene sends 0) and the hooks onTap(tile) and
 // onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
@@ -9,6 +9,7 @@
 import { finish } from '../finish.js';
 import { ICON } from './icons.js';
 import { makeSound } from './sound.js';
+import { makeLoader } from './loader.js';
 
 const val = v => (typeof v === 'function' ? v() : v || '');
 
@@ -43,7 +44,8 @@ const markup = where => `<ol class="st-trail" data-st="trail" aria-label="Where 
   </div>
 </div>`;
 
-export function mountStage(root, build, { where, stops, makeView, link = html => html }) {
+export function mountStage(root, build, { where, stops, makeView, loaded = () => Promise.resolve(), link = html => html }) {
+  const ld = root.querySelector('.st-ld');
   root.innerHTML = markup(where);
   const $ = name => root.querySelector(`[data-st="${name}"]`);
   const [box, sheet, bot, top, intro, nav, ctl] = ['box', 'sheet', 'bot', 'top', 'intro', 'nav', 'ctl'].map($);
@@ -216,4 +218,10 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   $('viewSeg').hidden = !L.map && !view.turn;
   paintSound(); paintView();
   go(0, false);
+  if (ld) {
+    const loader = makeLoader(ld);
+    box.append(ld);
+    box.classList.add('st-wait');
+    loaded(loader.progress).then(() => requestAnimationFrame(() => { loader.done(); box.classList.remove('st-wait'); }));
+  }
 }

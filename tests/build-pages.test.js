@@ -96,6 +96,16 @@ describe('buildPages', () => {
 describe('a lesson on the temple stage', () => {
   const stage = '<div class="st-root" data-stage="temple"></div>';
   const build = html => buildPages({ files: { read: p => (p.endsWith('/stage.html') ? html : null), exists: () => false } })['concepts/state/index.html'];
+  it('puts the loader in each lesson, naming its room and lesson', () => {
+    const rooms = [[1, 2, 'The corridor'], [3, 4, 'The chest room'], [5, 8, 'The tiled chamber'], [9, 12, 'The great hall'], [13, 17, 'The hall without the rulebook'], [18, 19, 'The cavern'], [20, 22, 'The arrow chamber'], [23, 24, 'The map room'], [25, 25, 'The mosaic room'], [26, 26, 'The stairs out']];
+    const pages = buildPages({ files: { read: p => (p.endsWith('/stage.html') ? stage : null), exists: () => false } });
+    const lessons = flatLessons().filter(l => l.status === 'live' && l.trackId === 'reinforcement-learning');
+    expect(lessons).toHaveLength(26);
+    for (const l of lessons) {
+      const room = rooms.find(([a, b]) => l.n >= a && l.n <= b)[2];
+      expect(pages[`concepts/${l.id}/index.html`], `lesson ${l.n}`).toContain(`<div class="st-root" data-stage="temple"><div class="st-ld" role="status" aria-live="polite"><p class="st-ld-k">Lesson ${l.n}</p><h2>${room}</h2><p class="st-ld-sub">${l.title}</p>`);
+    }
+  });
   it('links stage.css, and a lesson with another stage does not', () => {
     expect(build(stage)).toContain('assets/stage.css');
     expect(build('<div class="own-stage"></div>')).not.toContain('assets/stage.css');

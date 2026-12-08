@@ -1,4 +1,5 @@
 import { LAYOUT } from './map/layout.js';
+import { counter } from '../../assets/stage/loader.js';
 
 // Lesson tile (row, col) of a room is the map cell (stop.x + col, stop.z + row): the lesson's rows and the stop's rows are the same grid.
 export const cellOf = (stop, row, col) => [stop.x + col, stop.z + row];
@@ -15,12 +16,23 @@ const span = (at, a, b) => {
 };
 
 let shared = null;
-const listener = {};
-const sceneFor = gl => (shared ??= import('./map/scene.js').then(async ({ createScene }) => {
-  const scene = await createScene(gl, { calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onFrame: () => listener.on?.(), onFps() {} });
+const listener = {}, watchers = new Set();
+let loaded = [0, 1];
+const sceneFor = gl => (shared ??= import('./map/scene.js').then(async ({ createScene, LOAD_TOTAL }) => {
+  const paint = (d, t) => { loaded = [d, t]; watchers.forEach(w => w(d, t)); };
+  const tick = counter(LOAD_TOTAL, paint);
+  tick();
+  const scene = await createScene(gl, { calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onFrame: () => listener.on?.(), onFps() {}, onLoad: tick });
   await scene.addHero();
   return scene;
 }).catch(() => null));
+
+// Tells `paint(done, total)` how many of the scene's files are in and settles once the scene has loaded or failed; settles at once when no view asked for the scene (no WebGL 2, or a flat room).
+export const whenLoaded = paint => {
+  watchers.add(paint);
+  paint(...loaded);
+  return (shared ?? Promise.resolve()).then(() => {});
+};
 
 // The temple scene behind a lesson's canvas, or null when there is no WebGL 2 or the scene fails to load.
 // P(r, c) takes the room view's turned grid coordinates (turnCell, with tile corners on whole numbers) and gives the canvas point.
