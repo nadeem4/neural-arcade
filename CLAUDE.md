@@ -7,7 +7,7 @@ Small browser games where tiny neural networks learn in front of you; each game 
 - Browser only: no backend, no accounts, state in localStorage
 - One game teaches one ML idea; brief, (i) buttons, How it works, no tours or quizzes
 - Phone first: playable at 390 px wide; 3D keeps frame rate on a mid phone
-- Art, models and music CC0 only; three.js r160 and its addons (GLTFLoader, BufferGeometryUtils, RoomEnvironment, postprocessing) pinned in assets/vendor
+- Art, models and music CC0 only
 - Generated files (track/lesson pages, story.json, cavern-runs.js, concepts/ppo/runs.js, concepts/model-based/runs.js, concepts/search/runs.js, chicago.json) never hand-edited
 - Tests: Vitest only; full suite stays under ~3 minutes
 
