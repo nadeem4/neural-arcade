@@ -1,9 +1,8 @@
-import { STOPS, STOP_LESSONS, stopOf } from '../stops.js';
+import { STOPS, STOP_LESSONS } from '../stops.js';
 import { LAYOUT } from './layout.js';
-import { flatLessons, lessonHref, lessonLabel } from '../../../assets/tracks/model.js';
+import { lessonHref, lessonLabel } from '../../../assets/tracks/model.js';
 import { esc } from '../../../assets/tracks/shell.js';
-
-const lessonsOf = (track, i) => flatLessons([track]).filter(l => stopOf(l.n) === i);
+import { ICON, goHtml, lessonsOf, rowHtml } from './drawer.js';
 const range = i => { const [a, b] = STOP_LESSONS[i]; return a === b ? `Lesson ${a}` : `Lessons ${a} to ${b}`; };
 export const partLine = (track, i) => [...new Map(lessonsOf(track, i).map(l => [l.partIndex, `Part ${l.partIndex + 1}: ${l.partTitle}`])).values()].join('; ');
 const full = (s, i) => s.done[i] === s.totals[i];
@@ -15,7 +14,7 @@ const sound = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' ari
 
 export const countHtml = s => `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
 
-export const worldHtml = (s, base, done) => `<a class="tm-skip" href="#lessons" data-drawer>Skip to the list of lessons</a>
+export const worldHtml = (s, base) => `<a class="tm-skip" href="#lessons" data-drawer>Skip to the list of lessons</a>
 <img class="tm-poster" src="${base}worlds/temple/art/map-poster.jpg" alt="" width="1280" height="720">
 <canvas class="tm-cv" role="img" aria-label="The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them."></canvas>
 <div class="tm-vig"></div>
@@ -24,7 +23,6 @@ export const worldHtml = (s, base, done) => `<a class="tm-skip" href="#lessons" 
 <header class="tm-bar" hidden><div class="tm-row"><button class="tm-btn" type="button" data-go="title">Menu</button>${sound(true)}<button class="tm-btn" type="button" data-drawer>${LIST}Lessons</button></div><p class="tm-count">${countHtml(s)}</p></header>
 <nav class="tm-strip" hidden aria-label="Rooms"><button class="tm-btn" type="button" data-step="-1" aria-label="Previous room">&lsaquo;</button><button class="tm-btn tm-name" type="button" data-open></button><button class="tm-btn" type="button" data-step="1" aria-label="Next room">&rsaquo;</button></nav>
 <section class="tm-panel" id="tm-panel" hidden tabindex="-1" aria-label="Room"></section>
-${drawerHtml(s, done, base)}
 <div class="tm-film" hidden><div class="tm-cap off" aria-live="polite"><p class="tm-label"></p><h2></h2><p></p></div><div class="tm-top">${sound()}<button class="tm-btn" type="button" data-go="map">Skip the intro</button></div></div>
 <p class="tm-fps" hidden></p>`;
 
@@ -48,27 +46,20 @@ export const pinsHtml = s => STOPS.map((name, i) => {
 
 export const stripNameHtml = (s, i) => `${i === s.here ? '<strong>You are here</strong>' : ''}${i + 1}. ${esc(STOPS[i])}<em>${range(i)}</em>`;
 
-const rowHtml = (l, done, next, base) => {
-  const ok = done.includes(l.id), nxt = next?.id === l.id;
-  return `<a class="${ok ? 'done' : ''}" href="${lessonHref(l, base)}"><b>${l.n}</b>${esc(l.title)}<u>${ok ? 'Done' : nxt ? 'Next' : ''}</u></a>`;
-};
+const MAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>';
 
-export function drawerHtml(s, done, base) {
-  const go = s.next
-    ? `<a class="tm-btn tm-go" href="${lessonHref(s.next, base)}">Continue: lesson ${s.next.n}</a>`
-    : `<a class="tm-btn tm-go" href="${lessonHref(s.first, base)}">Play it again</a>`;
-  const rooms = STOPS.map((name, i) => `<h3${i === s.here ? ' class="here"' : ''}>${esc(name)}<small>${i === s.here ? 'You are here' : `Room ${i + 1}`}</small></h3>
-<ol>${lessonsOf(s.track, i).map(l => `<li>${rowHtml(l, done, s.next, base)}</li>`).join('')}</ol>`).join('');
-  return `<dialog class="tm-drawer" aria-label="All lessons"><div class="tm-db"><div class="tm-dh"><h2>All lessons</h2><button class="tm-btn" type="button" data-drawer-close>Close</button></div>
-<div class="tm-pr"><span>${s.count} / ${s.total} done</span>${go}</div>
-${rooms}</div></dialog>`;
-}
+const arrow = (dir, i, name, icon) => {
+  const word = dir < 0 ? 'Previous room' : 'Next room';
+  return name
+    ? `<button class="tm-ib${dir > 0 ? ' tm-end' : ''}" type="button" aria-label="${word}: ${esc(name)}" data-tip="${esc(name)}" data-room="${i + dir}">${icon}</button>`
+    : `<button class="tm-ib" type="button" aria-label="${word}" disabled>${icon}</button>`;
+};
 
 export function cardHtml(s, i, done, base, enter) {
   const ls = lessonsOf(s.track, i);
-  const row = l => `<li>${rowHtml(l, done, s.next, base)}<p class="tm-learn">${esc(l.learn)}</p>${l.video ? `<button class="tm-btn tm-play" type="button" data-video="${esc(l.video)}" data-title="${esc(lessonLabel(l))}">${PLAY}Play video</button>` : ''}</li>`;
-  return `<p class="tm-label">${esc(partLine(s.track, i))}</p><h2>${esc(STOPS[i])}</h2><p>${esc(LAYOUT[i].beat)}</p>
-<div class="tm-row"><a class="tm-btn tm-go" href="${lessonHref(enter, base)}">${full(s, i) ? 'Play it again' : `Enter: lesson ${enter.n}`}</a><button class="tm-btn" type="button" data-room="-1">Back to the map</button></div>
-<div class="tm-row">${i > 0 ? `<button class="tm-btn" type="button" data-room="${i - 1}">Previous room</button>` : ''}${i < STOPS.length - 1 ? `<button class="tm-btn" type="button" data-room="${i + 1}">Next room</button>` : ''}</div>
-<ol>${ls.map(row).join('')}</ol>`;
+  const row = l => `<li>${rowHtml(l, done, s.next, base)}<p class="tm-learn">${esc(l.learn)}</p>${l.video ? `<button class="tm-vid" type="button" data-video="${esc(l.video)}" data-title="${esc(lessonLabel(l))}" aria-label="Play the video for lesson ${l.n}">${PLAY}Play video</button>` : ''}</li>`;
+  return `<p class="tm-part">${esc(partLine(s.track, i))}</p><h2>${esc(STOPS[i])}</h2><p class="tm-sub">${i === s.here ? 'Your explorer is here. ' : ''}<span class="tm-dim">You have done ${s.done[i]} of ${s.totals[i]} lessons.</span></p><p class="tm-beat">${esc(LAYOUT[i].beat)}</p>
+${goHtml(full(s, i) ? 'Play it again' : 'Enter', enter, base)}
+<div class="tm-nav">${arrow(-1, i, STOPS[i - 1], ICON.left)}<button class="tm-mapb" type="button" data-room="-1">${MAP}Back to the map</button>${arrow(1, i, STOPS[i + 1], ICON.right)}</div>
+<ol class="tm-ls">${ls.map(row).join('')}</ol>`;
 }

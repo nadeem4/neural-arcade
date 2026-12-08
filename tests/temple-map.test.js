@@ -8,7 +8,8 @@ import { trackPageHtml } from '../assets/tracks/build.js';
 import { GAMES } from '../assets/games.js';
 import { lessonById } from '../assets/tracks/model.js';
 import { finishHtml } from '../assets/tracks/lesson-view.js';
-import { worldHtml, drawerHtml, cardHtml, countHtml } from '../worlds/temple/map/menu.js';
+import { worldHtml, cardHtml, countHtml } from '../worlds/temple/map/menu.js';
+import { drawerHtml } from '../worlds/temple/map/drawer.js';
 import { STOPS } from '../worlds/temple/stops.js';
 import { esc } from '../assets/tracks/shell.js';
 
@@ -157,20 +158,20 @@ describe('temple map page', () => {
   it('a track with a world carries the screen, its import map and its stylesheet, and keeps the rows', () => {
     expect(page).toMatch(/<main[^>]*>\s*<div id="world" data-world="temple" hidden><\/div>/);
     expect(page).toContain('worlds/temple/map/screen.css');
+    expect(page).toContain('worlds/temple/map/drawer.css');
     const map = JSON.parse(page.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
     expect(map).toEqual({
       three: '../assets/vendor/three/three.module.min.js',
       'three/addons/': '../assets/vendor/three/addons/',
     });
     expect(page).toContain('data-lesson="sarsa"');
-    expect(page).toContain('All lessons');
   });
 
   it('a track without a world is as before', () => {
     const plain = trackPageHtml(trackById('neural-networks'), GAMES);
     expect(plain).not.toContain('id="world"');
     expect(plain).not.toContain('importmap');
-    expect(plain).not.toContain('All lessons');
+    expect(plain).not.toContain('drawer.css');
   });
 });
 
@@ -191,27 +192,53 @@ describe('temple map drawer', () => {
   const done = upTo(5);
   const s = mapState(done, rl);
   const html = drawerHtml(s, done, '../');
-  const sections = html.split('<h3').slice(1);
+  const rooms = html.split('<details').slice(1);
   const idsIn = part => [...part.matchAll(/href="\.\.\/concepts\/([\w-]+)\/"/g)].map(m => m[1]);
+  const row = (page, id) => page.match(new RegExp(`<a class="tm-lr[^"]*" href="\\.\\./concepts/${id}/"[^>]*>[^]*?</a>`))[0];
 
   it('holds every lesson of the track once, in order, under its room name', () => {
-    expect(sections.map(x => x.match(/^[^>]*>([^<]*)</)[1])).toEqual(STOPS);
-    expect(sections.map(x => idsIn(x).length)).toEqual([2, 2, 4, 4, 5, 2, 3, 2, 1, 1]);
-    expect(sections.flatMap(idsIn)).toEqual(ids);
+    expect(rooms.map(x => x.match(/class="tm-rn">([^<]*)</)[1])).toEqual(STOPS);
+    expect(rooms.map(x => idsIn(x).length)).toEqual([2, 2, 4, 4, 5, 2, 3, 2, 1, 1]);
+    expect(rooms.flatMap(idsIn)).toEqual(ids);
   });
 
-  it('marks the explorer room with You are here, once, and shows Done and Next on rows', () => {
-    expect(html.match(/You are here/g)).toHaveLength(1);
-    expect(sections[2]).toContain('You are here');
-    expect(html.match(/<u>Done<\/u>/g)).toHaveLength(5);
-    expect(html.match(/<u>Next<\/u>/g)).toHaveLength(1);
+  it('opens the explorer room with Your explorer is here, and no other room', () => {
+    expect(html.match(/Your explorer is here\./g)).toHaveLength(1);
+    expect(rooms.map(x => x.startsWith(' open'))).toEqual(STOPS.map((_, i) => i === 2));
+    expect(rooms[2]).toContain('Your explorer is here.');
+    expect(rooms[0]).toContain(', 2 of 2 lessons done');
   });
 
-  it('shows the count and a Continue link to the next lesson; with all done it offers lesson 1 again', () => {
-    expect(html).toContain('5 / 26 done');
-    expect(html).toContain(`<a class="tm-btn tm-go" href="../concepts/${ids[5]}/">Continue: lesson 6</a>`);
+  it('with a current lesson, marks its row, opens its room, and ends with a link back to that room', () => {
+    const page = drawerHtml(s, done, '../', ids[0]);
+    expect(page.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(row(page, ids[0])).toContain('aria-current="page"');
+    expect(row(page, ids[0])).toContain('This page');
+    const first = page.split('<details').slice(1)[0];
+    expect(first.startsWith(' open')).toBe(true);
+    expect(first).toContain('This lesson is in this room.');
+    expect(page).toContain('<a href="../reinforcement-learning/#room-1">');
+    expect(page).toContain('Back to the temple');
+  });
+
+  it('on the temple page, with no current lesson, there is no footer and no This page', () => {
+    expect(html).not.toContain('Back to the temple');
+    expect(html).not.toContain('This page');
+    expect(html).not.toContain('aria-current');
+  });
+
+  it('a row tells a screen reader its number, title and state', () => {
+    expect(row(html, ids[0])).toMatch(/Lesson 1: <\/span>[^<]*<span class="tm-sr"> Done\.<\/span>/);
+    expect(row(html, ids[5])).toContain(' Next lesson.');
+    expect(row(html, ids[5])).toContain('Next</span>');
+    expect(row(html, ids[6])).toContain(' Not started.');
+  });
+
+  it('shows the count and a Continue block for the next lesson; with all done it offers lesson 1 again', () => {
+    expect(html).toContain('<b>5 of 26</b> lessons done');
+    expect(html).toContain(`<a class="tm-go" href="../concepts/${ids[5]}/"><span>Continue</span><b>Lesson 6: ${esc(lessonById(ids[5]).title)}</b></a>`);
     const all = drawerHtml(mapState(ids, rl), ids, '../');
-    expect(all).toContain(`<a class="tm-btn tm-go" href="../concepts/${ids[0]}/">Play it again</a>`);
+    expect(all).toContain(`<a class="tm-go" href="../concepts/${ids[0]}/"><span>Play it again</span><b>Lesson 1: ${esc(lessonById(ids[0]).title)}</b></a>`);
   });
 });
 
@@ -219,7 +246,7 @@ describe('temple map room card', () => {
   const done = upTo(5);
   const s = mapState(done, rl);
   const withVideo = { ...rl, parts: rl.parts.map(p => ({ ...p, lessons: p.lessons.map(l => (l.id === ids[4] ? { ...l, video: 'abcdefghijk' } : l)) })) };
-  const card = (track, i) => cardHtml(mapState(done, track), i, done, '../', enterLesson(i, done, track));
+  const card = (track, i, d = done) => cardHtml(mapState(d, track), i, d, '../', enterLesson(i, d, track));
 
   it('gives each lesson its learn line under the title', () => {
     const html = card(rl, 2);
@@ -230,8 +257,33 @@ describe('temple map room card', () => {
     expect(card(rl, 2)).not.toContain('data-video');
     const html = card(withVideo, 2);
     expect(html.match(/data-video=/g)).toHaveLength(1);
-    expect(html).toMatch(new RegExp(`<button class="tm-btn tm-play" type="button" data-video="abcdefghijk" data-title="Lesson 5: ${esc(lessonById(ids[4]).title)}"><svg[^]*?</svg>Play video</button>`));
+    expect(html).toMatch(new RegExp(`<button class="tm-vid" type="button" data-video="abcdefghijk" data-title="Lesson 5: ${esc(lessonById(ids[4]).title)}" aria-label="Play the video for lesson 5"><svg[^]*?</svg>Play video</button>`));
     expect(html).not.toMatch(/<a [^>]*>(?:(?!<\/a>).)*data-video/);
+  });
+
+  it('names the rooms either side on its arrows, and disables them at room 1 and room 10', () => {
+    const mid = card(rl, 6);
+    expect(mid).toContain('aria-label="Previous room: The cavern" data-tip="The cavern" data-room="5"');
+    expect(mid).toContain('aria-label="Next room: The map room" data-tip="The map room" data-room="7"');
+    const first = card(rl, 0);
+    expect(first).toContain('aria-label="Previous room" disabled');
+    expect(first).toContain('Next room: The chest room');
+    const last = card(rl, 9);
+    expect(last).toContain('aria-label="Next room" disabled');
+    expect(last).toContain('Previous room: The mosaic room');
+    expect(first.match(/ disabled/g)).toHaveLength(1);
+    expect(last.match(/ disabled/g)).toHaveLength(1);
+  });
+
+  it('Enter names the first lesson of the room not done, or reads Play it again when all are done', () => {
+    const t = lessonById(ids[5]).title;
+    expect(card(rl, 2)).toContain(`<a class="tm-go" href="../concepts/${ids[5]}/"><span>Enter</span><b>Lesson 6: ${esc(t)}</b></a>`);
+    expect(card(rl, 2, upTo(8))).toContain(`<span>Play it again</span><b>Lesson 5: `);
+  });
+
+  it('says where the explorer is and how many of the room are done, only the explorer room saying the first', () => {
+    expect(card(rl, 2)).toContain('Your explorer is here. <span class="tm-dim">You have done 1 of 4 lessons.</span>');
+    expect(card(rl, 0)).toContain('<p class="tm-sub"><span class="tm-dim">You have done 2 of 2 lessons.</span></p>');
   });
 });
 

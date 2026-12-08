@@ -1,5 +1,4 @@
 /* The temple game screen on the reinforcement-learning track page. Every rule is scoped to #world. */
-@font-face { font-family: "Cinzel"; src: url("../art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 
 #world {
   --tm-gold: #ffcf5a; --tm-ember: #ff8a6b; --tm-bg: #0b0a0e; --tm-panel: #18151c; --tm-line: #3a3340;
@@ -44,14 +43,12 @@
 
 #world .tm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid var(--tm-line); border-radius: 999px; background: rgba(24, 21, 28, .92); color: var(--tm-fg); font: 600 14px var(--sans); text-decoration: none; cursor: pointer; }
 #world .tm-btn:hover { border-color: var(--tm-gold); }
-#world .tm-go { background: var(--tm-gold); border-color: var(--tm-gold); color: var(--tm-ink); }
 
 #world .tm-bar { position: absolute; left: 8px; right: 8px; top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
 #world .tm-bar > * { pointer-events: auto; }
 #world .tm-bar .tm-btn, #world .tm-count { white-space: nowrap; }
 #world .tm-bar .tm-btn { padding: 0 12px; }
 #world .tm-btn svg { width: 16px; height: 16px; flex: none; }
-#world .tm-btn.tm-play { border-style: dashed; border-color: var(--tm-gold); color: var(--tm-gold); }
 #world [data-snd][aria-pressed=true] .tm-x { display: none; }
 #world .tm-w { display: none; }
 #world .tm-bar[hidden] { display: none; }
@@ -76,28 +73,22 @@
 #world .tm-name strong { font: 500 12px var(--mono); color: var(--tm-ember); }
 #world .tm-name em { font: 400 12px var(--mono); font-style: normal; color: var(--tm-dim); }
 
-#world .tm-panel { position: absolute; left: 12px; right: 12px; bottom: 68px; max-height: calc(100% - 140px); overflow-y: auto; display: grid; gap: 10px; padding: 16px; border: 1px solid var(--tm-line); border-radius: 12px; background: rgba(24, 21, 28, .97); }
+#world .tm-panel { position: absolute; left: 12px; right: 12px; bottom: 68px; max-height: calc(100% - 140px); overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 16px; border: 1px solid var(--tm-line); border-radius: 12px; background: rgba(24, 21, 28, .97); }
 #world .tm-panel[hidden] { display: none; }
-#world .tm-panel p:not(.tm-label) { color: var(--tm-dim); }
 #world .tm-row { display: flex; flex-wrap: wrap; gap: 8px; }
-#world :is(.tm-panel, .tm-drawer) ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tm-line); }
-#world :is(.tm-panel, .tm-drawer) li { border-bottom: 1px solid var(--tm-line); }
-#world :is(.tm-panel, .tm-drawer) li a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; color: var(--tm-fg); text-decoration: none; }
-#world :is(.tm-panel, .tm-drawer) li b { font: 700 14px var(--mono); color: var(--tm-gold); }
-#world :is(.tm-panel, .tm-drawer) li u { text-decoration: none; font: 500 12px var(--mono); color: var(--tm-dim); }
-#world :is(.tm-panel, .tm-drawer) li a.done u { color: var(--tm-gold); }
-#world .tm-panel li p.tm-learn { padding: 0 0 8px 36px; }
-#world .tm-panel li .tm-btn { margin: 0 0 10px 36px; }
-
-#world .tm-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: 92%; max-width: none; height: 100%; max-height: none; padding: 0; border: 0; border-left: 1px solid var(--tm-line); background: var(--tm-panel); color: var(--tm-fg); }
-#world .tm-drawer::backdrop { background: rgba(5, 4, 8, .55); }
-#world .tm-db { height: 100%; overflow-y: auto; padding: 16px; }
-#world .tm-dh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-#world .tm-dh h2 { color: var(--tm-gold); }
-#world .tm-pr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--tm-line); border-radius: 12px; font: 500 14px var(--mono); color: var(--tm-dim); }
-#world .tm-drawer h3 { display: flex; justify-content: space-between; gap: 8px; margin: 16px 0 6px; font: 600 17px "Cinzel", Georgia, serif; color: var(--tm-fg); }
-#world .tm-drawer h3 small { font: 500 12px var(--mono); color: var(--tm-dim); }
-#world .tm-drawer h3.here small { color: var(--tm-gold); }
+#world .tm-part { font-size: 14px; color: var(--tm-gold); }
+#world .tm-panel h2 { line-height: 1.2; }
+#world .tm-sub { margin-top: -8px; font-weight: 500; color: var(--tm-gold); }
+#world .tm-dim { color: var(--tm-dim); }
+#world .tm-beat, #world .tm-learn { font-size: 14px; line-height: 1.5; color: var(--tm-dim); }
+#world .tm-nav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
+#world .tm-mapb, #world .tm-vid { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--tm-line); background: transparent; color: var(--tm-fg); font: 600 14px var(--sans); cursor: pointer; }
+#world .tm-mapb:hover, #world .tm-vid:hover { background: var(--tm-panel-2); border-color: var(--tm-line-2); }
+#world .tm-panel .tm-ls { margin: 0; padding: 0; border-top: 1px solid var(--tm-line); }
+#world .tm-panel .tm-ls > li { padding-bottom: 12px; border-bottom: 1px solid var(--tm-line); }
+#world .tm-panel .tm-ls > li > :not(.tm-lr) { margin-left: 56px; }
+#world .tm-vid { display: inline-flex; margin-top: 8px; padding-left: 12px; }
+#world .tm-vid svg { width: 16px; height: 16px; flex: none; }
 
 #world .tm-fps { position: absolute; right: 12px; top: 64px; padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, .7); font: 500 12px var(--mono); color: var(--tm-gold); }
 #world .tm-fps[hidden] { display: none; }
@@ -125,7 +116,6 @@ html.tm-rec #world .tm-cap { transition: none; }
 @media (min-width: 861px) {
   #world .tm-w { display: inline; }
   #world .tm-bar .tm-btn { padding: 0 16px; }
-  #world .tm-drawer { width: 400px; }
   #world .tm-title { padding: 40px 48px; }
   #world .tm-fps { top: auto; bottom: 12px; }
   #world .tm-pin span { display: block; }

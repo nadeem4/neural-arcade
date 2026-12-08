@@ -1,7 +1,8 @@
 import { mapState, enterLesson } from './state.js';
 import { sides } from './sides.js';
 import { LAYOUT } from './layout.js';
-import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml, partLine, drawerHtml, countHtml } from './menu.js';
+import { worldHtml, titleHtml, pinsHtml, stripNameHtml, cardHtml, partLine, countHtml } from './menu.js';
+import { drawerHtml, openDrawer } from './drawer.js';
 import { introLength } from './intro.js';
 import { makeMapSound } from './sound.js';
 import { STOPS } from '../stops.js';
@@ -12,7 +13,7 @@ import { openVideo } from '../../../assets/video.js';
 export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
   const base = '../';
   let done = loadProgress(storage), s = mapState(done, track);
-  el.innerHTML = worldHtml(s, base, done);
+  el.innerHTML = worldHtml(s, base);
   el.hidden = false;
   const $ = sel => el.querySelector(sel);
   const [title, bar, strip, panel, pinsEl, canvas, fps, film] = ['.tm-title', '.tm-bar', '.tm-strip', '.tm-panel', '.tm-pins', '.tm-cv', '.tm-fps', '.tm-film'].map($);
@@ -37,7 +38,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     stepAt = step;
   };
 
-  let opener = null, lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
+  let lastAt = '', scene = null, failed = false, mode = 'title', active = -1, cur = s.here, wantMap = false;
   const pins = () => [...pinsEl.children];
   const paintPins = () => { pinsEl.innerHTML = pinsHtml(s); lastAt = ''; };
 
@@ -64,7 +65,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
   };
   const setMode = m => {
     if (m === 'map' && !scene) {
-      if (failed) { opener = document.activeElement; $('.tm-drawer').showModal(); }
+      if (failed) openDrawer(el, drawerHtml(s, done, base), document.activeElement);
       else wantMap = true;
       return;
     }
@@ -90,7 +91,6 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     title.innerHTML = titleHtml(s, base);
     paintSound();
     $('.tm-count').innerHTML = countHtml(s);
-    $('.tm-drawer').outerHTML = drawerHtml(s, done, base);
     paintPins();
     scene?.setState(s);
     scene?.stand(s.at);
@@ -101,11 +101,9 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
   paintSound();
 
   el.addEventListener('click', e => {
-    if (e.target.matches('.tm-drawer')) { e.target.close(); return; }
-    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-snd],[data-drawer],[data-drawer-close],[data-video]');
+    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-snd],[data-drawer],[data-video]');
     if (!b) return;
-    if ('drawer' in b.dataset) { e.preventDefault(); opener = b; select(-1); $('.tm-drawer').showModal(); }
-    else if ('drawerClose' in b.dataset) $('.tm-drawer').close();
+    if ('drawer' in b.dataset) { e.preventDefault(); select(-1); openDrawer(el, drawerHtml(s, done, base), b); }
     else if (b.dataset.video) openVideo(b.dataset.video, b.dataset.title);
     else if ('snd' in b.dataset) { snd.press(); paintSound(); }
     else if (b.dataset.go === 'intro') { snd.begin(); paintSound(); setMode('intro'); }
@@ -114,7 +112,6 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
     else if (b.dataset.step) { cur = (cur + +b.dataset.step + STOPS.length) % STOPS.length; showStrip(); }
     else select(cur);
   });
-  el.addEventListener('close', e => { if (e.target.matches('.tm-drawer')) opener?.focus({ preventScroll: true }); }, true);
   canvas.addEventListener('click', e => {
     if (mode !== 'map') return;
     const i = scene.pick(e.clientX, e.clientY);

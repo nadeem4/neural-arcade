@@ -3,6 +3,7 @@
 import './video.js';
 import { mountSite } from './site.js';
 import { lessonById } from './tracks/model.js';
+import { trackById } from './tracks/index.js';
 import { loadProgress, saveProgress, toggleDone } from './tracks/progress.js';
 import { markDoneLabel } from './tracks/lesson-view.js';
 
@@ -18,10 +19,22 @@ function wireShare(doc) {
   });
 }
 
+function wireDrawer(doc, lesson, storage) {
+  const open = doc.getElementById('openLessons');
+  if (!open) return;
+  const modules = Promise.all([import('../worlds/temple/map/drawer.js'), import('../worlds/temple/map/state.js')]);
+  open.addEventListener('click', async () => {
+    const [{ drawerHtml, openDrawer }, { mapState }] = await modules;
+    const done = loadProgress(storage);
+    openDrawer(doc.body, drawerHtml(mapState(done, trackById(lesson.trackId)), done, '../../', lesson.id), open);
+  });
+}
+
 export function mountLessonPage({ id, doc = document, storage = globalThis.localStorage }) {
   wireShare(doc);
   const lesson = lessonById(id);
   if (!lesson || lesson.status !== 'live') return;
+  wireDrawer(doc, lesson, storage);
 
   let progress = loadProgress(storage);
   const button = doc.getElementById('markDone');
