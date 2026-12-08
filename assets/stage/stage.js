@@ -59,11 +59,13 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   const S = () => L.STEPS[ph - 1], ready = () => ph === 0 || !S().task || S().done();
 
   const paintSound = () => {
-    $('snd').setAttribute('aria-label', audio.muted ? 'Turn sound on' : 'Turn sound off');
-    $('snd').innerHTML = `${ICON.sound(!audio.muted)}<span class="st-lb">${audio.muted ? 'Sound off' : 'Sound on'}</span>`;
+    $('snd').setAttribute('aria-label', 'Sound');
+    $('snd').setAttribute('aria-pressed', !audio.muted);
+    $('snd').dataset.tip = audio.muted ? 'Sound is off' : 'Sound is on';
+    $('snd').innerHTML = ICON.sound(!audio.muted);
   };
   const paintView = () => {
-    const one = (name, icon, label, on) => `<button type="button" data-view="${name}" aria-label="${label} view" aria-pressed="${on}">${icon}<span class="st-lb">${label}</span></button>`;
+    const one = (name, icon, label, on) => `<button type="button" data-view="${name}" aria-label="${label} view" aria-pressed="${on}" data-tip="${label} view">${icon}</button>`;
     $('viewSeg').innerHTML = one('room', ICON.room, 'Room', !flat) + one('map', ICON.grid, 'Map', flat);
   };
 
@@ -176,6 +178,8 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   };
   $('start').onclick = () => { audio.unlock(); audio.play('stone'); go(1, true); };
   $('watch0').onclick = async () => { audio.unlock(); await go(1, true); if (!ready()) watch(); };
+  root.addEventListener?.('keydown', e => { if (e.key === 'Escape') e.target.closest?.('[data-tip]')?.classList.add('st-notip'); });
+  root.addEventListener?.('focusout', e => e.target.classList?.remove('st-notip'));
   $('snd').onclick = () => { audio.unlock(); audio.toggle(); paintSound(); };
   $('viewSeg').onclick = e => {
     const b = e.target.closest('[data-view]');

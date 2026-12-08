@@ -35,6 +35,22 @@ describe('mountStage', () => {
     expect(t.els.floats.innerHTML).toContain('+5');
   });
 
+  it('the view buttons and the sound button are icons with a name and a tip, and the sound tip and state follow mute', () => {
+    const t = setup(scenes(1));
+    for (const [name, label] of [['room', 'Room view'], ['map', 'Map view']]) {
+      expect(t.els.viewSeg.innerHTML).toContain(`data-view="${name}" aria-label="${label}" aria-pressed="${name === 'room'}" data-tip="${label}"`);
+    }
+    expect(t.els.viewSeg.innerHTML).not.toContain('st-lb');
+    expect(t.els.snd.innerHTML).not.toContain('st-lb');
+    expect(t.els.snd.attrs).toMatchObject({ 'aria-label': 'Sound', 'aria-pressed': true });
+    expect(t.els.snd.dataset.tip).toBe('Sound is on');
+    t.els.snd.onclick();
+    expect(t.els.snd.attrs['aria-pressed']).toBe(false);
+    expect(t.els.snd.dataset.tip).toBe('Sound is off');
+    t.els.snd.onclick();
+    expect(t.els.snd.dataset.tip).toBe('Sound is on');
+  });
+
   it('shows the opening card first, and Start leads to scene 1', () => {
     const t = setup(scenes(2));
     expect(t.els.intro.hidden).toBe(false);
