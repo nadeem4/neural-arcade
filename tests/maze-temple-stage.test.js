@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mountStage } from '../assets/stage/stage.js';
 
-const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, append(n) { this.appended = n; }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, on: {}, addEventListener(type, fn) { (this.on[type] ??= []).push(fn); }, removeEventListener(type, fn) { this.on[type] = (this.on[type] ?? []).filter(f => f !== fn); }, setPointerCapture() {}, querySelector: () => null });
+const unmarked = [];
+const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove(c) { unmarked.push(c); } }, append(n) { this.appended = n; }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, on: {}, addEventListener(type, fn) { (this.on[type] ??= []).push(fn); }, removeEventListener(type, fn) { this.on[type] = (this.on[type] ?? []).filter(f => f !== fn); }, setPointerCapture() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}, link, world = {}) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
   const root = { ...makeEl(), ownerDocument: doc, contains: n => !!n.inside, querySelector(sel) { const name = /data-st="(\w+)"/.exec(sel)?.[1]; return name ? (els[name] ??= makeEl()) : world.loader ?? null; }, dispatchEvent(e) { events.push(e.type); } };
@@ -25,7 +26,8 @@ beforeEach(() => {
 });
 
 describe('mountStage', () => {
-  it('moves the generated loader over the box and takes it away only when the view is ready', async () => {
+  it('takes the loader and the wait mark away only when the view is ready', async () => {
+    unmarked.length = 0;
     const added = [], bar = { style: {} }, say = {};
     const loader = { ...makeEl(), querySelector: s => (s.includes('track') ? bar : say), classList: { add: c => added.push(c) } };
     let ready, paint;
@@ -34,11 +36,12 @@ describe('mountStage', () => {
     paint(3, 12);
     await flush();
     expect([bar.style.width, added]).toEqual(['25%', []]);
-    expect(t.els.box.appended).toBe(loader);
+    expect(unmarked).not.toContain('st-wait');
     ready();
     await flush();
     await flush();
     expect(added).toEqual(['st-out']);
+    expect(unmarked).toContain('st-wait');
   });
 
   it('a click right after a drag is swallowed, but a tap after the next press is not', () => {

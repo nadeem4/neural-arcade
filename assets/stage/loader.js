@@ -2,7 +2,7 @@ import { esc } from '../tracks/shell.js';
 
 const SAYS = ['Lighting the torches.', 'Laying the floor.', 'Waking the explorer.'];
 
-export const percent = (done, total) => Math.round(Math.min(done, total) / total * 100);
+export const percent = (done, total) => Math.round(done / total * 100);
 export const sayAt = (done, total) => SAYS[Math.min(SAYS.length - 1, Math.floor(done / total * SAYS.length))];
 
 // A tick for each file that finishes loading: paint(done, total) runs once per file, so the bar is full only when the last one is in.

@@ -102,8 +102,12 @@ describe('a lesson on the temple stage', () => {
     const lessons = flatLessons().filter(l => l.status === 'live' && l.trackId === 'reinforcement-learning');
     expect(lessons).toHaveLength(26);
     for (const l of lessons) {
-      const room = rooms.find(([a, b]) => l.n >= a && l.n <= b)[2];
-      expect(pages[`concepts/${l.id}/index.html`], `lesson ${l.n}`).toContain(`<div class="st-root" data-stage="temple"><div class="st-ld" role="status" aria-live="polite"><p class="st-ld-k">Lesson ${l.n}</p><h2>${room}</h2><p class="st-ld-sub">${l.title}</p>`);
+      const at = rooms.findIndex(([x, y]) => l.n >= x && l.n <= y), html = pages[`concepts/${l.id}/index.html`];
+      expect(html, `lesson ${l.n}`).toContain(`<div class="st-box${l.n === 26 ? ' st-tall' : ''} st-wait" data-st="box"`);
+      expect(html, `lesson ${l.n}`).toContain(`<p class="st-ld-k">Lesson ${l.n}</p><h2>${rooms[at][2]}</h2><p class="st-ld-sub">${l.title}</p>`);
+      expect(html.match(/<li class="st-here" aria-current="step">/g), `lesson ${l.n}`).toHaveLength(1);
+      expect(html.split('<li class="st-past">').length - 1, `lesson ${l.n}`).toBe(at);
+      expect(html, `lesson ${l.n}`).toContain('<header data-site="reinforcement-learning"><');
     }
   });
   it('links stage.css, and a lesson with another stage does not', () => {

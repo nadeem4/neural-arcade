@@ -40,6 +40,8 @@ const glow = async (renderer, scene, camera) => {
 
 // The temple, built from layout.js out of the CC0 kit, or out of plain boxes if a kit file fails to load. `canvas` is drawn by one renderer; `calm` is reduced motion.
 export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () => {} }) {
+  const heroFiles = Promise.all(HERO.map(n => new GLTFLoader().loadAsync(new URL(`../art/${n}`, import.meta.url).href).then(g => { onLoad(); return g; })));
+  heroFiles.catch(() => {});
   const kit = await loadKit(onLoad).catch(() => null);
   const wide = () => canvas.clientWidth >= WIDE;
   const shadows = wide();
@@ -556,8 +558,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
       });
     },
     async addHero() {
-      const loader = new GLTFLoader();
-      const [ranger, anims] = await Promise.all(HERO.map(n => loader.loadAsync(new URL(`../art/${n}`, import.meta.url).href).then(g => { onLoad(); return g; })));
+      const [ranger, anims] = await heroFiles;
       warrior = makeHero(THREE, ranger, anims, env);
       Object.assign(warrior.light, { intensity: 13, distance: 15, decay: 2, castShadow: shadows });
       warrior.light.shadow.mapSize.set(512, 512);

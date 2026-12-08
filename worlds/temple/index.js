@@ -42,5 +42,5 @@ export const mount = (root, build, roomName, alt) => {
   const id = document.body.dataset.lesson, self = lessonById(id);
   const at = stopOf(self?.n), stop = at === MAP_ROOM ? undefined : at;
   const inTrack = flatLessons().filter(l => l.trackId === self?.trackId);
-  mountStage(root, build, { where: 'the temple', stops: STOPS, makeView: VIEWS[room.view](room, alt, stop), loaded: whenLoaded, link: html => linkLessons(html, inTrack, id, '../') });
+  mountStage(root, build, { makeView: VIEWS[room.view](room, alt, stop), loaded: whenLoaded, link: html => linkLessons(html, inTrack, id, '../') });
 };

@@ -17,7 +17,7 @@
 .st-box.st-play canvas { cursor: pointer; }
 .st-box.st-shake canvas { animation: st-shake .34s; }
 @keyframes st-shake { 20% { transform: translate(-7px, 3px); } 40% { transform: translate(6px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }
-.st-box.st-wait .st-intro { opacity: 0; }
+.st-box.st-wait .st-intro { opacity: 0; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .st-box.st-shake canvas, .st-fl { animation: none; } .st-intro { transition: none; } }
 
 .st-top { position: absolute; inset: 0 0 auto; padding: 12px 14px 0; display: grid; gap: 8px; pointer-events: none; }
@@ -258,7 +258,7 @@
 .st-foot { font: 500 12px/1.4 var(--mono); color: var(--parch-2); }
 @media (max-width: 860px) { .st-sheet:has(.st-cards), .st-sheet:has(.st-lab) { max-height: 64%; } }
 .st-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.st-box:has(.st-map) { height: 1040px; }
+.st-box:has(.st-map), .st-box.st-tall { height: 1040px; }
 .st-box:has(.st-map) .st-bot, .st-box:has(.st-map) .st-top { background: var(--night); }
 .st-map { position: absolute; inset: 0; overflow-y: auto; padding-inline: 14px; display: grid; gap: 8px; align-content: start; }
 .st-room { display: grid; gap: 6px; align-content: start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hair); background: rgba(16, 16, 24, .6); color: var(--parch-2); font: 500 14px/1.45 var(--sans); }
@@ -283,7 +283,7 @@ button.st-lc[aria-pressed="true"] { outline: 2px solid var(--parch); outline-off
 .st-probs .st-b[aria-pressed="true"] { background: var(--parch); color: #14110b; }
 @media (min-width: 861px) {
   .st-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .st-box:has(.st-map) { height: 780px; }
+  .st-box:has(.st-map), .st-box.st-tall { height: 780px; }
   .st-ctl:has(.st-qs) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) { .st-sheet:has(.st-probs) { max-height: 50%; } }
