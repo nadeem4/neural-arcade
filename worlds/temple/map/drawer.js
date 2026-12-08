@@ -26,7 +26,7 @@ export function rowHtml(l, done, next, base, cur) {
 export const goHtml = (label, l, base) => `<a class="tm-go" href="${lessonHref(l, base)}"><span>${label}</span><b>${esc(lessonLabel(l))}</b></a>`;
 
 export function drawerHtml(s, done, base, cur) {
-  const here = cur && s.track && flatLessons([s.track]).find(l => l.id === cur);
+  const here = cur && flatLessons([s.track]).find(l => l.id === cur);
   const mine = here ? stopOf(here.n) : -1;
   const rooms = STOPS.map((name, i) => {
     const ls = lessonsOf(s.track, i), n = s.done[i];
@@ -41,7 +41,6 @@ export function drawerHtml(s, done, base, cur) {
 <div class="tm-list">${rooms}</div>${foot}</dialog>`;
 }
 
-// Replaces any drawer in `root`, shows `html` as a modal and gives focus back to `opener` when it closes.
 export function openDrawer(root, html, opener) {
   root.querySelector('.tm-drawer')?.remove();
   root.insertAdjacentHTML('beforeend', html);
@@ -49,5 +48,5 @@ export function openDrawer(root, html, opener) {
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-drawer-close]')) d.close(); });
   d.addEventListener('close', () => { d.remove(); opener?.focus({ preventScroll: true }); });
   d.showModal();
-  d.querySelector('[aria-current], .tm-next')?.scrollIntoView({ block: 'center' });
+  (d.querySelector('[aria-current]') ?? d.querySelector('.tm-next'))?.scrollIntoView({ block: 'center' });
 }

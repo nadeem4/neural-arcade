@@ -83,7 +83,7 @@ describe('the page', () => {
 
   it('finishes only when the three doors have been opened', async () => {
     const els = {}, events = [];
-    const root = { ...makeEl(), querySelector: sel => { const k = /data-st="(\w+)"/.exec(sel)?.[1]; return k ? (els[k] ??= makeEl()) : null; }, dispatchEvent: e => events.push(e.type) };
+    const root = { ...makeEl(), addEventListener() {}, querySelector: sel => { const k = /data-st="(\w+)"/.exec(sel)?.[1]; return k ? (els[k] ??= makeEl()) : null; }, dispatchEvent: e => events.push(e.type) };
     globalThis.document = { querySelector: () => root, body: { dataset: {} } };
     vi.resetModules();
     await import('../concepts/map-of-rl/page.js');

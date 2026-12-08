@@ -9,7 +9,7 @@ const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: 
 const flush = () => new Promise(r => setTimeout(r, 0));
 
 async function open() {
-  const els = {}, root = { ...makeEl(), querySelector: sel => (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()), dispatchEvent() {} };
+  const els = {}, root = { ...makeEl(), addEventListener() {}, querySelector: sel => (els[/data-st="(\w+)"/.exec(sel)[1]] ??= makeEl()), dispatchEvent() {} };
   const enabled = () => { const m = [...els.ctl.innerHTML.matchAll(/<button[^>]*data-act="([^"]+)"([^>]*)>/g)].find(b => !/disabled/.test(b[2])); return m && { dataset: { act: m[1] }, focus() {} }; };
   globalThis.document = { querySelector: () => root, body: { dataset: {} } };
   vi.resetModules();

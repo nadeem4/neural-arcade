@@ -206,7 +206,7 @@ Breakpoints (site pages; the lesson and track pages use only 861px, see Series s
 
 ### Series shell
 
-The rules every series follows, written in the four shell stylesheets (`assets/lesson.css`, `assets/track.css`, `assets/concept.css`, `assets/stage.css`) and enforced by `tests/shell-rules.test.js`, which names the file, line and rule that breaks:
+The rules every series follows, written in the five shell stylesheets (`assets/lesson.css`, `assets/track.css`, `assets/concept.css`, `assets/stage.css`, `worlds/temple/map/drawer.css`) and enforced by `tests/shell-rules.test.js`, which names the file, line and rule that breaks:
 - **Text sizes:** 14, 17 and 22 px, plus the h1 clamp. 12 px only beside the mono font (chips, tile numbers, curve labels).
 - **Corner radius:** 12 px for boxes, 999 px for pills, 50% for circles, 6 px or less for small marks (segments, badges, the code block).
 - **Spacing:** multiples of 4 px (written rule, not tested).

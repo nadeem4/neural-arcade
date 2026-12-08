@@ -3,7 +3,7 @@ import { TRACKS } from './index.js';
 import { GAMES } from '../games.js';
 import { pageHtml } from './shell.js';
 import { trackBodyHtml } from './track-view.js';
-import { lessonBodyHtml } from './lesson-view.js';
+import { inTemple, lessonBodyHtml } from './lesson-view.js';
 import { flatLessons, lessonLabel } from './model.js';
 import { highlightPython } from './python.js';
 import { typesetMath } from './math.js';
@@ -48,7 +48,7 @@ export function lessonPageHtml(lesson, games, files) {
     depth: 2,
     styles: ['assets/concept.css', 'assets/lesson.css',
       ...(stageHtml?.includes('data-stage="temple"') ? ['assets/stage.css'] : []),
-      ...(TRACKS.find(t => t.id === lesson.trackId)?.world === 'temple' ? ['worlds/temple/map/drawer.css'] : [])],
+      ...(inTemple(lesson) ? ['worlds/temple/map/drawer.css'] : [])],
     siteKey: lesson.trackId,
     bodyAttrs: `data-lesson="${lesson.id}"`,
     mainAttrs: 'class="wrap concept-page lesson-page"',

@@ -178,8 +178,8 @@ export function mountStage(root, build, { where, stops, makeView, link = html =>
   };
   $('start').onclick = () => { audio.unlock(); audio.play('stone'); go(1, true); };
   $('watch0').onclick = async () => { audio.unlock(); await go(1, true); if (!ready()) watch(); };
-  root.addEventListener?.('keydown', e => { if (e.key === 'Escape') e.target.closest?.('[data-tip]')?.classList.add('st-notip'); });
-  root.addEventListener?.('focusout', e => e.target.classList?.remove('st-notip'));
+  root.addEventListener('keydown', e => { if (e.key === 'Escape') e.target.closest('[data-tip]')?.classList.add('st-notip'); });
+  root.addEventListener('focusout', e => e.target.classList.remove('st-notip'));
   $('snd').onclick = () => { audio.unlock(); audio.toggle(); paintSound(); };
   $('viewSeg').onclick = e => {
     const b = e.target.closest('[data-view]');

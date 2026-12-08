@@ -37,7 +37,7 @@ export function ownLineHtml(lesson, stageHtml) {
   return own ? `<p class="own">${stageHtml ? 'In this lesson' : 'In this game'}: ${esc(own.says)}</p>` : '';
 }
 
-const inTemple = l => trackById(l.trackId).world === 'temple';
+export const inTemple = l => trackById(l.trackId).world === 'temple';
 
 const templeLink = (l, base, cls, toRoom) => `<a class="${cls}" href="${trackHref(l.trackId, base)}${toRoom ? `#room-${stopOf(l.n) + 1}` : ''}">Back to the temple</a>`;
 
