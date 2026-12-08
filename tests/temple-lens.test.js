@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { LAYOUT, clampTurn, lessonDist } from '../worlds/temple/map/layout.js';
-import { cellOf, tileCell, chestCols, makeLens } from '../worlds/temple/lens.js';
+import { cellOf, tileCell, chestCols, makeLens, whenLoaded } from '../worlds/temple/lens.js';
 import { makeRoom } from '../games/maze/lesson-room.js';
 import { turnCell } from '../worlds/temple/draw.js';
 import { ROOMS } from '../worlds/temple/rooms.js';
@@ -82,5 +82,13 @@ describe('no WebGL 2', () => {
   it('makeLens gives nothing, so the view stays the 2D room', async () => {
     const gl = { getContext: () => null };
     expect(await makeLens(gl, 2, { nCols: 4, nRows: 4 })).toBeNull();
+  });
+});
+
+describe('whenLoaded', () => {
+  it('settles at once, with nothing counted, when no view asked for the scene', async () => {
+    const seen = [];
+    await whenLoaded((d, t) => seen.push([d, t]));
+    expect(seen).toEqual([[0, 1]]);
   });
 });

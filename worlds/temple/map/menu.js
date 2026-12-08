@@ -2,6 +2,7 @@ import { STOPS, STOP_LESSONS, stopOf } from '../stops.js';
 import { LAYOUT } from './layout.js';
 import { flatLessons, lessonHref, lessonLabel } from '../../../assets/tracks/model.js';
 import { esc } from '../../../assets/tracks/shell.js';
+import { loaderHtml } from '../../../assets/stage/loader.js';
 
 const lessonsOf = (track, i) => flatLessons([track]).filter(l => stopOf(l.n) === i);
 const range = i => { const [a, b] = STOP_LESSONS[i]; return a === b ? `Lesson ${a}` : `Lessons ${a} to ${b}`; };
@@ -16,7 +17,6 @@ const sound = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' ari
 export const countHtml = s => `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
 
 export const worldHtml = (s, base, done) => `<a class="tm-skip" href="#lessons" data-drawer>Skip to the list of lessons</a>
-<picture><source media="(max-width: 860px)" srcset="${base}worlds/temple/art/map-poster-narrow.jpg"><img class="tm-poster" fetchpriority="high" src="${base}worlds/temple/art/map-poster.jpg" alt="" width="1600" height="696"></picture>
 <canvas class="tm-cv" role="img" aria-label="The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them."></canvas>
 <div class="tm-vig"></div>
 <div class="tm-pins" hidden></div>
@@ -26,7 +26,8 @@ export const worldHtml = (s, base, done) => `<a class="tm-skip" href="#lessons" 
 <section class="tm-panel" id="tm-panel" hidden tabindex="-1" aria-label="Room"></section>
 ${drawerHtml(s, done, base)}
 <div class="tm-film" hidden><div class="tm-cap off" aria-live="polite"><p class="tm-label"></p><h2></h2><p></p></div><div class="tm-top">${sound()}<button class="tm-btn" type="button" data-go="map">Skip the intro</button></div></div>
-<p class="tm-fps" hidden></p>`;
+<p class="tm-fps" hidden></p>
+${loaderHtml({ label: 'Reinforcement learning', name: 'The Sunken Temple', sub: 'One explorer, ten rooms.', link: { href: '#lessons', text: 'See all lessons' } })}`;
 
 export function titleHtml(s, base) {
   const n = s.next;

@@ -9,14 +9,17 @@ import { highlightPython } from './python.js';
 import { typesetMath } from './math.js';
 import { linkLessons } from './links.js';
 import { headerHtml } from '../site.js';
+import { loaderHtml } from '../stage/loader.js';
+import { stageHtml as stageSkeleton } from '../stage/skeleton.js';
+import { STOPS, stopOf } from '../../worlds/temple/stops.js';
 
 const THREE_MAP = { three: 'assets/vendor/three/three.module.min.js', 'three/addons/': 'assets/vendor/three/addons/' };
-const TEMPLE_PRELOAD = [
-  '<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster.jpg" media="(min-width: 861px)">',
-  '<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster-narrow.jpg" media="(max-width: 860px)">',
-  ...['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2'].map(h => `<link rel="preload" as="font" type="font/woff2" crossorigin href="../${h}">`),
-  ...['worlds/temple/map/screen.js', 'worlds/temple/map/scene.js', THREE_MAP.three].map(h => `<link rel="modulepreload" href="../${h}">`),
-].map(l => `${l}\n`).join('');
+const FONTS = ['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2'];
+const templePreload = (base, modules) => [
+  ...FONTS.map(h => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${h}">`),
+  ...[...modules, 'worlds/temple/map/scene.js', THREE_MAP.three].map(h => `<link rel="modulepreload" href="${base}${h}">`),
+].map(l => `${l}
+`).join('');
 const SITE_ALT = 'Neural Arcade: small browser games where tiny neural networks learn in front of you';
 
 export function trackPageHtml(track, games) {
@@ -25,9 +28,9 @@ export function trackPageHtml(track, games) {
     description: track.blurb,
     path: `${track.id}/`,
     depth: 1,
-    styles: ['assets/track.css', ...(track.world ? ['worlds/temple/map/screen.css'] : [])],
+    styles: ['assets/track.css', ...(track.world ? ['assets/stage/loader.css', 'worlds/temple/map/screen.css'] : [])],
     importMap: track.world ? THREE_MAP : null,
-    head: track.world ? TEMPLE_PRELOAD : '',
+    head: track.world ? templePreload('../', ['worlds/temple/map/screen.js']) : '',
     header: track.world ? headerHtml('../', track.id) : '',
     siteKey: track.id,
     bodyAttrs: `data-track="${track.id}"`,
@@ -49,15 +52,22 @@ export function lessonPageHtml(lesson, games, files) {
     .replace(/(<pre class="code"><code>)([\s\S]*?)(<\/code><\/pre>)/g, (_, a, code, b) => a + highlightPython(code) + b)), inTrack, lesson.id, '../');
   const own = files.exists(`concepts/${lesson.id}/share.png`);
   const image = own ? `concepts/${lesson.id}/share.png` : `games/${lesson.game}/share.png`;
-  const stageHtml = files.read(`concepts/${lesson.id}/stage.html`)?.replace(/\s+$/, '');
+  const stageFile = files.read(`concepts/${lesson.id}/stage.html`)?.replace(/\s+$/, '');
+  const temple = !!stageFile?.includes('data-stage="temple"');
+  const place = stopOf(lesson.n);
+  const loader = loaderHtml({ label: `Lesson ${lesson.n}`, name: STOPS[place], sub: lesson.title });
+  // The last stop is the stairs, drawn as map cards in a taller box (`.st-tall`).
+  const stageHtml = temple ? stageFile.replace('data-stage="temple">', m => m + stageSkeleton({ where: 'the temple', stops: STOPS, place, tall: place === STOPS.length - 1, loader })) : stageFile;
   const body = lessonBodyHtml(lesson, { games, base: '../../', writeupHtml, stageHtml });
   return pageHtml({
     title: `${lessonLabel(lesson)} · Neural Arcade`,
     description: lesson.says,
     path: `concepts/${lesson.id}/`,
     depth: 2,
-    styles: ['assets/concept.css', 'assets/lesson.css', ...(stageHtml?.includes('data-stage="temple"') ? ['assets/stage.css'] : [])],
-    importMap: stageHtml?.includes('data-stage="temple"') ? THREE_MAP : null,
+    head: temple ? templePreload('../../', []) : '',
+    header: headerHtml('../../', lesson.trackId),
+    styles: ['assets/concept.css', 'assets/lesson.css', ...(temple ? ['assets/stage/loader.css', 'assets/stage.css'] : [])],
+    importMap: temple ? THREE_MAP : null,
     siteKey: lesson.trackId,
     bodyAttrs: `data-lesson="${lesson.id}"`,
     mainAttrs: 'class="wrap concept-page lesson-page"',

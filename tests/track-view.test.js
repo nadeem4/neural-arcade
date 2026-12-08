@@ -35,8 +35,9 @@ describe('a track with a world', () => {
   it('writes the title screen for a learner with no progress into the page, shown from the first paint', () => {
     const html = trackBodyHtml(rl, { done: [], base: '../' });
     expect(html).toMatch(/<div id="world" data-world="temple">\s*<a class="tm-skip"/);
-    expect(html).toContain('<source media="(max-width: 860px)" srcset="../worlds/temple/art/map-poster-narrow.jpg">');
-    expect(html).toContain('class="tm-poster" fetchpriority="high" src="../worlds/temple/art/map-poster.jpg"');
+    expect(html).toContain('<div class="st-ld" role="status" aria-live="polite"><p class="st-ld-k">Reinforcement learning</p><h2>The Sunken Temple</h2><p class="st-ld-sub">One explorer, ten rooms.</p>');
+    expect(html).toContain('<a href="#lessons" data-drawer>See all lessons</a>');
+    expect(html).not.toContain('poster');
     expect(html).toContain('The Sunken Temple');
     expect(html).toContain('Begin the descent');
     expect(html).toContain('Watch the intro');

@@ -175,12 +175,10 @@ describe('temple map page', () => {
     for (const href of ['worlds/temple/map/screen.js', 'worlds/temple/map/scene.js', 'assets/vendor/three/three.module.min.js']) {
       expect(head).toContain(`<link rel="modulepreload" href="../${href}">`);
     }
-    expect(head).toContain('<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster.jpg" media="(min-width: 861px)">');
-    expect(head).toContain('<link rel="preload" as="image" fetchpriority="high" href="../worlds/temple/art/map-poster-narrow.jpg" media="(max-width: 860px)">');
     for (const href of ['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2']) {
       expect(head).toContain(`<link rel="preload" as="font" type="font/woff2" crossorigin href="../${href}">`);
     }
-    expect(head.indexOf('as="image"')).toBeLessThan(head.indexOf('as="font"'));
+    expect(head).not.toContain('as="image"');
     expect(head.indexOf('as="font"')).toBeLessThan(head.indexOf('rel="modulepreload"'));
     expect(trackPageHtml(trackById('neural-networks'), GAMES)).not.toContain('rel="preload"');
   });

@@ -1,5 +1,4 @@
 /* The temple game screen on the reinforcement-learning track page. Every rule is scoped to #world. */
-@font-face { font-family: "Cinzel"; src: url("../art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
 
 #world {
   --tm-gold: #ffcf5a; --tm-ember: #ff8a6b; --tm-bg: #0b0a0e; --tm-panel: #18151c; --tm-line: #3a3340;
@@ -10,13 +9,11 @@
 html:not(.gl2) #world { display: none; }
 html.gl2 { overflow-y: scroll; }
 #world * { box-sizing: border-box; }
-#world .tm-poster, #world .tm-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#world .tm-poster { object-fit: cover; }
+#world .tm-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #world .tm-cv { opacity: 0; transition: opacity .6s; }
 #world.tm-3d .tm-cv { opacity: 1; }
-#world.tm-3d .tm-poster { visibility: hidden; transition: visibility 0s .6s; }
-#world .tm-lower { transition: opacity .3s; }
-#world:not(.tm-on) .tm-lower { opacity: 0; pointer-events: none; }
+#world .tm-lower { transition: opacity .6s ease .2s; }
+#world:not(.tm-on) .tm-lower { opacity: 0; visibility: hidden; }
 #world .tm-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55) 100%); }
 #world h1, #world h2 { font-family: "Cinzel", Georgia, serif; font-weight: 700; margin: 0; letter-spacing: .02em; color: var(--tm-fg); }
 #world h1 { font-size: 22px; line-height: 1.2; }
@@ -138,5 +135,5 @@ html.tm-rec #world .tm-cap { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #world .tm-cv, #world .tm-cap, #world .tm-lower, #world .tm-poster { transition: none; }
+  #world .tm-cv, #world .tm-cap, #world .tm-lower { transition: none; }
 }
