@@ -1,0 +1,30 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Path planning</b><span>Finding a way from where the robot is to where it must be, before it moves.</span></th><td>The blue tiles and the line the search draws.</td></tr>
+        <tr><th scope="row"><b>Search</b><span>Trying neighbouring places one after another until the goal is reached.</span></th><td>Each tile the search opens turns blue.</td></tr>
+        <tr><th scope="row"><b>Guess of the distance</b><span>A cheap estimate of how far a place is from the goal, which lets a search try the likely places first.</span></th><td>The columns and rows left to the goal. Using it is called A star.</td></tr>
+      </tbody>
+    </table>
+    <p>A real warehouse robot meets the same idea every time its map changes: a pallet is left in an aisle, and the planner has to find another way.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <p>Each tile waits in a list. The search takes out the tile with the least value of steps so far plus the guess of the distance left, opens its neighbours, and stops when it takes out the goal. With a guess of 0 for every tile it is the plain search that spreads out evenly.</p>
+      <pre class="code"><code>def search(start, goal, blocked):
+    steps = {start: 0}
+    waiting = [start]
+    while waiting:
+        tile = min(waiting, key=lambda t: steps[t] + guess(t, goal))
+        waiting.remove(tile)
+        if tile == goal:
+            return steps[tile]
+        for next in neighbours(tile):
+            if next not in blocked and next not in steps:
+                steps[next] = steps[tile] + 1
+                waiting.append(next)
+    return None</code></pre>
+      <p>When the loop ends with nothing left waiting, no way exists, and the function says so by returning nothing.</p>
+    </details>
+  </section>
