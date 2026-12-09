@@ -16,7 +16,7 @@ export function play(root, make) {
   const id = document.body.dataset.lesson, self = lessonById(id);
   const say = root.querySelector('.st-ld-say');
   const mujoco = loadMujoco();
-  const scene = makeScene(self.partIndex);
+  const scene = makeScene(self.partIndex, self.n);
   let mj, setChips = () => {}, lastChips = '', ready = false, visible = true, looping = false, pending = null;
 
   const kit = {
