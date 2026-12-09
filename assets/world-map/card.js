@@ -1,5 +1,6 @@
 import { lessonLabel } from '../tracks/model.js';
 import { esc } from '../tracks/shell.js';
+import { cap } from './shell.js';
 import { ICON, goHtml, lessonsOf, rowHtml } from './drawer.js';
 
 const range = (s, i) => { const ns = lessonsOf(s.track, i).map(l => l.n); return ns[0] === ns.at(-1) ? `Lesson ${ns[0]}` : `Lessons ${ns[0]} to ${ns.at(-1)}`; };
@@ -10,8 +11,6 @@ const PLAY = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><p
 const MAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>';
 
 export const countHtml = s => `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
-
-const cap = w => w[0].toUpperCase() + w.slice(1);
 
 export const pinsHtml = s => s.world.stops.map((name, i) => {
   const ok = full(s, i), doneHere = s.done[i];
@@ -32,7 +31,7 @@ export function cardHtml(s, i, done, base, enter) {
   const ls = lessonsOf(s.track, i);
   const row = l => `<li>${rowHtml(l, done, s.next, base)}${l.learn ? `<p class="tm-learn">${esc(l.learn)}</p>` : ''}${l.video ? `<button class="tm-vid" type="button" data-video="${esc(l.video)}" data-title="${esc(lessonLabel(l))}" aria-label="Play the video for lesson ${l.n}">${PLAY}Play video</button>` : ''}</li>`;
   return `<p class="tm-part">${esc(partLine(s.track, i))}</p><h2>${esc(stops[i])}</h2><p class="tm-sub">${i === s.here ? `${words.here} ` : ''}<span class="tm-dim">You have done ${s.done[i]} of ${s.totals[i]} lessons.</span></p><p class="tm-beat">${esc(s.world.beat(i))}</p>${world.gain ? `<p class="tm-gain">${words.gains} <b>${esc(world.gain(i))}</b></p><p class="tm-job">${esc(world.job(i))}</p>` : ''}
-${enter ? goHtml(full(s, i) ? words.replay : 'Enter', enter, base) : ''}
+${enter ? goHtml(full(s, i) && words.replay ? words.replay : 'Enter', enter, base) : ''}
 <div class="tm-nav">${arrow(-1, i, stops[i - 1], ICON.left, words.unit)}<button class="tm-mapb" type="button" data-room="-1">${MAP}Back to the map</button>${arrow(1, i, stops[i + 1], ICON.right, words.unit)}</div>
 <ol class="tm-ls">${ls.map(row).join('')}</ol>`;
 }

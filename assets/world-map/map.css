@@ -62,8 +62,7 @@ html.gl2 { overflow-y: scroll; }
 #world .tm-panel h2 { line-height: 1.2; }
 #world .tm-sub { margin-top: -8px; font-weight: 500; color: var(--tm-gold); }
 #world .tm-dim { color: var(--tm-dim); }
-#world .tm-beat, #world .tm-learn { font-size: 14px; line-height: 1.5; color: var(--tm-dim); }
-#world .tm-gain { font-size: 14px; color: var(--tm-dim); }
+#world .tm-beat, #world .tm-learn, #world .tm-gain { font-size: 14px; color: var(--tm-dim); }
 #world .tm-gain b { color: var(--tm-fg); }
 #world .tm-job { font-size: 14px; line-height: 1.5; color: var(--tm-dim); }
 #world .tm-nav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }

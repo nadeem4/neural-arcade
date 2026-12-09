@@ -55,9 +55,12 @@ const topHtml = (lesson, base) => {
 };
 
 // On a track with a world, the last lesson of a stop names the stop that follows.
-const nextLabel = (l, from) => worldOfLesson(l)?.stopOf(l.n) !== worldOfLesson(from)?.stopOf(from.n)
-  ? `<span class="n-s">Next ${worldOfLesson(l).words.unit}</span><span class="n-l">Next ${worldOfLesson(l).words.unit}: ${esc(worldOfLesson(l).stops[worldOfLesson(l).stopOf(l.n)])}, lesson ${l.n}</span>`
-  : `<span class="n-s">Next lesson</span><span class="n-l">Next: ${esc(lessonLabel(l))}</span>`;
+const nextLabel = (l, from) => {
+  const w = worldOfLesson(l);
+  return w?.stopOf(l.n) !== worldOfLesson(from)?.stopOf(from.n)
+    ? `<span class="n-s">Next ${w.words.unit}</span><span class="n-l">Next ${w.words.unit}: ${esc(w.stops[w.stopOf(l.n)])}, lesson ${l.n}</span>`
+    : `<span class="n-s">Next lesson</span><span class="n-l">Next: ${esc(lessonLabel(l))}</span>`;
+};
 
 // Shown by lesson-page.js once the stage dispatches lesson-finish.
 export function finishHtml(lesson, base) {

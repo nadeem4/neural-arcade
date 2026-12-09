@@ -4,7 +4,7 @@ import { nextLesson } from '../tracks/progress.js';
 
 const live = track => flatLessons([track]).filter(l => l.status === 'live');
 
-// What the screen shows for a set of done lessons: Continue, where the explorer stands, which rooms burn, how far the gold line runs. Lessons not live count in the totals, never as done, and the explorer waits at the last live lesson when none is left to do.
+// What the screen shows for a set of done lessons: Continue, where the hero stands, which stops burn, how far the gold line runs. Lessons not live count in the totals, never as done, and the hero waits at the last live lesson when none is left to do.
 export function mapState(done, track) {
   const world = worldOf(track);
   const { stops, stopOf } = world;
@@ -22,7 +22,7 @@ export function mapState(done, track) {
     count: lessons.filter(l => done.includes(l.id)).length,
     total: every.length,
     next,
-    line: !next ? world.words.again : done.some(id => lessons.some(l => l.id === id)) ? world.words.cont : world.words.begin,
+    line: !next ? world.words.again : done.some(id => lessons.some(l => l.id === id)) ? 'Continue' : world.words.begin,
     here,
     lit: stops.map((_, i) => i <= here || doneIn[i] > 0),
     done: doneIn,

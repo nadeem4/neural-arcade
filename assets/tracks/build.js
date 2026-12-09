@@ -23,10 +23,10 @@ const preload = (base, fonts, modules) => [
 ].map(l => `${l}
 `).join('');
 const templePreload = (base, modules) => preload(base, FONTS, [...modules, 'worlds/temple/map/scene.js', THREE_MAP.three]);
-// What a track page links for each world's map screen; the outpost's scene joins in with its screen.
+// What a track page writes in the head for each world's map screen.
 const MAPS = {
-  temple: { theme: 'worlds/temple/map/theme.css', screen: 'worlds/temple/map/screen.css', head: base => templePreload(base, ['worlds/temple/map/screen.js']) },
-  outpost: { theme: 'worlds/outpost/map/theme.css', screen: 'worlds/outpost/map/screen.css', head: () => '' },
+  temple: { head: base => templePreload(base, ['worlds/temple/map/screen.js']) },
+  outpost: { head: () => '' },
 };
 // The last temple stop is the stairs, drawn as map cards in a taller box (`.st-tall`).
 const WORLDS = {
@@ -41,7 +41,7 @@ export function trackPageHtml(track, games) {
     description: track.blurb,
     path: `${track.id}/`,
     depth: 1,
-    styles: ['assets/track.css', ...(track.world ? ['assets/stage/loader.css', 'assets/world-map/drawer.css', 'assets/world-map/map.css', MAPS[track.world].theme, MAPS[track.world].screen] : [])],
+    styles: ['assets/track.css', ...(track.world ? ['assets/stage/loader.css', 'assets/world-map/drawer.css', 'assets/world-map/map.css', `worlds/${track.world}/map/theme.css`, `worlds/${track.world}/map/screen.css`] : [])],
     importMap: track.world ? THREE_MAP : null,
     head: track.world ? MAPS[track.world].head('../') : '',
     header: track.world ? headerHtml('../', track.id) : '',
@@ -83,7 +83,7 @@ export function lessonPageHtml(lesson, games, files) {
     header: headerHtml('../../', lesson.trackId),
     styles: ['assets/concept.css', 'assets/lesson.css',
       ...(w ? ['assets/stage/loader.css', 'assets/stage.css', ...(w.css ?? [])] : []),
-      ...(worldOfLesson(lesson) ? ['assets/world-map/drawer.css', MAPS[worldOfLesson(lesson).id].theme] : [])],
+      ...(worldOfLesson(lesson) ? ['assets/world-map/drawer.css', `worlds/${worldOfLesson(lesson).id}/map/theme.css`] : [])],
     importMap: w ? THREE_MAP : null,
     siteKey: lesson.trackId,
     bodyAttrs: `data-lesson="${lesson.id}"`,

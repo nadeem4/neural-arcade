@@ -24,5 +24,5 @@ export const world = {
   gain: stop => STATIONS[stop].gain,
   job: stop => STATIONS[stop].job,
   loading: ['Switching on the lamps.', 'Laying the path.', 'Waking the robot.'],
-  words: { unit: 'station', here: 'Your robot is here.', back: 'Back to the outpost', begin: 'Start', cont: 'Continue', again: 'Visit the stations again', gains: 'The robot gains:' },
+  words: { unit: 'station', here: 'Your robot is here.', back: 'Back to the outpost', begin: 'Start', again: 'Visit the stations again', gains: 'The robot gains:' },
 };

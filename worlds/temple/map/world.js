@@ -7,5 +7,5 @@ export const world = {
   stopOf,
   at: stop => LAYOUT[stop].at,
   beat: stop => LAYOUT[stop].beat,
-  words: { unit: 'room', here: 'Your explorer is here.', back: 'Back to the temple', begin: 'Begin the descent', cont: 'Continue', again: 'Walk it again', replay: 'Play it again' },
+  words: { unit: 'room', here: 'Your explorer is here.', back: 'Back to the temple', begin: 'Begin the descent', again: 'Walk it again', replay: 'Play it again' },
 };

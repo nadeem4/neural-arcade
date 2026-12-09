@@ -1,4 +1,4 @@
-const cap = w => w[0].toUpperCase() + w.slice(1);
+export const cap = w => w[0].toUpperCase() + w.slice(1);
 const LIST = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>';
 
 // The markup both track pages write before any script runs; a world gives its unit word (room, station), canvas words, title screen, count, extra bar buttons, intro film and loader.

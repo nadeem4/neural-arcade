@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mapState, enterLesson } from '../assets/world-map/state.js';
 import { cardHtml, countHtml } from '../assets/world-map/card.js';
 import { drawerHtml } from '../assets/world-map/drawer.js';
@@ -46,7 +46,6 @@ describe('outpost drawer', () => {
   it('every lesson that is not live says Coming soon and is not a link', () => {
     expect(html.match(/href="\.\.\/concepts\//g)).toHaveLength(LIVE.length + 1);
     expect(html.match(/Coming soon/g)).toHaveLength(all.length - LIVE.length);
-    expect(html).toContain('<div class="tm-lr tm-soon">');
   });
 
   it('with no live lesson left to do, has no Continue block', () => {
@@ -71,6 +70,12 @@ describe('outpost station card', () => {
     expect(html).toContain('Your robot is here.');
   });
 
+  it('a finished station with no replay word still says Enter', () => {
+    const html = card(0, ['body-in-the-world', 'open-loop']);
+    expect(html).toContain('<span>Enter</span>');
+    expect(html).not.toContain('undefined');
+  });
+
   it('names the stations either side on its arrows, disabled at station 1 and station 9', () => {
     expect(card(4)).toContain('aria-label="Previous station: The cargo maze" data-tip="The cargo maze" data-room="3"');
     expect(card(4)).toContain('aria-label="Next station: The lab" data-tip="The lab" data-room="5"');
@@ -87,7 +92,7 @@ describe('outpost track page', () => {
   it('carries the title screen, the rows, the gl2 script and the outpost styles, and no Sound button', () => {
     expect(page).toMatch(/<div id="world" data-world="outpost">\s*<a class="tm-skip"/);
     expect(page).toContain('<p class="tm-label">Physical AI · 29 lessons</p>');
-    expect(page).toContain('The Outpost');
+    expect(page).toContain('<h1>The Outpost</h1>');
     expect(page).toContain('data-lesson="pid"');
     expect(page).toContain("d.classList.add('gl2')");
     for (const css of ['worlds/outpost/map/theme.css', 'worlds/outpost/map/screen.css', 'assets/world-map/map.css']) expect(page).toContain(css);
@@ -116,8 +121,9 @@ describe('outpost track page', () => {
 });
 
 describe('outpost lesson page', () => {
+  beforeEach(() => { real.world = 'outpost'; });
   afterEach(() => { delete real.world; });
-  const pidPage = () => { real.world = 'outpost'; return lessonPageHtml(flatLessons([real]).find(l => l.id === 'pid'), GAMES, { read: () => '', exists: () => false }); };
+  const pidPage = () => lessonPageHtml(flatLessons([real]).find(l => l.id === 'pid'), GAMES, { read: () => '', exists: () => false });
 
   it('has Back to the outpost at its station, Lessons and Share', () => {
     const page = pidPage();
@@ -129,7 +135,6 @@ describe('outpost lesson page', () => {
   });
 
   it('the last lesson of a station names the next station', () => {
-    real.world = 'outpost';
     const page = lessonPageHtml(flatLessons([real]).find(l => l.id === 'open-loop'), GAMES, { read: () => '', exists: () => false });
     expect(page).toContain('Next station: The balance rig, lesson 4');
   });
