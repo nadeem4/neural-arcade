@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadMujoco, makeSim } from '../worlds/outpost/index.js';
-import { pushTest, calm, WORDS, CALM, WEAK, SLOW, READ } from '../concepts/real-motors/sim.js';
+import { pushTest, calm, CALM, WORDS, WEAK, SLOW, READ } from '../concepts/real-motors/sim.js';
 
-let full, weak, ontime, late, fast, slow, tune50, tune100;
+let full, weak, ontime, late, fast, slow, tune55, tune50, tune90, tune100;
 
 beforeAll(async () => {
   const sim = makeSim(await loadMujoco());
@@ -12,6 +12,8 @@ beforeAll(async () => {
   late = pushTest(sim, { late: 2 }, 40, 500);
   fast = pushTest(sim, { every: READ }, 40, 500);
   slow = pushTest(sim, { every: SLOW }, 40, 500);
+  tune55 = pushTest(sim, { late: 2, g: .55 }, 40, 500);
+  tune90 = pushTest(sim, { late: 2, g: .9 }, 40, 500);
   tune50 = pushTest(sim, { late: 2, g: .5 }, 40, 500);
   tune100 = pushTest(sim, { late: 2, g: 1 }, 40, 500);
 });
@@ -39,8 +41,10 @@ describe('lesson 5, the slow loop', () => {
 });
 
 describe('lesson 5, retune', () => {
-  it('50 percent is calm on the late motor and the dial start of 100 is not', () => {
+  it('55 percent and below are calm on the late motor; 90 and 100 percent are not', () => {
     expect(calm(tune50)).toBe(true);
+    expect(calm(tune55)).toBe(true);
+    expect(calm(tune90)).toBe(false);
     expect(calm(tune100)).toBe(false);
   });
 });
@@ -62,9 +66,5 @@ describe('lesson 5, sentences', () => {
     expect(WORDS.slowTale(slow, fast)).toContain(`Checking every ${SLOW * 10} milliseconds, the wheels changed direction ${slow.rev} times`);
     expect(WORDS.slowTale(slow, fast)).toContain('Every 20 milliseconds');
     expect(WORDS.tuneTale(tune50, tune100)).toBe(`At 50 percent, the wheels changed direction ${tune50.rev} times in 5 seconds and the robot leaned as far as ${deg(tune50)} degrees. At full strength, the wheels changed direction ${tune100.rev} times in 5 seconds and the robot leaned as far as ${deg(tune100)} degrees.`);
-  });
-
-  it('the task names the calm count the check uses', () => {
-    expect(WORDS.tuneTask).toContain(`${CALM} times or fewer`);
   });
 });

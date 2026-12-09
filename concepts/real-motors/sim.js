@@ -4,7 +4,7 @@ export const LEAN = .03, SETTLE = 100;
 export const BIG = 60, SMALL = 40, BIG_TICKS = 250, SMALL_TICKS = 500;
 export const FULL = 8, WEAK = 2;
 export const READ = 2, SLOW = 10, LATE_READS = 2, MS_PER_TICK = 10;
-export const CALM = 12;
+export const CALM = 4;
 export const STRENGTH = [40, 100, 5];
 
 export const FAULTS = { lim: FULL, late: 0, every: READ, g: 1 };
@@ -16,7 +16,6 @@ export const trial = (sim, faults, newtons, ticks = Infinity) => {
   let u = 0, k = 0, lean = 0, rev = 0, side = 0, queue = [];
   return {
     get u() { return u; },
-    get k() { return k; },
     step() {
       if (k === SETTLE) sim.push(1, newtons);
       if (k % every === 0) {
@@ -30,7 +29,7 @@ export const trial = (sim, faults, newtons, ticks = Infinity) => {
         const sign = Math.sign(s.v);
         if (sign && sign !== side) { if (side) rev++; side = sign; }
       }
-      if (fell || k >= SETTLE + ticks) return { lim, late, every, g, fell, lean, rev };
+      if (fell || k >= SETTLE + ticks) return { g, fell, lean, rev };
     },
   };
 };
@@ -64,6 +63,8 @@ export const WORDS = {
     loop: every => `Loop every ${every * MS_PER_TICK} ms`,
   },
   floatFell: 'Fell',
+  late: `${LATE_READS * READ * MS_PER_TICK} ms late`,
+  every: [`Every ${READ * MS_PER_TICK} ms`, `Every ${SLOW * MS_PER_TICK} ms`],
   dial: g => `Controller strength: ${percent(g)} percent`,
   weakTitle: 'A weaker motor',
   weakTask: `Push the robot at full force. Then limit the motor to ${WEAK} newton metres and push it again.`,

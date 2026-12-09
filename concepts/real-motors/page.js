@@ -31,7 +31,7 @@ mount(document.querySelector('.st-root'), kit => {
       last = r; tr = null;
       if (r.fell) kit.float(WORDS.floatFell);
     },
-    chips: () => [WORDS.chips.lean(Math.round(Math.abs(sim.s.th) * 57.3)), [, WORDS.chips.motor(f.lim), WORDS.chips.late(f.late), WORDS.chips.loop(f.every), WORDS.chips.late(f.late)][sc] ?? ''],
+    chips: () => [WORDS.chips.lean(Math.round(Math.abs(sim.s.th) * 57.3)), [, WORDS.chips.motor(f.lim), WORDS.chips.late(f.late), WORDS.chips.loop(f.every), WORDS.chips.late(f.late), WORDS.chips.late(f.late)][sc] ?? ''],
     build({ view: vw, btn }) {
       view = vw;
       const sw = (name, offLabel, onLabel, on) => kit.seg(name, btn(offLabel, 'off', { on: !on }) + btn(onLabel, 'on', { on }));
@@ -47,13 +47,13 @@ mount(document.querySelector('.st-root'), kit => {
             tale: () => WORDS.weakTale(out.full, out.weak), means: WORDS.weakMeans,
             sync() { sc = 1; set({}); } },
           { title: WORDS.lateTitle, task: WORDS.lateTask,
-            controls: () => sw('Motor delay', 'On time', '40 ms late', !!f.late),
+            controls: () => sw('Motor delay', 'On time', WORDS.late, !!f.late),
             async act(a) { set({ late: a === 'on' ? LATE_READS : 0 }); out[f.late ? 'late' : 'ontime'] = await run(); },
             done: () => !!out.late,
             tale: () => WORDS.lateTale(out.late, out.ontime), means: WORDS.lateMeans,
             sync() { sc = 2; set({}); } },
           { title: WORDS.slowTitle, task: WORDS.slowTask,
-            controls: () => sw('Loop time', `Every ${READ * 10} ms`, `Every ${SLOW * 10} ms`, f.every > READ),
+            controls: () => sw('Loop time', ...WORDS.every, f.every > READ),
             async act(a) { set({ every: a === 'on' ? SLOW : READ }); out[f.every > READ ? 'slow' : 'fast'] = await run(); },
             done: () => !!out.slow,
             tale: () => WORDS.slowTale(out.slow, out.fast), means: WORDS.slowMeans,
