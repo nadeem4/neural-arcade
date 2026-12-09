@@ -39,11 +39,11 @@ export function play(root, make, { physics = true } = {}) {
     show(sim) { kit.sim = sim; scene.show(sim); },
     flag: x => scene.flag(x),
     dial: (id, label, min, max, step, value) => `<label class="st-line" for="${id}">${label}</label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`,
-    plot({ lines, x = [0, 1], y = [0, 1], xl = '', yl = '', w = 420, h = 170 }) {
-      const L = 34, B = 24, px = v => L + (v - x[0]) / (x[1] - x[0]) * (w - L - 8), py = v => h - B - (Math.max(y[0], Math.min(y[1], v)) - y[0]) / (y[1] - y[0]) * (h - B - 10);
-      return `<svg class="st-curve" viewBox="0 0 ${w} ${h}" role="img" aria-label="${yl} against ${xl}"><path d="M${L} 8V${h - B}H${w - 8}" fill="none" class="st-line-dim"/>`
+    plot({ lines, x, y, xl, yl }) {
+      const w = 420, h = 170, pl = 34, B = 24, px = v => pl + (v - x[0]) / (x[1] - x[0]) * (w - pl - 8), py = v => h - B - (Math.max(y[0], Math.min(y[1], v)) - y[0]) / (y[1] - y[0]) * (h - B - 10);
+      return `<svg class="st-curve" viewBox="0 0 ${w} ${h}" role="img" aria-label="${yl} against ${xl}"><path d="M${pl} 8V${h - B}H${w - 8}" fill="none" class="st-line-dim"/>`
         + lines.map(l => `<polyline fill="none" class="${l.gold ? 'st-goldline' : 'st-line-dim'}" points="${l.pts.map(([a, b]) => `${px(a).toFixed(1)},${py(b).toFixed(1)}`).join(' ')}"/>`).join('')
-        + `<text x="${L}" y="${h - 6}">${x[0]}</text><text x="${w - 8}" y="${h - 6}" text-anchor="end">${x[1]} ${xl}</text><text x="4" y="16">${y[1]}</text><text x="4" y="${h - B}">${y[0]}</text><text x="${L + 6}" y="16">${yl}</text></svg>`;
+        + `<text x="${pl}" y="${h - 6}">${x[0]}</text><text x="${w - 8}" y="${h - 6}" text-anchor="end">${x[1]} ${xl}</text><text x="4" y="16">${y[1]}</text><text x="4" y="${h - B}">${y[0]}</text><text x="${pl + 6}" y="16">${yl}</text></svg>`;
     },
     float(text) {
       const { W, H, pad } = scene.box();

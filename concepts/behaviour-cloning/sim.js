@@ -33,7 +33,7 @@ export const teach = (p, s) => {
 
 // One tick of a demonstration: the pair (what the hand saw, what was done) is recorded and the hand moves.
 export const tick = (d, a) => {
-  const hand = move(d.hand, a);
+  const hand = move(d.hand, a).map(v => Math.max(0, Math.min(1, v)));
   return { hand, rec: [...d.rec, { input: seen(d.hand), target: a }], done: dist(hand) < DONE };
 };
 
@@ -88,7 +88,7 @@ export const WORDS = {
   fiveMeans: 'More demonstrations cover more of the places the robot can be, so fewer places are a guess.',
   practiceTitle: 'How long to practise',
   practiceLabel: n => `Practice: ${n} rounds`,
-  practiceTask: last => `The network gets better by practice: each round it moves its numbers to match your actions a little more closely. Choose how many rounds, train from scratch on all five demonstrations, and find a setting where the copy reaches the shelf at least ${NEED} times out of ${TEST.length}.${last && last.ok < NEED ? ` After ${count(last.rounds, 'round')} it reached the shelf ${count(last.ok, 'time')}, because its error was still ${err(last.loss.at(-1))}. It has not practised enough yet, so try more rounds.` : ''}`,
+  practiceTask: last => `The network gets better by practice: each round it moves its numbers to match your actions a little more closely. Choose how many rounds, train from scratch on all five demonstrations, and find a setting where the copy reaches the shelf at least ${NEED} times out of ${TEST.length}.${last && last.ok < NEED ? ` After ${count(last.rounds, 'round')} it reached the shelf ${count(last.ok, 'time')}, because its error was still ${err(last.loss.at(-1))}. ${last.rounds < MAX_ROUNDS ? 'It has not practised enough yet, so try more rounds.' : 'More rounds will not help here: your demonstrations did not cover enough places, so go back to scene 2 and show it more.'}` : ''}`,
   practiceTale: r => `After ${count(r.rounds, 'round')} the copy reached the shelf ${count(r.ok, 'time')} out of ${TEST.length}. The error between its actions and yours fell from ${err(r.loss[0])} to ${err(r.loss.at(-1))}.`,
   practiceHead: ['Practice', 'Reached', 'Average miss', 'Final error'],
   practiceMeans: 'The error is how far the copy is from your actions, on average. While it falls, the copy is getting closer to you, and a copy that has practised too little is still rough.',

@@ -53,9 +53,9 @@ mount(document.querySelector('.st-root'), kit => {
     cv.addEventListener('pointerdown', e => { if (!want()) return; cv.setPointerCapture(e.pointerId); ptr = at(e); });
     cv.addEventListener('pointermove', e => { if (ptr) ptr = at(e); });
     for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { ptr = null; });
-    const doc = cv.ownerDocument;
+    const doc = cv.ownerDocument, root = cv.closest('.st-root');
     doc.addEventListener('keydown', e => {
-      if (!KEYS[e.key] || !want() || e.target.closest?.('input, textarea, select')) return;
+      if (!KEYS[e.key] || !want() || e.target.closest?.('input, textarea, select') || (!root.contains(e.target) && e.target !== doc.body)) return;
       e.preventDefault(); dir = KEYS[e.key];
     });
     doc.addEventListener('keyup', e => { if (KEYS[e.key]) dir = null; });
@@ -89,7 +89,7 @@ mount(document.querySelector('.st-root'), kit => {
       view = v; paint = p; btn = b;
       return {
         place: 4,
-        OPEN: { ...WORDS.open, sync() { runs = []; one = five = null; clear(1); } },
+        OPEN: { ...WORDS.open, sync() { runs = []; one = five = null; clear(0); } },
         STEPS: [
           { flat: true, title: WORDS.oneTitle, task: () => WORDS.oneTask(demos.length), controls: go, act: async () => { one = await run(); },
             done: () => !!last(r => r.demos === 1),

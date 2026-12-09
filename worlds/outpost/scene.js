@@ -5,10 +5,10 @@ import { makeRobot } from './robot-view.js';
 import { yardXZ, fit } from './board.js';
 import { R, FELL, PAD, DRAG } from './robot.js';
 import { mulberry32 } from '../../engine/rng.js';
-import { STATIONS, GROUND, LAMP, modelsOf } from './stations.js';
+import { STATIONS, GROUND, LAMP, CRATE_MODEL, modelsOf } from './stations.js';
 
 const KIT = new URL('./art/kit/', import.meta.url);
-const SCALE = 4, CRATE = 1.8, CRATE_MODEL = 'cargo_A_packed', TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7;
+const SCALE = 4, CRATE = 1.8, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7;
 
 // The drop pad scene of the outpost and the camera that frames the robot in the part of the box the stage leaves clear.
 // makeScene(stop, lesson) starts loading the stop's models and the atlas (`files`); `build(values)` places them once all are in.
@@ -29,7 +29,7 @@ export function makeScene(stop, lesson) {
     const atlas = values.at(-1), models = Object.fromEntries(modelsOf(stop).map((n, i) => [n, values[i]]));
     atlas.colorSpace = THREE.SRGBColorSpace; atlas.flipY = false;
     const { kitMat, landMat } = kitMaterials(atlas);
-    crateMesh = models[CRATE_MODEL]?.scene.getObjectByProperty('isMesh', true); crateMat = kitMat;
+    crateMesh = models[CRATE_MODEL].scene.getObjectByProperty('isMesh', true); crateMat = kitMat;
     const at = new THREE.Matrix4(), tiles = [];
     for (let i = -5; i <= 5; i++) for (let j = -6; j <= 1; j++) tiles.push(at.clone().makeScale(SCALE, SCALE, SCALE).setPosition(i * 8, 0, j * 8));
     groundTiles(scene, models[GROUND].scene, tiles, landMat);

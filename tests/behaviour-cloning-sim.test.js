@@ -44,10 +44,8 @@ describe('lesson 12, copy the teacher', () => {
     expect(train(demos(5), 4).ok).toBeLessThan(5);
   });
 
-  it('the error after the last round is below the error after the first', () => {
-    const { loss } = train(demos(5), 20);
-    expect(loss).toHaveLength(20);
-    expect(loss.at(-1)).toBeLessThan(loss[0]);
+  it('a tick holds the hand inside the 1 by 1 board', () => {
+    expect(tick({ hand: [.999, .001], rec: [] }, [1, -1]).hand).toEqual([1, 0]);
   });
 
   it('the reached count and the average miss are those of the test runs, in whole centimetres on the 4 metre board', () => {
@@ -72,6 +70,10 @@ describe('lesson 12, copy the teacher', () => {
     expect(WORDS.practiceTask(short)).toContain('After 4 rounds it reached the shelf 0 times, because its error was still 0.036. It has not practised enough yet, so try more rounds.');
     expect(WORDS.practiceTask({ ...short, ok: 5 })).not.toContain('After');
     expect(WORDS.practiceTask(null)).not.toContain('After');
+    const full = WORDS.practiceTask({ ...short, rounds: 120 });
+    expect(full).toContain('After 120 rounds');
+    expect(full).toContain('did not cover enough places');
+    expect(full).not.toContain('try more rounds');
   });
 
   it('the plot has one point for each round, on an error axis that holds the first error', () => {

@@ -13,7 +13,7 @@ describe('the outpost stations', () => {
     });
     expect(modelsOf(0)).toContain('landingpad_large');
     expect(modelsOf(0)).toContain('lights');
-    expect(modelsOf(6)).toEqual(['terrain_low']);
+    expect(modelsOf(6)).toEqual(['terrain_low', 'cargo_A_packed']);
     expect(modelsOf(3)).toContain('cargo_A_packed');
     expect(existsSync(kit('atlas.png')) && existsSync(kit('LICENSE-kaykit.txt'))).toBe(true);
   });
