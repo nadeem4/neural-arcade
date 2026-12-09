@@ -33,9 +33,11 @@ export function play(root, make) {
   };
   const L = make(kit);
 
-  let last = 0, acc = 0;
+  const fps = new URLSearchParams(location.search).has('fps') && root.querySelector('.st-box').appendChild(Object.assign(document.createElement('p'), { className: 'op-fps' }));
+  let last = 0, acc = 0, frames = 0, since = 0;
   const frame = now => {
     if (!visible) { looping = false; return; }
+    if (fps && ++frames && (since += now - last) >= 1000) { fps.textContent = `${Math.round(frames * 1000 / since)} frames a second`; frames = since = 0; }
     const el = Math.min(.1, (now - last) / 1000);
     last = now; acc += el * kit.speed;
     while (acc >= DT) { L.tick(); acc -= DT; }

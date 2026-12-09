@@ -135,12 +135,13 @@ export function makeScene(stop) {
   return {
     files, build,
     attach(gl) {
-      const small = innerWidth < 861;
-      renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: !small });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.25 : 2));
-      renderer.shadowMap.enabled = true; renderer.shadowMap.type = small ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+      // The temple's phone tier, so both series run alike on one phone.
+      const shadows = innerWidth >= 861;
+      renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, shadows ? 2 : 1.5));
+      renderer.shadowMap.enabled = shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
-      sun.shadow.mapSize.setScalar(small ? 512 : 2048);
+      sun.shadow.mapSize.setScalar(2048);
       const env = new THREE.Scene();
       env.background = new THREE.Color(0x140c1c);
       for (const [w, h, col, k, x, y, z] of [[40, 40, 0x8a7ad8, 1.2, 0, 16, 0], [14, 7, 0xffb070, 8, -12, 5, 8], [10, 6, 0x6f8cff, 3, 12, 5, -8]]) {
