@@ -4,14 +4,15 @@ import { nextLesson } from '../tracks/progress.js';
 
 const live = track => flatLessons([track]).filter(l => l.status === 'live');
 
-// What the screen shows for a set of done lessons: Continue, where the explorer stands, which rooms burn, how far the gold line runs.
+// What the screen shows for a set of done lessons: Continue, where the explorer stands, which rooms burn, how far the gold line runs. Lessons not live count in the totals, never as done, and the explorer waits at the last live lesson when none is left to do.
 export function mapState(done, track) {
   const world = worldOf(track);
   const { stops, stopOf } = world;
   const lessons = live(track);
+  const every = flatLessons([track]);
   const nextId = nextLesson(done, track)?.id;
   const next = lessons.find(l => l.id === nextId) ?? null;
-  const here = next ? stopOf(next.n) : stops.length - 1;
+  const here = stopOf((next ?? lessons.at(-1)).n);
   const inStop = i => lessons.filter(l => stopOf(l.n) === i);
   const doneIn = stops.map((_, i) => inStop(i).filter(l => done.includes(l.id)).length);
   return {
@@ -19,13 +20,13 @@ export function mapState(done, track) {
     world,
     first: lessons[0],
     count: lessons.filter(l => done.includes(l.id)).length,
-    total: lessons.length,
+    total: every.length,
     next,
-    line: !next ? world.words.again : done.some(id => lessons.some(l => l.id === id)) ? 'Continue' : world.words.begin,
+    line: !next ? world.words.again : done.some(id => lessons.some(l => l.id === id)) ? world.words.cont : world.words.begin,
     here,
     lit: stops.map((_, i) => i <= here || doneIn[i] > 0),
     done: doneIn,
-    totals: stops.map((_, i) => inStop(i).length),
+    totals: stops.map((_, i) => every.filter(l => stopOf(l.n) === i).length),
     at: world.at(here),
   };
 }

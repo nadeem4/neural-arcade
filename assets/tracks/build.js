@@ -3,7 +3,7 @@ import { TRACKS } from './index.js';
 import { GAMES } from '../games.js';
 import { pageHtml } from './shell.js';
 import { trackBodyHtml } from './track-view.js';
-import { inTemple, lessonBodyHtml } from './lesson-view.js';
+import { worldOfLesson, lessonBodyHtml } from './lesson-view.js';
 import { flatLessons, lessonLabel } from './model.js';
 import { highlightPython } from './python.js';
 import { typesetMath } from './math.js';
@@ -17,11 +17,17 @@ import { SAYS as OUTPOST_SAYS } from '../../worlds/outpost/says.js';
 
 const THREE_MAP = { three: 'assets/vendor/three/three.module.min.js', 'three/addons/': 'assets/vendor/three/addons/' };
 const FONTS = ['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2'];
-const templePreload = (base, modules) => [
-  ...FONTS.map(h => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${h}">`),
-  ...[...modules, 'worlds/temple/map/scene.js', THREE_MAP.three].map(h => `<link rel="modulepreload" href="${base}${h}">`),
+const preload = (base, fonts, modules) => [
+  ...fonts.map(h => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${h}">`),
+  ...modules.map(h => `<link rel="modulepreload" href="${base}${h}">`),
 ].map(l => `${l}
 `).join('');
+const templePreload = (base, modules) => preload(base, FONTS, [...modules, 'worlds/temple/map/scene.js', THREE_MAP.three]);
+// What a track page links for each world's map screen; the outpost's scene joins in with its screen.
+const MAPS = {
+  temple: { theme: 'worlds/temple/map/theme.css', screen: 'worlds/temple/map/screen.css', head: base => templePreload(base, ['worlds/temple/map/screen.js']) },
+  outpost: { theme: 'worlds/outpost/map/theme.css', screen: 'worlds/outpost/map/screen.css', head: () => '' },
+};
 // The last temple stop is the stairs, drawn as map cards in a taller box (`.st-tall`).
 const WORLDS = {
   temple: { where: 'the temple', stops: STOPS, place: l => stopOf(l.n), tall: place => place === STOPS.length - 1, preload: true },
@@ -35,9 +41,9 @@ export function trackPageHtml(track, games) {
     description: track.blurb,
     path: `${track.id}/`,
     depth: 1,
-    styles: ['assets/track.css', ...(track.world ? ['assets/stage/loader.css', 'assets/world-map/drawer.css', 'assets/world-map/map.css', 'worlds/temple/map/theme.css', 'worlds/temple/map/screen.css'] : [])],
+    styles: ['assets/track.css', ...(track.world ? ['assets/stage/loader.css', 'assets/world-map/drawer.css', 'assets/world-map/map.css', MAPS[track.world].theme, MAPS[track.world].screen] : [])],
     importMap: track.world ? THREE_MAP : null,
-    head: track.world ? templePreload('../', ['worlds/temple/map/screen.js']) : '',
+    head: track.world ? MAPS[track.world].head('../') : '',
     header: track.world ? headerHtml('../', track.id) : '',
     siteKey: track.id,
     bodyAttrs: `data-track="${track.id}"`,
@@ -77,7 +83,7 @@ export function lessonPageHtml(lesson, games, files) {
     header: headerHtml('../../', lesson.trackId),
     styles: ['assets/concept.css', 'assets/lesson.css',
       ...(w ? ['assets/stage/loader.css', 'assets/stage.css', ...(w.css ?? [])] : []),
-      ...(inTemple(lesson) ? ['assets/world-map/drawer.css', 'worlds/temple/map/theme.css'] : [])],
+      ...(worldOfLesson(lesson) ? ['assets/world-map/drawer.css', MAPS[worldOfLesson(lesson).id].theme] : [])],
     importMap: w ? THREE_MAP : null,
     siteKey: lesson.trackId,
     bodyAttrs: `data-lesson="${lesson.id}"`,

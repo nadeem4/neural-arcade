@@ -180,7 +180,7 @@ describe('temple map room card', () => {
 });
 
 describe('map shell', () => {
-  const html = shellHtml({ alt: 'A.', title: '<h1>T</h1>', count: '3 / 9', barExtra: '<b id="x"></b>', film: '', loader: '<div class="st-ld"></div>' });
+  const html = shellHtml({ unit: 'room', alt: 'A.', title: '<h1>T</h1>', count: '3 / 9', barExtra: '<b id="x"></b>', film: '', loader: '<div class="st-ld"></div>' });
   it('the bar holds Menu, own buttons, Lessons and the count, in that order', () => {
     const bar = html.match(/<header class="tm-bar"[\s\S]*?<\/header>/)[0];
     const at = k => bar.indexOf(k);

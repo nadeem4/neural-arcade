@@ -51,6 +51,8 @@ html:has(dialog.tm-drawer[open]) { overflow: hidden; }
 .tm-cur { background: var(--tm-panel-2); }
 .tm-ok, .tm-nx { color: var(--tm-gold); }
 .tm-todo { color: var(--tm-dim); }
+.tm-soon { color: var(--tm-dim); }
+.tm-soon:hover { background: none; }
 
 .tm-df { padding: 12px 20px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--tm-line); }
 .tm-df a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--tm-line); color: var(--tm-fg); text-decoration: none; font-size: 14px; }

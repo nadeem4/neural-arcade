@@ -9,6 +9,7 @@ const SPEAKER = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stro
 const sound = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' aria-label="Sound"' : ''}>${SPEAKER}<span${bar ? ' class="tm-w"' : ''}>Sound: off</span></button>`;
 
 export const worldHtml = (s, base) => shellHtml({
+  unit: 'room',
   alt: 'The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them.',
   title: titleHtml(s, base),
   barExtra: sound(true),
