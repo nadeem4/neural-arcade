@@ -26,7 +26,7 @@ const templePreload = (base, modules) => preload(base, FONTS, [...modules, 'worl
 // What a track page writes in the head for each world's map screen.
 const MAPS = {
   temple: { head: base => templePreload(base, ['worlds/temple/map/screen.js']) },
-  outpost: { head: () => '' },
+  outpost: { head: base => preload(base, [], ['worlds/outpost/map/screen.js', 'worlds/outpost/map/scene.js', THREE_MAP.three]) },
 };
 // The last temple stop is the stairs, drawn as map cards in a taller box (`.st-tall`).
 const WORLDS = {

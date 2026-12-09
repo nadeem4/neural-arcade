@@ -4,7 +4,7 @@ import { trackById } from './tracks/index.js';
 import { loadProgress } from './tracks/progress.js';
 import { trackBodyHtml } from './tracks/track-view.js';
 
-const SCREENS = { temple: () => import('../worlds/temple/map/screen.js') };
+const SCREENS = { temple: () => import('../worlds/temple/map/screen.js'), outpost: () => import('../worlds/outpost/map/screen.js') };
 
 export function renderTrack(doc, track, storage) {
   const el = doc.getElementById('track');

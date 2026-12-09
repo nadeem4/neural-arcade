@@ -7,6 +7,8 @@ import { trackBodyHtml } from '../assets/tracks/track-view.js';
 import { trackById } from '../assets/tracks/index.js';
 import { flatLessons } from '../assets/tracks/model.js';
 import { GAMES } from '../assets/games.js';
+import { ROUTE, VIEWS, leg, wears } from '../worlds/outpost/map/layout.js';
+import { world } from '../worlds/outpost/map/world.js';
 
 const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
@@ -137,5 +139,33 @@ describe('outpost lesson page', () => {
   it('the last lesson of a station names the next station', () => {
     const page = lessonPageHtml(flatLessons([real]).find(l => l.id === 'open-loop'), GAMES, { read: () => '', exists: () => false });
     expect(page).toContain('Next station: The balance rig, lesson 4');
+  });
+});
+
+describe('outpost route', () => {
+  it('visits the nine stations in order, each at the place the world gives it', () => {
+    const stops = ROUTE.filter(p => p[2] >= 0);
+    expect(stops.map(p => p[2])).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    stops.forEach(p => expect([p[0], p[1]]).toEqual(world.at(p[2])));
+    expect(VIEWS).toHaveLength(9);
+  });
+
+  it('a leg lists the route points the robot drives through, forward or back, and none when it stays', () => {
+    const at = i => ROUTE.findIndex(p => p[2] === i);
+    expect(leg(at(5), at(7))).toEqual([at(5) + 1, at(5) + 2, at(5) + 3, at(5) + 4, at(5) + 5]);
+    expect(leg(at(7), at(6))).toEqual([at(7) - 1, at(7) - 2, at(7) - 3]);
+    expect(leg(at(2), at(2))).toEqual([]);
+  });
+});
+
+describe('what the robot wears', () => {
+  it('nothing with nothing done, the arm after Joints and the hand, the camera after From camera to action', () => {
+    expect(wears([])).toEqual({ arm: false, camera: false });
+    expect(wears(['arm-kinematics'])).toEqual({ arm: true, camera: false });
+    expect(wears(['camera-to-action'])).toEqual({ arm: false, camera: true });
+  });
+
+  it('depends on which lessons are done, not how many', () => {
+    expect(wears(['pid', 'feedback', 'open-loop', 'body-in-the-world'])).toEqual({ arm: false, camera: false });
   });
 });
