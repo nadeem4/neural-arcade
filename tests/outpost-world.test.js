@@ -45,6 +45,7 @@ describe('play', () => {
     vi.stubGlobal('IntersectionObserver', class { observe() {} });
     vi.stubGlobal('addEventListener', () => {});
     vi.stubGlobal('requestAnimationFrame', () => 0);
+    vi.stubGlobal('location', { search: '' });
     const { play } = await import('../worlds/outpost/play.js');
     play({ querySelector: sel => (sel === '.st-ld-say' ? say : null), addEventListener() {} }, () => L);
     return { world, L, say };
