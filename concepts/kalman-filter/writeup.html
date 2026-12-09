@@ -10,7 +10,7 @@
     </table>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
-      <p>Suppose the wheels put the robot at 0.50 metres with 10 centimetres of doubt, and the sensor says 0.60 metres with 10 centimetres of noise. The doubts are equal, so the gain is 0.01 / (0.01 + 0.01) = 0.5 and the blend lands halfway, at 0.55 metres. The doubt falls to 0.01 x 0.5 = 0.005, which is about 7 centimetres.</p>
+      <p>Suppose the wheels put the robot at 0.50 metres with 10 centimetres of doubt, and the sensor says 0.60 metres with 10 centimetres of noise. The doubts are equal, so the gain is <span data-math>0.01 / (0.01 + 0.01) = 0.5</span> and the blend lands halfway, at 0.55 metres. The doubt falls to <span data-math>0.01 x 0.5 = 0.005</span>, which is about 7 centimetres.</p>
       <pre class="code"><code>guess = guess + wheels
 doubt = doubt + slip
 gain = doubt / (doubt + noise ** 2)

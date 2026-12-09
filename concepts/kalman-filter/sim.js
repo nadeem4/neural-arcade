@@ -1,8 +1,9 @@
 import { hold, count, DT } from '../../worlds/outpost/index.js';
 import { mulberry32, randn } from '../../engine/rng.js';
 
-export const START = -2, GOAL = 2, TICKS = 480, SPEED = .9;
-export const SLIP = 1.1, WHEEL_NOISE = .003, SPREAD = .05, PROCESS = .03;
+export const START = -2, TICKS = 480;
+const GOAL = 2, SPEED = .9;
+const SLIP = 1.1, WHEEL_NOISE = .003, SPREAD = .05, PROCESS = .03;
 export const EVERY = 20, ROUND_TICKS = 60, ROUNDS = 3;
 export const MIN = 2, MAX = 40, DEFAULT = 10, QUIET = 8, NOISY = 30, AUTO_QUIET = 3, AUTO_NOISY = 35;
 const WHEEL_SEED = 3, SENSOR_SEED = 9, TICK_SPREAD = PROCESS ** 2 * DT / .2;
@@ -56,7 +57,7 @@ export const noisy = r => r.cm >= NOISY;
 export const best = r => Math.min(r.w, r.s);
 
 const m = v => `${v.toFixed(2)} metres`;
-export const centi = v => count(Math.round(v * 100), 'centimetre');
+const centi = v => count(Math.round(v * 100), 'centimetre');
 const pct = K => Math.round(K * 100);
 
 export const WORDS = {

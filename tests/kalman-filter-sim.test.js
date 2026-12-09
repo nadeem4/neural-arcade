@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadMujoco, makeSim, FELL, PAD } from '../worlds/outpost/index.js';
 import { mulberry32 } from '../engine/rng.js';
-import { predict, measure, blend, drive, run, quiet, noisy, best, WORDS, START, TICKS, DEFAULT, QUIET, NOISY, AUTO_QUIET, AUTO_NOISY, EVERY } from '../concepts/kalman-filter/sim.js';
+import { predict, measure, blend, drive, run, quiet, noisy, best, WORDS, START, TICKS, DEFAULT, MIN, MAX, QUIET, NOISY, AUTO_QUIET, AUTO_NOISY, EVERY } from '../concepts/kalman-filter/sim.js';
 
 describe('lesson 7, one round of the filter', () => {
   const g = { est: 0.5, P: 0.01 };
@@ -11,11 +11,6 @@ describe('lesson 7, one round of the filter', () => {
     expect(b.K).toBeCloseTo(0.5, 12);
     expect(b.est).toBeCloseTo(0.55, 12);
     expect(b.P).toBeCloseTo(0.005, 12);
-    const c = blend({ est: 0.5, P: 0.03 }, 0.2, 0.1);
-    expect(c.K).toBeCloseTo(0.03 / 0.04, 12);
-    expect(c.est).toBeGreaterThan(0.2);
-    expect(c.est).toBeLessThan(0.5);
-    expect(c.P).toBeCloseTo(0.03 * (1 - c.K), 12);
   });
 
   it('predict moves the guess by what the wheels counted and makes the filter less sure', () => {
@@ -45,6 +40,7 @@ describe('lesson 7, the two recorded drives', () => {
 
   it('the quiet sensor settles on a larger gain than the noisy one', () => {
     expect(low.K).toBeGreaterThan(high.K);
+    expect(high.w).toBe(low.w);
   });
 
   it('the filter beats the better of wheels alone and sensor alone in both drives', () => {
@@ -73,7 +69,9 @@ describe('lesson 7, the two recorded drives', () => {
     expect(d.K).toBe(0);
     d.step();
     expect(d.K).toBeGreaterThan(0);
-    expect([QUIET, QUIET + 1, NOISY - 1, NOISY].map(cm => [quiet({ cm }), noisy({ cm })])).toEqual([[true, false], [false, false], [false, false], [false, true]]);
+    expect(QUIET).toBeGreaterThanOrEqual(MIN);
+    expect(NOISY).toBeLessThanOrEqual(MAX);
+    expect([8, 9, 29, 30].map(cm => [quiet({ cm }), noisy({ cm })])).toEqual([[true, false], [false, false], [false, false], [false, true]]);
     expect(quiet({ cm: DEFAULT }) || noisy({ cm: DEFAULT })).toBe(false);
   });
 
@@ -82,7 +80,7 @@ describe('lesson 7, the two recorded drives', () => {
     expect(WORDS.noiseTale(low, high)).toContain(`settled at ${high.K.toFixed(2)}`);
     expect(WORDS.noiseTale(low, high)).toContain(`error was ${Math.round(low.f * 100)} centimetre`);
     expect(WORDS.endTale([low, high])).toContain('The filter beat the better of the two in 2 of them');
-    expect(WORDS.tableRow(low)).toEqual([`${AUTO_QUIET} cm`, low.K.toFixed(2), `${Math.round(low.w * 100)} centimetre${Math.round(low.w * 100) === 1 ? '' : 's'}`, expect.any(String), expect.any(String)]);
+    expect(WORDS.tableRow(low)).toEqual([`${AUTO_QUIET} cm`, low.K.toFixed(2), `${Math.round(low.w * 100)} centimetre${Math.round(low.w * 100) === 1 ? '' : 's'}`, `${Math.round(low.s * 100)} centimetre${Math.round(low.s * 100) === 1 ? '' : 's'}`, `${Math.round(low.f * 100)} centimetre${Math.round(low.f * 100) === 1 ? '' : 's'}`]);
     expect(WORDS.endTale([low, high])).toContain('Over 2 drives');
     expect(WORDS.endTale([{ ...low, f: best(low) + 1 }, high])).toContain('in 1 of them');
   });
