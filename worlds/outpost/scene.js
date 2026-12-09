@@ -174,7 +174,8 @@ export function makeScene(stop, lesson) {
       im.castShadow = im.receiveShadow = true; im.frustumCulled = false;
       crates.add(im);
     },
-    top(x, y, h) { at = { x, y, h }; },
+    // top() with no point takes the robot off the board, for a scene that draws something else on it.
+    top(x, y, h) { at = x == null ? null : { x, y, h }; },
     attach(gl) {
       // The temple's phone tier, so both series run alike on one phone.
       const shadows = innerWidth >= 861;
@@ -234,9 +235,10 @@ export function makeScene(stop, lesson) {
         return;
       }
       if (board) {
-        const [px, pz] = yardXZ(at.x, at.y, yard), [cx, cz] = yardXZ(yard[0] / 2, yard[1] / 2, yard), f = fit(area(), yard);
+        const [cx, cz] = yardXZ(yard[0] / 2, yard[1] / 2, yard), f = fit(area(), yard);
+        robot.group.visible = !!at;
         const hx = cx - (f.ox + f.s * yard[0] / 2 - W / 2) / f.s, hz = cz - (f.oy + f.s * yard[1] / 2 - H / 2) / f.s;
-        robot.group.position.set(px, 0, pz); robot.group.rotation.y = at.h;
+        if (at) { const [px, pz] = yardXZ(at.x, at.y, yard); robot.group.position.set(px, 0, pz); robot.group.rotation.y = at.h; }
         topCam.left = -W / f.s / 2; topCam.right = W / f.s / 2; topCam.top = H / f.s / 2; topCam.bottom = -H / f.s / 2;
         topCam.updateProjectionMatrix(); topCam.position.set(hx, 20, hz); topCam.lookAt(hx, 0, hz);
         renderer.render(scene, topCam);

@@ -117,6 +117,12 @@ describe('play', () => {
     expect(svg.match(/text-anchor="end"/g)).toHaveLength(2);
   });
 
+  it('kit.plot puts the label of a line marked below under its end, so two lines that meet keep both words', async () => {
+    const { kit } = await start([gate()]);
+    const svg = kit.plot({ lines: [{ pts: [[0, 0], [1, .5]], label: 'Lab', below: true }], x: [0, 1], y: [0, 1], xl: 'seconds', yl: 'lean' });
+    expect(svg).toContain('<text x="412.0" y="92.0" text-anchor="end">Lab</text>');
+  });
+
   it('kit.seg wraps buttons in a labelled group', async () => {
     const { kit } = await start([gate()]);
     expect(kit.seg('Motor force', '<button>a</button>')).toBe('<div class="st-seg" role="group" aria-label="Motor force"><button>a</button></div>');

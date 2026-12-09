@@ -1,0 +1,23 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Friction</b><span>The force that resists one surface sliding or rolling on another.</span></th><td>The setting that decides how much torque the wheels need to keep rolling.</td></tr>
+        <tr><th scope="row"><b>Stiffness</b><span>How hard a surface pushes back when it is pressed.</span></th><td>The spring in the floor that holds the wheel up.</td></tr>
+        <tr><th scope="row"><b>Calibration</b><span>Moving a simulator's settings until its results match a test in the real world.</span></th><td>Running the same drive in the yard and the lab and changing friction until the torques agree.</td></tr>
+      </tbody>
+    </table>
+    <p>Touching is the part of a simulator that has to be guessed. Every simulator picks a friction and a stiffness, and a robot trained on a wrong guess can slip or bounce when it meets a real floor.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>if height &lt; 0:
+    push = max(0, -stiffness * height - damping * speed)
+else:
+    push = 0
+accel = push / mass - gravity
+speed += accel * dt
+height += speed * dt</code></pre>
+      <p>When the wheel is below the floor line the floor pushes up in proportion to how far it sank, less the damper's share for its speed. A large <code>stiffness</code> makes the push change a lot inside one step, so with a fixed <code>dt</code> the numbers can blow up.</p>
+    </details>
+  </section>
