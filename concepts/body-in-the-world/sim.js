@@ -13,15 +13,27 @@ export const doublingTime = sim => {
   return (t - from) / 3;
 };
 
-// a person who sees the lean late and holds one button at a time
+// A person who sees the lean late and holds one button at a time: step(s) gives the torque for this tick and counts a press whenever the button changes.
+export const person = i => {
+  const seen = [];
+  let last = 0;
+  const me = { presses: 0, step(s) {
+    seen.push(s.th + .4 * s.w);
+    const force = Math.sign(seen[Math.max(0, seen.length - 1 - DELAYS[i])]) * HAND;
+    if (force !== last) me.presses++;
+    last = force;
+    return force;
+  } };
+  return me;
+};
+
 const watchedTry = (sim, i) => {
-  const { s } = sim, seen = [];
+  const { s } = sim, p = person(i);
   sim.reset(STARTS[i]);
   let t = 0;
   for (;;) {
-    seen.push(s.th + .4 * s.w);
-    sim.tick(Math.sign(seen[Math.max(0, seen.length - 1 - DELAYS[i])]) * HAND); t += DT;
-    if (Math.abs(s.th) > FELL || Math.abs(s.x) >= PAD) return { t, off: Math.abs(s.x) >= PAD };
+    sim.tick(p.step(s)); t += DT;
+    if (Math.abs(s.th) > FELL || Math.abs(s.x) >= PAD) return { t, off: Math.abs(s.x) >= PAD, presses: p.presses };
   }
 };
 
@@ -30,15 +42,20 @@ export const watched = sim => {
   return { tries, best: Math.max(...tries.map(r => r.t)) };
 };
 
+// The controller reads the lean every second tick, 50 times a second.
+export const controller = () => {
+  let u = 0, n = 0;
+  return s => (n++ % 2 === 0 && (u = hold(s)), u);
+};
+
 export const pushed = sim => {
-  const { s } = sim;
-  let worst = 0, u = 0, n = 0;
+  const { s } = sim, ctl = controller();
+  let worst = 0;
   sim.reset(.06);
   for (const dir of [1, -1]) {
     sim.push(dir);
     for (let i = 0; i < 170; i++) {
-      if (n++ % 2 === 0) u = hold(s);
-      sim.tick(u);
+      sim.tick(ctl(s));
       worst = Math.max(worst, Math.abs(s.th));
     }
   }
@@ -72,5 +89,5 @@ export const WORDS = {
   endTitle: 'This is physical AI',
   endTale: 'Physical AI is software that senses and acts fast enough to keep a body doing its job in the real world.',
   endMeans: 'The rest of this track builds that software one part at a time. Next you see why a script is not enough.',
-  endRows: (best, presses, watching) => [[watching ? 'A person' : 'You, by hand', `${sec(best)} seconds`, count(presses, 'press')], ['The controller', 'Still standing', '50 corrections a second']],
+  endRows: (best, presses, watching) => [[watching ? 'A person' : 'You, by hand', `${sec(best)} seconds`, `${presses} ${presses === 1 ? 'press' : 'presses'}`], ['The controller', 'Still standing', '50 corrections a second']],
 };

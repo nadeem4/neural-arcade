@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadMujoco, makeSim, FELL, DT } from '../worlds/outpost/index.js';
-import { watched, doublingTime, pushed, STARTS, WORDS } from '../concepts/body-in-the-world/sim.js';
+import { watched, person, doublingTime, pushed, STARTS, WORDS } from '../concepts/body-in-the-world/sim.js';
 
 let sim;
 beforeAll(async () => { sim = makeSim(await loadMujoco()); });
@@ -50,5 +50,14 @@ describe('lesson 1, the fall and the controller', () => {
     expect(lean).toBeGreaterThan(0.05);
     expect(lean).toBeLessThan(FELL);
     expect(WORDS.pushTale(lean)).toContain(`as far as ${Math.round(lean * 180 / Math.PI)} degrees`);
+  });
+});
+
+describe('lesson 1, the person stepper', () => {
+  it('counts a press each time the held button changes', () => {
+    const { tries } = watched(sim);
+    for (const t of tries) expect(t.presses).toBeGreaterThanOrEqual(1);
+    const p = person(0);
+    expect([1, 1, -1].map(th => p.step({ th, w: 0 })).length).toBe(3);
   });
 });
