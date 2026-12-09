@@ -18,8 +18,8 @@ for command in script:
 # closed loop: read, compare, correct
 while not robot.at(flag):
     lean, spin = robot.read_imu()
-    robot.drive(60 * lean + 14 * spin + 6 * robot.distance_to(flag))
+    robot.drive(60 * lean + 14 * spin + 6 * (robot.x - flag.x))
     time.sleep(0.02)</code></pre>
-      <p>The first loop never reads the robot, so one slippery patch of floor throws off every command after it. The second reads the robot every time and fixes the error while it is still small. A warehouse robot that drives a fixed route by counting wheel turns is open loop, and it drifts until something corrects it.</p>
+      <p>The first loop never reads the robot, so one dusty patch of floor throws off every command after it. The second reads the robot every time and fixes the error while it is still small. A warehouse robot that drives a fixed route by counting wheel turns is open loop, and it drifts until something corrects it.</p>
     </details>
   </section>

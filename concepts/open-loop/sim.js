@@ -53,7 +53,6 @@ export const WORDS = {
     rules: [['play', 'Record one drive to the flag.'], ['loop', 'Play the recorded commands back, with nobody looking.'], ['alert', 'Then change the floor a little and play them again.']],
   },
   chips: { flag: d => `${d.toFixed(2)} m to the flag`, drive: 'Controller on', replay: k => `Command ${k} of ${N}`, stop: 'Script finished', down: 'Fell', wait: 'Waiting' },
-  fell: 'Fell',
   go: ['Drive and record', 'Play the script', 'Play the script', 'Drive with the controller'],
   recTitle: 'Record one drive',
   recTask: 'The controller drives the robot 4 metres to the flag. The stage records every command it sends to the motors.',

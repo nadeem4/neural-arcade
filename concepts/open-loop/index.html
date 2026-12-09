@@ -100,9 +100,9 @@
 <span class="tc"># closed loop: read, compare, correct</span>
 <span class="tk">while</span> <span class="tk">not</span> robot.<span class="tf">at</span>(flag):
     lean, spin = robot.<span class="tf">read_imu</span>()
-    robot.<span class="tf">drive</span>(<span class="tn">60</span> * lean + <span class="tn">14</span> * spin + <span class="tn">6</span> * robot.<span class="tf">distance_to</span>(flag))
+    robot.<span class="tf">drive</span>(<span class="tn">60</span> * lean + <span class="tn">14</span> * spin + <span class="tn">6</span> * (robot.x - flag.x))
     time.<span class="tf">sleep</span>(<span class="tn">0.02</span>)</code></pre>
-      <p>The first loop never reads the robot, so one slippery patch of floor throws off every command after it. The second reads the robot every time and fixes the error while it is still small. A warehouse robot that drives a fixed route by counting wheel turns is open loop, and it drifts until something corrects it.</p>
+      <p>The first loop never reads the robot, so one dusty patch of floor throws off every command after it. The second reads the robot every time and fixes the error while it is still small. A warehouse robot that drives a fixed route by counting wheel turns is open loop, and it drifts until something corrects it.</p>
     </details>
   </section>
 </div>

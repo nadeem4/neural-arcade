@@ -1,7 +1,7 @@
 // Lesson 2 on the outpost stage: record one drive, play it back as a script, then see what a little dust does to it and what looking and correcting changes.
 import { mount, hold } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
-import { N, START, GOAL, WORDS, runner } from './sim.js';
+import { N, START, GOAL, DUSTY, WORDS, runner } from './sim.js';
 
 mount(document.querySelector('.st-root'), kit => {
   let clean, dusty, cur, run = null, mode = 'hold', hx = START, hk = 0, u = 0, job = null, script = [], out = {}, view;
@@ -15,12 +15,12 @@ mount(document.querySelector('.st-root'), kit => {
   const end = r => {
     if (job === 'rec') script = run.sent;
     out[job] = r; job = null; kit.F = 0;
-    if (r.fell) { mode = 'down'; kit.float(WORDS.fell); } else { hx = GOAL; mode = run.sent.length ? 'hold' : 'stop'; }
+    if (r.fell) { mode = 'down'; kit.float(WORDS.chips.down); } else { hx = GOAL; mode = run.sent.length ? 'hold' : 'stop'; }
   };
 
   return {
     alt: WORDS.alt,
-    ready() { clean = kit.makeSim(); dusty = kit.makeSim({ drag: .015 }); setup(clean); },
+    ready() { clean = kit.makeSim(); dusty = kit.makeSim(DUSTY); setup(clean); },
     tick() {
       kit.glow = mode === 'drive' || mode === 'hold';
       if (mode === 'stop') return;
