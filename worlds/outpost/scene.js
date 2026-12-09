@@ -8,7 +8,7 @@ import { mulberry32 } from '../../engine/rng.js';
 import { STATIONS, GROUND, LAMP, CRATE_MODEL, modelsOf } from './stations.js';
 
 const KIT = new URL('./art/kit/', import.meta.url);
-const LAB_FLOOR = '#060a14', LAB_LINE = '#3aa0ff', LAB_CELLS = [12, 5], LAB_SUN = [0x9bbcff, 2.2], YARD_SUN = [0xffb37a, 3.6];
+const LAB_FLOOR = '#060a14', LAB_LINE = '#3aa0ff', LAB_CELLS = [12, 5], LAB_SUN = [0x9bbcff, 2.2];
 const SCALE = 4, CRATE = 1.8, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7;
 
 // The drop pad scene of the outpost and the camera that frames the robot in the part of the box the stage leaves clear.
@@ -89,21 +89,24 @@ export function makeScene(stop, lesson) {
   put(flag, BOX(.42, .26, .02), flagM, .21, 2.14, -.95);
   put(flag, BOX(.06, .012, 2.2), flagM, 0, .03, 0);
 
-  // The lab's floor: a near-black slab with one blue grid, unlit so it glows, and a blue rim under it.
-  const labFloor = new THREE.Group();
-  labFloor.visible = false; scene.add(labFloor);
-  const grid = canvasTex(1200, 500, (g, w, h) => {
-    g.fillStyle = LAB_FLOOR; g.fillRect(0, 0, w, h);
-    g.strokeStyle = LAB_LINE; g.lineWidth = 3; g.beginPath();
-    for (let i = 0; i <= LAB_CELLS[0]; i++) { g.moveTo(i * w / LAB_CELLS[0], 0); g.lineTo(i * w / LAB_CELLS[0], h); }
-    for (let i = 0; i <= LAB_CELLS[1]; i++) { g.moveTo(0, i * h / LAB_CELLS[1]); g.lineTo(w, i * h / LAB_CELLS[1]); }
-    g.stroke();
-  });
-  for (const [w, d, y, mat] of [[PAD * 2 + .5, 2.6, .01, new THREE.MeshBasicMaterial({ color: LAB_LINE, fog: false, toneMapped: false })], [PAD * 2 + .3, 2.4, .022, new THREE.MeshBasicMaterial({ map: grid, fog: false, toneMapped: false })]]) {
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
-    plane.rotation.x = -Math.PI / 2; plane.position.y = y;
-    labFloor.add(plane);
-  }
+  // The lab's floor, built on the first lab scene: a near-black slab with one blue grid, unlit so it glows, and a blue rim under it.
+  let labFloor = null;
+  const buildLab = () => {
+    labFloor = new THREE.Group(); scene.add(labFloor);
+    const grid = canvasTex(1200, 500, (g, w, h) => {
+      g.fillStyle = LAB_FLOOR; g.fillRect(0, 0, w, h);
+      g.strokeStyle = LAB_LINE; g.lineWidth = 3; g.beginPath();
+      for (let i = 0; i <= LAB_CELLS[0]; i++) { g.moveTo(i * w / LAB_CELLS[0], 0); g.lineTo(i * w / LAB_CELLS[0], h); }
+      for (let i = 0; i <= LAB_CELLS[1]; i++) { g.moveTo(0, i * h / LAB_CELLS[1]); g.lineTo(w, i * h / LAB_CELLS[1]); }
+      g.stroke();
+    });
+    for (const [w, d, y, mat] of [[PAD * 2 + .5, 2.6, .01, new THREE.MeshBasicMaterial({ color: LAB_LINE, fog: false, toneMapped: false })], [PAD * 2 + .3, 2.4, .022, new THREE.MeshBasicMaterial({ map: grid, fog: false, toneMapped: false })]]) {
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+      plane.rotation.x = -Math.PI / 2; plane.position.y = y;
+      labFloor.add(plane);
+    }
+  };
+  const yardSun = [sun.color.clone(), sun.intensity];
 
   const robot = makeRobot({ sensors: stop >= SENSOR_STOP, beacon: lesson >= BEACON_LESSON });
   scene.add(robot.group);
@@ -128,7 +131,7 @@ export function makeScene(stop, lesson) {
 
   let renderer, W = 1, H = 1, pad = { t: 0, b: 0, r: 0 }, rising = false, down = false, camX = 0, camY = 0;
   const area = () => ({ x: 0, y: pad.t, w: Math.max(160, W - pad.r), h: Math.max(140, H - pad.t - pad.b) });
-  const floors = () => { ramp.visible = !board && !labLook; labFloor.visible = !board && labLook; };
+  const floors = () => { ramp.visible = !board && !labLook; if (labLook && !labFloor) buildLab(); if (labFloor) labFloor.visible = !board && labLook; };
   const vis = { x: 0, y: 0, th: 0 }, frame = { d: 9, ox: 0, oy: 0 };
   return {
     files, build, area,
@@ -188,11 +191,10 @@ export function makeScene(stop, lesson) {
       cam.aspect = W / H; cam.updateProjectionMatrix();
       return { W, H };
     },
-    // The lab's blue grid under a cooler, dimmer sun, or the yard's mesa: the floor and the light follow the simulation on screen.
     show(sim) {
       labLook = sim.look === 'lab';
       floors();
-      sun.color.set(labLook ? LAB_SUN[0] : YARD_SUN[0]); sun.intensity = labLook ? LAB_SUN[1] : YARD_SUN[1];
+      sun.color.set(labLook ? LAB_SUN[0] : yardSun[0]); sun.intensity = labLook ? LAB_SUN[1] : yardSun[1];
       if (labLook) return;
       dustFloor.visible = sim.drag > DRAG; ramp.rotation.z = sim.slope * Math.PI / 180;
     },

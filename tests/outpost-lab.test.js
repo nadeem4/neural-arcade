@@ -9,14 +9,23 @@ describe('the lab', () => {
     lab.reset(.1, 0);
     const { before, after, alpha } = lab.explain(0);
     expect(before).toMatchObject({ th: .1, w: 0 });
-    expect(alpha).toBeCloseTo(1.7037, 3);
-    expect(after.w).toBeCloseTo(.017037, 5);
-    expect(after.th).toBeCloseTo(.10017037, 7);
+    expect(alpha).toBeCloseTo(1.4891, 3);
+    expect(after.w).toBeCloseTo(.014891, 5);
+    expect(after.th).toBeCloseTo(.10014891, 7);
+  });
+
+  it('explain leaves the state equal to one step of its dt', () => {
+    const [a, b] = [0, 1].map(() => { const l = makeLab({ dt: .01 }); l.reset(.1, 0); return l; });
+    a.explain(0); b.step(0, .01);
+    expect(a.s).toEqual(b.s);
   });
 
   it('a tick is 10 ms whatever the step of the rule', () => {
-    const [a, b] = [.002, .01].map(dt => { const l = makeLab({ dt }); l.reset(.03, 0); for (let i = 0; i < 50; i++) l.tick(0); return l.s.th; });
-    expect(Math.abs(a - b)).toBeLessThan(.002);
+    const a = makeLab({ dt: .002 }), b = makeLab();
+    a.reset(.1, 0); b.reset(.1, 0);
+    a.tick(0); for (let i = 0; i < 5; i++) b.step(0, .002);
+    expect(a.s.th).toBeCloseTo(b.s.th, 12);
+    expect(a.s.w).toBeCloseTo(b.s.w, 12);
   });
 
   it('falls as the yard does from the same lean, and the controller holds it up', async () => {
@@ -26,5 +35,12 @@ describe('the lab', () => {
     lab.reset(.05, 0);
     for (let k = 0; k < 500; k++) lab.tick(hold(lab.s));
     expect(Math.abs(lab.s.th)).toBeLessThan(.01);
+  });
+
+  it('the controller holds the lab through two 40 N pushes', () => {
+    const lab = makeLab();
+    lab.reset(0, 0);
+    for (let k = 0; k < 600; k++) { if (k === 100) lab.push(1); if (k === 300) lab.push(-1); lab.tick(hold(lab.s)); }
+    expect(Math.abs(lab.s.th)).toBeLessThan(.05);
   });
 });

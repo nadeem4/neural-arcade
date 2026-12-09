@@ -55,7 +55,7 @@ mount(document.querySelector('.st-root'), kit => {
         STEPS: [
           { title: WORDS.handTitle, task: WORDS.handTask,
             live: handTable, controls: () => btn(WORDS.nextStage, 'next') + btn(WORDS.wholeStep, 'whole'),
-            act(a) { for (let i = 0; i < (a === 'whole' ? 4 : 1); i++) next(); },
+            act(a) { next(); while (a === 'whole' && rows.at(-1).shown < 4) next(); },
             done: () => rows.filter(r => r.shown === 4).length >= 3,
             tale: WORDS.handTale, extra: handTable, means: WORDS.handMeans,
             sync() { sc = 1; stop(); bench = newBench(); rows = []; kit.show(bench); } },

@@ -1,9 +1,16 @@
-import { R } from './robot.js';
+import { R, TORSO, HEAD_Y } from './robot.js';
 
 // The lab: the robot as plain arithmetic, no MuJoCo. It has the yard robot's shape (`s`, `reset`, `tick`, `push`, `pose`) so a controller runs in either.
-// Masses and heights are the yard robot's: the torso, head, stem and axle weigh `body` kilograms with their centre `arm` metres above the axle, the two wheels `wheels`.
-// `spin` is the wheels' turning inertia as a mass at the rim, and `turn` the body's inertia about the axle without its own mass, from the yard's boxes and cylinders.
-export const LAB = { R, body: 3.0, wheels: 1.0, spin: 0.5, arm: 0.709, turn: 0.71, g: 9.81 };
+// The body is robotXml's chassis: [mass, height of centre above the axle, inertia about its own centre] for the axle, stem, torso and head (a rod, a cylinder, two boxes).
+const PARTS = [
+  [0.6, 0, 0.6 * 0.1 ** 2 / 2],
+  [0.3, 0.3, 0.3 * (3 * 0.1 ** 2 + 0.44 ** 2) / 12],
+  [1.6, TORSO.y, 1.6 * (0.36 ** 2 + TORSO.h ** 2) / 12],
+  [0.5, HEAD_Y, 0.5 * (0.36 ** 2 + 0.27 ** 2) / 12],
+];
+const body = PARTS.reduce((s, p) => s + p[0], 0), arm = PARTS.reduce((s, p) => s + p[0] * p[1], 0) / body;
+// `spin` is the two wheels' turning inertia as a mass at the rim (2 x half of 0.5 kg); `turn` is the body's inertia about the axle without its own mass at `arm`.
+export const LAB = { R, body, wheels: 1.0, spin: 0.5, arm, turn: PARTS.reduce((s, p) => s + p[2] + p[0] * p[1] ** 2, 0) - body * arm ** 2, g: 9.81 };
 
 // drag: wheel bearing resistance. dt: seconds per step of the rule; a tick is always 10 ms, made of 0.01 / dt steps.
 export const makeLab = ({ drag = 0.01, dt = 0.002 } = {}) => {
@@ -32,10 +39,10 @@ export const makeLab = ({ drag = 0.01, dt = 0.002 } = {}) => {
       const h = (i === 1 ? s.th : s.x / R) / 2;
       return { p: [s.x, i === 1 ? 0 : i === 2 ? .37 : -.37, R], q: [Math.cos(h), 0, Math.sin(h), 0] };
     },
-    // one step of `dt` by hand: the numbers before and after, and the acceleration it worked out
+    // one step of `dt` by hand: the numbers before and after, and the lean acceleration it worked out
     explain(torque) {
       const before = { ...s }; step(torque, dt);
-      return { before, after: { ...s }, acc: (s.v - before.v) / dt, alpha: (s.w - before.w) / dt };
+      return { before, after: { ...s }, alpha: (s.w - before.w) / dt };
     },
   };
 };
