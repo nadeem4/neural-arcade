@@ -13,20 +13,20 @@ const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
 const all = flatLessons([pai]);
 const NAMES = ['The drop pad', 'The balance rig', 'The sensor mast', 'The cargo maze', 'The workshop', 'The lab', 'The training floor', 'The proving ground', 'The lookout'];
-const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics'];
+const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning'];
 const card = (i, done = []) => cardHtml(mapState(done, pai), i, done, '../', enterLesson(i, done, pai));
 
 describe('outpost map state', () => {
   it('counts every lesson of the track in the total, and only done live lessons as done', () => {
     expect(countHtml(mapState([], pai))).toBe('<b>0 / 29</b><span class="tm-w">lessons </span>done');
-    expect(countHtml(mapState(['pid', 'behaviour-cloning'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
+    expect(countHtml(mapState(['pid', 'compounding-error'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
   });
 
   it('starts at the drop pad on Start, then Continue; with every live lesson done the robot waits at the last live lesson and the line offers the stations again', () => {
     expect(mapState([], pai)).toMatchObject({ line: 'Start', here: 0 });
     expect(mapState(['body-in-the-world'], pai)).toMatchObject({ line: 'Continue', here: 0, next: { id: 'open-loop' } });
     expect(mapState(['body-in-the-world', 'open-loop'], pai)).toMatchObject({ here: 1, next: { id: 'feedback' } });
-    expect(mapState(LIVE, pai)).toMatchObject({ line: 'Visit the stations again', here: 3, next: null });
+    expect(mapState(LIVE, pai)).toMatchObject({ line: 'Visit the stations again', here: 4, next: null });
   });
 });
 
@@ -57,10 +57,10 @@ describe('outpost drawer', () => {
 
 describe('outpost station card', () => {
   it('a station with no live lesson has no Enter and says Coming soon on its rows', () => {
-    const html = card(4);
+    const html = card(5);
     expect(html).not.toContain('class="tm-go"');
     expect(html.match(/Coming soon/g)).toHaveLength(3);
-    expect(html).toContain('<h2>The workshop</h2>');
+    expect(html).toContain('<h2>The lab</h2>');
   });
 
   it('station 2 names lesson 3, shows what the robot gains and its job line', () => {

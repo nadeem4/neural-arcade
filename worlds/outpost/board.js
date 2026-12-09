@@ -9,10 +9,16 @@ export const fit = ({ x, y, w, h }, [W, H]) => {
   return { s, ox, oy, X: m => ox + m * s, Y: m => oy + (H - m) * s };
 };
 
-// A tap (CSS pixels from the canvas's top-left corner) as yard metres, held to the yard.
+// A pointer (CSS pixels from the canvas's top-left corner) as yard metres, y up, not held to the yard: a drag may leave the board.
+export const boardPoint = (pt, area, yard) => {
+  const { s, ox, oy } = fit(area, yard);
+  return { x: (pt.x - ox) / s, y: yard[1] - (pt.y - oy) / s };
+};
+
+// A tap as yard metres, held to the yard.
 export const metres = (pt, area, yard) => {
-  const { s, ox, oy } = fit(area, yard), [W, H] = yard;
-  return { x: Math.max(0, Math.min(W, (pt.x - ox) / s)), y: Math.max(0, Math.min(H, H - (pt.y - oy) / s)) };
+  const { x, y } = boardPoint(pt, area, yard), [W, H] = yard;
+  return { x: Math.max(0, Math.min(W, x)), y: Math.max(0, Math.min(H, y)) };
 };
 
 // Starts a new path through points in map metres (or pixels, with the default X and Y) and leaves it open for the caller to stroke.
@@ -72,3 +78,13 @@ export const paintFollow = (g, { s, X, Y }, _, { path, band, trace, from, aim, g
   g.fillStyle = GOLD; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(goal.label, X(goal.x), Y(goal.y) + 14); g.textAlign = 'start';
 };
 
+const LINE = { demo: 'rgba(255,207,90,.35)', now: INK, ok: INK, bad: RED };
+
+// Paths of the hand over the slab, each of a kind (a past demonstration, the one being made, a test that reached the shelf or missed it), the dots on their ends, the shelf's ring as wide as the reach, and its label.
+export const paintTrails = (g, { s, X, Y }, _, { lines, dots, shelf, reach, label }) => {
+  g.lineJoin = g.lineCap = 'round'; g.lineWidth = 2;
+  for (const { pts, kind } of lines) { g.strokeStyle = LINE[kind]; poly(g, pts, X, Y); g.stroke(); }
+  g.strokeStyle = GOLD; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.arc(X(shelf[0]), Y(shelf[1]), reach * s, 0, 7); g.stroke(); g.setLineDash([]);
+  for (const d of dots) { g.fillStyle = d.kind === 'bad' ? RED : GOLD; g.beginPath(); g.arc(X(d.x), Y(d.y), 4, 0, 7); g.fill(); }
+  g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(label, X(shelf[0]), Y(shelf[1]) + reach * s + 16); g.textAlign = 'start';
+};
