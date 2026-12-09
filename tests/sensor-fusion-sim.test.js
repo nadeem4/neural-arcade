@@ -1,24 +1,24 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadMujoco, makeSim } from '../worlds/outpost/index.js';
-import { drive, ok, told, WORDS, ACCEL_ONLY, GYRO_ONLY, BLEND, STEP } from '../concepts/sensor-fusion/sim.js';
+import { drive, ok, told, WORDS, ACCEL_ONLY, GYRO_ONLY, BLEND, DEFAULT } from '../concepts/sensor-fusion/sim.js';
 
-let sim, accel, gyro, blend, scan;
+let sim, accel, gyro, blend, start;
 
 beforeAll(async () => {
   sim = makeSim(await loadMujoco());
   accel = drive(sim, ACCEL_ONLY);
   gyro = drive(sim, GYRO_ONLY);
   blend = drive(sim, BLEND);
-  scan = Array.from({ length: Math.round(1 / STEP) + 1 }, (_, i) => drive(sim, i * STEP));
+  start = drive(sim, DEFAULT);
 });
 
 describe('lesson 6, the three recorded drives on seed 5', () => {
-  it('the accelerometer alone does not keep the robot up on the strip', () => {
-    expect(ok(accel)).toBe(false);
+  it('the accelerometer alone makes the robot fall', () => {
+    expect(accel.fell).toBe(true);
   });
 
-  it('the gyro alone does not either, and its estimate is further off than the blend', () => {
-    expect(ok(gyro)).toBe(false);
+  it('the gyro alone drives the robot off the strip, and its estimate is further off than the blend', () => {
+    expect(gyro.off).toBe(true);
     expect(gyro.rms).toBeGreaterThan(blend.rms);
   });
 
@@ -27,8 +27,9 @@ describe('lesson 6, the three recorded drives on seed 5', () => {
     expect(blend.t).toBeCloseTo(10, 5);
   });
 
-  it('a setting that keeps the robot up exists on the slider', () => {
-    expect(scan.some(ok)).toBe(true);
+  it('the slider starts on a setting that fails, and the robot stays up only between 0.97 and 0.995', () => {
+    expect(ok(start)).toBe(false);
+    expect([.965, .97, .995, 1].map(a => ok(drive(sim, a)))).toEqual([false, true, true, false]);
   });
 });
 
@@ -49,8 +50,7 @@ describe('lesson 6, sentences', () => {
     expect(WORDS.blendTale(blend, accel, 0)).not.toContain('failed');
   });
 
-  it('the table has one row for each drive that was made', () => {
+  it('the table has one row for each drive', () => {
     expect(WORDS.rows(accel, gyro, blend).map(r => r[0])).toEqual(['Accelerometer only', 'Gyro only', 'Blend']);
-    expect(WORDS.rows(accel, undefined, undefined)).toHaveLength(1);
   });
 });

@@ -1,7 +1,7 @@
 // Lesson 6 on the outpost stage: the robot steers by an accelerometer, a gyro and then a blend of the two, and the learner finds a blend that keeps it up.
 import { mount, deg, FELL } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
-import { LEAN, DEFAULT, STEP, ACCEL_ONLY, GYRO_ONLY, BLEND, WORDS, trial, ok } from './sim.js';
+import { LEAN, DEFAULT, MIN, STEP, ACCEL_ONLY, GYRO_ONLY, BLEND, WORDS, trial, ok } from './sim.js';
 
 mount(document.querySelector('.st-root'), kit => {
   let sim, sc = 0, a = BLEND, tr = null, est = 0, out = {}, view;
@@ -12,7 +12,7 @@ mount(document.querySelector('.st-root'), kit => {
   };
   const lastOf = n => out[n].at(-1);
   const dial = {
-    live: () => kit.dial('a', WORDS.dial(a), 0, 1, STEP, a),
+    live: () => kit.dial('a', WORDS.dial(a), MIN, 1, STEP, a),
     input(el) { a = +el.value; el.previousElementSibling.textContent = WORDS.dial(a); },
   };
 
@@ -21,7 +21,7 @@ mount(document.querySelector('.st-root'), kit => {
     ready() { sim = kit.makeSim(); kit.show(sim); kit.reset(sim, LEAN); },
     tick() {
       const { s } = sim;
-      kit.glow = true; kit.speed = tr ? 2 : 1;
+      kit.glow = !!tr; kit.speed = tr ? 2 : 1;
       if (!tr) { kit.F = 0; if (Math.abs(s.th) > FELL) sim.tick(0); return; }
       const r = tr.step();
       kit.F = tr.u; est = tr.est;
@@ -53,7 +53,7 @@ mount(document.querySelector('.st-root'), kit => {
             sync() { sc = 3; a = DEFAULT; },
           }),
           { title: WORDS.endTitle, task: WORDS.endTask, done: () => true, tale: () => WORDS.endTale, means: WORDS.endMeans,
-            extra: () => sheetTable(WORDS.table, WORDS.rows(out[1]?.at(-1), out[2]?.at(-1), out[3]?.findLast(ok)), 2),
+            extra: () => sheetTable(WORDS.table, WORDS.rows(lastOf(1), lastOf(2), out[3].findLast(ok)), 2),
             sync() { sc = 4; } },
         ],
         reset() { out = {}; a = BLEND; },
