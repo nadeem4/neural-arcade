@@ -17,6 +17,13 @@ describe('the loader', () => {
     expect([0, 4, 11].map(d => sayAt(d, 12))).toEqual(['Lighting the torches.', 'Laying the floor.', 'Waking the explorer.']);
   });
 
+  it('says the lines a world gives it, and keeps the temple lines by default', () => {
+    const says = ['Unpacking the crate.', 'Laying the ground.', 'Starting the simulator.'];
+    expect([0, 4, 11].map(d => sayAt(d, 12, says))).toEqual(says);
+    expect(loaderHtml({ label: 'Lesson 1', name: 'The drop pad', sub: 'x', says })).toContain('<p class="st-ld-say">Unpacking the crate.</p>');
+    expect(loaderHtml({ label: 'Lesson 1', name: 'n', sub: 'x' })).toContain('<p class="st-ld-say">Lighting the torches.</p>');
+  });
+
   it('writes the words it is given, escaped', () => {
     const html = loaderHtml({ label: 'Lesson 3', name: 'The chest room', sub: 'Bandit & co' });
     expect(html).toContain('<p class="st-ld-k">Lesson 3</p><h2>The chest room</h2><p class="st-ld-sub">Bandit &amp; co</p>');

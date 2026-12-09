@@ -1,7 +1,7 @@
 // The stage: one dark box with a room, two chips, an opening card, scenes with a task, a result sheet,
 // Back and Next, "Watch instead", a sound switch and (when the lesson has a map) a room and map switch.
 //
-// mountStage(root, build, world): the generated page already holds the stage (`stageHtml` in skeleton.js: the trail, the box and a `.st-ld` loader inside it, the box marked `st-wait`) and mountStage wires it. `world` is { makeView, loaded, link } (`loaded(paint)` calls paint(done, total) as the view's files arrive and settles when the view is ready, and is a promise that has already settled when left out; the loader fades and `st-wait` goes then; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
+// mountStage(root, build, world): the generated page already holds the stage (`stageHtml` in skeleton.js: the trail, the box and a `.st-ld` loader inside it, the box marked `st-wait`) and mountStage wires it. `world` is { makeView, loaded, link, says } (`says` is the loader's list of lines, the temple's when left out; `loaded(paint)` calls paint(done, total) as the view's files arrive and settles when the view is ready, and is a promise that has already settled when left out; the loader fades and `st-wait` goes then; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right), turn(rad) when it has one (a sideways drag of more than 8 px on the canvas sends the angle, 300 px a radian; the view returns the angle it kept; a new scene sends 0) and the hooks onTap(tile) and
 // onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
@@ -19,7 +19,7 @@ export const sheetTable = (head, rows, win = -1) => `<table><thead><tr>${head.ma
 
 export const bell = cells => `<div class="st-bell">${cells.map(c => (typeof c === 'string' ? `<i>${c}</i>` : `<div><small>${c[0]}</small><b>${c[1]}</b></div>`)).join('')}</div>`;
 
-export function mountStage(root, build, { makeView, loaded = () => Promise.resolve(), link = html => html }) {
+export function mountStage(root, build, { makeView, loaded = () => Promise.resolve(), link = html => html, says }) {
   const ld = root.querySelector('.st-ld');
   const $ = name => root.querySelector(`[data-st="${name}"]`);
   const [box, sheet, bot, top, intro, nav, ctl] = ['box', 'sheet', 'bot', 'top', 'intro', 'nav', 'ctl'].map($);
@@ -196,7 +196,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
   paintSound(); paintView();
   go(0, false);
   if (ld) {
-    const loader = makeLoader(ld);
+    const loader = makeLoader(ld, says);
     loaded(loader.progress).then(() => requestAnimationFrame(() => { loader.done(); box.classList.remove('st-wait'); }));
   }
 }
