@@ -37,6 +37,7 @@ export const robotXml = ({ drag = 0.01 } = {}) => `
   </actuator>
 </mujoco>`;
 
+// shortcut: never frees the model or data; a page builds one sim and calls reset(), add a free() if a page rebuilds sims
 export const makeSim = (mj, opts) => {
   const model = mj.MjModel.from_xml_string(robotXml(opts)), data = new mj.MjData(model);
   // x and v are along the floor; th is the lean from upright, toward +x; w is how fast the lean changes
