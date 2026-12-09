@@ -1,0 +1,21 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Kalman filter</b><span>A way to blend a prediction with a reading, by how sure you are of each.</span></th><td>The three buttons: predict, measure and blend.</td></tr>
+        <tr><th scope="row"><b>Gain</b><span>How far one reading moves the guess, from none of the way to all of it.</span></th><td>The share of the way the guess took toward the sensor.</td></tr>
+        <tr><th scope="row"><b>Noise</b><span>The random error in each reading.</span></th><td>The slider's centimetres of range sensor noise.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <p>Suppose the wheels put the robot at 0.50 metres with 10 centimetres of doubt, and the sensor says 0.60 metres with 10 centimetres of noise. The doubts are equal, so the gain is <span data-math>0.01 / (0.01 + 0.01) = 0.5</span> and the blend lands halfway, at 0.55 metres. The doubt falls to <span data-math>0.01 x 0.5 = 0.005</span>, which is about 7 centimetres.</p>
+      <pre class="code"><code>guess = guess + wheels
+doubt = doubt + slip
+gain = doubt / (doubt + noise ** 2)
+guess = guess + gain * (reading - guess)
+doubt = (1 - gain) * doubt</code></pre>
+      <p>That is the whole filter for one tracked number. The same five lines run in a phone, a drone and a self-driving car, with one number for each thing they track.</p>
+    </details>
+  </section>

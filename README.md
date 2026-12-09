@@ -50,7 +50,7 @@ A track is a set of short lessons in order. Each lesson is one idea you play, on
   <a href="https://arcade.codewithnk.com/physical-ai/"><img src="assets/readme/track-physical-ai.png" width="32%" alt="Physical AI: start the track"></a>
 </p>
 
-The Physical AI track plays on the outpost, a base on a red mesa where a simulated robot stands, drives and corrects itself; lessons 1 to 6 play there. The track page opens on a 3D map of the outpost with a pin on each of its nine stations.
+The Physical AI track plays on the outpost, a base on a red mesa where a simulated robot stands, drives and corrects itself; lessons 1 to 7 play there. The track page opens on a 3D map of the outpost with a pin on each of its nine stations.
 
 New to all of it? Start with [lesson 1 of Reinforcement learning](https://arcade.codewithnk.com/concepts/learning-by-reward/).
 

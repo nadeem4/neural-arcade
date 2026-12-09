@@ -5,8 +5,8 @@ import { R, TORSO, HEAD_Y } from './robot.js';
 const GOLD = new THREE.Color(0xffcf5a), EMBER = new THREE.Color(0xff5a3a);
 const tp = new THREE.Vector3(), tq = new THREE.Quaternion(), eyeC = new THREE.Color();
 
-// The robot: the wheels sit on the axle and everything else leans on the pivot. `draw` poses it from a MuJoCo sim. `sensors` adds the two tilt sensors from the sensor mast on.
-export function makeRobot({ sensors = false } = {}) {
+// The robot: the wheels sit on the axle and everything else leans on the pivot. `draw` poses it from a MuJoCo sim. `sensors` adds the two tilt sensors from the sensor mast on, and `beacon` the range sensor's dish on the head from lesson 7 on.
+export function makeRobot({ sensors = false, beacon = false } = {}) {
   const shell = M3(0xf2ead8, .42, .05), dark = M3(0x1a1e25, .55, .35), rubber = M3(0x0d0f13, .95), steel = M3(0xb4bdc9, .28, .9), accent = M3(0xe2531a, .45, .1);
   const visor = M3(0x04060a, .06, .7, { envMapIntensity: 1.6 });
   const eyeM = M3(0xffcf5a, .4, 0, { emissive: 0xffcf5a, emissiveIntensity: 2.4 }), ringM = M3(0x58a6ff, .4, 0, { emissive: 0x58a6ff, emissiveIntensity: .1 }), tipM = M3(0xff8a20, .4, 0, { emissive: 0xff8a20, emissiveIntensity: 2 }), tiltM = M3(0x58a6ff, .4, 0, { emissive: 0x58a6ff, emissiveIntensity: .1 });
@@ -44,6 +44,13 @@ export function makeRobot({ sensors = false } = {}) {
   antenna.position.set(-.09, .285, .13); head.add(antenna);
   put(antenna, CYL(.007, .009, .3, 8), steel, 0, .15, 0);
   put(antenna, new THREE.SphereGeometry(.03, 14, 10), tipM, 0, .31, 0);
+  if (beacon) {
+    const dish = new THREE.Group();
+    dish.position.set(-.09, .285, -.13); dish.rotation.z = -.5; head.add(dish);
+    put(dish, CYL(.012, .012, .08, 8), steel, 0, .04, 0);
+    put(dish, CYL(.11, .035, .045, 20), steel, 0, .1, 0);
+    put(dish, new THREE.SphereGeometry(.022, 12, 8), tipM, 0, .14, 0);
+  }
 
   let ant = 0, antV = 0;
   return {

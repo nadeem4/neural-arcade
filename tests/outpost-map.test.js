@@ -13,13 +13,13 @@ const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
 const all = flatLessons([pai]);
 const NAMES = ['The drop pad', 'The balance rig', 'The sensor mast', 'The cargo maze', 'The workshop', 'The lab', 'The training floor', 'The proving ground', 'The lookout'];
-const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion'];
+const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter'];
 const card = (i, done = []) => cardHtml(mapState(done, pai), i, done, '../', enterLesson(i, done, pai));
 
 describe('outpost map state', () => {
   it('counts every lesson of the track in the total, and only done live lessons as done', () => {
     expect(countHtml(mapState([], pai))).toBe('<b>0 / 29</b><span class="tm-w">lessons </span>done');
-    expect(countHtml(mapState(['pid', 'kalman-filter'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
+    expect(countHtml(mapState(['pid', 'localization'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
   });
 
   it('starts at the drop pad on Start, then Continue; with every live lesson done the robot waits at the last live lesson and the line offers the stations again', () => {
@@ -160,12 +160,13 @@ describe('outpost lesson order', () => {
     return [page.match(/class="btn quiet fprev" href="\.\.\/\.\.\/concepts\/([^/]+)\//)?.[1], page.match(/class="btn primary fnext" href="\.\.\/\.\.\/concepts\/([^/]+)\//)?.[1]];
   };
 
-  it('lessons 3 to 6 follow in order in Previous and Next', () => {
+  it('lessons 3 to 7 follow in order in Previous and Next', () => {
     expect(foot('open-loop')[1]).toBe('feedback');
     expect(foot('feedback')).toEqual(['open-loop', 'pid']);
     expect(foot('pid')).toEqual(['feedback', 'real-motors']);
     expect(foot('real-motors')).toEqual(['pid', 'sensor-fusion']);
-    expect(foot('sensor-fusion')[0]).toBe('real-motors');
+    expect(foot('sensor-fusion')).toEqual(['real-motors', 'kalman-filter']);
+    expect(foot('kalman-filter')[0]).toBe('sensor-fusion');
   });
 });
 

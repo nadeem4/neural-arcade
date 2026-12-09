@@ -7,11 +7,11 @@ import { mulberry32 } from '../../engine/rng.js';
 import { STATIONS, GROUND, LAMP, modelsOf } from './stations.js';
 
 const KIT = new URL('./art/kit/', import.meta.url);
-const SCALE = 4, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2;
+const SCALE = 4, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7;
 
 // The drop pad scene of the outpost and the camera that frames the robot in the part of the box the stage leaves clear.
-// makeScene(stop) starts loading the stop's models and the atlas (`files`); `build(values)` places them once all are in.
-export function makeScene(stop) {
+// makeScene(stop, lesson) starts loading the stop's models and the atlas (`files`); `build(values)` places them once all are in.
+export function makeScene(stop, lesson) {
   const loader = new GLTFLoader();
   const files = [...modelsOf(stop).map(n => loader.loadAsync(new URL(`${n}.glb`, KIT).href)), new THREE.TextureLoader().loadAsync(new URL('atlas.png', KIT).href)];
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .1, 600);
@@ -84,7 +84,7 @@ export function makeScene(stop) {
   put(flag, BOX(.42, .26, .02), flagM, .21, 2.14, -.95);
   put(flag, BOX(.06, .012, 2.2), flagM, 0, .03, 0);
 
-  const robot = makeRobot({ sensors: stop >= SENSOR_STOP });
+  const robot = makeRobot({ sensors: stop >= SENSOR_STOP, beacon: lesson >= BEACON_LESSON });
   scene.add(robot.group);
   const aim = new THREE.Vector3(1, 0, 0);
   let aimX = 1, aimLen = 1;
