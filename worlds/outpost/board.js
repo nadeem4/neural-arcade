@@ -71,3 +71,4 @@ export const paintFollow = (g, { s, X, Y }, _, { path, band, trace, from, aim, g
   g.beginPath(); g.arc(X(aim[0]), Y(aim[1]), 5, 0, 7); g.stroke();
   g.fillStyle = GOLD; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(goal.label, X(goal.x), Y(goal.y) + 14); g.textAlign = 'start';
 };
+

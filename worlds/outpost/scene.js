@@ -107,7 +107,7 @@ export function makeScene(stop, lesson) {
 
   const topCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60);
   topCam.up.set(0, 0, -1);
-  let yard = null, slab = null, board = false, at = { x: 0, y: 0, h: 0 };
+  let yard = null, slab = null, rig = null, board = false, at = { x: 0, y: 0, h: 0 };
 
   let renderer, W = 1, H = 1, pad = { t: 0, b: 0, r: 0 }, rising = false, down = false, camX = 0, camY = 0;
   const area = () => ({ x: 0, y: pad.t, w: Math.max(160, W - pad.r), h: Math.max(140, H - pad.t - pad.b) });
@@ -129,9 +129,13 @@ export function makeScene(stop, lesson) {
       slab.rotation.x = -Math.PI / 2; slab.position.set(x, .04, z); slab.visible = false;
       scene.add(slab);
     },
+    // The arm's side view (arm-view.js) in place of the yard: while setBoard(true) holds, the robot and the ramp are hidden and the arm is drawn.
+    setArm(arm) { rig = arm; scene.add(arm.group); arm.group.visible = false; },
     setBoard(on) {
-      board = !!(on && slab);
+      board = !!(on && (slab || rig));
       if (slab) slab.visible = board;
+      if (rig) rig.group.visible = board;
+      robot.group.visible = !(board && rig);
       ramp.visible = !board; crates.visible = board;
       robot.group.position.set(0, 0, 0); robot.group.rotation.y = 0;
     },
@@ -197,6 +201,11 @@ export function makeScene(stop, lesson) {
       for (const l of lamps) l.material.opacity = .8 + Math.sin(now / 900 + l.position.x) * .12;
       for (const f of spin) f.rotation.z += el * 2.2;
 
+      if (board && rig) {
+        rig.look(W, H, area());
+        renderer.render(scene, rig.cam);
+        return;
+      }
       if (board) {
         const [px, pz] = yardXZ(at.x, at.y, yard), [cx, cz] = yardXZ(yard[0] / 2, yard[1] / 2, yard), f = fit(area(), yard);
         const hx = cx - (f.ox + f.s * yard[0] / 2 - W / 2) / f.s, hz = cz - (f.oy + f.s * yard[1] / 2 - H / 2) / f.s;

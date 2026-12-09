@@ -1,0 +1,29 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Forward kinematics</b><span>Working out where the hand is from the joint angles. It always has exactly one answer.</span></th><td>Turning the two dials and watching the hand.</td></tr>
+        <tr><th scope="row"><b>Inverse kinematics</b><span>Working out the joint angles that put the hand on a given place. It can have two answers or none.</span></th><td>The solver, with its two elbow answers.</td></tr>
+        <tr><th scope="row"><b>Reach</b><span>The farthest place the hand can get to, when the arm is stretched straight out.</span></th><td>The dotted circle. The two links are 30 and 25 centimetres, so <span data-math>0.3 + 0.25 = 0.55</span> metres.</td></tr>
+      </tbody>
+    </table>
+    <p>A real arm in a factory meets the same two answers every time it reaches a part: the controller must choose between elbow up and elbow down, and must refuse a part that sits beyond its reach.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <p>Forward is two lines of trigonometry. Inverse first asks how far the bolt is, which fixes the elbow bend up to its sign, and then points the shoulder at the bolt less the angle the bent elbow adds.</p>
+      <pre class="code"><code>def forward(a, b):
+    x = L1 * cos(a) + L2 * cos(a + b)
+    y = L1 * sin(a) + L2 * sin(a + b)
+    return x, y
+
+def inverse(x, y):
+    c = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2)
+    if abs(c) &gt; 1:
+        return None
+    for b in (-acos(c), acos(c)):
+        a = atan2(y, x) - atan2(L2 * sin(b), L1 + L2 * cos(b))
+        yield a, b</code></pre>
+      <p>When <code>c</code> is more than 1 the bolt is farther than the arm can stretch, so the function returns nothing instead of guessing.</p>
+    </details>
+  </section>
