@@ -1,4 +1,4 @@
-import { mountStage, float } from '../../assets/stage/stage.js';
+import { mountStage, float, seg } from '../../assets/stage/stage.js';
 import { counter } from '../../assets/stage/loader.js';
 import { ICON } from '../../assets/stage/icons.js';
 import { flatLessons, lessonById } from '../../assets/tracks/model.js';
@@ -20,7 +20,7 @@ export function play(root, make) {
   let mj, setChips = () => {}, lastChips = '', ready = false, visible = true, looping = false, pending = null;
 
   const kit = {
-    sim: null, F: 0, speed: 1, glow: false, held: 0, onHold: null, padHtml,
+    sim: null, F: 0, speed: 1, glow: false, held: 0, onHold: null, padHtml, seg,
     makeSim: opts => makeSim(mj, opts),
     reset(sim, th = 0, x = 0, rise = true) {
       if (rise && sim === kit.sim) scene.lift();

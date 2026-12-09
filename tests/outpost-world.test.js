@@ -40,7 +40,7 @@ describe('play', () => {
     vi.doMock('../worlds/outpost/mujoco.js', () => ({ loadMujoco: () => files.at(-1).p }));
     vi.doMock('../worlds/outpost/scene.js', () => ({ makeScene: () => ({ files: files.slice(0, -1).map(f => f.p), build() {}, box: () => ({}) }) }));
     vi.doMock('../worlds/outpost/view.js', () => ({ makeView: () => ({}) }));
-    vi.doMock('../assets/stage/stage.js', () => ({ float() {}, mountStage: (r, b, w) => Object.assign(world, w) }));
+    vi.doMock('../assets/stage/stage.js', async importOriginal => ({ seg: (await importOriginal()).seg, float() {}, mountStage: (r, b, w) => Object.assign(world, w) }));
     vi.stubGlobal('document', { body: { dataset: { lesson: 'body-in-the-world' } } });
     vi.stubGlobal('IntersectionObserver', class { observe() {} });
     vi.stubGlobal('addEventListener', (ev, fn) => { handlers[ev] = fn; });
@@ -84,6 +84,11 @@ describe('play', () => {
     const html = kit.dial('kp', 'Push back strength: 8', 0, 60, 1, 8);
     expect(html).toContain('<label class="st-line" for="kp">Push back strength: 8</label>');
     expect(html).toMatch(/<input id="kp" type="range" min="0" max="60" step="1" value="8"/);
+  });
+
+  it('kit.seg wraps buttons in a labelled group', async () => {
+    const { kit } = await start([gate()]);
+    expect(kit.seg('Motor force', '<button>a</button>')).toBe('<div class="st-seg" role="group" aria-label="Motor force"><button>a</button></div>');
   });
 
   it('draws no pad of its own: with no hold button on the stage the arrow keys do nothing', async () => {
