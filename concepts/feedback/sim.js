@@ -28,8 +28,9 @@ export const tryKp = (sim, kp) => {
   return result;
 };
 
-export const isLow = t => t.kp <= 3;
-export const isHigh = t => t.kp >= 30 && t.fell;
+export const LOW = 3, HIGH = 30;
+export const isLow = t => t.kp <= LOW;
+export const isHigh = t => t.kp >= HIGH && t.fell;
 export const isOk = t => !t.fell && !t.off;
 
 export const told = t => t.fell ? `Fell after ${sec(t.t)} seconds` : t.off ? 'Rolled off the strip' : `Stayed up, ${count(t.sw, 'swing')}`;
@@ -49,11 +50,11 @@ export const WORDS = {
   floatOff: 'Rolled off the strip',
   floatUp: `Up for ${TRY} s`,
   lowTitle: 'A gentle push back',
-  lowTask: 'Set the dial to 3 or lower. Then let go of the robot.',
+  lowTask: `Set the dial to ${LOW} or lower. Then let go of the robot.`,
   lowTale: t => `At ${t.kp} the robot fell after ${sec(t.t)} seconds. The push back was too weak to catch the lean.`,
   lowMeans: 'The controller measures the lean and pushes back in proportion to it. With a small number, a small lean gets almost no push.',
   highTitle: 'A hard push back',
-  highTask: 'Set the dial to 30 or higher. Then let go.',
+  highTask: `Set the dial to ${HIGH} or higher. Then let go.`,
   highTale: t => `At ${t.kp} the robot fell after ${sec(t.t)} seconds. It swung through upright ${count(t.sw, 'time')} on the way, and each push threw it further past.`,
   highMeans: 'A big number catches the lean and then overshoots. The correction itself becomes the problem.',
   okTitle: 'Somewhere in between',

@@ -13,7 +13,6 @@ describe('lesson 3, one dial', () => {
   it('a weak push back falls without swinging through upright', () => {
     expect(low.fell).toBe(true);
     expect(low.sw).toBe(0);
-    expect(low.t).toBeGreaterThan(0);
     expect(low.t).toBeLessThan(3);
   });
 

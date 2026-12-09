@@ -28,7 +28,7 @@ export function play(root, make) {
     },
     show(sim) { kit.sim = sim; scene.show(sim); },
     flag: x => scene.flag(x),
-    dial: (id, label, min, max, step, value) => `<label class="st-line" for="${id}">${label}</label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" style="width:100%;min-height:44px">`,
+    dial: (id, label, min, max, step, value) => `<label class="st-line" for="${id}">${label}</label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`,
     float(text) {
       const { W, H, pad } = scene.box();
       float(root, text, 'st-pit', (W - pad.r) / 2, pad.t + (H - pad.t - pad.b) * .3, ';white-space:nowrap');
