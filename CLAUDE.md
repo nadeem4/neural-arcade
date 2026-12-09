@@ -7,7 +7,7 @@ Small browser games where tiny neural networks learn in front of you; each game 
 - Browser only: no backend, no accounts, state in localStorage
 - One game teaches one ML idea; brief, (i) buttons, How it works, no tours or quizzes
 - Phone first: playable at 390 px wide; 3D keeps frame rate on a mid phone
-- Art, models and music CC0 only
+- Art, models and music CC0 only; vendored code keeps its licence beside it (three.js MIT, MuJoCo 4.1.0 Apache-2.0)
 - Generated files (track/lesson pages, story.json, cavern-runs.js, concepts/ppo/runs.js, concepts/model-based/runs.js, concepts/search/runs.js, chicago.json) never hand-edited
 - Tests: Vitest only; full suite stays under ~3 minutes
 
@@ -37,8 +37,8 @@ Release targets:
 - `about/`: the About page; `index.html` is home and `games/index.html` browses all games
 - `category/`: a redirect stub, as is `concepts/index.html`
 - `concepts/`: one lesson page per live lesson in `concepts/<id>/` (index.html generated from config + writeup.html + page.js)
-- `assets/`: shared code and styles (studio.css, site.js, game.css + game-page.js, home.js, video.js); stage/ is the stage shell (`mountStage`, with `stage.css`) with nothing about one series in it; games.js lists the games; tracks/ holds the three track configs (lessons live only there), page builder (build.js) and progress; vendor/three/ is the one pinned three.js r160, imported by path in Reward City, with its `addons/` (r160, unchanged) behind an import map on the reinforcement-learning page and on every temple lesson page
-- `worlds/`: one folder per series that plays on the stage (`temple/lens.js` puts the 3D temple behind a grid room, the corridor or the chest room); `temple/` holds its room maps (`rooms.js`), art, drawing code and `mount(root, build, roomName, alt)` (`index.js`); `temple/map/` is the 3D game screen on the reinforcement-learning track page (layout, state, menu, props, intro, sound, scene, screen, sides, hero, screen.css, and drawer.js with drawer.css, the lessons drawer), with the CC0 dungeon models in `worlds/temple/art/kit/`
+- `assets/`: shared code and styles (studio.css, site.js, game.css + game-page.js, home.js, video.js); stage/ is the stage shell (`mountStage`, with `stage.css`) with nothing about one series in it; vendor/mujoco/ is the pinned MuJoCo 4.1.0 (single-thread wasm and its loader, unchanged, Apache-2.0 licence beside it); games.js lists the games; tracks/ holds the three track configs (lessons live only there), page builder (build.js) and progress; vendor/three/ is the one pinned three.js r160, imported by path in Reward City, with its `addons/` (r160, unchanged) behind an import map on the reinforcement-learning page and on every temple lesson page
+- `worlds/`: one folder per series that plays on the stage (`outpost/` is the Physical AI world: `robot.js` the MuJoCo robot with no DOM and no three.js, `mujoco.js` its loader, `stops.js` the nine stations, `index.js` what a lesson's `sim.js` imports; `temple/lens.js` puts the 3D temple behind a grid room, the corridor or the chest room); `temple/` holds its room maps (`rooms.js`), art, drawing code and `mount(root, build, roomName, alt)` (`index.js`); `temple/map/` is the 3D game screen on the reinforcement-learning track page (layout, state, menu, props, intro, sound, scene, screen, sides, hero, screen.css, and drawer.js with drawer.css, the lessons drawer), with the CC0 dungeon models in `worlds/temple/art/kit/`
 - `neural-networks/`: generated track page
 - `reinforcement-learning/`: generated track page
 - `physical-ai/`: generated track page
