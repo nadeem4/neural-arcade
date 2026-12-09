@@ -6,9 +6,9 @@ export { loadMujoco } from './mujoco.js';
 
 const hasGl2 = () => !!document.createElement('canvas').getContext('webgl2');
 
-// Mounts `make(kit)` on the outpost stage (play.js). Three, the scene and MuJoCo load only where WebGL 2 exists.
-export const mount = (root, make) => {
-  if (hasGl2()) return import('./play.js').then(m => m.play(root, make));
+// Mounts `make(kit)` on the outpost stage (play.js). Three, the scene and MuJoCo load only where WebGL 2 exists; `{ physics: false }` leaves MuJoCo out for a lesson that never steps it.
+export const mount = (root, make, opts) => {
+  if (hasGl2()) return import('./play.js').then(m => m.play(root, make, opts));
   const box = root.querySelector('[data-st="box"]');
   box.innerHTML = `<p class="st-note">${NO_3D}</p>`;
   box.classList.remove('st-wait');

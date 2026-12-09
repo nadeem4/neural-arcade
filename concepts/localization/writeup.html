@@ -1,0 +1,21 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Localization</b><span>Working out where a robot is, from what it has done and what it senses.</span></th><td>The dots on the yard, taken together.</td></tr>
+        <tr><th scope="row"><b>Particle</b><span>One guess of where the robot is, kept alongside many others.</span></th><td>One dot.</td></tr>
+        <tr><th scope="row"><b>Landmark</b><span>A thing at a known place that the robot can measure its distance to.</span></th><td>The gold beacon.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <p>Suppose the beacon reads 3.0 metres and its noise is 0.3 metres. A guess that is 3.0 metres from the beacon fits the reading exactly and gets a weight of 1. A guess that is 3.3 metres away is one noise-width off and gets a weight of <span data-math>e^(-0.5) = 0.61</span>. A guess that is 3.9 metres away is three noise-widths off and gets a weight of <span data-math>e^(-4.5) = 0.011</span>, so it is almost never copied.</p>
+      <pre class="code"><code>for p in guesses:
+    p.move(wheels, random_slip())
+if beacon_reading:
+    weights = [exp(-(reading - dist(p, beacon)) ** 2 / (2 * noise ** 2)) for p in guesses]
+    guesses = choices(guesses, weights, k=len(guesses))</code></pre>
+      <p>Keeping many guesses and copying the likely ones is a particle filter. It handles a robot that could be in two places at once, which a single number cannot.</p>
+    </details>
+  </section>
