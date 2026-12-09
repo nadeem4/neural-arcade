@@ -18,14 +18,7 @@ describe('lesson 14, two right answers', () => {
   it('the average of 4 left and 4 right passes hits the post in at least 5 of 20 runs, and the sentence reports the counts', () => {
     const t = averageTry(passes(4, 4));
     expect(t.hits).toBeGreaterThanOrEqual(5);
-    expect(WORDS.avgTale({ hits: 12, ok: 8, both: true })).toBe('The copy that predicts the average action hit the post in 12 of 20 runs and reached the bench in 8.');
-  });
-
-  it('with passes on one side only the average hits the post in no run and the sentence says there was nothing to average', () => {
-    const t = averageTry(passes(4, 0));
-    expect(t.hits).toBe(0);
-    expect(t.both).toBe(false);
-    expect(WORDS.avgTale(t)).toContain('had nothing to average');
+    expect(WORDS.avgTale({ hits: 12, ok: 8 })).toBe('The copy that predicts the average action hit the post in 12 of 20 runs and reached the bench in 8.');
   });
 
   it('choosing again at every step hits the post in at least 10 of 20 runs', () => {
@@ -35,6 +28,12 @@ describe('lesson 14, two right answers', () => {
   it('keeping each choice for 30 steps hits the post in at most 2 of 20 runs and keeping it for 5 steps in more than 2', () => {
     expect(isGood({ keep: 30, ...trials(twoPolicy(two, 30)) })).toBe(true);
     expect(trials(twoPolicy(two, 5)).hits).toBeGreaterThan(2);
+  });
+
+  it('uneven passes keep the ordering: 8 left and 3 right hit at least 10 when choosing every step and at most 2 when keeping 30 steps', () => {
+    const uneven = trainTwo(passes(8, 3));
+    expect(trials(twoPolicy(uneven, 1)).hits).toBeGreaterThanOrEqual(10);
+    expect(trials(twoPolicy(uneven, 30)).hits).toBeLessThanOrEqual(2);
   });
 
   it('the chance net is near one half along the way when the passes are balanced', () => {

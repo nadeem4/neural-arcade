@@ -1,7 +1,7 @@
 // Lesson 14 on the outpost stage, seen from above: two right ways round a post, a copy that averages them, and a copy that chooses one and keeps to it.
 import { mount } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
-import { SIDE, YARD, POST, START, GOAL, HIT, NEED_PASS, NEED_HITS, MAX_PASS, KEEP_MIN, KEEP_MAX, KEEP_DEFAULT, demo, trainTwo, averageTry, twoPolicy, trials, isGood, keepRow, WORDS } from './sim.js';
+import { SIDE, YARD, POST, START, GOAL, HIT, NEED_PASS, NEED_HITS, MAX_PASS, KEEP_NEED, KEEP_MIN, KEEP_MAX, KEEP_DEFAULT, demo, trainTwo, averageTry, twoPolicy, trials, isGood, keepRow, WORDS } from './sim.js';
 
 const metres = ([x, y]) => [x * SIDE, y * SIDE];
 const GOAL_LINE = [metres([GOAL, .08]), metres([GOAL, .92])];
@@ -100,7 +100,7 @@ mount(document.querySelector('.st-root'), kit => {
             clear(); avg = await learn(() => averageTry(passes)); await show(avg);
           },
           2: async () => { two = await learn(() => trainTwo(passes)); fresh = trials(twoPolicy(two, 1)); await show(fresh); },
-          3: async () => { hold = 30; await runKeep(); },
+          3: async () => { hold = KEEP_NEED; await runKeep(); },
         },
       };
     },

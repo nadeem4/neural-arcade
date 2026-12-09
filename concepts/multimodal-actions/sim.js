@@ -4,12 +4,14 @@ import { count } from '../../worlds/outpost/index.js';
 
 export const SIDE = 4, YARD = [SIDE, SIDE];
 export const POST = [.5, .5], START = [.1, .5], GOAL = .9, HIT = .07;
-export const RUNS = 20, MAX_PASS = 8, NEED_PASS = 3, NEED_HITS = 5;
-export const KEEP_MIN = 1, KEEP_MAX = 40, KEEP_NEED = 30, KEEP_DEFAULT = 10, SAFE_HITS = 2;
+const RUNS = 20;
+export const MAX_PASS = 8, NEED_PASS = 3, NEED_HITS = 5;
+export const KEEP_MIN = 1, KEEP_MAX = 40, KEEP_NEED = 30, KEEP_DEFAULT = 10;
+const SAFE_HITS = 2;
 const VMAX = .012, STEPS = 160, DEMO_STEPS = 150, LEAN = .2, TURN = .62;
 const HIDDEN = 12, LR = .03, ROUNDS = 100, NET_SEED = 7, SHUFFLE_SEED = 3, DEMO_SEED = 50, PICK_SEED = 9000;
 
-export const seen = p => [(p[0] - .5) * 3];
+const seen = p => [(p[0] - .5) * 3];
 const unit = a => { const m = Math.hypot(...a); return m > 1 ? a.map(v => v / m) : a; };
 const move = (p, a) => [p[0] + a[0] * VMAX, p[1] + a[1] * VMAX];
 const chance = v => (v + 1) / 2;
@@ -35,7 +37,7 @@ export const demo = (side, k) => {
 const pairsOf = ps => ps.flatMap(d => d.pairs);
 const learn = (sizes, pairs) => { const net = makeNet(sizes, NET_SEED); fit(net, pairs, ROUNDS, { seed: SHUFFLE_SEED, lr: LR }); return net; };
 
-export const trainAverage = passes => learn([1, HIDDEN, 2], pairsOf([...passes.left, ...passes.right]));
+const trainAverage = passes => learn([1, HIDDEN, 2], pairsOf([...passes.left, ...passes.right]));
 export const trainTwo = passes => ({
   left: learn([1, HIDDEN, 2], pairsOf(passes.left)),
   right: learn([1, HIDDEN, 2], pairsOf(passes.right)),
@@ -43,8 +45,7 @@ export const trainTwo = passes => ({
 });
 
 export const oddsOf = (two, p) => chance(act(two.odds, seen(p))[0]);
-export const averagePolicy = net => () => p => unit(act(net, seen(p)));
-// Picks left or right from the odds at its place, then keeps that pick for `keep` steps.
+const averagePolicy = net => () => p => unit(act(net, seen(p)));
 export const twoPolicy = (two, keep) => seed => {
   const r = mulberry32(seed + PICK_SEED);
   let head = null, i = 0;
@@ -54,7 +55,7 @@ export const twoPolicy = (two, keep) => seed => {
   };
 };
 
-export const play = (policy, seed) => {
+const play = (policy, seed) => {
   const r = mulberry32(seed), f = policy(seed);
   let p = [START[0], START[1] + (r() - .5) * .004], hit = false;
   const path = [p];
@@ -71,7 +72,7 @@ export const trials = policy => {
 };
 
 const more = n => `${n} more ${n === 1 ? 'pass' : 'passes'}`;
-export const averageTry = passes => ({ ...trials(averagePolicy(trainAverage(passes))), both: passes.left.length > 0 && passes.right.length > 0 });
+export const averageTry = passes => trials(averagePolicy(trainAverage(passes)));
 export const needs = passes => [
   passes.left.length < NEED_PASS && `${more(NEED_PASS - passes.left.length)} on the left`,
   passes.right.length < NEED_PASS && `${more(NEED_PASS - passes.right.length)} on the right`,
@@ -106,11 +107,11 @@ export const WORDS = {
   left: 'Pass left',
   right: 'Pass right',
   runBtn: `Train and run ${RUNS}`,
-  avgTale: t => `The copy that predicts the average action hit the post in ${t.hits} of ${RUNS} runs and reached the bench in ${t.ok}.${t.both ? '' : ' Every pass you showed went the same way, so the copy had nothing to average.'}`,
+  avgTale: t => `The copy that predicts the average action hit the post in ${t.hits} of ${RUNS} runs and reached the bench in ${t.ok}.`,
   avgMeans: 'Where the post stands, the left answer points up and the right answer points down. The average points straight ahead, and that is the one way that is wrong.',
   freshTitle: 'Choose one whole answer',
   freshTask: `Train different networks: two that each learn a whole action, one from the left passes and one from the right passes, and a third that learns how likely each is to be chosen from where the hand is. Each step the copy picks one of the two at random by that chance. Press Train and run ${RUNS}.`,
-  freshTale: t => `Choosing again at every step, the copy hit the post in ${t.hits} of ${RUNS} runs. The two answers are about equally likely all the way along, so the picks keep switching sides and cancel out, and the hand stays near the middle.`,
+  freshTale: t => `Choosing again at every step, the copy hit the post in ${t.hits} of ${RUNS} runs. Each pick is a fresh draw by that chance, so the picks keep switching sides and cancel out, and the hand stays near the middle.`,
   freshMeans: 'Choosing one answer is not enough. If the choice is made fresh every step, the answers still cancel each other out.',
   keepTitle: 'Keep to the choice',
   keepLabel: n => `Keep each choice for ${count(n, 'step')}`,
