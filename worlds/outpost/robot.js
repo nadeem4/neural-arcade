@@ -10,12 +10,12 @@ export const clamp = (v, lim = 8) => Math.max(-lim, Math.min(lim, v));
 // the balancing controller, steering toward position xt at speed vt
 export const hold = (s, xt = 0, vt = 0) => clamp(60 * s.th + 14 * s.w + 6 * (s.x - xt) + 9 * (s.v - vt));
 
-// drag: how hard the wheel bearings resist turning
-export const robotXml = ({ drag = DRAG } = {}) => `
+// drag: how hard the wheel bearings resist turning. slope: degrees the floor rises toward +x
+export const robotXml = ({ drag = DRAG, slope = 0 } = {}) => `
 <mujoco model="outpost-robot">
   <option timestep="0.002"/>
   <worldbody>
-    <geom name="floor" type="plane" size="40 20 0.1"/>
+    <geom name="floor" type="plane" size="40 20 0.1" euler="0 ${-slope} 0"/>
     <body name="chassis" pos="0 0 ${R}">
       <freejoint name="root"/>
       <geom name="axle" type="capsule" fromto="0 -0.23 0 0 0.23 0" size="0.1" mass="0.6"/>
@@ -40,7 +40,8 @@ export const robotXml = ({ drag = DRAG } = {}) => `
 
 // shortcut: never frees the model or data; a page builds one sim and calls reset(), add a free() if a page rebuilds sims
 export const makeSim = (mj, opts) => {
-  const { drag = DRAG } = opts ?? {};
+  const { drag = DRAG, slope = 0 } = opts ?? {};
+  const a = slope * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
   const model = mj.MjModel.from_xml_string(robotXml(opts)), data = new mj.MjData(model);
   // x and v are along the floor; th is the lean from upright, toward +x; w is how fast the lean changes
   const s = { x: 0, v: 0, th: 0, w: 0 };
@@ -48,11 +49,11 @@ export const makeSim = (mj, opts) => {
   const read = () => {
     const q = data.qpos, qv = data.qvel, [w, x, y, z] = [q[3], q[4], q[5], q[6]];
     s.th = Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y));
-    s.x = q[0]; s.v = qv[0]; s.w = qv[4];
+    s.x = q[0] * ca + q[2] * sa; s.v = qv[0] * ca + qv[2] * sa; s.w = qv[4];
   };
   const reset = (th = 0, x = 0) => {
     mj.mj_resetData(model, data);
-    const q = data.qpos; q[0] = x; q[1] = 0; q[2] = R;
+    const q = data.qpos; q[0] = x * ca - R * sa; q[1] = 0; q[2] = x * sa + R * ca;
     q[3] = Math.cos(th / 2); q[4] = 0; q[5] = Math.sin(th / 2); q[6] = 0;
     shove = 0; mj.mj_forward(model, data); read();
   };
@@ -67,5 +68,5 @@ export const makeSim = (mj, opts) => {
   // world position and orientation of body i (0 world, 1 chassis, 2 and 3 the wheels), for the picture
   const pose = i => ({ p: data.xpos.subarray(3 * i, 3 * i + 3), q: data.xquat.subarray(4 * i, 4 * i + 4) });
   reset(0);
-  return { s, drag, reset, tick, push, pose };
+  return { s, drag, slope, reset, tick, push, pose };
 };

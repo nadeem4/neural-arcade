@@ -40,3 +40,19 @@ describe('the outpost world file', () => {
     }
   });
 });
+
+describe('the robot on a slope', () => {
+  const settle = sim => { sim.reset(0); for (let i = 0; i < 300; i++) sim.tick(0); return { ...sim.s }; };
+
+  it('measures x along the floor, and starts the robot standing on it', () => {
+    const sim = makeSim(mj, { slope: 3 });
+    sim.reset(0, 1);
+    expect(sim.s.x).toBeCloseTo(1, 9);
+    expect(sim.pose(1).p[2]).toBeCloseTo(0.26 * Math.cos(3 * Math.PI / 180) + Math.sin(3 * Math.PI / 180), 9);
+  });
+
+  it('rises toward +x, so a free robot is pulled toward -x', () => {
+    const sim = makeSim(mj, { slope: 3 });
+    expect(settle(sim).x).toBeLessThan(-0.01);
+  });
+});

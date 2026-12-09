@@ -15,7 +15,7 @@ describe('lesson model', () => {
     const ret = lessonById('return');
     expect(ret).toMatchObject({ trackId: 'reinforcement-learning', partTitle: 'A chain of decisions', partIndex: 2, n: 6, total: 26, game: 'maze' });
     expect(lessonById('reward-design')).toMatchObject({ n: 25, game: 'city' });
-    expect(lessonById('pid')).toMatchObject({ partTitle: 'Feedback', partIndex: 1, n: 4, total: 29, game: 'balance', video: 'drtqgVse4jo' });
+    expect(lessonById('pid')).toMatchObject({ partTitle: 'Feedback', partIndex: 1, n: 4, total: 29, game: 'balance', video: null });
     expect(lessonById('nope')).toBeUndefined();
   });
   it('formats labels and links', () => {

@@ -121,7 +121,7 @@ export function makeScene(stop) {
       cam.aspect = W / H; cam.updateProjectionMatrix();
       return { W, H };
     },
-    show(sim) { dustFloor.visible = sim.drag > DRAG; },
+    show(sim) { dustFloor.visible = sim.drag > DRAG; ramp.rotation.z = sim.slope * Math.PI / 180; },
     flag(x) { flag.visible = x != null; if (x != null) flag.position.x = x; },
     setPad: (t, b, r) => { pad = { t, b, r }; },
     box: () => ({ W, H, pad }),
