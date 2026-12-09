@@ -6,6 +6,7 @@ import { drawerHtml } from '../assets/world-map/drawer.js';
 import { trackById } from '../assets/tracks/index.js';
 import { lessonById } from '../assets/tracks/model.js';
 import { STOPS } from '../worlds/temple/stops.js';
+import { shellHtml } from '../assets/world-map/shell.js';
 import { esc } from '../assets/tracks/shell.js';
 
 const rl = trackById('reinforcement-learning');
@@ -175,5 +176,22 @@ describe('temple map room card', () => {
   it('says where the explorer is and how many of the room are done, only the explorer room saying the first', () => {
     expect(card(rl, 2)).toContain('Your explorer is here. <span class="tm-dim">You have done 1 of 4 lessons.</span>');
     expect(card(rl, 0)).toContain('<p class="tm-sub"><span class="tm-dim">You have done 2 of 2 lessons.</span></p>');
+  });
+});
+
+describe('map shell', () => {
+  const html = shellHtml({ alt: 'A.', title: '<h1>T</h1>', count: '3 / 9', barExtra: '<b id="x"></b>', film: '', loader: '<div class="st-ld"></div>' });
+  it('the bar holds Menu, own buttons, Lessons and the count, in that order', () => {
+    const bar = html.match(/<header class="tm-bar"[\s\S]*?<\/header>/)[0];
+    const at = k => bar.indexOf(k);
+    const order = ['data-go="title"', 'id="x"', 'data-drawer', '3 / 9'].map(at);
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('the skip link opens the drawer and the title and loader are in the page', () => {
+    expect(html).toContain('<a class="tm-skip" href="#lessons" data-drawer>');
+    expect(html).toContain('<section class="tm-title" id="tm-title"><h1>T</h1></section>');
+    expect(html).toContain('<div class="st-ld"></div>');
   });
 });

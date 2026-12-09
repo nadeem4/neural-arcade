@@ -168,17 +168,10 @@ describe('temple map lesson links', () => {
 
 describe('temple map bar', () => {
   const five = () => mapState(upTo(5), rl);
-  it('the bar holds Menu, sound, Lessons and the count', () => {
+  it('the bar puts sound between Menu and Lessons', () => {
     const html = worldHtml(five(), '../');
-    expect(html).toContain('<p class="tm-count"><b>5 / 26</b><span class="tm-w">lessons </span>done</p>');
     const bar = html.match(/<header class="tm-bar"[\s\S]*?<\/header>/)[0];
     expect(bar.indexOf('data-go="title"')).toBeLessThan(bar.indexOf('data-snd'));
     expect(bar.indexOf('data-snd')).toBeLessThan(bar.indexOf('data-drawer'));
-    expect(bar.indexOf('data-drawer')).toBeLessThan(bar.indexOf('tm-count'));
-  });
-
-  it('the skip link opens the drawer', () => {
-    expect(worldHtml(five(), '../')).toContain('<a class="tm-skip" href="#lessons" data-drawer>');
   });
 });
-

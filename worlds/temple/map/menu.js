@@ -2,23 +2,20 @@ import { STOPS } from '../stops.js';
 import { lessonHref } from '../../../assets/tracks/model.js';
 import { esc } from '../../../assets/tracks/shell.js';
 import { loaderHtml } from '../../../assets/stage/loader.js';
+import { shellHtml } from '../../../assets/world-map/shell.js';
 import { full, countHtml } from '../../../assets/world-map/card.js';
 
 const SPEAKER = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="tm-x" d="M11 6l4 4M15 6l-4 4"/></svg>';
-const LIST = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>';
 const sound = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' aria-label="Sound"' : ''}>${SPEAKER}<span${bar ? ' class="tm-w"' : ''}>Sound: off</span></button>`;
 
-export const worldHtml = (s, base) => `<a class="tm-skip" href="#lessons" data-drawer>Skip to the list of lessons</a>
-<canvas class="tm-cv" role="img" aria-label="The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them."></canvas>
-<div class="tm-vig"></div>
-<div class="tm-pins" hidden></div>
-<section class="tm-title" id="tm-title">${titleHtml(s, base)}</section>
-<header class="tm-bar" hidden><div class="tm-row"><button class="tm-btn" type="button" data-go="title">Menu</button>${sound(true)}<button class="tm-btn" type="button" data-drawer>${LIST}Lessons</button></div><p class="tm-count">${countHtml(s)}</p></header>
-<nav class="tm-strip" hidden aria-label="Rooms"><button class="tm-btn" type="button" data-step="-1" aria-label="Previous room">&lsaquo;</button><button class="tm-btn tm-name" type="button" data-open></button><button class="tm-btn" type="button" data-step="1" aria-label="Next room">&rsaquo;</button></nav>
-<section class="tm-panel" id="tm-panel" hidden tabindex="-1" aria-label="Room"></section>
-<div class="tm-film" hidden><div class="tm-cap off" aria-live="polite"><p class="tm-label"></p><h2></h2><p></p></div><div class="tm-top">${sound()}<button class="tm-btn" type="button" data-go="map">Skip the intro</button></div></div>
-<p class="tm-fps" hidden></p>
-${loaderHtml({ label: 'Reinforcement learning', name: 'The Sunken Temple', sub: 'One explorer, ten rooms.', link: { href: '#lessons', text: 'See all lessons' } })}`;
+export const worldHtml = (s, base) => shellHtml({
+  alt: 'The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them.',
+  title: titleHtml(s, base),
+  barExtra: sound(true),
+  film: `<div class="tm-film" hidden><div class="tm-cap off" aria-live="polite"><p class="tm-label"></p><h2></h2><p></p></div><div class="tm-top">${sound()}<button class="tm-btn" type="button" data-go="map">Skip the intro</button></div></div>`,
+  loader: loaderHtml({ label: 'Reinforcement learning', name: 'The Sunken Temple', sub: 'One explorer, ten rooms.', link: { href: '#lessons', text: 'See all lessons' } }),
+  count: countHtml(s),
+});
 
 export function titleHtml(s, base) {
   const n = s.next;
