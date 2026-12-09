@@ -13,7 +13,7 @@ const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
 const all = flatLessons([pai]);
 const NAMES = ['The drop pad', 'The balance rig', 'The sensor mast', 'The cargo maze', 'The workshop', 'The lab', 'The training floor', 'The proving ground', 'The lookout'];
-const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid'];
+const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors'];
 const card = (i, done = []) => cardHtml(mapState(done, pai), i, done, '../', enterLesson(i, done, pai));
 
 describe('outpost map state', () => {
@@ -155,10 +155,11 @@ describe('outpost lesson order', () => {
     return [page.match(/class="btn quiet fprev" href="\.\.\/\.\.\/concepts\/([^/]+)\//)?.[1], page.match(/class="btn primary fnext" href="\.\.\/\.\.\/concepts\/([^/]+)\//)?.[1]];
   };
 
-  it('lesson 3 sits between lesson 2 and lesson 4 in Previous and Next', () => {
+  it('lessons 3 to 5 follow in order in Previous and Next', () => {
     expect(foot('open-loop')[1]).toBe('feedback');
     expect(foot('feedback')).toEqual(['open-loop', 'pid']);
-    expect(foot('pid')[0]).toBe('feedback');
+    expect(foot('pid')).toEqual(['feedback', 'real-motors']);
+    expect(foot('real-motors')[0]).toBe('pid');
   });
 });
 

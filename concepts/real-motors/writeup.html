@@ -1,0 +1,21 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Force limit</b><span>The most push a motor can give, however much the controller asks for.</span></th><td>The motor that could only give 2 newton metres.</td></tr>
+        <tr><th scope="row"><b>Delay</b><span>The time between a command and the motor acting on it.</span></th><td>The 40 milliseconds that made each correction arrive too late.</td></tr>
+        <tr><th scope="row"><b>Loop time</b><span>How long the controller waits between two readings.</span></th><td>The 100 milliseconds in which the robot was blind.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>strength = 0.5
+while True:
+    command = strength * (60 * lean + 14 * lean_rate)
+    command = max(-LIMIT, min(LIMIT, command))
+    motor.send(command)
+    time.sleep(0.02)</code></pre>
+      <p>The clamp is the force limit, the sleep is the loop time, and the motor driver adds its own delay after send. A robot arm in a factory has all three: its motors cap the torque, its drives answer a few milliseconds late, and its controller is tuned for that arm, not for the equations.</p>
+    </details>
+  </section>
