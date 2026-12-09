@@ -11,20 +11,24 @@
 <meta property="og:title" content="Lesson 4: PID control · Neural Arcade">
 <meta property="og:description" content="A PID controller steers by mixing three looks at the error: how big it is now, how long it has lasted, and how fast it is changing.">
 <meta property="og:url" content="https://arcade.codewithnk.com/concepts/pid/">
-<meta property="og:image" content="https://arcade.codewithnk.com/concepts/pid/share.png">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/balance/share.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="PID, explained: a car's speed on a hill, P alone against P plus I">
+<meta property="og:image:alt" content="Lesson 4: PID control, a Neural Arcade lesson">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lesson 4: PID control · Neural Arcade">
 <meta name="twitter:description" content="A PID controller steers by mixing three looks at the error: how big it is now, how long it has lasted, and how fast it is changing.">
-<meta name="twitter:image" content="https://arcade.codewithnk.com/concepts/pid/share.png">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/balance/share.png">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/studio.css">
 <link rel="stylesheet" href="../../assets/concept.css">
 <link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage/loader.css">
+<link rel="stylesheet" href="../../assets/stage.css">
+<link rel="stylesheet" href="../../worlds/outpost/outpost.css">
 <link rel="stylesheet" href="../../assets/world-map/drawer.css">
 <link rel="stylesheet" href="../../worlds/outpost/map/theme.css">
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body data-lesson="pid">
@@ -38,51 +42,71 @@
   <p class="ltop"><a class="btn back" href="../../physical-ai/#room-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Back to the outpost</a><button class="btn" type="button" id="openLessons" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><button class="btn icon" type="button" id="share" aria-label="Share this lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><span id="shareSaid" role="status"></span></p>
   <div class="crumb"><a href="../../physical-ai/">Physical AI</a> / Part 2: Feedback</div>
   <h1>Lesson 4: PID control</h1>
-  <p class="lead">A PID controller steers by mixing three looks at the error: how big it is now, how long it has lasted, and how fast it is changing.</p>
-  <p class="learn">You'll learn how a PID controller steers by looking at how big the error is, how long it has lasted and how fast it is changing.</p>
+  <p class="question">Why does one dial never get it right?</p>
+  <p class="learn">You'll learn how a PID controller drives a robot to a mark and holds it there: P reacts to how far, D calms the swing, and I removes a gap that does not go away.</p>
   <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="feedback"></i><i data-id="pid" class="cur"></i></span></p>
 </section>
 
-<section class="play banner-stage" id="play" aria-label="Play this lesson">
-  <a class="banner" href="../../games/balance/"><img src="../../games/balance/share.png" width="1280" height="720" alt="Balance: PID control"></a>
-  <p class="banner-play"><a class="btn primary" href="../../games/balance/">Play Balance</a></p>
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="st-root" data-stage="outpost"><ol class="st-trail" data-st="trail" aria-label="Where this lesson is in the outpost"><li class="st-past"><span>The drop pad</span></li><li class="st-here" aria-current="step"><span>The balance rig</span></li><li class=""><span>The sensor mast</span></li><li class=""><span>The cargo maze</span></li><li class=""><span>The workshop</span></li><li class=""><span>The lab</span></li><li class=""><span>The training floor</span></li><li class=""><span>The proving ground</span></li><li class=""><span>The lookout</span></li></ol>
+<div class="st-box st-wait" data-st="box" aria-label="Play this lesson">
+  <canvas data-st="gl" aria-hidden="true"></canvas>
+  <canvas data-st="cv" role="img"></canvas>
+  <div class="st-floats" data-st="floats" aria-hidden="true"></div>
+  <div class="st-top" data-st="top">
+    <div class="st-segs" data-st="segs" aria-hidden="true"></div>
+    <div class="st-row"><span class="st-chip" data-st="chipL"></span><span class="st-rt"><span class="st-chip" data-st="chipR"></span><span class="st-vs" data-st="viewSeg" role="group" aria-label="View" hidden></span><button class="st-snd" data-st="snd" type="button"></button></span></div>
+    <div class="st-tape" data-st="tape"></div>
+  </div>
+  <div class="st-sheet" data-st="sheet" hidden><button class="st-fold" data-st="fold" type="button"></button><div class="st-res" data-st="res" aria-live="polite"></div><p class="st-sr" data-st="said" aria-live="polite"></p></div>
+  <div class="st-bot" data-st="bot" hidden>
+    <div class="st-cap" data-st="cap"></div>
+    <div class="st-ctl" data-st="ctl"></div>
+    <div class="st-nav" data-st="nav"></div>
+  </div>
+  <div class="st-intro" data-st="intro">
+    <p class="st-k" data-st="ik"></p>
+    <h2 data-st="ih"></h2>
+    <ul class="st-how" data-st="how"></ul>
+    <p data-st="ip"></p>
+    <div class="st-irow"><button class="st-b st-go" data-st="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Step inside</button><button class="st-b" data-st="watch0" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Watch instead</button></div>
+  </div><div class="st-ld" data-says="[&quot;Unpacking the crate.&quot;,&quot;Laying the ground.&quot;,&quot;Starting the simulator.&quot;]" role="status" aria-live="polite"><p class="st-ld-k">Lesson 4</p><h2>The balance rig</h2><p class="st-ld-sub">PID control</p><div class="st-ld-track" aria-hidden="true"><i></i></div><p class="st-ld-say">Unpacking the crate.</p></div>
+</div></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A PID controller mixes three looks at the error: how big it is now, how long it has lasted, and how fast it is changing.</p><p class="fin-go"><a class="btn" href="../../physical-ai/#room-2">Back to the outpost</a></p></div>
 </section>
-<p class="own">In this game: Its &quot;A PID with three dials&quot; mode: tune P, I and D yourself, then let evolution tune them.</p>
+
+<section class="idea"><h2>The idea</h2><p>A PID controller steers by mixing three looks at the error: how big it is now, how long it has lasted, and how fast it is changing.</p></section>
 
 <div class="side">
-  <section id="watch" aria-label="Watch"><div class="video" data-youtube="drtqgVse4jo" data-title="Lesson 4: PID control"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/drtqgVse4jo/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>Watch: Lesson 4: PID control</span></button></div></section>
+  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
   
 </div>
 <div id="read">
-  <section>
-    <div class="stage" id="playground"></div>
-    <ol class="tries" id="tries"></ol>
-  </section>
-
   <section id="writeup">
-    <h2>Three looks at one number</h2>
-    <p>Every PID controller watches a single number, the error: how far you are from where you want to be. It then asks three questions about it and adds up the answers.</p>
-    <div class="parts">
-      <div class="part">
-        <div class="letter">P</div>
-        <div><h3>How big is it now?</h3><p>Push in proportion to the error. Far away, push hard; close, push gently. On its own it overshoots and swings, and against a steady pull like gravity it settles a little short.</p></div>
-        <figure class="fig"><img src="fig-hill.webp" width="960" height="540" loading="lazy" alt="Speed chart: with P alone the car climbs a hill and settles at 94, short of the target of 100."><figcaption>A frame from the video: P alone settles at 94, short of 100</figcaption></figure>
-      </div>
-      <div class="part">
-        <div class="letter">I</div>
-        <div><h3>How long has it lasted?</h3><p>Keep a running total of the error. A small error that never goes away grows into a big push, which is what finally closes the last gap. Too much memory, though, and it keeps pushing after it arrives.</p></div>
-        <figure class="fig"><img src="fig-overshoot.webp" width="960" height="540" loading="lazy" alt="Speed chart: with I added the car closes the gap but shoots past the target to 114 before swinging back."><figcaption>A frame from the video: I closes the gap, but overshoots to 114</figcaption></figure>
-      </div>
-      <div class="part">
-        <div class="letter">D</div>
-        <div><h3>How fast is it changing?</h3><p>Look at how quickly the error shrinks. Rushing towards the target? Ease off early, so you arrive without overshooting.</p></div>
-        <figure class="fig"><img src="fig-settle.webp" width="960" height="540" loading="lazy" alt="Speed chart: with D added the overshoot drops from 114 to 106 and the speed settles on the target."><figcaption>A frame from the video: with D the overshoot drops from 14 to 6</figcaption></figure>
-      </div>
-    </div>
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>P</b><span>A push that grows with how big the error is now.</span></th><td>The push toward the flag, in proportion to the distance.</td></tr>
+        <tr><th scope="row"><b>D</b><span>A push against how fast the error is changing.</span></th><td>The braking that stopped the robot at the mark.</td></tr>
+        <tr><th scope="row"><b>I</b><span>A push that grows for as long as the error has lasted.</span></th><td>The part that removed the gap the slope left.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>total = <span class="tn">0</span>
+<span class="tk">while</span> <span class="tk">True</span>:
+    error = robot.x - flag.x
+    total += error * <span class="tn">0.02</span>
+    speed = robot.speed
+    robot.<span class="tf">drive</span>(P * error + D * speed + I * total)
+    time.<span class="tf">sleep</span>(<span class="tn">0.02</span>)</code></pre>
+      <p>P reads the error now, D reads how fast it is changing and I adds it up over time. A robot vacuum holding a line along a wall does the same, and the wall is the mark it keeps pulling itself back to.</p>
+    </details>
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">Each part of PID fixes a different mistake. P reacts to the error now, I removes an error that lasts, and D calms the swing.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">A PID controller mixes three looks at the error: how big it is now, how long it has lasted, and how fast it is changing.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/feedback/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/feedback/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../physical-ai/">Back to the outpost</a></div>
 </main>

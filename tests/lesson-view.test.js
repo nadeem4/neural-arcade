@@ -161,15 +161,15 @@ describe('the lesson shape of every live lesson with a question', () => {
 
 describe('whole-game lessons', () => {
   const pid = lessonById('pid');
-  it('pid: banner and Play to the game, no level, the lesson video', () => {
-    const html = lessonBodyHtml(pid, args);
-    expect(html).toContain('href="../../games/balance/"');
+  const racer = lessonById('learning-by-selection');
+  it('a whole-game lesson: banner and Play to the game, no level', () => {
+    const html = lessonBodyHtml(racer, args);
+    expect(html).toContain('href="../../games/racer/"');
     expect(html).not.toContain('id="levelRoot"');
-    expect(html).toContain('data-youtube="drtqgVse4jo"');
+    expect(html).toContain('Video coming soon');
     expect(html).toContain('<section id="writeup">W</section>');
-    expect(bannerStageHtml(pid, GAMES, B)).toContain('src="../../games/balance/share.png"');
-    expect(bannerStageHtml(pid, GAMES, B)).toContain('alt="Balance: PID control"');
-    expect(bannerStageHtml(pid, GAMES, B)).toContain('Play Balance');
+    expect(bannerStageHtml(racer, GAMES, B)).toContain('src="../../games/racer/share.png"');
+    expect(bannerStageHtml(racer, GAMES, B)).toContain('class="banner-play"');
   });
   it('a basics lesson reads in the game how-it-works', () => {
     const basics = lessonById('learning-from-examples');

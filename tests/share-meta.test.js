@@ -13,7 +13,7 @@ const PINNED = {
   'concepts/body-in-the-world/index.html': 'games/balance/share.png',
   'concepts/open-loop/index.html': 'games/balance/share.png',
   'concepts/feedback/index.html': 'games/balance/share.png',
-  'concepts/pid/index.html': 'concepts/pid/share.png',
+  'concepts/pid/index.html': 'games/balance/share.png',
   'concepts/reward-design/index.html': 'concepts/reward-design/share.png',
   'concepts/learning-from-examples/index.html': 'games/teach/share.png',
   'concepts/learning-by-selection/index.html': 'games/racer/share.png',
@@ -107,9 +107,8 @@ describe('share and SEO tags', () => {
     });
   }
 
-  it('keeps the descriptive image alt on pid and reward design', () => {
+  it('keeps the descriptive image alt on reward design', () => {
     const alt = f => readFileSync(new URL(f, root), 'utf8').match(/og:image:alt" content="([^"]*)"/)[1].replace('&#39;', "'");
-    expect(alt('concepts/pid/index.html')).toBe("PID, explained: a car's speed on a hill, P alone against P plus I");
     expect(alt('concepts/reward-design/index.html')).toBe('Reward design: an explorer that cuts across the painted floor');
   });
   it('gives every game a banner (share.png, or shot.jpg when it has no video)', () => {
