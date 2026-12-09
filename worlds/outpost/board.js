@@ -15,15 +15,21 @@ export const metres = (pt, area, yard) => {
   return { x: Math.max(0, Math.min(W, (pt.x - ox) / s)), y: Math.max(0, Math.min(H, H - (pt.y - oy) / s)) };
 };
 
+// Starts a new path through points in map metres (or pixels, with the default X and Y) and leaves it open for the caller to stroke.
+const poly = (g, pts, X = v => v, Y = X) => {
+  g.beginPath();
+  pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(x), Y(y)));
+};
+
 const INK = '#8fd3ff', GOLD = '#ffcf5a', DIM = '#b9aecb';
 
 // The marks the lesson hands over, drawn on the 2D canvas over the slab: the dashed route, the trail, one 2 px dot for each guess, the beacon with the ring of its last reading, and a line of words in the yard's bottom-left corner.
 export const paintMarks = (g, { s, ox, oy, X, Y }, [, H], { route, trail, dots, beacon, ring, note }) => {
-  g.lineWidth = 1; g.strokeStyle = 'rgba(184,174,203,.35)'; g.setLineDash([4, 5]); g.beginPath();
-  route.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))));
+  g.lineWidth = 1; g.strokeStyle = 'rgba(184,174,203,.35)'; g.setLineDash([4, 5]);
+  poly(g, route, X, Y);
   g.stroke(); g.setLineDash([]);
-  g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath();
-  trail.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))));
+  g.strokeStyle = INK; g.lineWidth = 1.5;
+  poly(g, trail, X, Y);
   g.stroke();
   if (beacon) {
     g.fillStyle = GOLD; g.fillRect(X(beacon.x) - 6, Y(beacon.y) - 6, 12, 12);
@@ -47,7 +53,7 @@ export const paintGrid = (g, { s, ox, oy, X }, [W, H], { opened, mine, path, goa
   for (const i of opened) g.fillRect(px(i) + 1, py(i) + 1, s - 2, s - 2);
   g.strokeStyle = GOLD; g.lineWidth = 1;
   for (const i of mine) g.strokeRect(px(i) + 2.5, py(i) + 2.5, s - 5, s - 5);
-  if (path) { g.strokeStyle = INK; g.lineWidth = Math.max(2, s / 5); g.beginPath(); path.forEach((i, k) => g[k ? 'lineTo' : 'moveTo'](...mid(i))); g.stroke(); }
+  if (path) { g.strokeStyle = INK; g.lineWidth = Math.max(2, s / 5); poly(g, path.map(mid)); g.stroke(); }
   g.strokeStyle = g.fillStyle = GOLD; g.lineWidth = 2;
   g.beginPath(); g.arc(...mid(goal), s * .34, 0, 7); g.stroke();
   g.beginPath(); g.arc(...mid(goal), s * .12, 0, 7); g.fill();
@@ -57,9 +63,8 @@ export const paintGrid = (g, { s, ox, oy, X }, [W, H], { opened, mine, path, goa
 // A path to follow, drawn over the slab: a faint band as wide as the limit either side, the dashed path, the robot's trace, the line from the robot to the point it aims at with a ring on it, and the label of the goal.
 export const paintFollow = (g, { s, X, Y }, _, { path, band, trace, from, aim, goal }) => {
   const line = (pts, w, col, dash = []) => {
-    g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash); g.lineJoin = g.lineCap = 'round'; g.beginPath();
-    pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(x), Y(y)));
-    g.stroke(); g.setLineDash([]);
+    g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash); g.lineJoin = g.lineCap = 'round';
+    poly(g, pts, X, Y); g.stroke(); g.setLineDash([]);
   };
   line(path, band * s, 'rgba(255,255,255,.12)'); line(path, 2, DIM, [6, 5]); line(trace, 2.5, INK);
   g.strokeStyle = GOLD; g.lineWidth = 1; g.beginPath(); g.moveTo(X(from[0]), Y(from[1])); g.lineTo(X(aim[0]), Y(aim[1])); g.stroke();

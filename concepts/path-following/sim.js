@@ -1,16 +1,19 @@
 import { count } from '../../worlds/outpost/index.js';
 
 export const P = [[0, 0], [4, 0], [4, 3], [0, 3]];
-export const V = 1.2, TAU = .25, WM = 2, LIM = 30, FLIPS = 3, DT = .01;
+export const V = 1.2, TAU = .25, WM = 2, LIM = 30, FLIPS = 3;
+const DT = .01;
 export const YARD = [6, 5], OFF = 1;
 export const NEAR = .5, FAR = 2.2, MIN_AIM = .2, MAX_AIM = 3, AIM_STEP = .1;
-const END = 11, TIMEOUT = 40;
+const TIMEOUT = 40;
 
 const segs = [];
 for (let i = 0, s = 0; i < 3; i++) {
   const l = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
   segs.push({ a: P[i], b: P[i + 1], l, s }); s += l;
 }
+
+const END = segs[2].s + segs[2].l;
 
 const at = s => {
   const q = segs.find(q => s <= q.s + q.l) || segs[2], t = Math.min(1, (s - q.s) / q.l);
@@ -43,7 +46,7 @@ export const step = r => {
   return { ...r, x, y, th, w, t, sp, aim, ch, last, dev: Math.max(r.dev, d), trace: keep || done ? [...r.trace, [x, y]] : r.trace, on: !done };
 };
 
-export const cm = d => Math.round(d * 100);
+const cm = d => Math.round(d * 100);
 export const result = r => ({ L: r.L, cm: cm(r.dev), ch: r.ch, trace: r.trace });
 
 export const drive = L => {
@@ -53,6 +56,7 @@ export const drive = L => {
 };
 
 export const passed = q => q.cm <= LIM && q.ch <= FLIPS;
+export const midMiss = q => (q.ch > FLIPS ? 'It wobbled.' : 'It cut the corners.');
 
 const metres = L => `${L.toFixed(1)} metres`;
 const lead = q => `Aiming ${metres(q.L)} ahead, the steering changed direction ${count(q.ch, 'time')} and the robot strayed up to ${q.cm} centimetres from the path`;
@@ -83,7 +87,7 @@ export const WORDS = {
   farTale: q => `${lead(q)}. It did not wobble, but it cut the corners.`,
   farMeans: 'A point far ahead lies beyond the corner, so the robot starts turning early and takes the corner on the inside. The drive is smooth, but it is not on the path.',
   midTitle: 'Find the middle',
-  midTask: last => `Find an aim distance that passes both limits: within ${LIM} centimetres of the path and at most ${FLIPS} changes of steering direction.${last ? ` Your last drive strayed ${last.cm} centimetres and changed direction ${last.ch} times.` : ''}`,
+  midTask: last => `Find an aim distance that passes both limits: within ${LIM} centimetres of the path and at most ${FLIPS} changes of steering direction.${last ? ` Your last drive strayed ${last.cm} centimetres and changed direction ${last.ch} times${passed(last) ? '.' : `. ${midMiss(last)}`}` : ''}`,
   midTale: q => `${lead(q)}. That passes both limits.`,
   midHead: ['Aim distance', 'Strayed', 'Steering changes', 'Passed'],
   midRow: q => [`${q.L.toFixed(1)} m`, `${q.cm} cm`, q.ch, passed(q) ? 'yes' : 'no'],

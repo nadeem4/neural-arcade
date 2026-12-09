@@ -7,8 +7,8 @@ const shift = ([x, y]) => [x + OFF, y + OFF];
 const idle = L => ({ ...fresh(L), on: false });
 
 mount(document.querySelector('.st-root'), kit => {
-  let L = 1, r = idle(1), runs = [], view;
-  const last = f => runs.findLast(f);
+  let L = 1, r = idle(1), runs = [], from = 0, view;
+  const mine = () => runs.slice(from), last = f => mine().findLast(f);
   const near = q => q.L <= NEAR, far = q => q.L >= FAR;
   const drive = async () => {
     r = fresh(L);
@@ -21,7 +21,7 @@ mount(document.querySelector('.st-root'), kit => {
     input(el) { L = +el.value; el.previousElementSibling.textContent = WORDS.label(L); if (!r.on) r = idle(L); },
   };
   const place = () => kit.top(...shift([r.x, r.y]), r.th);
-  const scene = () => { L = 1; r = idle(1); place(); };
+  const scene = () => { L = 1; r = idle(1); from = runs.length; place(); };
 
   return {
     yard: YARD,
@@ -52,15 +52,15 @@ mount(document.querySelector('.st-root'), kit => {
             tale: () => WORDS.farTale(last(far)),
             means: WORDS.farMeans,
             sync: scene },
-          { flat: true, title: WORDS.midTitle, ...dial, task: () => WORDS.midTask(runs.at(-1)), controls: go, act: drive,
+          { flat: true, title: WORDS.midTitle, ...dial, task: () => WORDS.midTask(mine().at(-1)), controls: go, act: drive,
             done: () => !!last(passed),
             tale: () => WORDS.midTale(last(passed)),
-            extra: () => { const by = runs.toSorted((a, b) => a.L - b.L); return sheetTable(WORDS.midHead, by.map(WORDS.midRow), by.findIndex(passed)); },
+            extra: () => { const by = mine().toSorted((a, b) => a.L - b.L); return sheetTable(WORDS.midHead, by.map(WORDS.midRow), by.findIndex(passed)); },
             means: WORDS.midMeans,
             sync: scene },
           { flat: true, title: WORDS.layersTitle, done: () => true,
             tale: WORDS.layersTale,
-            extra: () => sheetTable(WORDS.layersHead, WORDS.layersRows(last(near), last(far), last(passed)), 1),
+            extra: () => sheetTable(WORDS.layersHead, WORDS.layersRows(...[near, far, passed].map(f => runs.findLast(f))), 1),
             means: WORDS.layersMeans,
             sync() { r = idle(1); place(); } },
         ],

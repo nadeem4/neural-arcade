@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { drive, passed, step, fresh, WORDS, MIN_AIM, MAX_AIM, AIM_STEP, NEAR, FAR } from '../concepts/path-following/sim.js';
+import { drive, midMiss, passed, step, fresh, WORDS, MIN_AIM, MAX_AIM, AIM_STEP, NEAR, FAR } from '../concepts/path-following/sim.js';
 
 const steps = [];
 for (let i = Math.round(MIN_AIM / AIM_STEP); i <= Math.round(MAX_AIM / AIM_STEP); i++) steps.push(i / 10);
@@ -18,10 +18,6 @@ describe('lesson 10, the follower', () => {
     for (const q of runs) expect([q.ch <= 3, q.cm > 30]).toEqual([true, true]);
   });
 
-  it('1.5 metres passes, so scene 3 can finish', () => {
-    expect(passed(drive(1.5))).toBe(true);
-  });
-
   it('the farthest stray grows as the aim goes from 1.5 to 3 metres', () => {
     const cms = [1.5, 2, 2.5, 3].map(L => drive(L).cm);
     expect(cms).toEqual([...cms].sort((a, b) => a - b));
@@ -37,6 +33,14 @@ describe('lesson 10, the follower', () => {
   it('the sentences state the numbers the drive returned', () => {
     const q = drive(.3);
     expect(WORDS.closeTale(q)).toBe(`Aiming 0.3 metres ahead, the steering changed direction ${q.ch} times and the robot strayed up to ${q.cm} centimetres from the path. It wobbled.`);
-    expect(WORDS.midRow(drive(1.5))).toEqual(['1.5 m', `${drive(1.5).cm} cm`, 1, 'yes']);
+    expect(WORDS.midRow(drive(1.5))).toEqual(['1.5 m', `25 cm`, 1, 'yes']);
+  });
+
+  it('scene 3 names why a failed drive failed: a wobble below 1.3 metres, a cut corner above 1.7', () => {
+    const miss = [];
+    for (let i = 6; i <= 12; i++) miss.push([i / 10, 'It wobbled.']);
+    for (let i = 18; i <= 21; i++) miss.push([i / 10, 'It cut the corners.']);
+    expect(miss).toHaveLength(11);
+    for (const [L, words] of miss) expect([L, midMiss(drive(L))]).toEqual([L, words]);
   });
 });
