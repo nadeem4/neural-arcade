@@ -1,0 +1,25 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Path following</b><span>Turning a path, which is only a list of places, into the speed and the turn the robot must command now.</span></th><td>The follower steers toward the gold ring.</td></tr>
+        <tr><th scope="row"><b>Aim distance</b><span>How far ahead on the path the robot picks the point it steers toward.</span></th><td>The slider. Too near wobbles, too far cuts the corners.</td></tr>
+        <tr><th scope="row"><b>Layers</b><span>A planner picks the path, a follower turns it into speeds, and feedback on the motors makes the wheels do them.</span></th><td>The table at the end of the lesson.</td></tr>
+      </tbody>
+    </table>
+    <p>A real delivery robot meets the same trade on every route: a follower that aims too close shakes along a straight aisle, and one that aims too far clips the shelves at the corner.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <p>Each tick the follower finds the point on the path one aim distance ahead, works out the angle between where the robot faces and that point, and commands a turn that curves the robot onto it. The motors do not obey at once: the real turn moves toward the command a little each tick.</p>
+      <pre class="code"><code>def follow(robot, path, aim_distance, dt):
+    target = point_on(path, robot.progress + aim_distance)
+    angle = bearing_to(robot, target) - robot.heading
+    command = 2 * speed * sin(angle) / distance_to(robot, target)
+    robot.turn += (command - robot.turn) * dt / motor_lag
+    robot.heading += robot.turn * dt
+    robot.x += speed * cos(robot.heading) * dt
+    robot.y += speed * sin(robot.heading) * dt</code></pre>
+      <p>A short aim distance makes the command large for a small angle, and the motor lag makes it arrive late, which is the wobble.</p>
+    </details>
+  </section>

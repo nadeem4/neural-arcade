@@ -19,6 +19,7 @@ const PINNED = {
   'concepts/kalman-filter/index.html': 'games/balance/share.png',
   'concepts/localization/index.html': 'games/balance/share.png',
   'concepts/path-planning/index.html': 'games/balance/share.png',
+  'concepts/path-following/index.html': 'games/balance/share.png',
   'concepts/reward-design/index.html': 'concepts/reward-design/share.png',
   'concepts/learning-from-examples/index.html': 'games/teach/share.png',
   'concepts/learning-by-selection/index.html': 'games/racer/share.png',
@@ -70,7 +71,7 @@ const meta = (html, key, name) => attr(html, 'meta', key, name)?.match(/content=
 
 describe('share and SEO tags', () => {
   it('covers every page, including each game and its write-up', () => {
-    expect(GENERATED_PAGES.filter(([f]) => f.startsWith('concepts/'))).toHaveLength(37);
+    expect(GENERATED_PAGES.filter(([f]) => f.startsWith('concepts/'))).toHaveLength(38);
     expect(GENERATED_PAGES.filter(([f]) => !f.startsWith('concepts/'))).toHaveLength(3);
     expect(pages.length).toBe(3 + GAMES.length * 2 + GENERATED_PAGES.length);
   });
