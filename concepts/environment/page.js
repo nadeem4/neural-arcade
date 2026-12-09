@@ -4,6 +4,7 @@ import { sheetTable } from '../../assets/stage/stage.js';
 import { CARDS, ALL, STRENGTHS, SHORT, TRIES, rollout, control, randomPolicy, full, scores, byStrength, WORDS } from './sim.js';
 
 const table = (head, body) => `<div class="op-scroll">${sheetTable(head, body)}</div>`;
+const lowest = (rs, r) => scores(r).at(-1) < Math.max(...rs.map(x => scores(x).at(-1)));
 const label = c => c[0].toUpperCase() + c.slice(1);
 
 mount(document.querySelector('.st-root'), kit => {
@@ -52,14 +53,14 @@ mount(document.querySelector('.st-root'), kit => {
             controls: () => btn(WORDS.run20, 'go'), act: runRandom,
             done: () => new Set(out.rand.map(r => r.strength)).size >= 2,
             tale: () => WORDS.randTale(out.rand),
-            extra: () => kit.plot({ lines: byStrength(out.rand).map((r, i, a) => ({ gold: i === a.length - 1, pts: scores(r).map((s, j) => [j + 1, s]) })), x: [1, TRIES], y: [0, 250], xl: WORDS.plotX, yl: WORDS.plotY }),
+            extra: () => kit.plot({ lines: byStrength(out.rand).map((r, i, a) => ({ gold: i === a.length - 1, pts: scores(r).map((s, j) => [j + 1, s]), label: WORDS.randLine(r.strength), below: lowest(a, r) })), x: [1, TRIES], y: [0, 250], xl: WORDS.plotX, yl: WORDS.plotY }),
             means: WORDS.randMeans,
             sync() { sc = 2; out.rand = []; home(); } },
           { title: WORDS.ctlTitle, task: WORDS.ctlTask,
             controls: () => btn(WORDS.run20, 'go'), act: () => run(ALL, control, TRIES, 'ctl'),
             done: () => out.ctl.length > 0,
             tale: () => WORDS.ctlTale(out.ctl.at(-1), out.rand),
-            extra: () => kit.plot({ lines: [out.rand.at(-1), out.ctl.at(-1)].map((r, i) => ({ gold: i, pts: scores(r).map((s, j) => [j + 1, s]) })), x: [1, TRIES], y: [0, 250], xl: WORDS.plotX, yl: WORDS.plotY }),
+            extra: () => kit.plot({ lines: [out.rand.at(-1), out.ctl.at(-1)].map((r, i, a) => ({ gold: i, pts: scores(r).map((s, j) => [j + 1, s]), label: i ? WORDS.ctlLine : WORDS.randLine(r.strength), below: lowest(a, r) })), x: [1, TRIES], y: [0, 250], xl: WORDS.plotX, yl: WORDS.plotY }),
             means: WORDS.ctlMeans,
             sync() { sc = 3; out.ctl = []; home(); } },
           { title: WORDS.endTitle, done: () => true,

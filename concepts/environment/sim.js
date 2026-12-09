@@ -68,7 +68,7 @@ export const phrase = (card, r) => ({
 })[card];
 
 const missing = runs => CARDS.map(c => { const r = runs.findLast(x => !x.cards[c]); return r && `without ${c}, ${phrase(c, r)}`; }).filter(Boolean);
-const joined = runs => { const m = missing(runs); return m.length ? `${`${m.join('; ')}. `.replace(/^./, x => x.toUpperCase())}` : ''; };
+const joined = runs => { const m = missing(runs); return m.length ? (m.join('; ') + '. ').replace(/^./, x => x.toUpperCase()) : ''; };
 
 const gustLine = r => {
   const g = fell => GUSTS.filter((_, i) => (r.res[i].score < CAP) === fell);
@@ -114,6 +114,8 @@ export const WORDS = {
   ctlTask: `Now put the balance controller in the same environment, through the same five calls. Run ${TRIES} tries.`,
   ctlTale: (ctl, rand) => `The controller scored ${f(mean(scores(ctl)))} on average, and ${lasted(ctl)} of the ${TRIES} tries lasted the full ${CAP} steps. The best random learner scored ${f(Math.max(...rand.map(r => mean(scores(r)))))} on average. ${gustLine(ctl)}`,
   ctlMeans: 'The environment did not change. Only the thing that chooses the actions changed, and the score shows the difference.',
+  randLine: s => `Strength ${s}`,
+  ctlLine: 'Controller',
   plotX: 'try', plotY: 'score',
   endTitle: 'The five cards',
   endTale: 'An environment is a simulator wrapped in five things.',

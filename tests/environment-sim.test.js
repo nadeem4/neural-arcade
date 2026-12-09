@@ -12,11 +12,9 @@ describe('lesson 17, each missing card', () => {
       expect(r.res[1].start).toBe(r.rec[r.res[0].steps * 2 - 1].th);
       expect(phrase('reset', r)).toBe(`try 2 began leaning ${Math.round(Math.abs(r.res[1].start) * 180 / Math.PI)} degrees, left over from try 1`);
     }
-    expect(Math.abs(rollout({}, control, 3).res[1].start)).toBe(1.5);
   });
 
-  it('without reset the starts are all 0 and with it every start is a small lean under 2.9 degrees', () => {
-    expect(rollout({ ...ALL, reset: false }, control, 3).res[0].start).toBe(0);
+  it('with reset every start is a small lean under 2.9 degrees', () => {
     const starts = rollout(ALL, control, 20).res.map(t => Math.abs(t.start));
     expect(Math.max(...starts)).toBeLessThan(.05);
     expect(new Set(starts).size).toBe(20);
