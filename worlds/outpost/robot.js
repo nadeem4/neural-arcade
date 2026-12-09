@@ -1,6 +1,7 @@
 // MuJoCo is z up, x forward. The body's origin is the axle.
-const R = 0.26;
+export const R = 0.26;
 export const DT = 0.01, FELL = 0.8, PAD = 3;
+export const TORSO = { y: 0.92, h: 0.8 }, HEAD_Y = 1.6;
 
 export const sec = v => v.toFixed(1);
 export const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -19,8 +20,8 @@ export const robotXml = ({ drag = 0.01 } = {}) => `
       <freejoint name="root"/>
       <geom name="axle" type="capsule" fromto="0 -0.23 0 0 0.23 0" size="0.1" mass="0.6"/>
       <geom name="stem" type="cylinder" fromto="0 0 0.08 0 0 0.52" size="0.1" mass="0.3"/>
-      <geom name="torso" type="box" pos="0 0 0.92" size="0.18 0.26 0.4" mass="1.6"/>
-      <geom name="head" type="box" pos="0 0 1.6" size="0.18 0.24 0.135" mass="0.5"/>
+      <geom name="torso" type="box" pos="0 0 ${TORSO.y}" size="0.18 0.26 ${TORSO.h / 2}" mass="1.6"/>
+      <geom name="head" type="box" pos="0 0 ${HEAD_Y}" size="0.18 0.24 0.135" mass="0.5"/>
       <body name="wheel_l" pos="0 0.37 0">
         <joint name="hinge_l" type="hinge" axis="0 1 0" damping="${drag}"/>
         <geom type="cylinder" fromto="0 -0.04 0 0 0.04 0" size="${R}" mass="0.5"/>

@@ -116,6 +116,19 @@ describe('a lesson on the temple stage', () => {
   });
 });
 
+describe('a lesson on the outpost stage', () => {
+  const stage = '<div class="st-root" data-stage="outpost"></div>';
+  const page = buildPages({ files: { read: p => (p.endsWith('/stage.html') ? stage : null), exists: () => false } })['concepts/body-in-the-world/index.html'];
+  it('links outpost.css and stage.css, carries the import map and the outpost trail and loader words', () => {
+    expect(page).toContain('worlds/outpost/outpost.css');
+    expect(page).toContain('"three/addons/"');
+    expect(page).toContain('Where this lesson is in the outpost');
+    expect(page).toContain('<li class="st-here" aria-current="step"><span>The drop pad</span>');
+    expect(page).toContain('<p class="st-ld-say">Unpacking the crate.</p>');
+    expect(page).not.toContain('worlds/temple');
+  });
+});
+
 describe('write-up code blocks', () => {
   it('hold plain Python, never hand-written spans the highlighter would colour again', () => {
     const bad = readdirSync(new URL('../concepts/', import.meta.url))

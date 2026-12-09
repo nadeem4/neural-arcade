@@ -9,7 +9,10 @@ export default {
     {
       title: 'What is physical AI?',
       lessons: [
-        { id: 'body-in-the-world', title: 'A body in the world', level: 'body-in-the-world', video: null, status: 'soon',
+        { id: 'body-in-the-world', title: 'A body in the world', level: 'body-in-the-world', video: null, status: 'live',
+          question: 'Can you keep the robot upright by hand?',
+          learn: "You'll learn why a body is harder than a game: its moves are forces, the world does not wait for a turn, and only fast software can keep a robot standing.",
+          takeaway: 'By hand the robot falls in about two seconds, because a press is a force and the world keeps going while you decide. Software that senses and acts fast enough keeps it up.',
           says: "A robot's moves are forces, the world does not wait for its turn, and there is no undo. Physical AI is software that senses and acts fast enough to cope." },
         { id: 'open-loop', title: 'Why a script fails', level: 'open-loop', video: null, status: 'soon',
           says: 'Commands sent without looking are open loop. Small errors add up with every metre, so the robot has to look and correct.' },

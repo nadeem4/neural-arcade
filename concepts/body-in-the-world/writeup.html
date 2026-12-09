@@ -1,0 +1,20 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Physical AI</b><span>Software that senses and acts fast enough to keep a body doing its job in the real world.</span></th><td>The program that keeps the robot standing.</td></tr>
+        <tr><th scope="row"><b>Force</b><span>A push that keeps acting until something stops it. Wheel motors move a robot by forces.</span></th><td>A press of Left or Right.</td></tr>
+        <tr><th scope="row"><b>Controller</b><span>Software that reads the body's state many times a second and sets the next force.</span></th><td>The 50 corrections a second.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>while True:
+    lean, spin = robot.read_imu()
+    force = 60 * lean + 14 * spin
+    robot.drive(force)
+    time.sleep(0.02)</code></pre>
+      <p><code>lean</code> is how far the robot has tipped and <code>spin</code> is how fast it is tipping. The loop runs 50 times a second, so each correction is small and arrives before the fall has grown. A real self-balancing robot, such as a two-wheeled delivery robot, runs a loop like this all the time it is switched on.</p>
+    </details>
+  </section>

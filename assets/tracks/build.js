@@ -12,6 +12,8 @@ import { headerHtml } from '../site.js';
 import { loaderHtml } from '../stage/loader.js';
 import { stageHtml as stageSkeleton } from '../stage/skeleton.js';
 import { STOPS, stopOf } from '../../worlds/temple/stops.js';
+import { STOPS as OUTPOST_STOPS } from '../../worlds/outpost/stops.js';
+import { SAYS as OUTPOST_SAYS } from '../../worlds/outpost/says.js';
 
 const THREE_MAP = { three: 'assets/vendor/three/three.module.min.js', 'three/addons/': 'assets/vendor/three/addons/' };
 const FONTS = ['worlds/temple/art/cinzel-latin-wght.woff2', 'assets/fonts/schibsted-grotesk-latin-wght-normal.woff2'];
@@ -20,6 +22,11 @@ const templePreload = (base, modules) => [
   ...[...modules, 'worlds/temple/map/scene.js', THREE_MAP.three].map(h => `<link rel="modulepreload" href="${base}${h}">`),
 ].map(l => `${l}
 `).join('');
+// The last temple stop is the stairs, drawn as map cards in a taller box (`.st-tall`).
+const WORLDS = {
+  temple: { where: 'the temple', stops: STOPS, place: l => stopOf(l.n), tall: place => place === STOPS.length - 1, preload: true },
+  outpost: { where: 'the outpost', stops: OUTPOST_STOPS, place: l => l.partIndex, says: OUTPOST_SAYS, css: ['worlds/outpost/outpost.css'] },
+};
 const SITE_ALT = 'Neural Arcade: small browser games where tiny neural networks learn in front of you';
 
 export function trackPageHtml(track, games) {
@@ -53,23 +60,25 @@ export function lessonPageHtml(lesson, games, files) {
   const own = files.exists(`concepts/${lesson.id}/share.png`);
   const image = own ? `concepts/${lesson.id}/share.png` : `games/${lesson.game}/share.png`;
   const stageFile = files.read(`concepts/${lesson.id}/stage.html`)?.replace(/\s+$/, '');
-  const temple = !!stageFile?.includes('data-stage="temple"');
-  const place = stopOf(lesson.n);
-  const loader = loaderHtml({ label: `Lesson ${lesson.n}`, name: STOPS[place], sub: lesson.title });
-  // The last stop is the stairs, drawn as map cards in a taller box (`.st-tall`).
-  const stageHtml = temple ? stageFile.replace('data-stage="temple">', m => m + stageSkeleton({ where: 'the temple', stops: STOPS, place, tall: place === STOPS.length - 1, loader })) : stageFile;
+  const w = WORLDS[stageFile?.match(/data-stage="([a-z]+)"/)?.[1]];
+  let stageHtml = stageFile;
+  if (w) {
+    const place = w.place(lesson);
+    const loader = loaderHtml({ label: `Lesson ${lesson.n}`, name: w.stops[place], sub: lesson.title, says: w.says });
+    stageHtml = stageFile.replace(/data-stage="[a-z]+">/, m => m + stageSkeleton({ where: w.where, stops: w.stops, place, tall: !!w.tall?.(place), loader }));
+  }
   const body = lessonBodyHtml(lesson, { games, base: '../../', writeupHtml, stageHtml });
   return pageHtml({
     title: `${lessonLabel(lesson)} · Neural Arcade`,
     description: lesson.says,
     path: `concepts/${lesson.id}/`,
     depth: 2,
-    head: temple ? templePreload('../../', []) : '',
+    head: w?.preload ? templePreload('../../', []) : '',
     header: headerHtml('../../', lesson.trackId),
     styles: ['assets/concept.css', 'assets/lesson.css',
-      ...(temple ? ['assets/stage/loader.css', 'assets/stage.css'] : []),
+      ...(w ? ['assets/stage/loader.css', 'assets/stage.css', ...(w.css ?? [])] : []),
       ...(inTemple(lesson) ? ['worlds/temple/map/drawer.css'] : [])],
-    importMap: temple ? THREE_MAP : null,
+    importMap: w ? THREE_MAP : null,
     siteKey: lesson.trackId,
     bodyAttrs: `data-lesson="${lesson.id}"`,
     mainAttrs: 'class="wrap concept-page lesson-page"',

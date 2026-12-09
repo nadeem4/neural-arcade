@@ -55,6 +55,16 @@ describe('worlds', () => {
     expect(VIEWS.corridor(ROOMS.corridor, undefined, 0)(fakeCanvas(), { ...fakeCanvas(), getContext: () => null }).turn, 'corridor, no WebGL 2').toBeUndefined();
   });
 
+  it("the outpost's view has the stage's methods", async () => {
+    const { makeView } = await import('../worlds/outpost/view.js');
+    const calls = [];
+    const scene = { attach: () => calls.push('attach'), resize: () => calls.push('resize'), setPad: () => calls.push('pad') };
+    const view = makeView({ setAttribute() {} }, {}, scene, 'alt');
+    for (const fn of ['resize', 'setPad', 'setFlat', 'wait', 'reset']) expect(view[fn], fn).toBeTypeOf('function');
+    expect(Object.keys(view)).toEqual(expect.arrayContaining(['onTap', 'onLand']));
+    expect(calls).toEqual(['attach', 'resize']);
+  });
+
   it('colours and fonts live in a world or a stylesheet', () => {
     const exempt = ['concepts/pid/play.js'];
     const literal = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|font-family|fontFamily|\.font\s*=|\b(?:monospace|sans-serif|serif)\b/;

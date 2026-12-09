@@ -1,7 +1,7 @@
 // The stage: one dark box with a room, two chips, an opening card, scenes with a task, a result sheet,
 // Back and Next, "Watch instead", a sound switch and (when the lesson has a map) a room and map switch.
 //
-// mountStage(root, build, world): the generated page already holds the stage (`stageHtml` in skeleton.js: the trail, the box and a `.st-ld` loader inside it, the box marked `st-wait`) and mountStage wires it. `world` is { makeView, loaded, link } (`loaded(paint)` calls paint(done, total) as the view's files arrive and settles when the view is ready, and is a promise that has already settled when left out; the loader fades and `st-wait` goes then; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
+// mountStage(root, build, world): the generated page already holds the stage (`stageHtml` in skeleton.js: the trail, the box and a `.st-ld` loader inside it, the box marked `st-wait`) and mountStage wires it. `world` is { makeView, loaded, link } (the loader's lines come from the markup, `data-says` on `.st-ld`, the temple's when it has none; `loaded(paint)` calls paint(done, total) as the view's files arrive and settles when the view is ready, and is a promise that has already settled when left out; the loader fades and `st-wait` goes then; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right), turn(rad) when it has one (a sideways drag of more than 8 px on the canvas sends the angle, 300 px a radian; the view returns the angle it kept; a new scene sends 0) and the hooks onTap(tile) and
 // onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
@@ -16,6 +16,13 @@ const val = v => (typeof v === 'function' ? v() : v || '');
 export const seg = (label, html) => `<div class="st-seg" role="group" aria-label="${label}">${html}</div>`;
 
 export const sheetTable = (head, rows, win = -1) => `<table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr${i === win ? ' class="st-win"' : ''}><th scope="row">${r[0]}</th>${r.slice(1).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+// One floating word over the box, gone after 950 ms. `style` adds to the inline position.
+export const float = (root, html, cls, x, y, style = '') => {
+  const el = root.querySelector('[data-st="floats"]');
+  el.innerHTML = `<span class="st-fl ${cls}" style="left:${x}px;top:${y}px${style}">${html}</span>`;
+  setTimeout(() => { el.innerHTML = ''; }, 950);
+};
 
 export const bell = cells => `<div class="st-bell">${cells.map(c => (typeof c === 'string' ? `<i>${c}</i>` : `<div><small>${c[0]}</small><b>${c[1]}</b></div>`)).join('')}</div>`;
 
@@ -148,8 +155,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
   view.onLand = (c, { x, y, gain }) => {
     audio.play(c.outcome === 'pit' ? 'pit' : c.outcome ? 'coins' : 'step');
     if (!gain && c.outcome !== 'pit') return;
-    $('floats').innerHTML = `<span class="st-fl ${gain > 0 ? 'st-win' : 'st-pit'}" style="left:${x}px;top:${y}px">${gain > 0 ? '+' : gain < 0 ? '−' : ''}${Math.abs(gain)}</span>`;
-    setTimeout(() => { $('floats').innerHTML = ''; }, 950);
+    float(root, `${gain > 0 ? '+' : gain < 0 ? '−' : ''}${Math.abs(gain)}`, gain > 0 ? 'st-win' : 'st-pit', x, y);
     if (gain < 0) { box.classList.add('st-shake'); setTimeout(() => box.classList.remove('st-shake'), 360); }
   };
   view.onTap = t => { if (ph && S()?.tap) guarded(() => S().tap(t)); };
