@@ -42,7 +42,7 @@ export function play(root, make, { physics = true } = {}) {
     plot({ lines, x, y, xl, yl }) {
       const w = 420, h = 170, pl = 34, B = 24, px = v => pl + (v - x[0]) / (x[1] - x[0]) * (w - pl - 8), py = v => h - B - (Math.max(y[0], Math.min(y[1], v)) - y[0]) / (y[1] - y[0]) * (h - B - 10);
       return `<svg class="st-curve" viewBox="0 0 ${w} ${h}" role="img" aria-label="${yl} against ${xl}"><path d="M${pl} 8V${h - B}H${w - 8}" fill="none" class="st-line-dim"/>`
-        + lines.map(l => `<polyline fill="none" class="${l.gold ? 'st-goldline' : 'st-line-dim'}" points="${l.pts.map(([a, b]) => `${px(a).toFixed(1)},${py(b).toFixed(1)}`).join(' ')}"/>`).join('')
+        + lines.map(l => `<polyline fill="none" class="${l.gold ? 'st-goldline' : 'st-line-dim'}" points="${l.pts.map(([a, b]) => `${px(a).toFixed(1)},${py(b).toFixed(1)}`).join(' ')}"/>${l.label ? `<text x="${px(l.pts.at(-1)[0]).toFixed(1)}" y="${(py(l.pts.at(-1)[1]) - 5).toFixed(1)}" text-anchor="end">${l.label}</text>` : ''}`).join('')
         + `<text x="${pl}" y="${h - 6}">${x[0]}</text><text x="${w - 8}" y="${h - 6}" text-anchor="end">${x[1]} ${xl}</text><text x="4" y="16">${y[1]}</text><text x="4" y="${h - B}">${y[0]}</text><text x="${pl + 6}" y="16">${yl}</text></svg>`;
     },
     float(text) {

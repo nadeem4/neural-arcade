@@ -1,0 +1,22 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>State</b><span>The numbers that say where everything is and how fast it is moving.</span></th><td>The robot's place, speed, lean and lean speed.</td></tr>
+        <tr><th scope="row"><b>Time step</b><span>The slice of time one pass of the rule moves the state forward.</span></th><td>The dial that sets how often the controller looks.</td></tr>
+        <tr><th scope="row"><b>Integration</b><span>Adding up many small changes to get the new state.</span></th><td>Acceleration adds to speed, and speed adds to the lean.</td></tr>
+      </tbody>
+    </table>
+    <p>Game engines and the simulators that train real robots run this same loop, with a step small enough to be right and big enough to run millions of tries.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>while t &lt; 5:
+    force = gravity_pull(lean) - motor
+    accel = force / inertia
+    speed += accel * dt
+    lean += speed * dt
+    t += dt</code></pre>
+      <p>Each pass works out the force, turns it into an acceleration, and adds that to the speed and the speed to the lean. A large <code>dt</code> makes each pass skip over more of the robot's motion, so the numbers drift from the real answer.</p>
+    </details>
+  </section>

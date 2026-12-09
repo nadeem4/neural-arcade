@@ -66,6 +66,10 @@ describe('worlds', () => {
     expect(calls).toEqual(['attach', 'resize']);
   });
 
+  it('the lab and the world index import neither three nor the stage', () => {
+    for (const f of ['lab.js', 'index.js']) expect(readFileSync(join(root, 'worlds/outpost', f), 'utf8'), f).not.toMatch(/^import .*(three'|three\/|assets\/stage)/m);
+  });
+
   it('the top-down board and the arm are pure maths: board.js and arm.js import neither three nor the stage', () => {
     for (const f of ['board.js', 'arm.js']) expect(readFileSync(join(root, 'worlds/outpost', f), 'utf8'), f).not.toMatch(/^import .*(three|assets\/stage)/m);
   });

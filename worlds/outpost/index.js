@@ -2,6 +2,7 @@ import { NO_3D } from './says.js';
 
 export { STOPS } from './stops.js';
 export { makeSim, hold, clamp, sec, count, deg, DT, FELL, PAD, DRAG } from './robot.js';
+export { LAB, makeLab } from './lab.js';
 export { loadMujoco } from './mujoco.js';
 export { fk, ik, frame, unframe, L1, REACH } from './arm.js';
 
