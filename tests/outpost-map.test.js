@@ -13,20 +13,20 @@ const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
 const all = flatLessons([pai]);
 const NAMES = ['The drop pad', 'The balance rig', 'The sensor mast', 'The cargo maze', 'The workshop', 'The lab', 'The training floor', 'The proving ground', 'The lookout'];
-const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors'];
+const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion'];
 const card = (i, done = []) => cardHtml(mapState(done, pai), i, done, '../', enterLesson(i, done, pai));
 
 describe('outpost map state', () => {
   it('counts every lesson of the track in the total, and only done live lessons as done', () => {
     expect(countHtml(mapState([], pai))).toBe('<b>0 / 29</b><span class="tm-w">lessons </span>done');
-    expect(countHtml(mapState(['pid', 'sensor-fusion'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
+    expect(countHtml(mapState(['pid', 'kalman-filter'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
   });
 
   it('starts at the drop pad on Start, then Continue; with every live lesson done the robot waits at the last live lesson and the line offers the stations again', () => {
     expect(mapState([], pai)).toMatchObject({ line: 'Start', here: 0 });
     expect(mapState(['body-in-the-world'], pai)).toMatchObject({ line: 'Continue', here: 0, next: { id: 'open-loop' } });
     expect(mapState(['body-in-the-world', 'open-loop'], pai)).toMatchObject({ here: 1, next: { id: 'feedback' } });
-    expect(mapState(LIVE, pai)).toMatchObject({ line: 'Visit the stations again', here: 1, next: null });
+    expect(mapState(LIVE, pai)).toMatchObject({ line: 'Visit the stations again', here: 2, next: null });
   });
 });
 
@@ -57,10 +57,10 @@ describe('outpost drawer', () => {
 
 describe('outpost station card', () => {
   it('a station with no live lesson has no Enter and says Coming soon on its rows', () => {
-    const html = card(2);
+    const html = card(3);
     expect(html).not.toContain('class="tm-go"');
     expect(html.match(/Coming soon/g)).toHaveLength(3);
-    expect(html).toContain('<h2>The sensor mast</h2>');
+    expect(html).toContain('<h2>The cargo maze</h2>');
   });
 
   it('station 2 names lesson 3, shows what the robot gains and its job line', () => {
@@ -143,6 +143,11 @@ describe('outpost lesson page', () => {
     expect(page).toContain('worlds/outpost/map/theme.css');
   });
 
+  it('lesson 6 goes back to station 3', () => {
+    const page = lessonPageHtml(flatLessons([real]).find(l => l.id === 'sensor-fusion'), GAMES, { read: () => '', exists: () => false });
+    expect(page).toContain('href="../../physical-ai/#room-3"');
+  });
+
   it('the last lesson of a station names the next station', () => {
     const page = lessonPageHtml(flatLessons([real]).find(l => l.id === 'open-loop'), GAMES, { read: () => '', exists: () => false });
     expect(page).toContain('Next station: The balance rig, lesson 3');
@@ -155,11 +160,12 @@ describe('outpost lesson order', () => {
     return [page.match(/class="btn quiet fprev" href="\.\.\/\.\.\/concepts\/([^/]+)\//)?.[1], page.match(/class="btn primary fnext" href="\.\.\/\.\.\/concepts\/([^/]+)\//)?.[1]];
   };
 
-  it('lessons 3 to 5 follow in order in Previous and Next', () => {
+  it('lessons 3 to 6 follow in order in Previous and Next', () => {
     expect(foot('open-loop')[1]).toBe('feedback');
     expect(foot('feedback')).toEqual(['open-loop', 'pid']);
     expect(foot('pid')).toEqual(['feedback', 'real-motors']);
-    expect(foot('real-motors')[0]).toBe('pid');
+    expect(foot('real-motors')).toEqual(['pid', 'sensor-fusion']);
+    expect(foot('sensor-fusion')[0]).toBe('real-motors');
   });
 });
 

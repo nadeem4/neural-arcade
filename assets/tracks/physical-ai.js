@@ -45,7 +45,10 @@ export default {
     {
       title: 'Sensing',
       lessons: [
-        { id: 'sensor-fusion', title: 'Two sensors, both wrong', level: 'sensor-fusion', video: null, status: 'soon',
+        { id: 'sensor-fusion', title: 'Two sensors, both wrong', level: 'sensor-fusion', video: null, status: 'live',
+          question: 'How can two wrong sensors give one right answer?',
+          learn: "You'll learn why a shaky sensor and a drifting sensor fail alone, and how blending them keeps the robot up.",
+          takeaway: 'The accelerometer is right on average but shaky, and the gyro is smooth but drifts. Trust the fast sensor over a short time and the steady one over a long time, and two bad readings give one good one.',
           says: 'Trust the fast sensor over a short time and the steady one over a long time. Blending two bad readings gives one good one.' },
         { id: 'kalman-filter', title: 'The Kalman filter', level: 'kalman-filter', video: null, status: 'soon',
           says: 'Predict where you should be, then correct with the reading. Weigh each by how sure you are of it.' },
