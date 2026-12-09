@@ -31,8 +31,10 @@ mount(document.querySelector('.st-root'), kit => {
       if (Math.abs(tA - A) + Math.abs(tB - B) < .004) { A = tA; B = tB; tw = false; }
     },
     chips: () => [WORDS.chipHand(fk(A, B)), WORDS.chipFrom(dist(fk(A, B), bolt))],
-    arm: () => ({ a: A, b: B, bolt: { ...bolt, tol: TOL }, ghost: sol ? [sol.up, sol.down] : null }),
-    labels: () => (sol ? [sol.up, sol.down].map((q, i) => ({ text: WORDS.elbow[i], x: L1 * Math.cos(q.a), y: L1 * Math.sin(q.a), dy: i ? 20 : -12 })) : []),
+    arm: () => ({
+      a: A, b: B, bolt: { ...bolt, tol: TOL }, ghost: sol ? [sol.up, sol.down] : null,
+      labels: sol ? [sol.up, sol.down].map((q, i) => ({ text: WORDS.elbow[i], x: L1 * Math.cos(q.a), y: L1 * Math.sin(q.a), dy: i ? 20 : -12 })) : [],
+    }),
     build({ view: v, btn }) {
       view = v;
       const solver = () => btn(WORDS.solveBtn, 'solve');
@@ -58,7 +60,7 @@ mount(document.querySelector('.st-root'), kit => {
           { flat: true, title: WORDS.outTitle, task: () => WORDS.outTask(!!got('miss'), bolt),
             controls: solver, act: solve,
             tap(p) {
-              if (!got('miss') || tw) return;
+              if (!got('miss')) return;
               const q = unframe(frame(kit.area()), p);
               if (ik(q)) { bolt = q; sol = null; } else kit.float(WORDS.outOf);
             },

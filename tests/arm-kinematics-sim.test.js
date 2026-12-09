@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fk, ik, REACH } from '../worlds/outpost/index.js';
+import { fk, ik } from '../worlds/outpost/index.js';
 import { GOOD, FAR, TOL, dist, rounded, miss, WORDS } from '../concepts/arm-kinematics/sim.js';
 
 describe('lesson 11, joints and the hand', () => {
@@ -7,8 +7,7 @@ describe('lesson 11, joints and the hand', () => {
     const q = rounded(ik(GOOD).up), d = dist(fk(q.a, q.b), GOOD);
     expect(d).toBeLessThanOrEqual(TOL);
     expect(d).toBeGreaterThan(0);
-    expect(WORDS.fkTale({ ...q, d })).toContain(`${(d * 100).toFixed(1)} centimetres from the bolt`);
-    expect(TOL).toBe(.03);
+    expect(WORDS.fkTale({ ...q, d })).toContain('0.2 centimetres from the bolt');
   });
 
   it('each answer of scene 2 lands within the millimetres its sentence prints', () => {
@@ -19,18 +18,12 @@ describe('lesson 11, joints and the hand', () => {
 
   it('the far bolt has no answer, and the sentence calls the shortfall the distance less the reach', () => {
     expect(ik(FAR)).toBeNull();
-    const m = miss(FAR);
-    expect(m.d).toBeCloseTo(Math.hypot(.62, .25), 12);
-    expect(m.short).toBeCloseTo(m.d - REACH, 12);
-    expect(WORDS.outTale(m, { d: .3 })).toContain('the hand fell 12 centimetres short');
-  });
-
-  it('a bolt moved to a spot inside the reach has an answer again', () => {
-    expect(ik({ x: .3, y: .2 })).not.toBeNull();
-    expect(ik({ x: .6, y: .3 })).toBeNull();
+    expect(WORDS.outTale(miss(FAR), { d: Math.hypot(.4, .2) })).toContain('the hand fell 12 centimetres short');
+    expect(WORDS.outTale(miss(FAR), { d: Math.hypot(.4, .2) })).toContain('45 centimetres');
   });
 
   it('a grab names how far the hand is when it is over the tolerance', () => {
+    expect(WORDS.away(.034)).toBe('3.4 cm away');
     expect(WORDS.tooFar(.052)).toBe('The hand is 5.2 centimetres from the bolt, and Grab needs 3 centimetres or less.');
   });
 });

@@ -72,9 +72,3 @@ export const paintFollow = (g, { s, X, Y }, _, { path, band, trace, from, aim, g
   g.fillStyle = GOLD; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(goal.label, X(goal.x), Y(goal.y) + 14); g.textAlign = 'start';
 };
 
-// The words beside the arm's elbows over the side view: each label at arm metres `frame` turns into pixels, moved `dy` pixels down.
-export const paintArm = (g, { k, ox, oy }, _, labels) => {
-  g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center';
-  for (const { text, x, y, dy } of labels) g.fillText(text, ox + x * k, oy - y * k + dy);
-  g.textAlign = 'start';
-};

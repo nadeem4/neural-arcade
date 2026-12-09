@@ -13,8 +13,15 @@ export const ik = ({ x, y }) => {
 
 // The side view's pixels a metre (k) and where the shoulder sits (ox, oy) inside `area`, which holds the reach with room for the shelf; unframe reads a pixel back as arm metres.
 export const frame = a => {
-  const k = Math.max(40, Math.min(a.w / .95, a.h));
-  return { k, ox: a.x + (a.w - .95 * k) / 2 + .15 * k, oy: a.y + (a.h - k) / 2 + .65 * k };
+  const k = Math.min(a.w / .8, a.h / .7);
+  return { k, ox: a.x + (a.w - .8 * k) / 2 + .1 * k, oy: a.y + (a.h - .7 * k) / 2 + .6 * k };
 };
 
 export const unframe = ({ k, ox, oy }, p) => ({ x: (p.x - ox) / k, y: (oy - p.y) / k });
+
+// The words beside the arm's elbows over the side view: each label at arm metres `frame` turns into pixels, moved `dy` pixels down.
+export const paintArm = (g, { k, ox, oy }, _, { labels }) => {
+  g.fillStyle = '#b9aecb'; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center';
+  for (const { text, x, y, dy } of labels) g.fillText(text, ox + x * k, oy - y * k + dy);
+  g.textAlign = 'start';
+};
