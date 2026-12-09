@@ -13,13 +13,13 @@ const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
 const all = flatLessons([pai]);
 const NAMES = ['The drop pad', 'The balance rig', 'The sensor mast', 'The cargo maze', 'The workshop', 'The lab', 'The training floor', 'The proving ground', 'The lookout'];
-const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning', 'compounding-error', 'multimodal-actions', 'physics-step'];
+const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning', 'compounding-error', 'multimodal-actions', 'physics-step', 'contact'];
 const card = (i, done = []) => cardHtml(mapState(done, pai), i, done, '../', enterLesson(i, done, pai));
 
 describe('outpost map state', () => {
   it('counts every lesson of the track in the total, and only done live lessons as done', () => {
     expect(countHtml(mapState([], pai))).toBe('<b>0 / 29</b><span class="tm-w">lessons </span>done');
-    expect(countHtml(mapState(['pid', 'contact'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
+    expect(countHtml(mapState(['pid', 'environment'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
   });
 
   it('starts at the drop pad on Start, then Continue; with every live lesson done the robot waits at the last live lesson and the line offers the stations again', () => {

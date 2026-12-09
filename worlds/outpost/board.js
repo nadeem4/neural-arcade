@@ -1,3 +1,5 @@
+import { R } from './robot.js';
+
 // The top-down yard board's names. Map metres have x to the right and y up; the slab sits on the open ground in front of the station, centred on x 0 and z 1.5.
 const CENTRE_Z = 1.5, PAD = 8;
 
@@ -89,4 +91,12 @@ export const paintTrails = (g, { s, X, Y }, _, { lines, dots, shelf, reach, labe
   if (!shelf) return;
   g.strokeStyle = GOLD; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.arc(X(shelf[0]), Y(shelf[1]), reach * s, 0, 7); g.stroke(); g.setLineDash([]);
   g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(label, X(shelf[0]), Y(shelf[1]) + reach * s + 16); g.textAlign = 'start';
+};
+
+// The wheel dropped onto the spring floor, side on over the slab: the floor line and the wheel at height `z` metres above it, with the height drawn EXAG times taller so a few millimetres show, and a line of words along the bottom.
+const FLOOR = .35, EXAG = 5;
+export const paintWheel = (g, { s, ox, oy, X, Y }, [W, H], { z, note }) => {
+  g.strokeStyle = DIM; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(FLOOR)); g.lineTo(X(W), Y(FLOOR)); g.stroke();
+  g.fillStyle = GOLD; g.beginPath(); g.arc(X(W / 2), Y(Math.max(R, Math.min(H - R, FLOOR + R + EXAG * z))), R * s, 0, 7); g.fill();
+  g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(note, ox + s * W / 2, oy + s * H - 6); g.textAlign = 'start';
 };
