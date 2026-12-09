@@ -50,6 +50,8 @@ A track is a set of short lessons in order. Each lesson is one idea you play, on
   <a href="https://arcade.codewithnk.com/physical-ai/"><img src="assets/readme/track-physical-ai.png" width="32%" alt="Physical AI: start the track"></a>
 </p>
 
+The Physical AI track plays on the outpost, a base on a red mesa where a simulated robot stands, drives and corrects itself; lessons 1 and 2 play there.
+
 New to all of it? Start with [lesson 1 of Reinforcement learning](https://arcade.codewithnk.com/concepts/learning-by-reward/).
 
 ## Run locally
@@ -70,4 +72,4 @@ The site is plain HTML, CSS and JavaScript ES modules with no build step. Every 
 
 ## Credits
 
-Pixel and dungeon art by [Kenney](https://kenney.nl) (CC0). Reward City map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License. 3D by [three.js](https://threejs.org) r160 (MIT).
+Pixel and dungeon art by [Kenney](https://kenney.nl) (CC0). Outpost models from the [KayKit](https://kaylousberg.com) Space Base Bits (CC0). Robot physics by [MuJoCo](https://mujoco.org) 4.1.0 (Apache-2.0). Reward City map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License. 3D by [three.js](https://threejs.org) r160 (MIT).

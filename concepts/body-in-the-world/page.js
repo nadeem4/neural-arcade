@@ -20,7 +20,7 @@ mount(document.querySelector('.st-root'), kit => {
   return {
     alt: WORDS.alt,
     ready() {
-      kit.sim = sim = kit.makeSim();
+      sim = kit.makeSim(); kit.show(sim);
       doubling = doublingTime(sim);
       sim.reset(.03);
     },

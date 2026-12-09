@@ -207,7 +207,7 @@ Breakpoints (site pages; the lesson and track pages use only 861px, see Series s
 ### Series shell
 
 The rules every series follows, written in the seven shell stylesheets (`assets/lesson.css`, `assets/track.css`, `assets/concept.css`, `assets/stage.css`, `assets/stage/loader.css`, `worlds/outpost/outpost.css`, `worlds/temple/map/drawer.css`) and enforced by `tests/shell-rules.test.js`, which names the file, line and rule that breaks:
-- **Outpost:** Physical AI lessons use the same stage shell, buttons, chips and sheet as the temple; `worlds/outpost/outpost.css` only sets the loader's ground, palette and its sans heading under `[data-stage="outpost"]`, and the scene is a red mesa at dusk.
+- **Outpost:** Physical AI lessons use the same stage shell, buttons, chips and sheet as the temple; `worlds/outpost/outpost.css` only sets the loader's ground, palette and its sans heading under `[data-stage="outpost"]`, and the scene is a red mesa at dusk, with a gold flag on the strip and a dust-coloured layer over the floor when a lesson uses the dusty setting.
 - **Text sizes:** 14, 17 and 22 px, plus the h1 clamp. 12 px only beside the mono font (chips, tile numbers, curve labels).
 - **Corner radius:** 12 px for boxes, 999 px for pills, 50% for circles, 6 px or less for small marks (segments, badges, the code block).
 - **Spacing:** multiples of 4 px (written rule, not tested).

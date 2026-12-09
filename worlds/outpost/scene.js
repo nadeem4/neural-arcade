@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { canvasTex, M3, put, BOX } from './bits.js';
+import { canvasTex, M3, put, BOX, CYL } from './bits.js';
 import { makeRobot } from './robot-view.js';
-import { R, FELL, PAD } from './robot.js';
+import { R, FELL, PAD, DRAG } from './robot.js';
 import { mulberry32 } from '../../engine/rng.js';
 import { STATIONS, GROUND, LAMP, modelsOf } from './stations.js';
 
@@ -113,6 +113,22 @@ export function makeScene(stop) {
   top.rotation.x = -Math.PI / 2; top.position.y = .022; top.receiveShadow = true;
   ramp.add(top); scene.add(ramp);
 
+  const dustFloor = new THREE.Mesh(new THREE.PlaneGeometry(PAD * 2 + .3, 2.4), new THREE.MeshBasicMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    map: canvasTex(640, 230, (g, w, h) => {
+      g.fillStyle = 'rgba(214,160,120,.42)'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${200 + rnd() * 40},${140 + rnd() * 40},${100 + rnd() * 30},${.15 + rnd() * .3})`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 6, 1 + rnd() * 3); }
+    }),
+  }));
+  dustFloor.rotation.x = -Math.PI / 2; dustFloor.position.y = .03; dustFloor.visible = false;
+  ramp.add(dustFloor);
+  const flagM = M3(0xffcf5a, .4, 0, { emissive: 0xffcf5a, emissiveIntensity: 1.2 });
+  const flag = new THREE.Group();
+  flag.visible = false; ramp.add(flag);
+  put(flag, CYL(.025, .025, 2.3, 10), M3(0xb4bdc9, .28, .9), 0, 1.15, -.95);
+  put(flag, BOX(.42, .26, .02), flagM, .21, 2.14, -.95);
+  put(flag, BOX(.06, .012, 2.2), flagM, 0, .03, 0);
+
   const robot = makeRobot();
   scene.add(robot.group);
   const aim = new THREE.Vector3(1, 0, 0);
@@ -156,6 +172,8 @@ export function makeScene(stop) {
       cam.aspect = W / H; cam.updateProjectionMatrix();
       return { W, H };
     },
+    show(sim) { dustFloor.visible = sim.drag > DRAG; },
+    flag(x) { flag.visible = x != null; if (x != null) flag.position.x = x; },
     setPad: (t, b, r) => { pad = { t, b, r }; },
     box: () => ({ W, H, pad }),
     lift() { rising = Math.abs(vis.th) > .5; },

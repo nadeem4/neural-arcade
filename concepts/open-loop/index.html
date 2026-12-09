@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 2: Why a script fails · Neural Arcade</title>
+<meta name="description" content="Commands sent without looking are open loop. Small errors add up with every metre, so the robot has to look and correct.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/open-loop/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 2: Why a script fails · Neural Arcade">
+<meta property="og:description" content="Commands sent without looking are open loop. Small errors add up with every metre, so the robot has to look and correct.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/open-loop/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 2: Why a script fails, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 2: Why a script fails · Neural Arcade">
+<meta name="twitter:description" content="Commands sent without looking are open loop. Small errors add up with every metre, so the robot has to look and correct.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage/loader.css">
+<link rel="stylesheet" href="../../assets/stage.css">
+<link rel="stylesheet" href="../../worlds/outpost/outpost.css">
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="open-loop">
+<header data-site="physical-ai"><div class="wrap top">
+  <a class="logo" href="../../"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><circle cx="8" cy="9" r="2.4" fill="var(--bg)"/><circle cx="8" cy="17" r="2.4" fill="var(--bg)"/><circle cx="18" cy="13" r="3" fill="var(--signal)"/><path d="M8 9 L18 13 L8 17" stroke="var(--bg)" stroke-width="1.4" fill="none"/></svg>Neural Arcade</a>
+  <nav aria-label="Main"><a href="../../neural-networks/">Neural networks</a><a href="../../reinforcement-learning/">Reinforcement learning</a><a href="../../physical-ai/" aria-current="page">Physical AI</a><a href="../../about/">About</a><button class="btn lamp" id="lamp" type="button" aria-label="Switch theme" title="Switch theme"><svg class="ic ic-sun" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ic ic-moon" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button></nav>
+</div></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <p class="ltop"><button class="btn icon" type="button" id="share" aria-label="Share this lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><span id="shareSaid" role="status"></span></p>
+  <div class="crumb"><a href="../../physical-ai/">Physical AI</a> / Part 1: What is physical AI?</div>
+  <h1>Lesson 2: Why a script fails</h1>
+  <p class="question">Why can the robot not just play back a good drive?</p>
+  <p class="learn">You'll learn why a recorded list of commands works only on the floor it was recorded on, and why a robot has to look and correct.</p>
+  <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="body-in-the-world"></i><i data-id="open-loop" class="cur"></i></span></p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="st-root" data-stage="outpost"><ol class="st-trail" data-st="trail" aria-label="Where this lesson is in the outpost"><li class="st-here" aria-current="step"><span>The drop pad</span></li><li class=""><span>The balance rig</span></li><li class=""><span>The sensor mast</span></li><li class=""><span>The cargo maze</span></li><li class=""><span>The workshop</span></li><li class=""><span>The lab</span></li><li class=""><span>The training floor</span></li><li class=""><span>The proving ground</span></li><li class=""><span>The lookout</span></li></ol>
+<div class="st-box st-wait" data-st="box" aria-label="Play this lesson">
+  <canvas data-st="gl" aria-hidden="true"></canvas>
+  <canvas data-st="cv" role="img"></canvas>
+  <div class="st-floats" data-st="floats" aria-hidden="true"></div>
+  <div class="st-top" data-st="top">
+    <div class="st-segs" data-st="segs" aria-hidden="true"></div>
+    <div class="st-row"><span class="st-chip" data-st="chipL"></span><span class="st-rt"><span class="st-chip" data-st="chipR"></span><span class="st-vs" data-st="viewSeg" role="group" aria-label="View" hidden></span><button class="st-snd" data-st="snd" type="button"></button></span></div>
+    <div class="st-tape" data-st="tape"></div>
+  </div>
+  <div class="st-sheet" data-st="sheet" hidden><button class="st-fold" data-st="fold" type="button"></button><div class="st-res" data-st="res" aria-live="polite"></div><p class="st-sr" data-st="said" aria-live="polite"></p></div>
+  <div class="st-bot" data-st="bot" hidden>
+    <div class="st-cap" data-st="cap"></div>
+    <div class="st-ctl" data-st="ctl"></div>
+    <div class="st-nav" data-st="nav"></div>
+  </div>
+  <div class="st-intro" data-st="intro">
+    <p class="st-k" data-st="ik"></p>
+    <h2 data-st="ih"></h2>
+    <ul class="st-how" data-st="how"></ul>
+    <p data-st="ip"></p>
+    <div class="st-irow"><button class="st-b st-go" data-st="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Step inside</button><button class="st-b" data-st="watch0" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Watch instead</button></div>
+  </div><div class="st-ld" data-says="[&quot;Unpacking the crate.&quot;,&quot;Laying the ground.&quot;,&quot;Starting the simulator.&quot;]" role="status" aria-live="polite"><p class="st-ld-k">Lesson 2</p><h2>The drop pad</h2><p class="st-ld-sub">Why a script fails</p><div class="st-ld-track" aria-hidden="true"><i></i></div><p class="st-ld-say">Unpacking the crate.</p></div>
+</div></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A script sends commands without looking, which is called open loop. It works on the exact floor it was recorded on, and a little dust makes each small error grow. Looking and correcting keeps the robot on course.</p><p class="fin-go"><a class="btn primary" href="../../concepts/pid/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: PID control</span></a></p></div>
+</section>
+
+<section class="idea"><h2>The idea</h2><p>Commands sent without looking are open loop. Small errors add up with every metre, so the robot has to look and correct.</p></section>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
+  
+</div>
+<div id="read">
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Open loop</b><span>Sending commands without reading anything back to see what they did.</span></th><td>Playing the recorded script.</td></tr>
+        <tr><th scope="row"><b>Feedback</b><span>Reading what happened and correcting the next command.</span></th><td>The controller reading the lean and the distance.</td></tr>
+        <tr><th scope="row"><b>Error</b><span>The gap between where the robot is and where it should be.</span></th><td>The distance short of the flag.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code><span class="tc"># open loop: the same commands, whatever happens</span>
+<span class="tk">for</span> command <span class="tk">in</span> script:
+    robot.<span class="tf">drive</span>(command)
+    time.<span class="tf">sleep</span>(<span class="tn">0.02</span>)
+
+<span class="tc"># closed loop: read, compare, correct</span>
+<span class="tk">while</span> <span class="tk">not</span> robot.<span class="tf">at</span>(flag):
+    lean, spin = robot.<span class="tf">read_imu</span>()
+    robot.<span class="tf">drive</span>(<span class="tn">60</span> * lean + <span class="tn">14</span> * spin + <span class="tn">6</span> * (robot.x - flag.x))
+    time.<span class="tf">sleep</span>(<span class="tn">0.02</span>)</code></pre>
+      <p>The first loop never reads the robot, so one dusty patch of floor throws off every command after it. The second reads the robot every time and fixes the error while it is still small. A warehouse robot that drives a fixed route by counting wheel turns is open loop, and it drifts until something corrects it.</p>
+    </details>
+  </section>
+</div>
+
+<section class="take"><h2>The lesson</h2><p class="takeaway">A script sends commands without looking, which is called open loop. It works on the exact floor it was recorded on, and a little dust makes each small error grow. Looking and correcting keeps the robot on course.</p></section>
+
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/body-in-the-world/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/body-in-the-world/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/pid/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: PID control</span></a></div>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>
