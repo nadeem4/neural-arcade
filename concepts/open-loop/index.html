@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="../../assets/stage/loader.css">
 <link rel="stylesheet" href="../../assets/stage.css">
 <link rel="stylesheet" href="../../worlds/outpost/outpost.css">
+<link rel="stylesheet" href="../../assets/world-map/drawer.css">
+<link rel="stylesheet" href="../../worlds/outpost/map/theme.css">
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
 <script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
@@ -37,7 +39,7 @@
 
 <main class="wrap concept-page lesson-page">
 <section class="lhead">
-  <p class="ltop"><button class="btn icon" type="button" id="share" aria-label="Share this lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><span id="shareSaid" role="status"></span></p>
+  <p class="ltop"><a class="btn back" href="../../physical-ai/#room-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Back to the outpost</a><button class="btn" type="button" id="openLessons" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><button class="btn icon" type="button" id="share" aria-label="Share this lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><span id="shareSaid" role="status"></span></p>
   <div class="crumb"><a href="../../physical-ai/">Physical AI</a> / Part 1: What is physical AI?</div>
   <h1>Lesson 2: Why a script fails</h1>
   <p class="question">Why can the robot not just play back a good drive?</p>
@@ -70,7 +72,7 @@
     <div class="st-irow"><button class="st-b st-go" data-st="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Step inside</button><button class="st-b" data-st="watch0" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Watch instead</button></div>
   </div><div class="st-ld" data-says="[&quot;Unpacking the crate.&quot;,&quot;Laying the ground.&quot;,&quot;Starting the simulator.&quot;]" role="status" aria-live="polite"><p class="st-ld-k">Lesson 2</p><h2>The drop pad</h2><p class="st-ld-sub">Why a script fails</p><div class="st-ld-track" aria-hidden="true"><i></i></div><p class="st-ld-say">Unpacking the crate.</p></div>
 </div></div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A script sends commands without looking, which is called open loop. It works on the exact floor it was recorded on, and a little dust makes each small error grow. Looking and correcting keeps the robot on course.</p><p class="fin-go"><a class="btn primary" href="../../concepts/pid/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: PID control</span></a></p></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">A script sends commands without looking, which is called open loop. It works on the exact floor it was recorded on, and a little dust makes each small error grow. Looking and correcting keeps the robot on course.</p><p class="fin-go"><a class="btn primary" href="../../concepts/pid/"><span class="n-s">Next station</span><span class="n-l">Next station: The balance rig, lesson 4</span></a><a class="btn" href="../../physical-ai/#room-1">Back to the outpost</a></p></div>
 </section>
 
 <section class="idea"><h2>The idea</h2><p>Commands sent without looking are open loop. Small errors add up with every metre, so the robot has to look and correct.</p></section>
@@ -109,7 +111,7 @@
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">A script sends commands without looking, which is called open loop. It works on the exact floor it was recorded on, and a little dust makes each small error grow. Looking and correcting keeps the robot on course.</p></section>
 
-<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/body-in-the-world/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/body-in-the-world/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/pid/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 4: PID control</span></a></div>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/body-in-the-world/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/body-in-the-world/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/pid/"><span class="n-s">Next station</span><span class="n-l">Next station: The balance rig, lesson 4</span></a></div>
 </main>
 
 <footer data-site></footer>
