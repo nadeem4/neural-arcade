@@ -1,4 +1,6 @@
-/* The outpost's tokens and display face, for its map screen and for the lessons drawer wherever it opens. Chakra Petch (SIL Open Font License) is named first; a browser without it falls back to the site's sans. */
+/* The outpost's tokens and display face, for its map screen and for the lessons drawer wherever it opens. Chakra Petch is SIL Open Font License, its licence beside it in art/. */
+@font-face { font-family: "Chakra Petch"; src: url("../art/chakra-petch-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("../art/chakra-petch-latin-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 .tm-drawer[data-world="outpost"], #world[data-world="outpost"] {
   --tm-display: "Chakra Petch", "Schibsted Grotesk", sans-serif;
   --tm-gold: #ffcf5a; --tm-gold-2: #ffd978; --tm-ember: #ff8a5c; --tm-bg: #0a0712; --tm-panel: #181220; --tm-panel-2: #221829;

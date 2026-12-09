@@ -7,6 +7,7 @@ import { trackBodyHtml } from '../assets/tracks/track-view.js';
 import { trackById } from '../assets/tracks/index.js';
 import { flatLessons } from '../assets/tracks/model.js';
 import { GAMES } from '../assets/games.js';
+import { ROUTE, routeOf, leg, wears } from '../worlds/outpost/map/layout.js';
 
 const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
@@ -101,6 +102,14 @@ describe('outpost track page', () => {
     expect(page).not.toContain('Watch the intro');
   });
 
+  it('starts the Chakra Petch title font in the head, before any module', () => {
+    const head = page.slice(0, page.indexOf('</head>'));
+    for (const w of [600, 700]) {
+      expect(head).toContain(`<link rel="preload" as="font" type="font/woff2" crossorigin href="../worlds/outpost/art/chakra-petch-latin-${w}.woff2">`);
+    }
+    expect(head.indexOf('as="font"')).toBeLessThan(head.indexOf('rel="modulepreload"'));
+  });
+
   it('the loader says the outpost lines, and the bar and strip say stations', () => {
     expect(page).toContain('Switching on the lamps.');
     expect(page).toContain('&quot;Laying the path.&quot;');
@@ -137,5 +146,30 @@ describe('outpost lesson page', () => {
   it('the last lesson of a station names the next station', () => {
     const page = lessonPageHtml(flatLessons([real]).find(l => l.id === 'open-loop'), GAMES, { read: () => '', exists: () => false });
     expect(page).toContain('Next station: The balance rig, lesson 4');
+  });
+});
+
+describe('outpost route', () => {
+  it('a station is found in the route past the bends that come before it', () => {
+    expect([0, 5, 6, 7, 8].map(routeOf)).toEqual([0, 5, 7, 10, 11]);
+  });
+
+  it('a leg lists the route points the robot drives through, forward or back, and none when it stays', () => {
+    const at = i => ROUTE.findIndex(p => p[2] === i);
+    expect(leg(at(5), at(7))).toEqual([at(5) + 1, at(5) + 2, at(5) + 3, at(5) + 4, at(5) + 5]);
+    expect(leg(at(7), at(6))).toEqual([at(7) - 1, at(7) - 2, at(7) - 3]);
+    expect(leg(at(2), at(2))).toEqual([]);
+  });
+});
+
+describe('what the robot wears', () => {
+  it('nothing with nothing done, the arm after Joints and the hand, the camera after From camera to action', () => {
+    expect(wears([])).toEqual({ arm: false, camera: false });
+    expect(wears(['arm-kinematics'])).toEqual({ arm: true, camera: false });
+    expect(wears(['camera-to-action'])).toEqual({ arm: false, camera: true });
+  });
+
+  it('depends on which lessons are done, not how many', () => {
+    expect(wears(['pid', 'feedback', 'open-loop', 'body-in-the-world'])).toEqual({ arm: false, camera: false });
   });
 });

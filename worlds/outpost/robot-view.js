@@ -46,7 +46,7 @@ export function makeRobot() {
 
   let ant = 0, antV = 0;
   return {
-    group,
+    group, pivot, head,
     // sim.pose(1) is the chassis and 2 and 3 the wheels; `ease` moves the parts part of the way to the pose (the robot standing up again).
     draw(sim, { th, fallen, glow, now, el, ease }) {
       const s = sim.s;

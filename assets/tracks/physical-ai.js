@@ -4,6 +4,7 @@ export default {
   title: 'Physical AI',
   blurb: 'One robot, from its first wobble to a skill trained in a simulator that survives the real yard.',
   game: 'balance',
+  world: 'outpost',
   needs: [{ track: 'neural-networks', before: 'behaviour-cloning' }, { track: 'reinforcement-learning', before: 'continuous-actions' }],
   parts: [
     {

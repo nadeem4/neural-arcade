@@ -26,6 +26,7 @@ export function mapState(done, track) {
     here,
     lit: stops.map((_, i) => i <= here || doneIn[i] > 0),
     done: doneIn,
+    doneIds: done,
     totals: stops.map((_, i) => every.filter(l => stopOf(l.n) === i).length),
     at: world.at(here),
   };

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { canvasTex, M3, put, BOX, CYL } from './bits.js';
+import { canvasTex, M3, put, BOX, CYL, dusk, duskEnv, kitMaterials, groundTiles } from './bits.js';
 import { makeRobot } from './robot-view.js';
 import { R, FELL, PAD, DRAG } from './robot.js';
 import { mulberry32 } from '../../engine/rng.js';
@@ -18,62 +18,17 @@ export function makeScene(stop) {
   const rnd = mulberry32(11);
   scene.fog = new THREE.Fog(0x4a2238, 30, 85);
 
-  const sky = canvasTex(8, 512, (g, w, h) => {
-    const k = g.createLinearGradient(0, 0, 0, h);
-    for (const [p, c] of [[0, '#05040f'], [.2, '#120f2e'], [.34, '#3a1d4f'], [.43, '#8a3a52'], [.485, '#f08a4b'], [.505, '#ffc27a'], [.53, '#5a2740'], [.62, '#1b1030'], [1, '#07050f']]) k.addColorStop(p, c);
-    g.fillStyle = k; g.fillRect(0, 0, w, h);
-  });
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(400, 32, 24), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide, fog: false, depthWrite: false })));
-  const stars = new Float32Array(700 * 3);
-  for (let i = 0; i < 700; i++) {
-    const a = rnd() * Math.PI * 2, e = .05 + rnd() * 1.4;
-    stars.set([Math.cos(e) * Math.sin(a) * 380, Math.sin(e) * 380, Math.cos(e) * Math.cos(a) * 380], i * 3);
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(stars, 3));
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff1dc, size: 1.6, sizeAttenuation: false, transparent: true, opacity: .8, depthWrite: false, fog: false })));
-  const moonTex = canvasTex(256, 256, (g, w) => {
-    const r = w / 2;
-    let k = g.createRadialGradient(r * .7, r * .75, r * .1, r, r, r * .96);
-    k.addColorStop(0, '#ffe2c2'); k.addColorStop(.6, '#d98a66'); k.addColorStop(1, '#5a2a3a');
-    g.fillStyle = k; g.beginPath(); g.arc(r, r, r * .96, 0, 7); g.fill();
-    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(40,10,30,.35)';
-    for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * w, 8 + rnd() * 26, 5 + rnd() * 14, rnd() * 3, 0, 7); g.fill(); }
-    k = g.createLinearGradient(w * .3, 0, w, w); k.addColorStop(0, 'rgba(0,0,0,0)'); k.addColorStop(1, 'rgba(10,4,20,.92)'); g.fillStyle = k; g.fillRect(0, 0, w, w);
-  });
-  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex, fog: false, depthWrite: false }));
-  moon.position.set(-120, 95, -300); moon.scale.setScalar(80); scene.add(moon);
-  const glowTex = canvasTex(128, 128, (g, w) => {
-    const k = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-    k.addColorStop(0, 'rgba(255,255,255,1)'); k.addColorStop(.25, 'rgba(255,255,255,.5)'); k.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = k; g.fillRect(0, 0, w, w);
-  });
-
-  scene.add(new THREE.HemisphereLight(0x8f86e0, 0x5a2a1c, .95));
-  const sun = new THREE.DirectionalLight(0xffb37a, 3.6);
-  sun.position.set(-11, 8, 7); sun.target.position.set(0, 0, -3); sun.castShadow = true;
-  sun.shadow.bias = -.0004; sun.shadow.normalBias = .04; sun.shadow.radius = 3;
-  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -10, near: 1, far: 50 });
-  const rim = new THREE.DirectionalLight(0x6f8cff, 1.4);
-  rim.position.set(8, 5, -9);
-  scene.add(sun, sun.target, rim);
+  const { glowTex, sun } = dusk(scene, rnd, { stars: [.05, 1.4], moon: [-120, 95, -300, 80], hemi: .95,
+    sun: { at: [-11, 8, 7], to: [0, 0, -3], radius: 3, camera: { left: -16, right: 16, top: 12, bottom: -10, near: 1, far: 50 } }, rim: { at: [8, 5, -9], k: 1.4 } });
 
   const lamps = [], spin = [];
   const build = values => {
     const atlas = values.at(-1), models = Object.fromEntries(modelsOf(stop).map((n, i) => [n, values[i]]));
     atlas.colorSpace = THREE.SRGBColorSpace; atlas.flipY = false;
-    const kitMat = new THREE.MeshStandardMaterial({ map: atlas, roughness: .62, metalness: 0, envMapIntensity: .8 });
-    const landMat = new THREE.MeshStandardMaterial({ map: atlas, color: 0xe6d2cc, roughness: .9, metalness: 0, envMapIntensity: .5 });
+    const { kitMat, landMat } = kitMaterials(atlas);
     const at = new THREE.Matrix4(), tiles = [];
     for (let i = -5; i <= 5; i++) for (let j = -6; j <= 1; j++) tiles.push(at.clone().makeScale(SCALE, SCALE, SCALE).setPosition(i * 8, 0, j * 8));
-    models[GROUND].scene.updateMatrixWorld(true);
-    models[GROUND].scene.traverse(m => {
-      if (!m.isMesh) return;
-      const ground = new THREE.InstancedMesh(m.geometry, landMat, tiles.length);
-      tiles.forEach((t, k) => ground.setMatrixAt(k, t.clone().multiply(m.matrixWorld)));
-      ground.receiveShadow = true;
-      scene.add(ground);
-    });
+    groundTiles(scene, models[GROUND].scene, tiles, landMat);
     const place = (name, x, y, z, turn = 0, k = SCALE) => {
       const o = models[name].scene.clone(true);
       o.traverse(m => { if (m.isMesh) { m.material = kitMat; m.castShadow = m.receiveShadow = true; } });
@@ -158,13 +113,7 @@ export function makeScene(stop) {
       renderer.shadowMap.enabled = shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
       sun.shadow.mapSize.setScalar(2048);
-      const env = new THREE.Scene();
-      env.background = new THREE.Color(0x140c1c);
-      for (const [w, h, col, k, x, y, z] of [[40, 40, 0x8a7ad8, 1.2, 0, 16, 0], [14, 7, 0xffb070, 8, -12, 5, 8], [10, 6, 0x6f8cff, 3, 12, 5, -8]]) {
-        const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));
-        p.position.set(x, y, z); p.lookAt(0, 1, 0); env.add(p);
-      }
-      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0).texture;
+      duskEnv(scene, renderer);
     },
     resize(gl) {
       W = gl.clientWidth || 1; H = gl.clientHeight || 1;
