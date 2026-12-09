@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { mountStage } from '../assets/stage/stage.js';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { mountStage, float } from '../assets/stage/stage.js';
 
 const unmarked = [];
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove(c) { unmarked.push(c); } }, append(n) { this.appended = n; }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, on: {}, addEventListener(type, fn) { (this.on[type] ??= []).push(fn); }, removeEventListener(type, fn) { this.on[type] = (this.on[type] ?? []).filter(f => f !== fn); }, setPointerCapture() {}, querySelector: () => null });
@@ -218,5 +218,18 @@ describe('mountStage', () => {
     setup((_, api) => { html = api.btn('Discount 1', '1', { on: true }); return [{ title: 'S', task: 't', controls: () => html }]; });
     expect(html).toContain('aria-pressed="true"');
     expect(html).not.toContain('<svg');
+  });
+});
+
+describe('float', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('puts one word at a place in the box and clears it after 950 ms', () => {
+    vi.useFakeTimers();
+    const el = { innerHTML: '' };
+    float({ querySelector: sel => (sel === '[data-st="floats"]' ? el : null) }, 'Pushed', 'st-pit', 12, 30, ';white-space:nowrap');
+    expect(el.innerHTML).toBe('<span class="st-fl st-pit" style="left:12px;top:30px;white-space:nowrap">Pushed</span>');
+    vi.advanceTimersByTime(950);
+    expect(el.innerHTML).toBe('');
   });
 });
