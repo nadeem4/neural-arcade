@@ -1,7 +1,7 @@
 import { NO_3D } from './says.js';
 
 export { STOPS } from './stops.js';
-export { makeSim, hold, clamp, sec, count, deg, DT, FELL, PAD } from './robot.js';
+export { makeSim, hold, clamp, sec, count, deg, DT, FELL, PAD, DRAG } from './robot.js';
 export { loadMujoco } from './mujoco.js';
 
 const hasGl2 = () => !!document.createElement('canvas').getContext('webgl2');

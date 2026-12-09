@@ -21,11 +21,13 @@ export function play(root, make) {
 
   const kit = {
     sim: null, F: 0, speed: 1, glow: false, held: 0, onHold: null, padHtml,
-    makeSim: () => makeSim(mj),
+    makeSim: opts => makeSim(mj, opts),
     reset(sim, th = 0, x = 0, rise = true) {
       if (rise && sim === kit.sim) scene.lift();
       sim.reset(th, x); kit.F = 0;
     },
+    show(sim) { kit.sim = sim; scene.show(sim); },
+    flag: x => scene.flag(x),
     float(text) {
       const { W, H, pad } = scene.box();
       float(root, text, 'st-pit', (W - pad.r) / 2, pad.t + (H - pad.t - pad.b) * .3, ';white-space:nowrap');

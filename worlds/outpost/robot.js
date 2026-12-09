@@ -1,6 +1,6 @@
 // MuJoCo is z up, x forward. The body's origin is the axle.
 export const R = 0.26;
-export const DT = 0.01, FELL = 0.8, PAD = 3;
+export const DT = 0.01, FELL = 0.8, PAD = 3, DRAG = 0.01;
 export const TORSO = { y: 0.92, h: 0.8 }, HEAD_Y = 1.6;
 
 export const sec = v => v.toFixed(1);
@@ -11,7 +11,7 @@ export const clamp = (v, lim = 8) => Math.max(-lim, Math.min(lim, v));
 export const hold = (s, xt = 0, vt = 0) => clamp(60 * s.th + 14 * s.w + 6 * (s.x - xt) + 9 * (s.v - vt));
 
 // drag: how hard the wheel bearings resist turning
-export const robotXml = ({ drag = 0.01 } = {}) => `
+export const robotXml = ({ drag = DRAG } = {}) => `
 <mujoco model="outpost-robot">
   <option timestep="0.002"/>
   <worldbody>
@@ -40,6 +40,7 @@ export const robotXml = ({ drag = 0.01 } = {}) => `
 
 // shortcut: never frees the model or data; a page builds one sim and calls reset(), add a free() if a page rebuilds sims
 export const makeSim = (mj, opts) => {
+  const { drag = DRAG } = opts ?? {};
   const model = mj.MjModel.from_xml_string(robotXml(opts)), data = new mj.MjData(model);
   // x and v are along the floor; th is the lean from upright, toward +x; w is how fast the lean changes
   const s = { x: 0, v: 0, th: 0, w: 0 };
@@ -66,5 +67,5 @@ export const makeSim = (mj, opts) => {
   // world position and orientation of body i (0 world, 1 chassis, 2 and 3 the wheels), for the picture
   const pose = i => ({ p: data.xpos.subarray(3 * i, 3 * i + 3), q: data.xquat.subarray(4 * i, 4 * i + 4) });
   reset(0);
-  return { s, reset, tick, push, pose };
+  return { s, drag, reset, tick, push, pose };
 };

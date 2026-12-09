@@ -12,24 +12,32 @@ const target = k => {
   return { xt, vt: t > .5 && xt < GOAL ? 1 : 0 };
 };
 
-// The controller drives to the flag. With a script the motors get its commands and nothing reads the lean.
-const run = (sim, script) => {
+// One drive or replay, a tick at a time. With a script the motors get its commands and nothing reads the lean; without one the controller drives and `sent` fills with its commands. step() returns the result once the robot falls or the script runs out.
+export const runner = (sim, script) => {
   const { s } = sim, sent = [];
   let u = 0, k = 0;
-  sim.reset(0, START);
-  for (;;) {
-    if (k % 2 === 0) {
-      if (script) u = script[k / 2];
-      else {
-        const { xt, vt } = target(k);
-        u = hold(s, xt, vt);
-        sent[k / 2] = u;
+  return {
+    sent,
+    get u() { return u; },
+    get k() { return k; },
+    step() {
+      if (k % 2 === 0) {
+        if (script) u = script[k / 2];
+        else { const { xt, vt } = target(k); u = sent[k / 2] = hold(s, xt, vt); }
       }
-    }
-    sim.tick(u); k++;
-    if (Math.abs(s.th) > FELL) return { result: { fell: k * DT, x: s.x }, script: sent };
-    if (k >= N * 2) return { result: { x: s.x }, script: sent };
-  }
+      sim.tick(u); k++;
+      if (Math.abs(s.th) > FELL) return { fell: k * DT, x: s.x };
+      if (k >= N * 2) return { x: s.x };
+    },
+  };
+};
+
+const run = (sim, script) => {
+  const r = runner(sim, script);
+  let result;
+  sim.reset(0, START);
+  while (!(result = r.step()));
+  return { result, script: r.sent };
 };
 
 export const drive = sim => run(sim);
@@ -44,6 +52,9 @@ export const WORDS = {
     body: 'The robot can now stand. Its first job is to drive 4 metres to the flag. You record one good drive and then play it back, like a script.',
     rules: [['play', 'Record one drive to the flag.'], ['loop', 'Play the recorded commands back, with nobody looking.'], ['alert', 'Then change the floor a little and play them again.']],
   },
+  chips: { flag: d => `${d.toFixed(2)} m to the flag`, drive: 'Controller on', replay: k => `Command ${k} of ${N}`, stop: 'Script finished', down: 'Fell', wait: 'Waiting' },
+  fell: 'Fell',
+  go: ['Drive and record', 'Play the script', 'Play the script', 'Drive with the controller'],
   recTitle: 'Record one drive',
   recTask: 'The controller drives the robot 4 metres to the flag. The stage records every command it sends to the motors.',
   recTale: r => `The robot ${told(r)}. The stage recorded ${N} motor commands, one every 20 milliseconds.`,
