@@ -58,6 +58,7 @@ describe('lesson 1, the person stepper', () => {
     const { tries } = watched(sim);
     for (const t of tries) expect(t.presses).toBeGreaterThanOrEqual(1);
     const p = person(0);
-    expect([1, 1, -1].map(th => p.step({ th, w: 0 })).length).toBe(3);
+    for (const th of [...Array(25).fill(1), ...Array(25).fill(-1)]) p.step({ th, w: 0 });
+    expect(p.presses).toBe(2);
   });
 });

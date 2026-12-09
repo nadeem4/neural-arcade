@@ -7,7 +7,7 @@ const cm = x => `${Math.round(Math.abs(GOAL - x) * 100)} centimetres`;
 export const told = r => r.fell ? `fell after ${sec(r.fell)} seconds, ${Math.abs(GOAL - r.x).toFixed(1)} metres short of the flag` : `stopped ${cm(r.x)} from the flag`;
 
 // The target of the drive at tick k: the flag is reached at 1 metre a second after half a second of waiting.
-export const target = k => {
+const target = k => {
   const t = k * DT, xt = Math.min(GOAL, START + Math.max(0, t - .5));
   return { xt, vt: t > .5 && xt < GOAL ? 1 : 0 };
 };

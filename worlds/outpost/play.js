@@ -1,13 +1,13 @@
-import { mountStage } from '../../assets/stage/stage.js';
+import { mountStage, float } from '../../assets/stage/stage.js';
+import { counter } from '../../assets/stage/loader.js';
 import { ICON } from '../../assets/stage/icons.js';
 import { flatLessons, lessonById } from '../../assets/tracks/model.js';
 import { linkLessons } from '../../assets/tracks/links.js';
 import { loadMujoco } from './mujoco.js';
 import { makeSim, DT } from './robot.js';
 import { makeScene } from './scene.js';
-import { loadedAfter } from './loading.js';
 import { makeView } from './view.js';
-import { SAYS, FAILED } from './says.js';
+import { FAILED } from './says.js';
 
 const padHtml = `<span class="st-keys">You can also hold the Left or Right arrow key.</span><div class="st-pad"><button class="st-b" type="button" data-hold="-1" aria-label="Drive left">${ICON.back}</button><button class="st-b" type="button" data-hold="1" aria-label="Drive right">${ICON.next}</button></div>`;
 
@@ -17,27 +17,25 @@ export function play(root, make) {
   const say = root.querySelector('.st-ld-say');
   const mujoco = loadMujoco();
   const scene = makeScene(self.partIndex);
-  let mj, setChips = () => {}, lastChips = '', ready = false;
-  const pending = [];
+  let mj, setChips = () => {}, lastChips = '', ready = false, visible = true, looping = false, pending = null;
 
   const kit = {
     sim: null, F: 0, speed: 1, glow: false, held: 0, onHold: null, padHtml,
     makeSim: () => makeSim(mj),
-    show: sim => { kit.sim = sim; },
     reset(sim, th = 0, x = 0, rise = true) {
       if (rise && sim === kit.sim) scene.lift();
       sim.reset(th, x); kit.F = 0;
     },
     float(text) {
-      const { W, H, pad } = scene.box(), el = root.querySelector('[data-st="floats"]');
-      el.innerHTML = `<span class="st-fl st-pit" style="left:${(W - pad.r) / 2}px;top:${pad.t + (H - pad.t - pad.b) * .3}px;white-space:nowrap">${text}</span>`;
-      setTimeout(() => { el.innerHTML = ''; }, 950);
+      const { W, H, pad } = scene.box();
+      float(root, text, 'st-pit', (W - pad.r) / 2, pad.t + (H - pad.t - pad.b) * .3, ';white-space:nowrap');
     },
   };
   const L = make(kit);
 
   let last = 0, acc = 0;
   const frame = now => {
+    if (!visible) { looping = false; return; }
     const el = Math.min(.1, (now - last) / 1000);
     last = now; acc += el * kit.speed;
     while (acc >= DT) { L.tick(); acc -= DT; }
@@ -46,6 +44,12 @@ export function play(root, make) {
     if (l + r !== lastChips) { lastChips = l + r; setChips(l, r); }
     requestAnimationFrame(frame);
   };
+
+  const resume = () => {
+    if (!ready || !visible || looping) return;
+    looping = true; last = performance.now(); requestAnimationFrame(frame);
+  };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(root);
 
   const press = d => {
     if (d && !root.querySelector('[data-hold]')) return;
@@ -66,21 +70,25 @@ export function play(root, make) {
   const build = api => {
     setChips = api.chips;
     const b = L.build(api);
-    for (const o of [b.OPEN, ...b.STEPS]) { const f = o.sync; o.sync = () => (ready ? f.call(o) : pending.push(() => f.call(o))); }
+    for (const o of [b.OPEN, ...b.STEPS]) { const f = o.sync; o.sync = () => (ready ? f.call(o) : (pending = () => f.call(o))); }
     return b;
   };
-  const loaded = paint => loadedAfter([...scene.files, mujoco])(paint).then(values => {
-    mj = values.at(-1);
-    scene.build(values.slice(0, -1));
-    L.ready();
-    ready = true; pending.pop()?.();
-    last = performance.now(); requestAnimationFrame(frame);
-  }).catch(e => { say.textContent = FAILED; throw e; });
+  const loaded = paint => {
+    const files = [...scene.files, mujoco], tick = counter(files.length, paint);
+    for (const f of files) f.then(tick, () => {});
+    return Promise.all(files).then(values => {
+      mj = values.at(-1);
+      scene.build(values.slice(0, -1));
+      L.ready();
+      ready = true; pending?.();
+      resume();
+    }).catch(e => { say.textContent = FAILED; throw e; });
+  };
 
   const inTrack = flatLessons().filter(l => l.trackId === self.trackId);
   mountStage(root, build, {
     makeView: (cv, gl) => makeView(cv, gl, scene, L.alt),
-    loaded, says: SAYS,
+    loaded,
     link: html => linkLessons(html, inTrack, id, '../'),
   });
 }

@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { canvasTex, M3, put, BOX } from './bits.js';
 import { makeRobot } from './robot-view.js';
 import { R, FELL, PAD } from './robot.js';
+import { mulberry32 } from '../../engine/rng.js';
 import { STATIONS, GROUND, LAMP, modelsOf } from './stations.js';
 
 const KIT = new URL('./art/kit/', import.meta.url);
@@ -14,8 +15,7 @@ export function makeScene(stop) {
   const loader = new GLTFLoader();
   const files = [...modelsOf(stop).map(n => loader.loadAsync(new URL(`${n}.glb`, KIT).href)), new THREE.TextureLoader().loadAsync(new URL('atlas.png', KIT).href)];
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .1, 600);
-  let seed = 11;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rnd = mulberry32(11);
   scene.fog = new THREE.Fog(0x4a2238, 30, 85);
 
   const sky = canvasTex(8, 512, (g, w, h) => {
@@ -115,7 +115,9 @@ export function makeScene(stop) {
 
   const robot = makeRobot();
   scene.add(robot.group);
-  const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, .06, .95), 1, 0xffcf5a, .22, .16);
+  const aim = new THREE.Vector3(1, 0, 0);
+  let aimX = 1, aimLen = 1;
+  const arrow = new THREE.ArrowHelper(aim, new THREE.Vector3(0, .06, .95), 1, 0xffcf5a, .22, .16);
   scene.add(arrow);
 
   const dustPos = new Float32Array(DUST * 3), dustVel = [], dustGeo = new THREE.BufferGeometry();
@@ -133,12 +135,12 @@ export function makeScene(stop) {
   return {
     files, build,
     attach(gl) {
-      renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true });
       const small = innerWidth < 861;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
-      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: !small });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.25 : 2));
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = small ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
-      sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+      sun.shadow.mapSize.setScalar(small ? 512 : 2048);
       const env = new THREE.Scene();
       env.background = new THREE.Color(0x140c1c);
       for (const [w, h, col, k, x, y, z] of [[40, 40, 0x8a7ad8, 1.2, 0, 16, 0], [14, 7, 0xffb070, 8, -12, 5, 8], [10, 6, 0x6f8cff, 3, 12, 5, -8]]) {
@@ -175,8 +177,9 @@ export function makeScene(stop) {
       arrow.visible = Math.abs(force) > .2 && !fallen;
       if (arrow.visible) {
         arrow.position.set(vis.x, vis.y + .06, .95);
-        arrow.setDirection(new THREE.Vector3(Math.sign(force), 0, 0));
-        arrow.setLength(.4 + Math.min(1.1, Math.abs(force) * .25), .22, .16);
+        const x = Math.sign(force), len = .4 + Math.min(1.1, Math.abs(force) * .25);
+        if (x !== aimX) arrow.setDirection(aim.set(aimX = x, 0, 0));
+        if (len !== aimLen) arrow.setLength(aimLen = len, .22, .16);
       }
       for (const l of lamps) l.material.opacity = .8 + Math.sin(now / 900 + l.position.x) * .12;
       for (const f of spin) f.rotation.z += el * 2.2;
