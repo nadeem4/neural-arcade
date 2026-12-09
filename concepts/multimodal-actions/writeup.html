@@ -1,0 +1,23 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Two right answers</b><span>A place where the teacher might do either of two different things, and both are fine.</span></th><td>Passing the post on the left or on the right.</td></tr>
+        <tr><th scope="row"><b>Average of answers</b><span>The one action halfway between two good actions, which can be a bad action.</span></th><td>The copy that aims straight at the post.</td></tr>
+        <tr><th scope="row"><b>Committing</b><span>Choosing one whole answer and keeping to it for a run of steps before choosing again.</span></th><td>The dial that keeps each choice for a number of steps.</td></tr>
+      </tbody>
+    </table>
+    <p>A real robot arm that is shown a job by many people meets this all the time: one person goes round an object on the left and another on the right. A copy that predicts the average goes through the middle. Copies that choose one whole answer, and then keep to it for a short run of actions, go round.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <p>Pick one side from the chance of each, then use that side's network for the next few steps.</p>
+      <pre class="code"><code>step = 0
+while not at_bench:
+    if step % keep == 0:
+        side = right if random() &lt; chance_right(place) else left
+    move(side.act(place))
+    step += 1</code></pre>
+      <p>With <code>keep</code> at 1 the sides switch every step and cancel out. With a larger <code>keep</code> the hand commits to one side.</p>
+    </details>
+  </section>
