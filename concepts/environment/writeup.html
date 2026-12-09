@@ -1,0 +1,23 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Environment</b><span>A simulator wrapped in the calls a learner needs to start, look, act, be scored and stop.</span></th><td>The lab with its five cards.</td></tr>
+        <tr><th scope="row"><b>Observation</b><span>The numbers the learner is allowed to see.</span></th><td>Lean, lean speed, position and speed.</td></tr>
+        <tr><th scope="row"><b>Reward</b><span>A number that says how well the last step went.</span></th><td>1 for every step the robot stays upright.</td></tr>
+      </tbody>
+    </table>
+    <p>A learner never touches the simulator itself. It asks the environment to reset, reads an observation, sends an action and gets a reward and a flag that says whether the try is over. Every learner in the rest of this course works through those five calls.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>obs = env.reset()
+done = False
+score = 0
+while not done:
+    action = policy(obs)
+    obs, reward, done = env.step(action)
+    score += reward</code></pre>
+      <p>The loop is the same whatever the policy is. <code>reset</code> gives the first observation, and <code>step</code> sends the action and returns the next observation, the reward and whether the try is done.</p>
+    </details>
+  </section>
