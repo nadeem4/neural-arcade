@@ -1,0 +1,26 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Compounding error</b><span>A small mistake puts the robot where no demonstration was, so its next move is a worse guess, and the mistakes add up.</span></th><td>The push moves the copy off the line, and the distance keeps growing.</td></tr>
+        <tr><th scope="row"><b>Take-over</b><span>The moment a person or the teacher steps in to drive the robot back, while the robot records what the teacher does.</span></th><td>Your press on the board or the Enter key.</td></tr>
+        <tr><th scope="row"><b>DAgger</b><span>A method that collects the teacher's answers in the places the learner really goes, then trains on them with the first demonstrations.</span></th><td>The three corrections that the copy is retrained on.</td></tr>
+      </tbody>
+    </table>
+    <p>A real delivery robot is taught on a few clean drives down the middle of a path. A slipping wheel or a gust of wind puts it a little to one side, a place no demonstration covered, and it steers worse from there. Letting a driver take over when it strays, and training on those corrections, teaches it the way back.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <p>Run the copy, let the teacher take over at the first stray, and add what the teacher did to the pairs before training again.</p>
+      <pre class="code"><code>pairs = clean_demonstrations
+copy = train(pairs)
+
+for run in range(3):
+    path = drive(copy, push=1.0)
+    step = first_step_off_the_line(path)
+    pairs += teacher_moves_from(path, step)
+
+copy = train(pairs)</code></pre>
+      <p>The new pairs come from places the copy reached by itself, so the next copy has seen them.</p>
+    </details>
+  </section>

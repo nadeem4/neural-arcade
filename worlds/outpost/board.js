@@ -78,13 +78,15 @@ export const paintFollow = (g, { s, X, Y }, _, { path, band, trace, from, aim, g
   g.fillStyle = GOLD; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(goal.label, X(goal.x), Y(goal.y) + 14); g.textAlign = 'start';
 };
 
-const LINE = { demo: 'rgba(255,207,90,.35)', now: INK, ok: INK, bad: RED };
+const LINE = { demo: 'rgba(255,207,90,.35)', now: INK, ok: INK, bad: RED, wall: DIM, mid: 'rgba(255,255,255,.3)', goal: GOLD };
 
-// Paths of the hand over the slab, each of a kind (a past demonstration, the one being made, a test that reached the shelf or missed it), the dots on their ends, the shelf's ring as wide as the reach, and its label.
+// Paths of the hand over the slab, each of a kind (a past demonstration, the one being made, a test that reached the shelf or missed it, and for a corridor its wall, its dashed middle and its gold end line), the dots on their ends, and, when there is a shelf, its ring as wide as the reach and its label.
 export const paintTrails = (g, { s, X, Y }, _, { lines, dots, shelf, reach, label }) => {
   g.lineJoin = g.lineCap = 'round'; g.lineWidth = 2;
-  for (const { pts, kind } of lines) { g.strokeStyle = LINE[kind]; poly(g, pts, X, Y); g.stroke(); }
-  g.strokeStyle = GOLD; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.arc(X(shelf[0]), Y(shelf[1]), reach * s, 0, 7); g.stroke(); g.setLineDash([]);
+  for (const { pts, kind } of lines) { g.strokeStyle = LINE[kind]; g.setLineDash(kind === 'mid' ? [6, 6] : []); poly(g, pts, X, Y); g.stroke(); }
+  g.setLineDash([]);
   for (const d of dots) { g.fillStyle = d.kind === 'bad' ? RED : GOLD; g.beginPath(); g.arc(X(d.x), Y(d.y), 4, 0, 7); g.fill(); }
+  if (!shelf) return;
+  g.strokeStyle = GOLD; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.arc(X(shelf[0]), Y(shelf[1]), reach * s, 0, 7); g.stroke(); g.setLineDash([]);
   g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(label, X(shelf[0]), Y(shelf[1]) + reach * s + 16); g.textAlign = 'start';
 };
