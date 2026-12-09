@@ -16,8 +16,8 @@ export const robotXml = ({ drag = 0.01 } = {}) => `
       <freejoint name="root"/>
       <geom name="axle" type="capsule" fromto="0 -0.23 0 0 0.23 0" size="0.1" mass="0.6"/>
       <geom name="stem" type="cylinder" fromto="0 0 0.08 0 0 0.52" size="0.1" mass="0.3"/>
-      <geom name="torso" type="box" pos="0 0 0.83" size="0.18 0.26 0.31" mass="1.6"/>
-      <geom name="head" type="box" pos="0 0 1.42" size="0.18 0.24 0.135" mass="0.5"/>
+      <geom name="torso" type="box" pos="0 0 0.92" size="0.18 0.26 0.4" mass="1.6"/>
+      <geom name="head" type="box" pos="0 0 1.6" size="0.18 0.24 0.135" mass="0.5"/>
       <body name="wheel_l" pos="0 0.37 0">
         <joint name="hinge_l" type="hinge" axis="0 1 0" damping="${drag}"/>
         <geom type="cylinder" fromto="0 -0.04 0 0 0.04 0" size="${R}" mass="0.5"/>

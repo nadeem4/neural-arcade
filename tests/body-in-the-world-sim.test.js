@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadMujoco, makeSim, FELL } from '../worlds/outpost/index.js';
-import { watched, doublingTime, pushed, WORDS } from '../concepts/body-in-the-world/sim.js';
+import { watched, doublingTime, pushed, STARTS, WORDS } from '../concepts/body-in-the-world/sim.js';
 
 let sim;
 beforeAll(async () => { sim = makeSim(await loadMujoco()); });
@@ -13,6 +13,21 @@ describe('lesson 1, watched person', () => {
       expect(t.t).toBeGreaterThanOrEqual(1.5);
       expect(t.t).toBeLessThanOrEqual(2.5);
     }
+  });
+
+  it('lasts a different time in each try, because the reaction delays differ', () => {
+    const [a, b, c] = watched(sim).tries.map(r => r.t);
+    for (const [x, y] of [[a, b], [a, c], [b, c]]) expect(Math.abs(x - y)).toBeGreaterThan(0.05);
+  });
+
+  it('falls faster with no input than in any watched try, so the hand helps', () => {
+    const { tries } = watched(sim);
+    STARTS.forEach((lean, i) => {
+      sim.reset(lean);
+      let t = 0;
+      while (Math.abs(sim.s.th) <= FELL) { sim.tick(0); t += 0.01; }
+      expect(t).toBeLessThan(tries[i].t);
+    });
   });
 
   it('ends the scene on the third try because the best is under 5 seconds', () => {

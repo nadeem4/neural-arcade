@@ -1,7 +1,8 @@
 import { clamp, DT, FELL, PAD, sec, count, deg } from '../../worlds/outpost/index.js';
 
-// Tuned so a person lasts about two seconds; at the robot's real fall speed a stronger hand lasts about one.
-export const HAND = 0.072;
+// Tuned with the robot's head height so each watched try lasts about two seconds, and differently.
+export const HAND = 0.28;
+export const STARTS = [.01, .065, .015];
 const DELAYS = [20, 30, 20];
 
 export const control = s => clamp(60 * s.th + 14 * s.w + 6 * s.x + 9 * s.v);
@@ -17,7 +18,7 @@ export const doublingTime = sim => {
 // a person who sees the lean late and holds one button at a time
 const watchedTry = (sim, i) => {
   const { s } = sim, seen = [];
-  sim.reset(i % 2 ? -.02 : .02);
+  sim.reset(STARTS[i]);
   let t = 0;
   for (;;) {
     seen.push(s.th + .4 * s.w);
