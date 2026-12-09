@@ -1,4 +1,4 @@
-import { clamp, DT, FELL, sec } from '../../worlds/outpost/index.js';
+import { hold, DT, FELL, sec } from '../../worlds/outpost/index.js';
 
 export const N = 450, START = -2, GOAL = 2, DUSTY = { drag: .015 };
 
@@ -16,7 +16,7 @@ const run = (sim, script) => {
       if (script) u = script[k / 2];
       else {
         const t = k * DT, xt = Math.min(GOAL, START + Math.max(0, t - .5)), vt = t > .5 && xt < GOAL ? 1 : 0;
-        u = clamp(60 * s.th + 14 * s.w + 6 * (s.x - xt) + 9 * (s.v - vt));
+        u = hold(s, xt, vt);
         sent[k / 2] = u;
       }
     }

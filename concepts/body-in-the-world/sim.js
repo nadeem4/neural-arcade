@@ -1,11 +1,9 @@
-import { clamp, DT, FELL, PAD, sec, count, deg } from '../../worlds/outpost/index.js';
+import { hold, DT, FELL, PAD, sec, count, deg } from '../../worlds/outpost/index.js';
 
 // Tuned with the robot's head height so each watched try lasts about two seconds, and differently.
 export const HAND = 0.28;
 export const STARTS = [.01, .065, .015];
 const DELAYS = [20, 30, 20];
-
-export const control = s => clamp(60 * s.th + 14 * s.w + 6 * s.x + 9 * s.v);
 
 export const doublingTime = sim => {
   const { s } = sim;
@@ -39,7 +37,7 @@ export const pushed = sim => {
   for (const dir of [1, -1]) {
     sim.push(dir);
     for (let i = 0; i < 170; i++) {
-      if (n++ % 2 === 0) u = control(s);
+      if (n++ % 2 === 0) u = hold(s);
       sim.tick(u);
       worst = Math.max(worst, Math.abs(s.th));
     }

@@ -1,10 +1,13 @@
 // MuJoCo is z up, x forward. The body's origin is the axle.
-export const R = 0.26, DT = 0.01, FELL = 0.8, PAD = 3;
+const R = 0.26;
+export const DT = 0.01, FELL = 0.8, PAD = 3;
 
 export const sec = v => v.toFixed(1);
 export const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-export const deg = v => Math.round(Math.abs(v) * 57.3);
+export const deg = v => Math.round(Math.abs(v) * 180 / Math.PI);
 export const clamp = (v, lim = 8) => Math.max(-lim, Math.min(lim, v));
+// the balancing controller, steering toward position xt at speed vt
+export const hold = (s, xt = 0, vt = 0) => clamp(60 * s.th + 14 * s.w + 6 * (s.x - xt) + 9 * (s.v - vt));
 
 // drag: how hard the wheel bearings resist turning
 export const robotXml = ({ drag = 0.01 } = {}) => `

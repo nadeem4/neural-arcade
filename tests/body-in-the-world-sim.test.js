@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { loadMujoco, makeSim, FELL } from '../worlds/outpost/index.js';
+import { loadMujoco, makeSim, FELL, DT } from '../worlds/outpost/index.js';
 import { watched, doublingTime, pushed, STARTS, WORDS } from '../concepts/body-in-the-world/sim.js';
 
 let sim;
@@ -25,7 +25,7 @@ describe('lesson 1, watched person', () => {
     STARTS.forEach((lean, i) => {
       sim.reset(lean);
       let t = 0;
-      while (Math.abs(sim.s.th) <= FELL) { sim.tick(0); t += 0.01; }
+      while (Math.abs(sim.s.th) <= FELL) { sim.tick(0); t += DT; }
       expect(t).toBeLessThan(tries[i].t);
     });
   });
@@ -49,6 +49,6 @@ describe('lesson 1, the fall and the controller', () => {
     const lean = pushed(sim);
     expect(lean).toBeGreaterThan(0.05);
     expect(lean).toBeLessThan(FELL);
-    expect(WORDS.pushTale(lean)).toContain(`as far as ${Math.round(lean * 57.3)} degrees`);
+    expect(WORDS.pushTale(lean)).toContain(`as far as ${Math.round(lean * 180 / Math.PI)} degrees`);
   });
 });

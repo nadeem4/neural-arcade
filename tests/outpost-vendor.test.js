@@ -6,11 +6,9 @@ const DIR = '../assets/vendor/mujoco/';
 const path = (f) => new URL(DIR + f, import.meta.url);
 
 describe('vendored MuJoCo', () => {
-  it('has its three files, the wasm under 6 MB', () => {
+  it('has its three files, the wasm under 6 MB and the Apache licence', () => {
     for (const f of ['mujoco.js', 'mujoco.wasm', 'LICENSE-mujoco.txt']) expect(existsSync(path(f))).toBe(true);
     expect(statSync(path('mujoco.wasm')).size).toBeLessThan(6 * 1024 * 1024);
-  });
-  it('ships its Apache licence', () => {
     expect(readFileSync(path('LICENSE-mujoco.txt'), 'utf8')).toMatch(/Apache License/);
   });
   it('loads in Node and reports version 4.1.0', async () => {
