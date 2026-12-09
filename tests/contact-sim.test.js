@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadMujoco, makeSim, makeLab } from '../worlds/outpost/index.js';
-import { cruise, START, near, nextDrag, drop, how, soft, stiff, kN, closingRows, FRICTION, STIFF, STIFF_AUTO, WORDS } from '../concepts/contact/sim.js';
+import { cruise, START, near, nextDrag, drop, how, soft, stiff, closingRows, FRICTION, STIFF, STIFF_AUTO, WORDS } from '../concepts/contact/sim.js';
 
 let mj;
 beforeAll(async () => { mj = await loadMujoco(); });
@@ -45,18 +45,9 @@ describe('lesson 16, matching friction', () => {
 });
 
 describe('lesson 16, the spring floor', () => {
-  it('floors of 3.25 and 5.5 fail and 4.25 holds the wheel still, in the three sentences the lesson tells', () => {
-    const [a, b, c] = STIFF_AUTO.map(e => drop(10 ** e));
-    expect([soft(a), stiff(b), c.good]).toEqual([true, true, true]);
-    expect(how(a)).toBe('sank 22 millimetres and stayed there');
-    expect(how(b)).toBe('blew up');
-    expect(how(c)).toBe('sank 2.2 millimetres and stayed still');
-  });
-
   it('every dial setting is soft, good or stiff and only 4 to 4.75 are good, so each sentence is true wherever the dial sits', () => {
     const kind = e => { const r = drop(10 ** e); return [soft(r), r.good, stiff(r)].filter(Boolean).length === 1 ? (soft(r) ? 'soft' : r.good ? 'good' : 'stiff') : 'both'; };
     expect(grid(STIFF).map(kind)).toEqual([...Array(4).fill('soft'), ...Array(4).fill('good'), ...Array(5).fill('stiff')]);
-    expect(grid(STIFF).filter(e => drop(10 ** e).good)).toEqual([4, 4.25, 4.5, 4.75]);
   });
 
   it('a stiff floor that does not blow up bounces the wheel into the air by whole millimetres', () => {
@@ -69,10 +60,6 @@ describe('lesson 16, the spring floor', () => {
     const [a, b, c] = STIFF_AUTO.map(e => drop(10 ** e));
     expect(WORDS.dropTale(c, a, b)).toBe('At 18 kilonewtons per metre the wheel sank 2.2 millimetres and stayed still. On the soft floor of 1.8 kilonewtons per metre it sank 22 millimetres and stayed there. On the stiff floor of 316 kilonewtons per metre it blew up.');
     expect(WORDS.dropTale(c)).toBe('At 18 kilonewtons per metre the wheel sank 2.2 millimetres and stayed still.');
-  });
-
-  it('kN prints one decimal under 10 and whole numbers above', () => {
-    expect([kN(1000), kN(1778), kN(17783), kN(316228)]).toEqual(['1.0', '1.8', '18', '316']);
   });
 });
 

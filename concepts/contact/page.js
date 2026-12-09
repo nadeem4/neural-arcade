@@ -1,7 +1,7 @@
 // Lesson 16 on the outpost stage, in the lab: the lab's friction matched to the yard's hidden one, then one wheel dropped onto a spring floor of any stiffness.
 import { mount, makeLab } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
-import { START, FRICTION, STIFF, STIFF_AUTO, cruise, near, nextDrag, drop, soft, stiff, kN, closingRows, WORDS } from './sim.js';
+import { START, YARD_DRAG, FRICTION, STIFF, STIFF_AUTO, cruise, near, nextDrag, drop, soft, stiff, kN, closingRows, WORDS } from './sim.js';
 
 mount(document.querySelector('.st-root'), kit => {
   let yard, cur, run = null, play = null, sc = 0, fr = FRICTION[3], e = STIFF[3], z = 0, out = { labs: [], drops: [] }, view;
@@ -26,13 +26,13 @@ mount(document.querySelector('.st-root'), kit => {
   return {
     alt: WORDS.alt,
     yard: [2, 1.4],
-    ready() { yard = kit.makeSim({ drag: .17 }); cur = yard; kit.show(yard); },
+    ready() { yard = kit.makeSim({ drag: YARD_DRAG }); cur = yard; kit.show(yard); },
     tick() {
       kit.glow = !!run; kit.speed = sc === 1 ? 2 : 1;
       if (run) {
         const r = run.tr.step();
         kit.F = run.tr.u;
-        if (r) { run.done(r); run = null; }
+        if (r) { kit.F = r.u; run.done(r); run = null; }
       }
       if (play) {
         const { r } = play;
@@ -56,7 +56,7 @@ mount(document.querySelector('.st-root'), kit => {
             act: a => a === 'yard' ? runYard() : runLab(),
             done: () => !!out.yard && !!matched(),
             tale: () => WORDS.frictionTale(out.yard, matched()),
-            extra: () => kit.plot({ lines: [{ ...matched(), pts: matched().pts, label: 'Lab', below: true }, { pts: out.yard.pts, gold: true, label: 'Yard' }].map(l => ({ ...l, gold: !!l.gold })), x: [0, 6], y: [-1, 2], xl: WORDS.plotX, yl: WORDS.plotTorque }),
+            extra: () => kit.plot({ lines: [{ pts: matched().pts, label: 'Lab', below: true }, { pts: out.yard.pts, gold: true, label: 'Yard' }], x: [0, 6], y: [-1, 2], xl: WORDS.plotX, yl: WORDS.plotTorque }),
             means: WORDS.frictionMeans,
             sync() { sc = 1; run = play = null; cur = yard; kit.show(yard); kit.reset(yard, 0, START); } },
           { flat: true, title: WORDS.dropTitle, task: WORDS.dropTask,
