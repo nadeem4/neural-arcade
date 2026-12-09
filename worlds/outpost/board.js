@@ -37,3 +37,19 @@ export const paintMarks = (g, { s, ox, oy, X, Y }, [, H], { route, trail, dots, 
   g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace';
   g.fillText(note, ox + 6, oy + s * H - 6);
 };
+
+const BLUE = 'rgba(143,211,255,.28)', RED = '#ff7a6b';
+
+// A room of square tiles numbered along each row from the top left, drawn over the slab: the opened tiles, a gold outline on the crates the learner placed, the way as a line through the tile middles, the goal's ring, and one line of words along the bottom edge.
+export const paintGrid = (g, { s, ox, oy, X }, [W, H], { opened, mine, path, goal, note }) => {
+  const px = i => X(i % W), py = i => oy + (i / W | 0) * s, mid = i => [px(i) + s / 2, py(i) + s / 2];
+  g.fillStyle = BLUE;
+  for (const i of opened) g.fillRect(px(i) + 1, py(i) + 1, s - 2, s - 2);
+  g.strokeStyle = GOLD; g.lineWidth = 1;
+  for (const i of mine) g.strokeRect(px(i) + 2.5, py(i) + 2.5, s - 5, s - 5);
+  if (path) { g.strokeStyle = INK; g.lineWidth = Math.max(2, s / 5); g.beginPath(); path.forEach((i, k) => g[k ? 'lineTo' : 'moveTo'](...mid(i))); g.stroke(); }
+  g.strokeStyle = g.fillStyle = GOLD; g.lineWidth = 2;
+  g.beginPath(); g.arc(...mid(goal), s * .34, 0, 7); g.stroke();
+  g.beginPath(); g.arc(...mid(goal), s * .12, 0, 7); g.fill();
+  if (note) { g.fillStyle = RED; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(note, ox + s * W / 2, oy + s * H - 6); g.textAlign = 'start'; }
+};

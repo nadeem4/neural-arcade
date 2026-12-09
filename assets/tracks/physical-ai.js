@@ -65,7 +65,10 @@ export default {
     {
       title: 'Moving with a purpose',
       lessons: [
-        { id: 'path-planning', title: 'Plan a path', level: 'path-planning', video: null, status: 'soon',
+        { id: 'path-planning', title: 'Plan a path', level: 'path-planning', video: null, status: 'live',
+          question: 'What is the shortest way round the crates?',
+          learn: 'You place crates and watch a search spread out from the robot toward the goal.',
+          takeaway: 'A planner searches outward from the start, trying first the tiles that look closest to the goal. It gives the robot a path, not yet a motion.',
           says: 'Search outward from the start, trying first the tiles that look closest to the goal.' },
         { id: 'path-following', title: 'A plan is not a motion', level: 'path-following', video: null, status: 'soon',
           says: 'A robot is layers. The planner picks a path, a follower turns it into speeds, and feedback turns speeds into motor force.' },

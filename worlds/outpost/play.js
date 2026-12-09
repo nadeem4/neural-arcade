@@ -8,12 +8,12 @@ import { makeSim, AT_REST, DT } from './robot.js';
 import { makeScene } from './scene.js';
 import { makeView } from './view.js';
 import { FAILED, SAYS } from './says.js';
-import { fit, metres, paintMarks } from './board.js';
+import { fit, metres, paintMarks, paintGrid } from './board.js';
 
 const padHtml = `<span class="st-keys">You can also hold the Left or Right arrow key.</span><div class="st-pad"><button class="st-b" type="button" data-hold="-1" aria-label="Drive left">${ICON.back}</button><button class="st-b" type="button" data-hold="1" aria-label="Drive right">${ICON.next}</button></div>`;
 
 // `make(kit)` is the lesson: it returns { alt, ready(), tick(), chips(), build(api) }. The world runs tick() every DT of the frame clock, scaled by kit.speed, and draws the robot from kit.sim.
-// A lesson with `yard: [W, H]` and `marks()` ({ route, trail, dots, beacon, ring, note }) gets the top-down board while a scene is flat. With `{ physics: false }` MuJoCo never loads, there is no kit.makeSim and kit.sim is the robot at rest.
+// A lesson with `yard: [W, H]` and `marks()` ({ route, trail, dots, beacon, ring, note }), or `grid()` ({ opened, mine, path, goal, note }, a room of tiles), gets the top-down board while a scene is flat; `kit.blocks(cells)` puts crates on it at map metres [x, y]. With `{ physics: false }` MuJoCo never loads, there is no kit.makeSim and kit.sim is the robot at rest.
 export function play(root, make, { physics = true } = {}) {
   const id = document.body.dataset.lesson, self = lessonById(id);
   const say = root.querySelector('.st-ld-say');
@@ -25,6 +25,7 @@ export function play(root, make, { physics = true } = {}) {
     sim: null, F: 0, speed: 1, glow: false, held: 0, onHold: null, padHtml, seg,
     get board() { return scene.onBoard(); },
     top: (x, y, h) => scene.top(x, y, h),
+    blocks: cells => scene.blocks(cells),
     metres: pt => metres(pt, scene.area(), L.yard),
     reset(sim, th = 0, x = 0, rise = true) {
       if (rise && sim === kit.sim) scene.lift();
@@ -52,7 +53,7 @@ export function play(root, make, { physics = true } = {}) {
     last = now; acc += el * kit.speed;
     while (acc >= DT) { L.tick(); acc -= DT; }
     scene.draw(kit.sim, { now, el, glow: kit.glow, force: kit.F });
-    if (L.yard) view.marks(scene.onBoard() ? g => paintMarks(g, fit(scene.area(), L.yard), L.yard, L.marks()) : null);
+    if (L.yard) view.marks(scene.onBoard() ? g => (L.grid ? paintGrid : paintMarks)(g, fit(scene.area(), L.yard), L.yard, (L.grid ?? L.marks)()) : null);
     const [l, r] = L.chips();
     if (l + r !== lastChips) { lastChips = l + r; setChips(l, r); }
     requestAnimationFrame(frame);

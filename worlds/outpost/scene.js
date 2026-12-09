@@ -8,7 +8,7 @@ import { mulberry32 } from '../../engine/rng.js';
 import { STATIONS, GROUND, LAMP, modelsOf } from './stations.js';
 
 const KIT = new URL('./art/kit/', import.meta.url);
-const SCALE = 4, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7;
+const SCALE = 4, CRATE = 1.8, CRATE_MODEL = 'cargo_A_packed', TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7;
 
 // The drop pad scene of the outpost and the camera that frames the robot in the part of the box the stage leaves clear.
 // makeScene(stop, lesson) starts loading the stop's models and the atlas (`files`); `build(values)` places them once all are in.
@@ -22,11 +22,14 @@ export function makeScene(stop, lesson) {
   const { glowTex, sun } = dusk(scene, rnd, { stars: [.05, 1.4], moon: [-120, 95, -300, 80], hemi: .95,
     sun: { at: [-11, 8, 7], to: [0, 0, -3], radius: 3, camera: { left: -16, right: 16, top: 12, bottom: -10, near: 1, far: 50 } }, rim: { at: [8, 5, -9], k: 1.4 } });
 
-  const lamps = [], spin = [];
+  const lamps = [], spin = [], crates = new THREE.Group();
+  let crateMesh, crateMat, crateKey = '';
+  crates.visible = false; scene.add(crates);
   const build = values => {
     const atlas = values.at(-1), models = Object.fromEntries(modelsOf(stop).map((n, i) => [n, values[i]]));
     atlas.colorSpace = THREE.SRGBColorSpace; atlas.flipY = false;
     const { kitMat, landMat } = kitMaterials(atlas);
+    crateMesh = models[CRATE_MODEL]?.scene.getObjectByProperty('isMesh', true); crateMat = kitMat;
     const at = new THREE.Matrix4(), tiles = [];
     for (let i = -5; i <= 5; i++) for (let j = -6; j <= 1; j++) tiles.push(at.clone().makeScale(SCALE, SCALE, SCALE).setPosition(i * 8, 0, j * 8));
     groundTiles(scene, models[GROUND].scene, tiles, landMat);
@@ -129,10 +132,23 @@ export function makeScene(stop, lesson) {
     setBoard(on) {
       board = !!(on && slab);
       if (slab) slab.visible = board;
-      ramp.visible = !board;
+      ramp.visible = !board; crates.visible = board;
       robot.group.position.set(0, 0, 0); robot.group.rotation.y = 0;
     },
     onBoard: () => board,
+    // Crates on the board, one instanced mesh of the kit's packed cargo box, at map metres [x, y]; the mesh is rebuilt only when the list changes.
+    blocks(cells) {
+      const key = cells.join(';');
+      if (key === crateKey) return;
+      crateKey = key;
+      for (const m of crates.children) m.dispose();
+      crates.clear();
+      if (!cells.length) return;
+      const im = new THREE.InstancedMesh(crateMesh.geometry, crateMat, cells.length), m4 = new THREE.Matrix4();
+      cells.forEach(([x, y], i) => { const [px, pz] = yardXZ(x, y, yard); im.setMatrixAt(i, m4.makeScale(CRATE, CRATE, CRATE).setPosition(px, .04, pz)); });
+      im.castShadow = im.receiveShadow = innerWidth >= 861; im.frustumCulled = false;
+      crates.add(im);
+    },
     top(x, y, h) { at = { x, y, h }; },
     attach(gl) {
       // The temple's phone tier, so both series run alike on one phone.
