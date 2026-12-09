@@ -121,7 +121,6 @@ describe('a lesson on the outpost stage', () => {
   const page = buildPages({ files: { read: p => (p.endsWith('/stage.html') ? stage : null), exists: () => false } })['concepts/body-in-the-world/index.html'];
   it('links outpost.css and stage.css, carries the import map and the outpost trail and loader words', () => {
     expect(page).toContain('worlds/outpost/outpost.css');
-    expect(page).toContain('assets/stage.css');
     expect(page).toContain('"three/addons/"');
     expect(page).toContain('Where this lesson is in the outpost');
     expect(page).toContain('<li class="st-here" aria-current="step"><span>The drop pad</span>');

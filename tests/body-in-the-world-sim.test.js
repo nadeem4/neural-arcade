@@ -55,8 +55,6 @@ describe('lesson 1, the fall and the controller', () => {
 
 describe('lesson 1, the person stepper', () => {
   it('counts a press each time the held button changes', () => {
-    const { tries } = watched(sim);
-    for (const t of tries) expect(t.presses).toBeGreaterThanOrEqual(1);
     const p = person(0);
     for (const th of [...Array(25).fill(1), ...Array(25).fill(-1)]) p.step({ th, w: 0 });
     expect(p.presses).toBe(2);

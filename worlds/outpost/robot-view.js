@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { M3, put, BOX, CYL, rbox } from './bits.js';
-import { R } from './robot.js';
+import { R, TORSO, HEAD_Y } from './robot.js';
 
 const GOLD = new THREE.Color(0xffcf5a), EMBER = new THREE.Color(0xff5a3a);
 const tp = new THREE.Vector3(), tq = new THREE.Quaternion(), eyeC = new THREE.Color();
@@ -23,18 +23,19 @@ export function makeRobot() {
   put(pivot, new THREE.CapsuleGeometry(.12, .46, 6, 16), dark).rotation.x = Math.PI / 2;
   put(pivot, CYL(.1, .14, .46), shell, 0, .3, 0);
   put(pivot, new THREE.TorusGeometry(.135, .022, 10, 28), accent, 0, .13, 0).rotation.x = Math.PI / 2;
-  put(pivot, rbox(.36, .62, .52, .11), shell, 0, .83, 0);
-  put(pivot, rbox(.375, .07, .535, .03, .012), accent, 0, .6, 0);
-  put(pivot, rbox(.15, .42, .36, .05), dark, -.24, .84, 0);
-  for (const y of [.74, .84, .94]) put(pivot, BOX(.012, .03, .22), steel, -.318, y, 0);
-  put(pivot, CYL(.075, .075, .012, 28), visor, .182, .92, 0).rotation.z = Math.PI / 2;
-  put(pivot, new THREE.TorusGeometry(.075, .016, 10, 32), ringM, .186, .92, 0).rotation.y = Math.PI / 2;
+  const ty = TORSO.y, top = ty + TORSO.h / 2;
+  put(pivot, rbox(.36, TORSO.h, .52, .11), shell, 0, ty, 0);
+  put(pivot, rbox(.375, .07, .535, .03, .012), accent, 0, ty - TORSO.h / 2 + .08, 0);
+  put(pivot, rbox(.15, .5, .36, .05), dark, -.24, ty, 0);
+  for (const d of [-.1, 0, .1]) put(pivot, BOX(.012, .03, .22), steel, -.318, ty + d, 0);
+  put(pivot, CYL(.075, .075, .012, 28), visor, .182, ty + .09, 0).rotation.z = Math.PI / 2;
+  put(pivot, new THREE.TorusGeometry(.075, .016, 10, 32), ringM, .186, ty + .09, 0).rotation.y = Math.PI / 2;
   for (const z of [-.275, .275]) {
-    put(pivot, CYL(.075, .075, .05, 24), dark, 0, 1.02, z).rotation.x = Math.PI / 2;
-    put(pivot, new THREE.TorusGeometry(.075, .012, 8, 24), steel, 0, 1.02, z + Math.sign(z) * .026);
+    put(pivot, CYL(.075, .075, .05, 24), dark, 0, top - .12, z).rotation.x = Math.PI / 2;
+    put(pivot, new THREE.TorusGeometry(.075, .012, 8, 24), steel, 0, top - .12, z + Math.sign(z) * .026);
   }
-  put(pivot, CYL(.045, .055, .14, 16), steel, 0, 1.2, 0);
-  head.position.y = 1.27; pivot.add(head);
+  put(pivot, CYL(.045, .055, HEAD_Y - .15 - top, 16), steel, 0, (top + HEAD_Y - .15) / 2, 0);
+  head.position.y = HEAD_Y - .15; pivot.add(head);
   put(head, rbox(.36, .27, .48, .11), shell, 0, .15, 0);
   put(head, rbox(.05, .17, .4, .05, .012), visor, .165, .15, 0);
   for (const z of [-.1, .1]) eyes.push(put(head, rbox(.02, .075, .075, .03, .008), eyeM, .192, .155, z));

@@ -19,7 +19,7 @@ describe('the outpost stations', () => {
 });
 
 describe('mount', () => {
-  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); vi.doUnmock('../worlds/outpost/play.js'); });
 
   it('says the lesson needs 3D and loads neither three nor the scene when there is no WebGL 2', async () => {
     const loaded = vi.fn(() => ({}));
@@ -30,5 +30,50 @@ describe('mount', () => {
     await mount({ querySelector: sel => (sel === '[data-st="box"]' ? box : null) }, () => ({}));
     expect(box.innerHTML).toContain('This lesson needs 3D, and this browser cannot show it. The write-up below explains the idea.');
     expect(loaded).not.toHaveBeenCalled();
+  });
+});
+
+describe('play', () => {
+  const gate = () => { let go, fail; const p = new Promise((a, b) => { go = a; fail = b; }); return { p, go, fail }; };
+  const start = async files => {
+    const world = {}, L = { alt: 'a', ready: vi.fn(), tick() {}, chips: () => ['', ''], build: () => ({ OPEN: { sync() {} }, STEPS: [] }) }, say = { textContent: '', innerHTML: '' };
+    vi.doMock('../worlds/outpost/mujoco.js', () => ({ loadMujoco: () => files.at(-1).p }));
+    vi.doMock('../worlds/outpost/scene.js', () => ({ makeScene: () => ({ files: files.slice(0, -1).map(f => f.p), build() {}, box: () => ({}) }) }));
+    vi.doMock('../worlds/outpost/view.js', () => ({ makeView: () => ({}) }));
+    vi.doMock('../assets/stage/stage.js', () => ({ float() {}, mountStage: (r, b, w) => Object.assign(world, w) }));
+    vi.stubGlobal('document', { body: { dataset: { lesson: 'body-in-the-world' } } });
+    vi.stubGlobal('IntersectionObserver', class { observe() {} });
+    vi.stubGlobal('addEventListener', () => {});
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    const { play } = await import('../worlds/outpost/play.js');
+    play({ querySelector: sel => (sel === '.st-ld-say' ? say : null), addEventListener() {} }, () => L);
+    return { world, L, say };
+  };
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); vi.doUnmock('../worlds/outpost/mujoco.js'); vi.doUnmock('../worlds/outpost/scene.js'); vi.doUnmock('../worlds/outpost/view.js'); vi.doUnmock('../assets/stage/stage.js'); });
+
+  it('with WebGL 2, the world reports each file to the loader and settles when the last one is in', async () => {
+    const files = [gate(), gate(), gate()], seen = [];
+    const { world, L } = await start(files);
+    let settled = false;
+    const done = world.loaded((d, t) => seen.push([d, t])).then(() => { settled = true; });
+    files[1].go(); await Promise.resolve(); await Promise.resolve();
+    expect(seen).toEqual([[1, 3]]);
+    files[0].go(); await Promise.resolve(); await Promise.resolve();
+    expect(seen).toEqual([[1, 3], [2, 3]]);
+    expect([settled, L.ready.mock.calls.length]).toEqual([false, 0]);
+    files[2].go(); await done;
+    expect(seen.at(-1)).toEqual([3, 3]);
+    expect([settled, L.ready.mock.calls.length]).toEqual([true, 1]);
+  });
+
+  it('keeps the loader up with a reload link when a file fails, and does not reject', async () => {
+    const files = [gate(), gate()];
+    const { world, L, say } = await start(files);
+    const out = vi.fn();
+    world.loaded(() => {}).then(out, out);
+    files[0].fail(new Error('404')); files[1].go();
+    await new Promise(r => setTimeout(r, 10));
+    expect(say.innerHTML).toContain('<a href="">Reload the page</a>');
+    expect([out.mock.calls.length, L.ready.mock.calls.length]).toEqual([0, 0]);
   });
 });

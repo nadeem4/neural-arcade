@@ -82,7 +82,10 @@ export function play(root, make) {
       L.ready();
       ready = true; pending?.();
       resume();
-    }).catch(e => { say.textContent = FAILED; throw e; });
+    }).catch(() => {
+      say.innerHTML = `${FAILED} <a href="">Reload the page</a> to try again.`;
+      return new Promise(() => {}); // the loader stays up: mountStage fades it only when loaded settles
+    });
   };
 
   const inTrack = flatLessons().filter(l => l.trackId === self.trackId);

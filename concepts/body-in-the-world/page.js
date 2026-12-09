@@ -1,4 +1,4 @@
-// Lesson 1 on the outpost stage: keep the robot upright by hand, see why it is hard, then watch a controller do it. The person and the controller live in ./sim.js.
+// Lesson 1 on the outpost stage: keep the robot upright by hand, see why it is hard, then watch a controller do it.
 import { mount, sec, count, deg, DT, FELL, PAD } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import { HAND, STARTS, WORDS, person, controller, doublingTime, fellFloat } from './sim.js';
