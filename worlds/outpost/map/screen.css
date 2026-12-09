@@ -1,0 +1,24 @@
+/* The outpost's own look on the map screen: the title screen. Every rule is scoped to #world. */
+
+#world[data-world="outpost"] .tm-lower { transition: opacity .6s ease .2s; }
+#world[data-world="outpost"]:not(.tm-on) .tm-lower { opacity: 0; visibility: hidden; }
+
+#world[data-world="outpost"] .tm-title { background: linear-gradient(180deg, rgba(10, 7, 18, .75), rgba(10, 7, 18, .1) 45%, rgba(10, 7, 18, .85)); }
+#world[data-world="outpost"] .tm-crest { display: grid; gap: 8px; max-width: 34ch; }
+#world[data-world="outpost"] .tm-crest p:last-child { color: var(--tm-dim); }
+#world[data-world="outpost"] .tm-menu { display: grid; gap: 8px; max-width: 440px; }
+#world[data-world="outpost"] .tm-item { display: block; width: 100%; min-height: 56px; padding: 10px 16px; border: 1px solid var(--tm-line); border-radius: 12px; background: rgba(24, 18, 32, .88); color: var(--tm-fg); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+#world[data-world="outpost"] .tm-item span { display: grid; gap: 2px; font: 700 17px var(--tm-display); }
+#world[data-world="outpost"] .tm-item small { font: 400 14px var(--sans); color: var(--tm-dim); }
+#world[data-world="outpost"] .tm-item:hover { border-color: var(--tm-gold); }
+#world[data-world="outpost"] .tm-first { background: var(--tm-gold); border-color: var(--tm-gold); color: var(--tm-ink); }
+#world[data-world="outpost"] .tm-first small { color: var(--tm-ink); }
+#world[data-world="outpost"] .tm-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: var(--tm-dim); }
+#world[data-world="outpost"] .tm-pips { display: flex; gap: 4px; }
+#world[data-world="outpost"] .tm-pips i { width: 14px; height: 6px; border-radius: 6px; background: var(--tm-line); }
+#world[data-world="outpost"] .tm-pips i.here { background: var(--tm-ember); }
+#world[data-world="outpost"] .tm-pips i.done { background: var(--tm-gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  #world[data-world="outpost"] .tm-lower { transition: none; }
+}

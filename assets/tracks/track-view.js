@@ -5,7 +5,10 @@ import { flatLessons, lessonLabel, lessonHref, trackHref } from './model.js';
 import { trackProgress, nextLesson } from './progress.js';
 import { esc } from './shell.js';
 import { mapState } from '../world-map/state.js';
-import { worldHtml } from '../../worlds/temple/map/menu.js';
+import { worldHtml as templeHtml } from '../../worlds/temple/map/menu.js';
+import { worldHtml as outpostHtml } from '../../worlds/outpost/map/menu.js';
+
+const WORLD_HTML = { temple: templeHtml, outpost: outpostHtml };
 
 // Phosphor icons (MIT), as in game-page.js.
 const icon = d => `<svg aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
@@ -69,9 +72,9 @@ ${rows}
 </section>`;
   }).join('\n');
 
-  // Runs before the rows are parsed, so a browser that will show the temple never paints them first, and sizes the screen so it does not resize later.
+  // Runs before the rows are parsed, so a browser that will show the 3D screen never paints them first, and sizes the screen so it does not resize later.
   const gl2 = '<script>try { const g = document.createElement(\'canvas\').getContext(\'webgl2\'); if (g) { g.getExtension(\'WEBGL_lose_context\')?.loseContext(); const d = document.documentElement, w = document.getElementById(\'world\'); d.classList.add(\'gl2\'); w.style.setProperty(\'--tm-top\', `${w.getBoundingClientRect().top + scrollY}px`); } } catch {}</script>\n';
-  return `${track.world ? `<div id="world" data-world="temple">${worldHtml(mapState(done, track), base)}</div>\n${gl2}` : ''}<div class="tk">
+  return `${track.world ? `<div id="world" data-world="${track.world}">${WORLD_HTML[track.world](mapState(done, track), base)}</div>\n${gl2}` : ''}<div class="tk">
 <div class="tkh">
   <h1>${esc(track.title)}</h1>
   <p class="lead">${esc(track.blurb)}</p>

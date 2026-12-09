@@ -1,0 +1,6 @@
+/* The outpost's tokens and display face, for its map screen and for the lessons drawer wherever it opens. Chakra Petch (SIL Open Font License) is named first; a browser without it falls back to the site's sans. */
+.tm-drawer[data-world="outpost"], #world[data-world="outpost"] {
+  --tm-display: "Chakra Petch", "Schibsted Grotesk", sans-serif;
+  --tm-gold: #ffcf5a; --tm-gold-2: #ffd978; --tm-ember: #ff8a5c; --tm-bg: #0a0712; --tm-panel: #181220; --tm-panel-2: #221829;
+  --tm-line: #3d2d40; --tm-line-2: #5c4660; --tm-track: #4d3a50; --tm-fg: #fbefe2; --tm-dim: #c9b6b0; --tm-ink: #14110b;
+}
