@@ -1,8 +1,9 @@
-import { mapState, enterLesson } from './state.js';
-import { sides } from './sides.js';
+import { mapState, enterLesson } from '../../../assets/world-map/state.js';
+import { sides } from '../../../assets/world-map/sides.js';
 import { LAYOUT } from './layout.js';
-import { titleHtml, pinsHtml, stripNameHtml, cardHtml, partLine, countHtml } from './menu.js';
-import { drawerHtml, openDrawer } from './drawer.js';
+import { titleHtml } from './menu.js';
+import { pinsHtml, stripNameHtml, cardHtml, partLine, countHtml } from '../../../assets/world-map/card.js';
+import { drawerHtml, openDrawer } from '../../../assets/world-map/drawer.js';
 import { introLength } from './intro.js';
 import { makeMapSound } from './sound.js';
 import { STOPS } from '../stops.js';

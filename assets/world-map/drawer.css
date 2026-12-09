@@ -1,11 +1,4 @@
-/* The lessons drawer and the lesson row, shared by the temple screen, its room card and every temple lesson page. */
-@font-face { font-family: "Cinzel"; src: url("../art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
-
-.tm-drawer, #world {
-  --tm-gold: #ffcf5a; --tm-gold-2: #ffd978; --tm-ember: #ff8a6b; --tm-bg: #0b0a0e; --tm-panel: #18151c; --tm-panel-2: #211d26;
-  --tm-line: #3a3340; --tm-line-2: #5a5060; --tm-track: #4a4250; --tm-fg: #f1eadc; --tm-dim: #b3a99b; --tm-ink: #1a1408;
-}
-
+/* The lessons drawer and the lesson row, shared by every world's map screen, its room card and every lesson page of a world. Colours and the display face come from the world's theme.css. */
 .tm-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: 100%; max-width: 100%; height: 100%; max-height: none; padding: 0; border: 0; background: var(--tm-panel); color: var(--tm-fg); font: 14px/1.4 var(--sans); flex-direction: column; box-sizing: border-box; }
 .tm-drawer[open] { display: flex; animation: tm-slide .25s ease; }
 .tm-drawer::backdrop { background: rgba(5, 4, 8, .55); }
@@ -29,7 +22,7 @@ html:has(dialog.tm-drawer[open]) { overflow: hidden; }
 .tm-go b { font-size: 17px; }
 
 .tm-dh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--tm-line); }
-.tm-dh h2 { margin: 0; font: 700 22px "Cinzel", Georgia, serif; color: var(--tm-fg); }
+.tm-dh h2 { margin: 0; font: 700 22px var(--tm-display); color: var(--tm-fg); }
 .tm-prog { display: grid; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--tm-line); }
 .tm-count-l { margin: 0; font-size: 14px; color: var(--tm-dim); }
 .tm-count-l b { color: var(--tm-fg); font-weight: 600; }
@@ -43,7 +36,7 @@ html:has(dialog.tm-drawer[open]) { overflow: hidden; }
 .tm-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--tm-line-2); font: 500 12px var(--mono); color: var(--tm-dim); }
 .tm-full .tm-num { border-color: var(--tm-gold); color: var(--tm-gold); }
 .tm-at .tm-num { border: 2px solid var(--tm-gold); background: var(--tm-panel-2); color: var(--tm-gold); }
-.tm-rn { font: 600 17px "Cinzel", Georgia, serif; }
+.tm-rn { font: 600 17px var(--tm-display); }
 .tm-subl { display: block; margin-top: 4px; font: 500 14px var(--sans); color: var(--tm-gold); }
 .tm-of { font: 500 12px var(--mono); color: var(--tm-dim); text-align: right; font-variant-numeric: tabular-nums; }
 .tm-chev { color: var(--tm-dim); transition: transform .2s; }

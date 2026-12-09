@@ -1,8 +1,8 @@
-import { STOPS, stopOf } from '../stops.js';
-import { flatLessons, lessonHref, lessonLabel, trackHref } from '../../../assets/tracks/model.js';
-import { esc } from '../../../assets/tracks/shell.js';
+import { worldOf } from './worlds.js';
+import { flatLessons, lessonHref, lessonLabel, trackHref } from '../tracks/model.js';
+import { esc } from '../tracks/shell.js';
 
-export const lessonsOf = (track, i) => flatLessons([track]).filter(l => stopOf(l.n) === i);
+export const lessonsOf = (track, i) => flatLessons([track]).filter(l => worldOf(track).stopOf(l.n) === i);
 
 const svg = (cls, body) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
 export const ICON = {
@@ -26,17 +26,18 @@ export function rowHtml(l, done, next, base, cur) {
 export const goHtml = (label, l, base) => `<a class="tm-go" href="${lessonHref(l, base)}"><span>${label}</span><b>${esc(lessonLabel(l))}</b></a>`;
 
 export function drawerHtml(s, done, base, cur) {
+  const { stops, stopOf, words } = s.world;
   const here = cur && flatLessons([s.track]).find(l => l.id === cur);
   const mine = here ? stopOf(here.n) : -1;
-  const rooms = STOPS.map((name, i) => {
+  const rooms = stops.map((name, i) => {
     const ls = lessonsOf(s.track, i), n = s.done[i];
-    const sub = i === s.here ? 'Your explorer is here.' : i === mine ? 'This lesson is in this room.' : '';
+    const sub = i === s.here ? words.here : i === mine ? 'This lesson is in this room.' : '';
     return `<details${i === s.here || i === mine ? ' open' : ''} class="tm-room${n === ls.length ? ' tm-full' : ''}${i === s.here ? ' tm-at' : ''}"><summary><span class="tm-num" aria-hidden="true">${i + 1}</span><span class="tm-rn">${esc(name)}${sub ? `<span class="tm-subl">${sub}</span>` : ''}<span class="tm-sr">, ${n} of ${ls.length} lessons done</span></span><span class="tm-of" aria-hidden="true">${n} of ${ls.length}</span>${ICON.chev}</summary>
 <ol class="tm-ls">${ls.map(l => `<li>${rowHtml(l, done, s.next, base, cur)}</li>`).join('')}</ol></details>`;
   }).join('');
   const go = s.next ? goHtml('Continue', s.next, base) : goHtml('Play it again', s.first, base);
-  const foot = here ? `<div class="tm-df"><a href="${trackHref(s.track.id, base)}#room-${mine + 1}">${ICON.left}Back to the temple</a></div>` : '';
-  return `<dialog class="tm-drawer" aria-labelledby="tm-drt"><div class="tm-dh"><h2 id="tm-drt">All lessons</h2><button class="tm-ib tm-end" type="button" aria-label="Close" data-tip="Close" data-drawer-close>${ICON.close}</button></div>
+  const foot = here ? `<div class="tm-df"><a href="${trackHref(s.track.id, base)}#room-${mine + 1}">${ICON.left}${words.back}</a></div>` : '';
+  return `<dialog class="tm-drawer" data-world="${s.world.id}" aria-labelledby="tm-drt"><div class="tm-dh"><h2 id="tm-drt">All lessons</h2><button class="tm-ib tm-end" type="button" aria-label="Close" data-tip="Close" data-drawer-close>${ICON.close}</button></div>
 <div class="tm-prog"><p class="tm-count-l"><b>${s.count} of ${s.total}</b> lessons done</p><div class="tm-track" aria-hidden="true"><i style="width:${Math.round(100 * s.count / s.total)}%"></i></div>${go}</div>
 <div class="tm-list">${rooms}</div>${foot}</dialog>`;
 }

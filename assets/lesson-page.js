@@ -23,7 +23,7 @@ function wireDrawer(doc, lesson, storage) {
   const open = doc.getElementById('openLessons');
   if (!open) return;
   open.addEventListener('click', async () => {
-    const [{ drawerHtml, openDrawer }, { mapState }] = await Promise.all([import('../worlds/temple/map/drawer.js'), import('../worlds/temple/map/state.js')]);
+    const [{ drawerHtml, openDrawer }, { mapState }] = await Promise.all([import('./world-map/drawer.js'), import('./world-map/state.js')]);
     const done = loadProgress(storage);
     openDrawer(doc.body, drawerHtml(mapState(done, trackById(lesson.trackId)), done, '../../', lesson.id), open);
   });
