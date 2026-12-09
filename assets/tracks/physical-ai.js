@@ -25,7 +25,10 @@ export default {
     {
       title: 'Feedback',
       lessons: [
-        { id: 'feedback', title: 'Feedback', level: 'feedback', video: null, status: 'soon',
+        { id: 'feedback', title: 'Feedback', level: 'feedback', video: null, status: 'live',
+          question: 'How hard should the robot push back?',
+          learn: "You'll learn how to push back against a lean in proportion to its size, and why one dial is not enough.",
+          takeaway: 'Measure the error and push back in proportion to it, many times a second.',
           says: 'Measure the error and push back in proportion to it, many times a second.' },
         { id: 'pid', title: 'PID control', game: 'balance', video: 'drtqgVse4jo', status: 'live',
           shareAlt: "PID, explained: a car's speed on a hill, P alone against P plus I",

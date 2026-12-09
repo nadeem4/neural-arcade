@@ -36,19 +36,20 @@ describe('mount', () => {
 describe('play', () => {
   const gate = () => { let go, fail; const p = new Promise((a, b) => { go = a; fail = b; }); return { p, go, fail }; };
   const start = async files => {
-    const world = {}, L = { alt: 'a', ready: vi.fn(), tick() {}, chips: () => ['', ''], build: () => ({ OPEN: { sync() {} }, STEPS: [] }) }, say = { textContent: '', innerHTML: '' };
+    const world = {}, handlers = {}, L = { alt: 'a', ready: vi.fn(), tick() {}, chips: () => ['', ''], build: () => ({ OPEN: { sync() {} }, STEPS: [] }) }, say = { textContent: '', innerHTML: '' };
     vi.doMock('../worlds/outpost/mujoco.js', () => ({ loadMujoco: () => files.at(-1).p }));
     vi.doMock('../worlds/outpost/scene.js', () => ({ makeScene: () => ({ files: files.slice(0, -1).map(f => f.p), build() {}, box: () => ({}) }) }));
     vi.doMock('../worlds/outpost/view.js', () => ({ makeView: () => ({}) }));
     vi.doMock('../assets/stage/stage.js', () => ({ float() {}, mountStage: (r, b, w) => Object.assign(world, w) }));
     vi.stubGlobal('document', { body: { dataset: { lesson: 'body-in-the-world' } } });
     vi.stubGlobal('IntersectionObserver', class { observe() {} });
-    vi.stubGlobal('addEventListener', () => {});
+    vi.stubGlobal('addEventListener', (ev, fn) => { handlers[ev] = fn; });
     vi.stubGlobal('requestAnimationFrame', () => 0);
     vi.stubGlobal('location', { search: '' });
     const { play } = await import('../worlds/outpost/play.js');
-    play({ querySelector: sel => (sel === '.st-ld-say' ? say : null), addEventListener() {} }, () => L);
-    return { world, L, say };
+    let kit;
+    play({ querySelector: sel => (sel === '.st-ld-say' ? say : null), addEventListener() {} }, k => { kit = k; return L; });
+    return { world, L, say, kit, handlers };
   };
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); vi.doUnmock('../worlds/outpost/mujoco.js'); vi.doUnmock('../worlds/outpost/scene.js'); vi.doUnmock('../worlds/outpost/view.js'); vi.doUnmock('../assets/stage/stage.js'); });
 
@@ -76,5 +77,21 @@ describe('play', () => {
     await new Promise(r => setTimeout(r, 10));
     expect(say.innerHTML).toContain('<a href="">Reload the page</a>');
     expect([out.mock.calls.length, L.ready.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  it('kit.dial writes a labelled range input with the given limits and value', async () => {
+    const { kit } = await start([gate()]);
+    const html = kit.dial('kp', 'Push back strength: 8', 0, 60, 1, 8);
+    expect(html).toContain('<label class="st-line" for="kp">Push back strength: 8</label>');
+    expect(html).toMatch(/<input id="kp" type="range" min="0" max="60" step="1" value="8"/);
+  });
+
+  it('draws no pad of its own: with no hold button on the stage the arrow keys do nothing', async () => {
+    const { kit, handlers } = await start([gate()]);
+    kit.onHold = vi.fn();
+    const key = { key: 'ArrowRight', repeat: false, preventDefault: vi.fn() };
+    handlers.keydown(key);
+    expect(kit.onHold).not.toHaveBeenCalled();
+    expect(key.preventDefault).not.toHaveBeenCalled();
   });
 });
