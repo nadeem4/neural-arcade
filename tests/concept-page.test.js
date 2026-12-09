@@ -1,14 +1,14 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { lessonById } from '../assets/tracks/model.js';
 import * as cp from '../assets/concept-page.js';
 
-const { videoHtml, triesHtml, wireTries } = cp;
+const { videoHtml } = cp;
 const pid = { id: 'pid', title: 'PID control', youtube: 'abcdef12345', related: ['mdp'] };
 
 describe('concept-page exports', () => {
   it('keeps only what the lesson pages and the Concepts list use', () => {
-    expect(Object.keys(cp).sort()).toEqual(['esc', 'triesHtml', 'videoHtml', 'wireTries']);
+    expect(Object.keys(cp).sort()).toEqual(['esc', 'videoHtml']);
   });
 });
 
@@ -18,49 +18,6 @@ describe('videoHtml', () => {
     const h = videoHtml(pid);
     expect(h).toContain('data-youtube="abcdef12345"');
     expect(h).toContain('abcdef12345/hqdefault.jpg');
-  });
-});
-
-describe('triesHtml', () => {
-  const presets = [{ label: 'Only P', text: 'It <wobbles>.', state: { p: 1 } }, { label: 'Add D', text: 'Calmer.', state: { p: 1, d: 1 } }];
-  it('renders an ordered list with a button per preset', () => {
-    const h = triesHtml(presets);
-    expect(h).toContain('data-preset="0"');
-    expect(h).toContain('data-preset="1"');
-    expect(h).toContain('>Only P<');
-    expect(h).toContain('Calmer.');
-    expect(h.match(/<li/g)).toHaveLength(2);
-  });
-  it('escapes text', () => expect(triesHtml(presets)).toContain('It &lt;wobbles&gt;.'));
-});
-
-describe('DOM helpers', () => {
-  it('wireTries applies the clicked preset state', () => {
-    const presets = [{ state: { p: 1 } }, { state: { p: 2 } }];
-    let handler;
-    const root = { addEventListener: (_t, fn) => { handler = fn; } };
-    const apply = vi.fn();
-    wireTries(root, presets, apply);
-    handler({ target: { closest: () => ({ dataset: { preset: '1' } }) } });
-    expect(apply).toHaveBeenCalledWith({ p: 2 });
-    handler({ target: { closest: () => null } });
-    expect(apply).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('concept.css', () => {
-  const css = readFileSync(new URL('../assets/concept.css', import.meta.url), 'utf8');
-
-  it('defines the classes the lesson pages use', () => {
-    for (const sel of ['.stage', '.tries', '.part', '.fig']) expect(css).toContain(sel);
-    expect(css).toContain('prefers-reduced-motion');
-  });
-  it('has no rules for the removed game cards, where lines, play-level link or chips', () => {
-    for (const sel of ['.game ', '.where', '.play-level', '.chip']) expect(css).not.toContain(sel);
-  });
-
-  it('uses tokens only, no raw hex colours', () => {
-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 });
 

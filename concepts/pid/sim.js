@@ -6,7 +6,6 @@ export const FLAT_TIME = 800, SLOPE_TIME = 1500;
 // the settings the D scene and the I scene hold fixed
 export const P_HELD = 6, D_HELD = 9;
 
-// One try, from upright. The motors push with 60 times the lean and 14 times its rate, plus P times the distance from the mark, D times the speed and I times the distance summed over time, read every second tick (50 a second). `from` is where the try starts, 1.5 metres before the mark on flat floor and on the mark on the slope.
 export const startOf = sim => sim.slope > 0 ? 0 : FROM;
 export const limitOf = sim => sim.slope > 0 ? SLOPE_TIME : FLAT_TIME;
 
@@ -16,7 +15,7 @@ export const tryPid = (sim, { P, D, I }) => {
   const t = trial(sim, { P, D, I }, limitOf(sim));
   let r;
   while (!(r = t.step()));
-  return { ...r, from };
+  return r;
 };
 
 export const trial = (sim, { P, D, I }, limit = Infinity) => {

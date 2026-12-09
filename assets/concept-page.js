@@ -1,4 +1,4 @@
-// Shared builders for the lesson pages (concepts/<id>/): the video facade, the tries list and its wiring.
+// Shared builders for the lesson pages (concepts/<id>/): the video facade.
 
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -7,13 +7,3 @@ const PLAY = '<svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 
 export const videoHtml = concept => concept.youtube
   ? `<div class="video" data-youtube="${esc(concept.youtube)}" data-title="${esc(concept.title)}"><button class="video-play" type="button"><img src="https://i.ytimg.com/vi/${esc(concept.youtube)}/hqdefault.jpg" width="480" height="360" loading="lazy" alt=""><span class="video-label">${PLAY}Watch: ${esc(concept.title)}</span></button></div>`
   : '';
-
-export const triesHtml = presets => presets.map((p, i) =>
-  `<li><button type="button" data-preset="${i}">${esc(p.label)}</button> ${esc(p.text)}</li>`).join('');
-
-export function wireTries(root, presets, apply) {
-  root.addEventListener('click', e => {
-    const b = e.target.closest('[data-preset]');
-    if (b) apply(presets[Number(b.dataset.preset)].state);
-  });
-}

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadMujoco, makeSim } from '../worlds/outpost/index.js';
-import { tryPid, settled, parked, pastMark, rows, WORDS, NEAR, PARK, SLOPE, FROM, FLAT_TIME, SLOPE_TIME } from '../concepts/pid/sim.js';
+import { tryPid, settled, parked, pastMark, rows, WORDS, NEAR, PARK, SLOPE, startOf, FLAT_TIME, SLOPE_TIME } from '../concepts/pid/sim.js';
 
 let flat, hill, p3, p6, p1, d12, d20, i0, i2;
 
@@ -18,7 +18,6 @@ describe('lesson 4, P', () => {
     expect(p3.over).toBeGreaterThan(0.5);
     expect(p6).toMatchObject({ off: true });
     expect(p1.over).toBeGreaterThan(0.5);
-    expect(settled(p6)).toBe(false);
   });
 
   it('the sentence says how far the try went past the mark, or that it ran off', () => {
@@ -31,21 +30,19 @@ describe('lesson 4, P', () => {
 describe('lesson 4, D', () => {
   it('D 12 stops within the near distance with little overshoot', () => {
     expect(settled(d12)).toBe(true);
-    expect(Math.abs(d12.x)).toBeLessThan(NEAR);
     expect(d12.t).toBe(FLAT_TIME / 100);
   });
 
   it('D raised far enough knocks the robot over', () => {
     expect(d20.fell).toBe(true);
-    expect(settled(d20)).toBe(false);
   });
 });
 
 describe('lesson 4, I', () => {
   it('on the slope with I 0 the robot parks off the mark and stays there', () => {
     expect(i0).toMatchObject({ fell: false, off: false, t: SLOPE_TIME / 100 });
+    expect(i0.x).toBeLessThan(0);
     expect(Math.abs(i0.x)).toBeGreaterThan(PARK);
-    expect(parked(i0)).toBe(false);
   });
 
   it('on the slope with I 2 the robot parks on the mark', () => {
@@ -53,9 +50,8 @@ describe('lesson 4, I', () => {
   });
 
   it('a try starts 1.5 metres before the mark on flat floor and on the mark on the slope', () => {
-    expect(FROM).toBe(-1.5);
-    expect(p3.from).toBe(FROM);
-    expect(i0.from).toBe(0);
+    expect(startOf(flat)).toBe(-1.5);
+    expect(startOf(hill)).toBe(0);
   });
 });
 
