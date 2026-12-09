@@ -1,0 +1,25 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Open loop</b><span>Sending commands without reading anything back to see what they did.</span></th><td>Playing the recorded script.</td></tr>
+        <tr><th scope="row"><b>Feedback</b><span>Reading what happened and correcting the next command.</span></th><td>The controller reading the lean and the distance.</td></tr>
+        <tr><th scope="row"><b>Error</b><span>The gap between where the robot is and where it should be.</span></th><td>The distance short of the flag.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code># open loop: the same commands, whatever happens
+for command in script:
+    robot.drive(command)
+    time.sleep(0.02)
+
+# closed loop: read, compare, correct
+while not robot.at(flag):
+    lean, spin = robot.read_imu()
+    robot.drive(60 * lean + 14 * spin + 6 * robot.distance_to(flag))
+    time.sleep(0.02)</code></pre>
+      <p>The first loop never reads the robot, so one slippery patch of floor throws off every command after it. The second reads the robot every time and fixes the error while it is still small. A warehouse robot that drives a fixed route by counting wheel turns is open loop, and it drifts until something corrects it.</p>
+    </details>
+  </section>
