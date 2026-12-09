@@ -24,7 +24,7 @@ if (typeof document !== 'undefined') {
     const el = document.getElementById('world');
     const html = document.documentElement;
     if (el && html.classList.contains('gl2')) {
-      SCREENS[track.world]().then(({ mountWorld }) => {
+      (SCREENS[track.world]?.() ?? Promise.reject()).then(({ mountWorld }) => {
         document.getElementById('track').classList.add('has-world');
         const world = mountWorld(el, track, { storage });
         const place = () => {
