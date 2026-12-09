@@ -4,7 +4,7 @@ import { TRACKS } from './index.js';
 import { flatLessons, lessonLabel, lessonHref, trackHref } from './model.js';
 import { trackProgress, nextLesson } from './progress.js';
 import { esc } from './shell.js';
-import { mapState } from '../../worlds/temple/map/state.js';
+import { mapState } from '../world-map/state.js';
 import { worldHtml } from '../../worlds/temple/map/menu.js';
 
 // Phosphor icons (MIT), as in game-page.js.

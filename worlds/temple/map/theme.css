@@ -1,0 +1,8 @@
+/* The temple's tokens and display face, for its map screen and for the lessons drawer wherever it opens. */
+@font-face { font-family: "Cinzel"; src: url("../art/cinzel-latin-wght.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+.tm-drawer[data-world="temple"], #world[data-world="temple"] {
+  --tm-display: "Cinzel", Georgia, serif;
+  --tm-gold: #ffcf5a; --tm-gold-2: #ffd978; --tm-ember: #ff8a6b; --tm-bg: #0b0a0e; --tm-panel: #18151c; --tm-panel-2: #211d26;
+  --tm-line: #3a3340; --tm-line-2: #5a5060; --tm-track: #4a4250; --tm-fg: #f1eadc; --tm-dim: #b3a99b; --tm-ink: #1a1408;
+}
