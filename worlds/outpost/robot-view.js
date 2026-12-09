@@ -5,11 +5,11 @@ import { R, TORSO, HEAD_Y } from './robot.js';
 const GOLD = new THREE.Color(0xffcf5a), EMBER = new THREE.Color(0xff5a3a);
 const tp = new THREE.Vector3(), tq = new THREE.Quaternion(), eyeC = new THREE.Color();
 
-// The robot: the wheels sit on the axle and everything else leans on the pivot. `draw` poses it from a MuJoCo sim.
-export function makeRobot() {
+// The robot: the wheels sit on the axle and everything else leans on the pivot. `draw` poses it from a MuJoCo sim. `sensors` adds the two tilt sensors from the sensor mast on.
+export function makeRobot({ sensors = false } = {}) {
   const shell = M3(0xf2ead8, .42, .05), dark = M3(0x1a1e25, .55, .35), rubber = M3(0x0d0f13, .95), steel = M3(0xb4bdc9, .28, .9), accent = M3(0xe2531a, .45, .1);
   const visor = M3(0x04060a, .06, .7, { envMapIntensity: 1.6 });
-  const eyeM = M3(0xffcf5a, .4, 0, { emissive: 0xffcf5a, emissiveIntensity: 2.4 }), ringM = M3(0x58a6ff, .4, 0, { emissive: 0x58a6ff, emissiveIntensity: .1 }), tipM = M3(0xff8a20, .4, 0, { emissive: 0xff8a20, emissiveIntensity: 2 });
+  const eyeM = M3(0xffcf5a, .4, 0, { emissive: 0xffcf5a, emissiveIntensity: 2.4 }), ringM = M3(0x58a6ff, .4, 0, { emissive: 0x58a6ff, emissiveIntensity: .1 }), tipM = M3(0xff8a20, .4, 0, { emissive: 0xff8a20, emissiveIntensity: 2 }), tiltM = M3(0x58a6ff, .4, 0, { emissive: 0x58a6ff, emissiveIntensity: .1 });
   const group = new THREE.Group(), pivot = new THREE.Group(), head = new THREE.Group(), antenna = new THREE.Group(), wheels = [], eyes = [];
   group.add(pivot);
   for (const z of [-.37, .37]) {
@@ -34,6 +34,7 @@ export function makeRobot() {
     put(pivot, CYL(.075, .075, .05, 24), dark, 0, top - .12, z).rotation.x = Math.PI / 2;
     put(pivot, new THREE.TorusGeometry(.075, .012, 8, 24), steel, 0, top - .12, z + Math.sign(z) * .026);
   }
+  if (sensors) for (const z of [-.14, .14]) put(pivot, rbox(.14, .05, .11, .02, .008), tiltM, .03, top + .025, z);
   put(pivot, CYL(.045, .055, HEAD_Y - .15 - top, 16), steel, 0, (top + HEAD_Y - .15) / 2, 0);
   head.position.y = HEAD_Y - .15; pivot.add(head);
   put(head, rbox(.36, .27, .48, .11), shell, 0, .15, 0);
@@ -61,7 +62,7 @@ export function makeRobot() {
       const blink = (now % 3400) < 110 ? .12 : 1, alarm = Math.min(1, Math.max(0, (Math.abs(th) - .12) / .4));
       for (const e of eyes) e.scale.set(1, fallen ? .16 : blink * (1 + alarm * .45), fallen ? 1.3 : 1);
       eyeC.copy(GOLD).lerp(EMBER, fallen ? 1 : alarm); eyeM.color.copy(eyeC); eyeM.emissive.copy(eyeC);
-      ringM.emissiveIntensity = glow ? 2.2 + Math.sin(now / 160) * .5 : .1;
+      ringM.emissiveIntensity = tiltM.emissiveIntensity = glow ? 2.2 + Math.sin(now / 160) * .5 : .1;
     },
   };
 }

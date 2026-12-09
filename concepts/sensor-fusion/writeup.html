@@ -1,0 +1,17 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Accelerometer</b><span>A sensor that feels which way is down, so it can read the lean.</span></th><td>The sensor that was right on average but shook from reading to reading.</td></tr>
+        <tr><th scope="row"><b>Gyro</b><span>A sensor that feels how fast the robot is turning.</span></th><td>The sensor that was smooth but read a little off, so its error added up.</td></tr>
+        <tr><th scope="row"><b>Sensor fusion</b><span>Blending two sensors so each covers the other one's fault.</span></th><td>The slider that set how much to trust the gyro.</td></tr>
+      </tbody>
+    </table>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>trust = 0.99
+estimate = trust * (estimate + gyro * dt) + (1 - trust) * accelerometer</code></pre>
+      <p>That one line is called a complementary filter. A real robot meets it in the chip that tells a phone or a drone which way is up: the gyro gives the quick changes, and the accelerometer slowly pulls the estimate back to the truth.</p>
+    </details>
+  </section>
