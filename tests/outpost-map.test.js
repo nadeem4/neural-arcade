@@ -102,6 +102,14 @@ describe('outpost track page', () => {
     expect(page).not.toContain('Watch the intro');
   });
 
+  it('starts the Chakra Petch title font in the head, before any module', () => {
+    const head = page.slice(0, page.indexOf('</head>'));
+    for (const w of [600, 700]) {
+      expect(head).toContain(`<link rel="preload" as="font" type="font/woff2" crossorigin href="../worlds/outpost/art/chakra-petch-latin-${w}.woff2">`);
+    }
+    expect(head.indexOf('as="font"')).toBeLessThan(head.indexOf('rel="modulepreload"'));
+  });
+
   it('the loader says the outpost lines, and the bar and strip say stations', () => {
     expect(page).toContain('Switching on the lamps.');
     expect(page).toContain('&quot;Laying the path.&quot;');
