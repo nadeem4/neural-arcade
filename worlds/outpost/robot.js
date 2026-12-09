@@ -1,5 +1,5 @@
 // MuJoCo is z up, x forward. The body's origin is the axle.
-const R = 0.26;
+export const R = 0.26;
 export const DT = 0.01, FELL = 0.8, PAD = 3;
 
 export const sec = v => v.toFixed(1);

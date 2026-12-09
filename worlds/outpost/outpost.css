@@ -1,0 +1,3 @@
+/* The outpost: a base on a red mesa at dusk. Its tokens and rules sit under [data-stage="outpost"]; every button, chip and sheet is the stage shell's own. */
+[data-stage="outpost"] .st-ld { --ld-bg: #14090f; --ld-line: #4a2238; --ld-gold: #ffb37a; --ld-fg: #f6e9e2; --ld-dim: #c9aeb0; background: radial-gradient(ellipse at 50% 45%, #2a1220 0%, var(--ld-bg) 70%); }
+[data-stage="outpost"] .st-ld h2 { font-family: var(--sans); letter-spacing: -.02em; }
