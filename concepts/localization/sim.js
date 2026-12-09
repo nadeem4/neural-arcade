@@ -2,7 +2,7 @@ import { count } from '../../worlds/outpost/index.js';
 import { mulberry32, randn } from '../../engine/rng.js';
 
 export const YARD = [10, 6];
-export const GUESSES = 300, GOOD = .5;
+const GUESSES = 300, GOOD = .5;
 export const START = { x: 1.5, y: 1, h: 0 }, CENTRE = { x: 5, y: 3 };
 export const AUTO_MISS = { x: .3, y: 3 }, AUTO_HIT = { x: 5, y: 3.5 };
 export const ROUTE = [[8.5, 1], [8.5, 5], [1.5, 5], [1.5, 1], [8.5, 1], [8.5, 5]];
@@ -39,7 +39,7 @@ export const resample = (P, beacon, z, rnd) => {
 // One drive of the route by the true robot and the cloud of guesses. step() is one 0.1 second tick and returns the result after the last one.
 export const makeRun = (withBeacon, beacon) => {
   const rt = mulberry32(TRUE_SEED), rp = mulberry32(GUESS_SEED), widths = [], trail = [];
-  const r = { t: { ...START }, P: Array.from({ length: GUESSES }, () => ({ ...START })), trail, ring: 0, beacon, on: withBeacon, done: false, w: 0, k: 0 };
+  const r = { t: { ...START }, P: Array.from({ length: GUESSES }, () => ({ ...START })), trail, ring: 0, done: false, w: 0, k: 0 };
   r.step = () => {
     if (r.done) return;
     const [tx, ty] = ROUTE[r.w];
@@ -58,7 +58,7 @@ export const makeRun = (withBeacon, beacon) => {
   };
   r.result = () => {
     const late = widths.slice(widths.length >> 1), { width, error } = stats(r.P, r.t);
-    return { ...beacon, on: withBeacon, width, error, avg: late.reduce((a, b) => a + b, 0) / late.length };
+    return { ...beacon, width, error, avg: late.reduce((a, b) => a + b, 0) / late.length };
   };
   return r;
 };
@@ -104,7 +104,7 @@ export const WORDS = {
   placeTask: `Tap the yard to place the beacon, then drive. Try at least two places. Find one where the cloud stays under ${mm(GOOD)} wide on average.`,
   placeTale: tries => {
     const b = byWidth(tries), w = b.at(-1);
-    return `The best place was ${at(b[0])}: the cloud was ${line(b[0])}.${w !== b[0] ? ` The worst of your ${count(tries.length, 'drive')}, at ${at(w)}, left it ${line(w)}.` : ''}`;
+    return `The best place was ${at(b[0])}: the cloud was ${line(b[0])}.${(w.x !== b[0].x || w.y !== b[0].y) ? ` The worst of your ${count(tries.length, 'drive')}, at ${at(w)}, left it ${line(w)}.` : ''}`;
   },
   placeMeans: 'One beacon only says how far away the robot is, so the guesses are left on an arc around it. The route, moving across that arc from many sides, is what finally pins the robot down.',
   placeHead: ['Beacon at', 'Width on average', 'Error at the end'],

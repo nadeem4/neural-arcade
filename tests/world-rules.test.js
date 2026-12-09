@@ -66,6 +66,10 @@ describe('worlds', () => {
     expect(calls).toEqual(['attach', 'resize']);
   });
 
+  it('the top-down board is pure maths: board.js does not import three', () => {
+    expect(readFileSync(join(root, 'worlds/outpost/board.js'), 'utf8')).not.toMatch(/^import .*three/m);
+  });
+
   it('colours and fonts live in a world or a stylesheet', () => {
     const literal = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|font-family|fontFamily|\.font\s*=|\b(?:monospace|sans-serif|serif)\b/;
     const files = [...jsUnder('concepts'), ...jsUnder('assets/stage'), ...readdirSync(join(root, 'games/maze')).filter(n => n.endsWith('.js')).map(n => join(root, 'games/maze', n))];

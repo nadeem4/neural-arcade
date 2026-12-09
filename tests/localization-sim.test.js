@@ -72,7 +72,7 @@ describe('lesson 8, where the beacon goes', () => {
     expect(two).toContain('The worst of your 2 drives, at (0.3, 3.0)');
     expect(two).toContain(`${miss.avg.toFixed(1)} metres wide on average and ${miss.error.toFixed(1)} metres off at the end`);
     expect(WORDS.placeTale([hit])).not.toContain('worst');
-    expect(WORDS.placeTale([hit, hit])).not.toContain('worst');
+    expect(WORDS.placeTale([hit, run(true, AUTO_HIT)])).not.toContain('worst');
   });
 
   it('the table lists a drive per row and the last scene compares the two recorded drives with the learner\'s last', () => {

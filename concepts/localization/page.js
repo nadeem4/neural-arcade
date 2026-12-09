@@ -21,9 +21,8 @@ mount(document.querySelector('.st-root'), kit => {
   return {
     yard: YARD,
     alt: WORDS.alt,
-    ready() { fresh(); },
+    ready() { kit.speed = 2; fresh(); },
     tick() {
-      kit.speed = 2;
       if (!running) return;
       const r = cur.step();
       kit.top(cur.t.x, cur.t.y, cur.t.h);
@@ -36,7 +35,6 @@ mount(document.querySelector('.st-root'), kit => {
     }),
     build({ view: v, btn }) {
       view = v;
-      const sw = kit.seg(WORDS.beaconLabel, btn(WORDS.beaconOff, 'off', { on: !on }) + btn(WORDS.beaconOn, 'on', { on }));
       return {
         place: 2,
         OPEN: { ...WORDS.open, sync() { sc = 0; running = false; on = false; fresh(); } },
@@ -49,7 +47,7 @@ mount(document.querySelector('.st-root'), kit => {
             means: WORDS.wheelsMeans,
             sync() { sc = 1; on = false; fresh(); } },
           { flat: true, title: WORDS.beaconTitle, task: WORDS.beaconTask,
-            controls: () => sw + btn(WORDS.btn, 'go'),
+            controls: () => kit.seg(WORDS.beaconLabel, btn(WORDS.beaconOff, 'off', { on: !on }) + btn(WORDS.beaconOn, 'on', { on })) + btn(WORDS.btn, 'go'),
             async act(a) { if (a === 'go') await record(on); else on = a === 'on'; },
             done: () => !!out.on,
             tale: () => WORDS.beaconTale(out.on, out.off),
