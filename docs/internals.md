@@ -146,7 +146,7 @@ Lesson 1 (`concepts/body-in-the-world/sim.js`) was tuned so a person lasts about
 
 `make(kit)` returns `{ alt, ready, tick, chips, build }`. The frame loop runs `tick` once per 10 ms of the frame clock, scaled by `kit.speed`, and draws the robot from `kit.sim`. The person and the controller are `person(i)` and `controller()` in `sim.js`; `page.js` calls them and never copies them. The page is built with `data-stage="outpost"`, so the generated page links `worlds/outpost/outpost.css`, `build.js` reads the world from `data-stage` in one table (`WORLDS`) and writes the outpost's loader words into the loader's `data-says`; the station name comes from the lesson's part. On a phone (under 861 px) the scene uses the temple's phone tier: no shadows and a pixel ratio of 1.5 at most, so both series run alike on one phone; the frame loop stops while the stage is off screen, and `?fps=1` shows a frame counter, as on the temple.
 
-The kit is 33 geometry-only .glb files (no textures or materials) and one 25 KB atlas, about 0.9 MB in all, converted once from KayKit Space Base Bits; the scene gives every model one material. The ground is one instanced mesh per ground mesh. The measured load wait and frame rate on a mid phone are the owner's to fill in here: wait ____ s, frame rate ____ fps (not measured yet).
+The kit is 33 geometry-only .glb files (no textures or materials) and one 25 KB atlas, about 0.9 MB in all, converted once from KayKit Space Base Bits; the scene gives every model one material. The ground is one instanced mesh per ground mesh.
 
 ### Lesson 2 on the stage
 
