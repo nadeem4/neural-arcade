@@ -53,3 +53,16 @@ export const paintGrid = (g, { s, ox, oy, X }, [W, H], { opened, mine, path, goa
   g.beginPath(); g.arc(...mid(goal), s * .12, 0, 7); g.fill();
   if (note) { g.fillStyle = RED; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(note, ox + s * W / 2, oy + s * H - 6); g.textAlign = 'start'; }
 };
+
+// A path to follow, drawn over the slab: a faint band as wide as the limit either side, the dashed path, the robot's trace, the line from the robot to the point it aims at with a ring on it, and the label of the goal.
+export const paintFollow = (g, { s, X, Y }, _, { path, band, trace, from, aim, goal }) => {
+  const line = (pts, w, col, dash = []) => {
+    g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash); g.lineJoin = g.lineCap = 'round'; g.beginPath();
+    pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(x), Y(y)));
+    g.stroke(); g.setLineDash([]);
+  };
+  line(path, band * s, 'rgba(255,255,255,.12)'); line(path, 2, DIM, [6, 5]); line(trace, 2.5, INK);
+  g.strokeStyle = GOLD; g.lineWidth = 1; g.beginPath(); g.moveTo(X(from[0]), Y(from[1])); g.lineTo(X(aim[0]), Y(aim[1])); g.stroke();
+  g.beginPath(); g.arc(X(aim[0]), Y(aim[1]), 5, 0, 7); g.stroke();
+  g.fillStyle = GOLD; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(goal.label, X(goal.x), Y(goal.y) + 14); g.textAlign = 'start';
+};
