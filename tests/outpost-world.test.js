@@ -101,6 +101,15 @@ describe('play', () => {
     expect(html).toMatch(/<input id="kp" type="range" min="0" max="60" step="1" value="8"/);
   });
 
+  it('kit.plot draws one polyline for each line, gold for the line marked gold, with the axis words', async () => {
+    const { kit } = await start([gate()]);
+    const svg = kit.plot({ lines: [{ pts: [[0, 0], [1, .5]] }, { pts: [[0, 1], [1, 0]], gold: true }], x: [0, 1], y: [0, 1], xl: 'rounds', yl: 'error' });
+    expect(svg.match(/<polyline/g)).toHaveLength(2);
+    expect(svg.match(/class="st-goldline"/g)).toHaveLength(1);
+    expect(svg).toContain('aria-label="error against rounds"');
+    expect(svg).toContain('points="34.0,146.0 412.0,78.0"');
+  });
+
   it('kit.seg wraps buttons in a labelled group', async () => {
     const { kit } = await start([gate()]);
     expect(kit.seg('Motor force', '<button>a</button>')).toBe('<div class="st-seg" role="group" aria-label="Motor force"><button>a</button></div>');

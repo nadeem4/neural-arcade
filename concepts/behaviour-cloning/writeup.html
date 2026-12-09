@@ -1,0 +1,28 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Demonstration</b><span>One run of the job done by a teacher, kept as a list of pairs: what the robot saw, and what the teacher did.</span></th><td>Each drag of the hand to the shelf.</td></tr>
+        <tr><th scope="row"><b>Behaviour cloning</b><span>Training a network to give the teacher's action for what the robot sees, as if the pairs were an answer sheet.</span></th><td>The copy that tries the job alone.</td></tr>
+        <tr><th scope="row"><b>Round</b><span>One pass over every pair, moving the network's numbers a little closer to the teacher's actions.</span></th><td>The practice dial. The copy reaches the shelf only after enough rounds.</td></tr>
+      </tbody>
+    </table>
+    <p>A real robot arm in a workshop is often taught this way: a person guides it through a job a few times, and a network learns to repeat it. The copy is only as good as the places the demonstrations covered, so a teacher shows the job from several starting places.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <p>Every tick of a demonstration adds one pair. Training nudges the network toward each pair, and the copy then acts by asking the network what to do for what it sees.</p>
+      <pre class="code"><code>pairs = []
+for step in demonstration:
+    pairs.append((step.seen, step.action))
+
+for round in range(rounds):
+    for seen, action in pairs:
+        loss = (net(seen) - action) ** 2
+        net.nudge_to_lower(loss)
+
+def copy(seen):
+    return net(seen)</code></pre>
+      <p>Nothing in the loop says where the shelf is. The network only knows what the pairs told it.</p>
+    </details>
+  </section>

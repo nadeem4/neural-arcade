@@ -85,7 +85,10 @@ export default {
     {
       title: 'Learning from a teacher',
       lessons: [
-        { id: 'behaviour-cloning', title: 'Copy the teacher', level: 'behaviour-cloning', video: null, status: 'soon',
+        { id: 'behaviour-cloning', title: 'Copy the teacher', level: 'behaviour-cloning', video: null, status: 'live',
+          question: 'Can a robot learn a job by watching you do it?',
+          learn: "You'll learn how a network copies a teacher: it is shown what the robot saw and what you did, and it learns to give your action for what it sees.",
+          takeaway: 'Record what the robot saw and what you did, then train a network to give your action for what it sees. More demonstrations and enough practice make a better copy.',
           says: 'Record what the robot saw and what you did. Train a network to give your action for what it sees.' },
         { id: 'compounding-error', title: 'Why the copy drifts', level: 'compounding-error', video: null, status: 'soon',
           says: 'One small mistake puts the robot where no demonstration ever was, and the next mistake is bigger. The fix is demonstrations from the places the learner really reaches.' },

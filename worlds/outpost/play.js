@@ -8,14 +8,14 @@ import { makeSim, AT_REST, DT } from './robot.js';
 import { makeScene } from './scene.js';
 import { makeView } from './view.js';
 import { FAILED, SAYS } from './says.js';
-import { fit, metres, paintMarks, paintGrid, paintFollow } from './board.js';
+import { fit, metres, boardPoint, paintMarks, paintGrid, paintFollow, paintTrails } from './board.js';
 import { frame as armFrame, paintArm } from './arm.js';
 
 const padHtml = `<span class="st-keys">You can also hold the Left or Right arrow key.</span><div class="st-pad"><button class="st-b" type="button" data-hold="-1" aria-label="Drive left">${ICON.back}</button><button class="st-b" type="button" data-hold="1" aria-label="Drive right">${ICON.next}</button></div>`;
 
 // `make(kit)` is the lesson: it returns { alt, ready(), tick(), chips(), build(api) }. The world runs tick() every DT of the frame clock, scaled by kit.speed, and draws the robot from kit.sim.
 // A lesson with `arm()` ({ a, b, bolt: { x, y, tol }, ghost: [up, down] or null, labels: [{ text, x, y, dy }] }) gets the arm's side view while a scene is flat, loaded only for it (arm-view.js); `kit.area()` is the clear area, for a tap read with `unframe(frame(area), point)`.
-// A lesson with `yard: [W, H]` and `marks()` ({ route, trail, dots, beacon, ring, note }), `grid()` ({ opened, mine, path, goal, note }, a room of tiles), or `follow()` ({ path, band, trace, from, aim, goal }, a path to drive), gets the top-down board while a scene is flat; `kit.blocks(cells)` puts crates on it at map metres [x, y]. With `{ physics: false }` MuJoCo never loads, there is no kit.makeSim and kit.sim is the robot at rest.
+// A lesson with `yard: [W, H]` and `marks()` ({ route, trail, dots, beacon, ring, note }), `grid()` ({ opened, mine, path, goal, note }, a room of tiles), `follow()` ({ path, band, trace, from, aim, goal }, a path to drive), or `trails()` ({ lines: [{ pts, kind }], dots: [{ x, y, kind }], shelf: [x, y], reach, label }, paths and dots in map metres), gets the top-down board while a scene is flat; `kit.blocks(cells)` puts crates on it at map metres [x, y]. With `{ physics: false }` MuJoCo never loads, there is no kit.makeSim and kit.sim is the robot at rest.
 export function play(root, make, { physics = true } = {}) {
   const id = document.body.dataset.lesson, self = lessonById(id);
   const say = root.querySelector('.st-ld-say');
@@ -26,6 +26,8 @@ export function play(root, make, { physics = true } = {}) {
   const kit = {
     sim: null, F: 0, speed: 1, glow: false, held: 0, onHold: null, padHtml, seg,
     get board() { return scene.onBoard(); },
+    cv: null,
+    point: pt => boardPoint(pt, scene.area(), L.yard),
     top: (x, y, h) => scene.top(x, y, h),
     blocks: cells => scene.blocks(cells),
     area: () => scene.area(),
@@ -37,6 +39,12 @@ export function play(root, make, { physics = true } = {}) {
     show(sim) { kit.sim = sim; scene.show(sim); },
     flag: x => scene.flag(x),
     dial: (id, label, min, max, step, value) => `<label class="st-line" for="${id}">${label}</label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`,
+    plot({ lines, x = [0, 1], y = [0, 1], xl = '', yl = '', w = 420, h = 170 }) {
+      const L = 34, B = 24, px = v => L + (v - x[0]) / (x[1] - x[0]) * (w - L - 8), py = v => h - B - (Math.max(y[0], Math.min(y[1], v)) - y[0]) / (y[1] - y[0]) * (h - B - 10);
+      return `<svg class="st-curve" viewBox="0 0 ${w} ${h}" role="img" aria-label="${yl} against ${xl}"><path d="M${L} 8V${h - B}H${w - 8}" fill="none" class="st-line-dim"/>`
+        + lines.map(l => `<polyline fill="none" class="${l.gold ? 'st-goldline' : 'st-line-dim'}" points="${l.pts.map(([a, b]) => `${px(a).toFixed(1)},${py(b).toFixed(1)}`).join(' ')}"/>`).join('')
+        + `<text x="${L}" y="${h - 6}">${x[0]}</text><text x="${w - 8}" y="${h - 6}" text-anchor="end">${x[1]} ${xl}</text><text x="4" y="16">${y[1]}</text><text x="4" y="${h - B}">${y[0]}</text><text x="${L + 6}" y="16">${yl}</text></svg>`;
+    },
     float(text) {
       const { W, H, pad } = scene.box();
       float(root, text, 'st-pit', (W - pad.r) / 2, pad.t + (H - pad.t - pad.b) * .3, ';white-space:nowrap');
@@ -44,7 +52,7 @@ export function play(root, make, { physics = true } = {}) {
   };
   if (physics) kit.makeSim = opts => makeSim(mj, opts);
   const L = make(kit);
-  const [painterKey, painter, frameOf] = L.arm ? ['arm', paintArm, armFrame] : [L.grid ? 'grid' : L.follow ? 'follow' : 'marks', L.grid ? paintGrid : L.follow ? paintFollow : paintMarks, a => fit(a, L.yard)];
+  const [painterKey, painter, frameOf] = L.arm ? ['arm', paintArm, armFrame] : [L.grid ? 'grid' : L.follow ? 'follow' : L.trails ? 'trails' : 'marks', L.grid ? paintGrid : L.follow ? paintFollow : L.trails ? paintTrails : paintMarks, a => fit(a, L.yard)];
   const armFile = L.arm ? import('./arm-view.js') : null;
   let rig = null;
   if (L.yard) scene.setYard(L.yard);
@@ -115,7 +123,7 @@ export function play(root, make, { physics = true } = {}) {
   const ld = root.querySelector('.st-ld');
   if (!physics && ld) ld.dataset.says = JSON.stringify(SAYS.slice(0, -1));
   mountStage(root, build, {
-    makeView: (cv, gl) => (view = makeView(cv, gl, scene, L.alt)),
+    makeView: (cv, gl) => { kit.cv = cv; return (view = makeView(cv, gl, scene, L.alt)); },
     loaded,
     link: html => linkLessons(html, inTrack, id, '../'),
   });

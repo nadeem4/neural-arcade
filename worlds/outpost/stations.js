@@ -25,7 +25,7 @@ export const STATIONS = [
   },
   {
     models: [['basemodule_garage', -8, 0, -7, 0.15], ['roofmodule_cargo_C', -8, 4.2, -7, 0.15], ['spacetruck', 8.5, 0.4, -8, 2.3, 5], ['spacetruck_trailer', 11, 0.5, -5.5, 2.6, 5],
-      ['solarpanel', 0, 0, -6, 0.2]],
+      ['solarpanel', 0, 0, -6, 0.2], ['cargo_A_packed', 1.5, 0, -4, 0.3]],
     lamps: [[-4.6, -3], [5.5, -5]],
   },
   {
