@@ -14,6 +14,7 @@ const BENDS = { 6: [[-5.6, -11]], 7: [[-6.5, -20], [6, -20]] };
 export const ROUTE = world.stops.flatMap((_, i) => [...(BENDS[i] ?? []).map(p => [...p, -1]), [...world.at(i), i]]);
 
 // The route points to drive through, in order, to go from point `from` to point `to`.
+export const routeOf = stop => ROUTE.findIndex(p => p[2] === stop);
 export const leg = (from, to) => Array.from({ length: Math.abs(to - from) }, (_, k) => from + Math.sign(to - from) * (k + 1));
 
 export const wears = done => ({ arm: done.includes('arm-kinematics'), camera: done.includes('camera-to-action') });

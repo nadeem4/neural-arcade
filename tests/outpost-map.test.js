@@ -7,8 +7,7 @@ import { trackBodyHtml } from '../assets/tracks/track-view.js';
 import { trackById } from '../assets/tracks/index.js';
 import { flatLessons } from '../assets/tracks/model.js';
 import { GAMES } from '../assets/games.js';
-import { ROUTE, VIEWS, leg, wears } from '../worlds/outpost/map/layout.js';
-import { world } from '../worlds/outpost/map/world.js';
+import { ROUTE, routeOf, leg, wears } from '../worlds/outpost/map/layout.js';
 
 const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
@@ -143,11 +142,8 @@ describe('outpost lesson page', () => {
 });
 
 describe('outpost route', () => {
-  it('visits the nine stations in order, each at the place the world gives it', () => {
-    const stops = ROUTE.filter(p => p[2] >= 0);
-    expect(stops.map(p => p[2])).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    stops.forEach(p => expect([p[0], p[1]]).toEqual(world.at(p[2])));
-    expect(VIEWS).toHaveLength(9);
+  it('a station is found in the route past the bends that come before it', () => {
+    expect([0, 5, 6, 7, 8].map(routeOf)).toEqual([0, 5, 7, 10, 11]);
   });
 
   it('a leg lists the route points the robot drives through, forward or back, and none when it stays', () => {

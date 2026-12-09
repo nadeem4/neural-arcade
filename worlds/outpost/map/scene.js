@@ -1,18 +1,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { TextureLoader } from 'three';
-import { canvasTex, M3, put, BOX, CYL, rbox } from '../bits.js';
+import { canvasTex, M3, put, BOX, CYL, rbox, dusk, duskEnv, kitMaterials, groundTiles } from '../bits.js';
 import { makeRobot } from '../robot-view.js';
 import { R } from '../robot.js';
 import { mulberry32 } from '../../../engine/rng.js';
 import { full } from '../../../assets/world-map/card.js';
-import { ROUTE, VIEWS, leg, wears } from './layout.js';
+import { ROUTE, VIEWS, routeOf, leg, wears } from './layout.js';
 import { SITE, LAMPS, NAMES, TILE, COLS, ROWS, X0, Z0, MESA, groundY } from './site.js';
 
 const KIT = new URL('../art/kit/', import.meta.url);
 const WIDE = 861, S = 4, RS = 1.9, SPEED = 16, PIN_UP = [5, 5, 12, 5, 2, 5, 5, 5, 9];
 // How far above a station its pin floats, in metres. On a phone the overview lifts the sensor mast clear of the workshop in front of it.
 const OVER_UP = { 2: 24, 4: -2 };
+const DOT_DONE = new THREE.Color(0xffcf5a), DOT_TODO = new THREE.Color(0x7a4a42);
 const GOLD = 0xffcf5a, NOW = 0xff6a2a, LOCK = 0x6a7cc8;
 // The files a loading bar counts: this module with three, each kit model and the atlas.
 export const LOAD_TOTAL = 1 + NAMES.length + 1;
@@ -20,11 +20,11 @@ export const LOAD_TOTAL = 1 + NAMES.length + 1;
 const glow = (color, k = 1.6) => M3(color, .4, 0, { emissive: color, emissiveIntensity: k });
 const turn = (d, to) => Math.atan2(Math.sin(to - d), Math.cos(to - d));
 
-// The outpost: the island from feature 38's kit, the lit path and the robot at rest. `calm` is reduced motion. `onFrame(pins)` gets each station's pin place in map mode, and `onFps` the frames of the last second.
+// The outpost: the island from the kit, the lit path and the robot at rest. `calm` is reduced motion. `onFrame(pins)` gets each station's pin place in map mode, and `onFps` the frames of the last second.
 export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () => {} }) {
   const loader = new GLTFLoader();
   const tick = f => f.then(v => { onLoad(); return v; });
-  const [atlas, ...models] = await Promise.all([tick(new TextureLoader().loadAsync(new URL('atlas.png', KIT).href)),
+  const [atlas, ...models] = await Promise.all([tick(new THREE.TextureLoader().loadAsync(new URL('atlas.png', KIT).href)),
     ...NAMES.map(n => tick(loader.loadAsync(new URL(`${n}.glb`, KIT).href)))]);
   const kit = Object.fromEntries(NAMES.map((n, i) => [n, models[i].scene]));
   atlas.colorSpace = THREE.SRGBColorSpace; atlas.flipY = false; atlas.generateMipmaps = false; atlas.minFilter = THREE.LinearFilter;
@@ -37,63 +37,18 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .5, 600);
   const rnd = mulberry32(11);
 
-  const sky = canvasTex(8, 512, (g, w, h) => {
-    const k = g.createLinearGradient(0, 0, 0, h);
-    for (const [p, c] of [[0, '#05040f'], [.2, '#120f2e'], [.34, '#3a1d4f'], [.43, '#8a3a52'], [.485, '#f08a4b'], [.505, '#ffc27a'], [.53, '#5a2740'], [.62, '#1b1030'], [1, '#07050f']]) k.addColorStop(p, c);
-    g.fillStyle = k; g.fillRect(0, 0, w, h);
-  });
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(400, 32, 24), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide, fog: false, depthWrite: false })));
-  const stars = new Float32Array(700 * 3);
-  for (let i = 0; i < 700; i++) {
-    const a = rnd() * Math.PI * 2, e = -1.3 + rnd() * 2.8;
-    stars.set([Math.cos(e) * Math.sin(a) * 380, Math.sin(e) * 380, Math.cos(e) * Math.cos(a) * 380], i * 3);
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(stars, 3));
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff1dc, size: 1.6, sizeAttenuation: false, transparent: true, opacity: .8, depthWrite: false })));
-  const moon = new THREE.Sprite(new THREE.SpriteMaterial({
-    fog: false, depthWrite: false,
-    map: canvasTex(256, 256, (g, w) => {
-      const r = w / 2;
-      let k = g.createRadialGradient(r * .7, r * .75, r * .1, r, r, r * .96);
-      k.addColorStop(0, '#ffe2c2'); k.addColorStop(.6, '#d98a66'); k.addColorStop(1, '#5a2a3a');
-      g.fillStyle = k; g.beginPath(); g.arc(r, r, r * .96, 0, 7); g.fill();
-      g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(40,10,30,.35)';
-      for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * w, 8 + rnd() * 26, 5 + rnd() * 14, rnd() * 3, 0, 7); g.fill(); }
-      k = g.createLinearGradient(w * .3, 0, w, w); k.addColorStop(0, 'rgba(0,0,0,0)'); k.addColorStop(1, 'rgba(10,4,20,.92)'); g.fillStyle = k; g.fillRect(0, 0, w, w);
-    }),
-  }));
-  moon.position.set(150, 120, -300); moon.scale.setScalar(110); scene.add(moon);
-  const glowTex = canvasTex(128, 128, (g, w) => {
-    const k = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-    k.addColorStop(0, 'rgba(255,255,255,1)'); k.addColorStop(.25, 'rgba(255,255,255,.5)'); k.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = k; g.fillRect(0, 0, w, w);
-  });
+  const { glowTex, sun } = dusk(scene, rnd, { stars: [-1.3, 2.8], moon: [150, 120, -300, 110], hemi: .85,
+    sun: { at: [-46, 34, 30], to: [0, 0, -2], radius: 2.5, camera: { left: -52, right: 52, top: 44, bottom: -44, near: 1, far: 150 } }, rim: { at: [30, 16, -40], k: 1.3 } });
   const halo = (parent, color, size, x, y, z) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     s.position.set(x, y, z); s.scale.setScalar(size); parent.add(s);
     return s;
   };
 
-  const env = new THREE.Scene();
-  env.background = new THREE.Color(0x140c1c);
-  for (const [w, h, col, k, x, y, z] of [[40, 40, 0x8a7ad8, 1.2, 0, 16, 0], [14, 7, 0xffb070, 8, -12, 5, 8], [10, 6, 0x6f8cff, 3, 12, 5, -8]]) {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));
-    p.position.set(x, y, z); p.lookAt(0, 1, 0); env.add(p);
-  }
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .05).texture;
-  scene.add(new THREE.HemisphereLight(0x8f86e0, 0x5a2a1c, .85));
-  const sun = new THREE.DirectionalLight(0xffb37a, 3.6);
-  sun.position.set(-46, 34, 30); sun.target.position.set(0, 0, -2); sun.castShadow = wide;
-  Object.assign(sun.shadow, { bias: -.0004, normalBias: .04, radius: 2.5 });
-  sun.shadow.mapSize.setScalar(4096);
-  Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 44, bottom: -44, near: 1, far: 150 });
-  const rim = new THREE.DirectionalLight(0x6f8cff, 1.3);
-  rim.position.set(30, 16, -40);
-  scene.add(sun, sun.target, rim);
+  duskEnv(scene, renderer);
+  sun.castShadow = wide; sun.shadow.mapSize.setScalar(4096);
 
-  const kitMat = new THREE.MeshStandardMaterial({ map: atlas, roughness: .62, metalness: 0, envMapIntensity: .8 });
-  const landMat = new THREE.MeshStandardMaterial({ map: atlas, color: 0xe6d2cc, roughness: .9, metalness: 0, envMapIntensity: .5 });
+  const { kitMat, landMat } = kitMaterials(atlas);
   const post = M3(0x565e6b, .45, .7), dark = M3(0x1a1e25, .55, .35), hazard = M3(0xf2c230, .6);
   const spin = [], blink = [], lamps = [];
   const P = (name, x, y, z, ry = 0, k = S) => {
@@ -111,18 +66,8 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     const x = X0 + i * TILE + TILE / 2, z = Z0 + j * TILE + TILE / 2;
     tiles[x > MESA.x && z < MESA.z ? 'terrain_tall' : 'terrain_low'].push(at.clone().makeScale(S, S, S).setPosition(x, 0, z));
   }
-  let texel;
-  for (const [name, list] of Object.entries(tiles)) {
-    kit[name].updateMatrixWorld(true);
-    kit[name].traverse(m => {
-      if (!m.isMesh) return;
-      texel ??= m.geometry.attributes.uv.array.slice(0, 2);
-      const ground = new THREE.InstancedMesh(m.geometry, landMat, list.length);
-      list.forEach((t, k) => ground.setMatrixAt(k, t.clone().multiply(m.matrixWorld)));
-      ground.receiveShadow = true;
-      scene.add(ground);
-    });
-  }
+  const texel = groundTiles(scene, kit.terrain_low, tiles.terrain_low, landMat);
+  groundTiles(scene, kit.terrain_tall, tiles.terrain_tall, landMat);
   const slope = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(TILE, 0), new THREE.Vector2(TILE, MESA.rise)]);
   const ramp = new THREE.Mesh(new THREE.ExtrudeGeometry(slope, { depth: ROWS * TILE / 2 + MESA.z, bevelEnabled: false }), landMat);
   for (let k = 0; k < ramp.geometry.attributes.uv.count; k++) ramp.geometry.attributes.uv.setXY(k, texel[0], texel[1]);
@@ -193,19 +138,16 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     halo(scene, 0xffc078, 8, 30.5, 13.5, -21.5);
   }
 
-  const dotDone = new THREE.MeshBasicMaterial({ color: GOLD }), dotTodo = new THREE.MeshBasicMaterial({ color: 0x7a5a52, transparent: true, opacity: .55 });
   const owner = ROUTE.map(p => p[2]);
   for (let k = owner.length - 2; k >= 0; k--) if (owner[k] < 0) owner[k] = owner[k + 1];
-  const dots = [];
-  const dotGeo = new THREE.CircleGeometry(.3, 14).rotateX(-Math.PI / 2);
+  const spots = [];
   for (let k = 0; k < ROUTE.length - 1; k++) {
     const [ax, az] = ROUTE[k], [bx, bz] = ROUTE[k + 1], n = Math.round(Math.hypot(bx - ax, bz - az) / 1.5);
-    for (let q = 1; q < n; q++) {
-      const x = ax + (bx - ax) * q / n, z = az + (bz - az) * q / n, d = new THREE.Mesh(dotGeo, dotTodo);
-      d.position.set(x, groundY(x, z) + .09, z); d.userData.st = owner[k + 1];
-      scene.add(d); dots.push(d);
-    }
+    for (let q = 1; q < n; q++) spots.push({ x: ax + (bx - ax) * q / n, z: az + (bz - az) * q / n, st: owner[k + 1] });
   }
+  const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(.3, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(), spots.length);
+  spots.forEach(({ x, z }, k) => dots.setMatrixAt(k, at.makeTranslation(x, groundY(x, z) + .09, z)));
+  scene.add(dots);
   const beamTex = canvasTex(4, 128, (g, w, h) => { const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, 'rgba(255,255,255,0)'); k.addColorStop(1, 'rgba(255,255,255,.9)'); g.fillStyle = k; g.fillRect(0, 0, w, h); });
   const beacons = ROUTE.filter(p => p[2] >= 0).map(([x, z]) => {
     const y = groundY(x, z);
@@ -217,7 +159,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     return { ring, beam };
   });
 
-  // The robot at rest: feature 38's shapes, posed by a stand-in for the physics body that only knows where the chassis and wheels are.
+  // The robot at rest: the robot's shapes, posed by a stand-in for the physics body that only knows where the chassis and wheels are.
   const robot = makeRobot(), bot = robot.group, wheelQ = [1, 0, 0, 0], chassisQ = [1, 0, 0, 0];
   const poses = [null, { p: [0, 0, R], q: chassisQ }, { p: [0, .37, R], q: wheelQ }, { p: [0, -.37, R], q: wheelQ }];
   const body = { s: { v: 0, w: 0 }, pose: i => poses[i] };
@@ -237,11 +179,12 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
   if (wide) { const light = new THREE.PointLight(0xffc078, 14, 14, 1.6); light.position.set(.6, 1.6, 0); bot.add(light); }
 
   const dust = (() => {
-    const n = wide ? 260 : 120, p = new Float32Array(n * 3);
+    const n = 260, p = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) p.set([(rnd() - .5) * 90, rnd() * 22, (rnd() - .5) * 70], i * 3);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     const o = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, color: 0xffb080, size: .5, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    o.visible = wide;
     scene.add(o);
     return o;
   })();
@@ -285,7 +228,8 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     return queue.length ? new Promise(r => { arrive = r; }) : Promise.resolve();
   };
   const paintState = () => {
-    for (const d of dots) d.material = d.userData.st <= state.here ? dotDone : dotTodo;
+    spots.forEach(({ st }, k) => dots.setColorAt(k, st <= state.here ? DOT_DONE : DOT_TODO));
+    dots.instanceColor.needsUpdate = true;
     beacons.forEach(({ ring, beam }, i) => {
       const c = full(state, i) ? GOLD : i === state.here ? NOW : LOCK;
       ring.material.color.set(c); beam.material.color.set(c);
@@ -378,10 +322,10 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     setState(s) { state = s; paintState(); },
     setMode(m) {
       mode = m; sel = -1; orb = 0;
-      if (m === 'map') drive(state.here);
+      if (m === 'map') drive(routeOf(state.here));
       setView();
     },
-    focus(i) { sel = i; orb = 0; drive(idxOf(state.world.at(i >= 0 ? i : state.here))); setView(); },
+    focus(i) { sel = i; orb = 0; drive(routeOf(i >= 0 ? i : state.here)); setView(); },
     stand(to) { stand(idxOf(to)); },
     walk: to => drive(idxOf(to)),
     pick(clientX, clientY) {

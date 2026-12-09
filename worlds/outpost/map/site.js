@@ -23,4 +23,4 @@ export const TILE = 8, COLS = 9, ROWS = 7, X0 = -COLS * TILE / 2, Z0 = -ROWS * T
 export const MESA = { x: 4, z: -12, rise: 4 };
 
 // The mesa is the 4 m high ground east of x = 4 and north of z = -12; the ramp up to it runs over x from -4 to 4.
-export const groundY = (x, z) => (z >= MESA.z ? 0 : MESA.rise * Math.max(0, Math.min(1, (x + 4) / TILE)));
+export const groundY = (x, z) => (z >= MESA.z ? 0 : MESA.rise * Math.max(0, Math.min(1, (x - (MESA.x - TILE)) / TILE)));
