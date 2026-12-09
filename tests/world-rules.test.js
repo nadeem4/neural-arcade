@@ -66,8 +66,8 @@ describe('worlds', () => {
     expect(calls).toEqual(['attach', 'resize']);
   });
 
-  it('the top-down board is pure maths: board.js does not import three', () => {
-    expect(readFileSync(join(root, 'worlds/outpost/board.js'), 'utf8')).not.toMatch(/^import .*three/m);
+  it('the top-down board and the arm are pure maths: board.js and arm.js import neither three nor the stage', () => {
+    for (const f of ['board.js', 'arm.js']) expect(readFileSync(join(root, 'worlds/outpost', f), 'utf8'), f).not.toMatch(/^import .*(three|assets\/stage)/m);
   });
 
   it('colours and fonts live in a world or a stylesheet', () => {

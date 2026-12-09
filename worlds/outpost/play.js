@@ -8,11 +8,13 @@ import { makeSim, AT_REST, DT } from './robot.js';
 import { makeScene } from './scene.js';
 import { makeView } from './view.js';
 import { FAILED, SAYS } from './says.js';
-import { fit, metres, paintMarks, paintGrid, paintFollow } from './board.js';
+import { fit, metres, paintMarks, paintGrid, paintFollow, paintArm } from './board.js';
+import { frame as armFrame } from './arm.js';
 
 const padHtml = `<span class="st-keys">You can also hold the Left or Right arrow key.</span><div class="st-pad"><button class="st-b" type="button" data-hold="-1" aria-label="Drive left">${ICON.back}</button><button class="st-b" type="button" data-hold="1" aria-label="Drive right">${ICON.next}</button></div>`;
 
 // `make(kit)` is the lesson: it returns { alt, ready(), tick(), chips(), build(api) }. The world runs tick() every DT of the frame clock, scaled by kit.speed, and draws the robot from kit.sim.
+// A lesson with `arm()` ({ a, b, bolt: { x, y, tol }, ghost: [up, down] or null }) and `labels()` gets the arm's side view while a scene is flat, loaded only for it (arm-view.js); `kit.area()` is the clear area, for a tap read with `unframe(frame(area), point)`.
 // A lesson with `yard: [W, H]` and `marks()` ({ route, trail, dots, beacon, ring, note }), `grid()` ({ opened, mine, path, goal, note }, a room of tiles), or `follow()` ({ path, band, trace, from, aim, goal }, a path to drive), gets the top-down board while a scene is flat; `kit.blocks(cells)` puts crates on it at map metres [x, y]. With `{ physics: false }` MuJoCo never loads, there is no kit.makeSim and kit.sim is the robot at rest.
 export function play(root, make, { physics = true } = {}) {
   const id = document.body.dataset.lesson, self = lessonById(id);
@@ -26,6 +28,7 @@ export function play(root, make, { physics = true } = {}) {
     get board() { return scene.onBoard(); },
     top: (x, y, h) => scene.top(x, y, h),
     blocks: cells => scene.blocks(cells),
+    area: () => scene.area(),
     metres: pt => metres(pt, scene.area(), L.yard),
     reset(sim, th = 0, x = 0, rise = true) {
       if (rise && sim === kit.sim) scene.lift();
@@ -41,7 +44,9 @@ export function play(root, make, { physics = true } = {}) {
   };
   if (physics) kit.makeSim = opts => makeSim(mj, opts);
   const L = make(kit);
-  const [painterKey, painter] = L.grid ? ['grid', paintGrid] : L.follow ? ['follow', paintFollow] : ['marks', paintMarks];
+  const [painterKey, painter] = L.arm ? ['labels', paintArm] : L.grid ? ['grid', paintGrid] : L.follow ? ['follow', paintFollow] : ['marks', paintMarks];
+  const armFile = L.arm ? import('./arm-view.js') : null;
+  let rig = null;
   if (L.yard) scene.setYard(L.yard);
   if (!physics) kit.show(AT_REST);
 
@@ -53,8 +58,9 @@ export function play(root, make, { physics = true } = {}) {
     const el = Math.min(.1, (now - last) / 1000);
     last = now; acc += el * kit.speed;
     while (acc >= DT) { L.tick(); acc -= DT; }
+    rig?.set(L.arm());
     scene.draw(kit.sim, { now, el, glow: kit.glow, force: kit.F });
-    if (L.yard) view.marks(scene.onBoard() ? g => painter(g, fit(scene.area(), L.yard), L.yard, L[painterKey]()) : null);
+    if (L.yard || L.arm) view.marks(scene.onBoard() ? g => painter(g, L.arm ? armFrame(scene.area()) : fit(scene.area(), L.yard), L.yard, L[painterKey]()) : null);
     const [l, r] = L.chips();
     if (l + r !== lastChips) { lastChips = l + r; setChips(l, r); }
     requestAnimationFrame(frame);
@@ -89,9 +95,10 @@ export function play(root, make, { physics = true } = {}) {
     return b;
   };
   const loaded = paint => {
-    const files = physics ? [...scene.files, mujoco] : scene.files, tick = counter(files.length, paint);
+    const files = [...scene.files, ...(physics ? [mujoco] : []), ...(armFile ? [armFile] : [])], tick = counter(files.length, paint);
     for (const f of files) f.then(tick, () => {});
     return Promise.all(files).then(values => {
+      if (armFile) { rig = values.pop().makeArm(); scene.setArm(rig); }
       if (physics) mj = values.pop();
       scene.build(values);
       L.ready();
