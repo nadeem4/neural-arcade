@@ -4,6 +4,8 @@ import { trackById } from './tracks/index.js';
 import { loadProgress } from './tracks/progress.js';
 import { trackBodyHtml } from './tracks/track-view.js';
 
+const SCREENS = { temple: () => import('../worlds/temple/map/screen.js') };
+
 export function renderTrack(doc, track, storage) {
   const el = doc.getElementById('track');
   if (!el) return;
@@ -22,7 +24,7 @@ if (typeof document !== 'undefined') {
     const el = document.getElementById('world');
     const html = document.documentElement;
     if (el && html.classList.contains('gl2')) {
-      import('../worlds/temple/map/screen.js').then(({ mountWorld }) => {
+      (SCREENS[track.world]?.() ?? Promise.reject()).then(({ mountWorld }) => {
         document.getElementById('track').classList.add('has-world');
         const world = mountWorld(el, track, { storage });
         const place = () => {
