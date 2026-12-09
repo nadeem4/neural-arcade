@@ -4,24 +4,28 @@ import { ICON } from '../../assets/stage/icons.js';
 import { flatLessons, lessonById } from '../../assets/tracks/model.js';
 import { linkLessons } from '../../assets/tracks/links.js';
 import { loadMujoco } from './mujoco.js';
-import { makeSim, DT } from './robot.js';
+import { makeSim, AT_REST, DT } from './robot.js';
 import { makeScene } from './scene.js';
 import { makeView } from './view.js';
-import { FAILED } from './says.js';
+import { FAILED, SAYS } from './says.js';
+import { fit, metres, paintMarks } from './board.js';
 
 const padHtml = `<span class="st-keys">You can also hold the Left or Right arrow key.</span><div class="st-pad"><button class="st-b" type="button" data-hold="-1" aria-label="Drive left">${ICON.back}</button><button class="st-b" type="button" data-hold="1" aria-label="Drive right">${ICON.next}</button></div>`;
 
 // `make(kit)` is the lesson: it returns { alt, ready(), tick(), chips(), build(api) }. The world runs tick() every DT of the frame clock, scaled by kit.speed, and draws the robot from kit.sim.
-export function play(root, make) {
+// A lesson with `yard: [W, H]` and `marks()` ({ route, trail, dots, beacon, ring, note }) gets the top-down board while a scene is flat. With `{ physics: false }` MuJoCo never loads, there is no kit.makeSim and kit.sim is the robot at rest.
+export function play(root, make, { physics = true } = {}) {
   const id = document.body.dataset.lesson, self = lessonById(id);
   const say = root.querySelector('.st-ld-say');
-  const mujoco = loadMujoco();
+  const mujoco = physics ? loadMujoco() : null;
   const scene = makeScene(self.partIndex, self.n);
-  let mj, setChips = () => {}, lastChips = '', ready = false, visible = true, looping = false, pending = null;
+  let mj, view, setChips = () => {}, lastChips = '', ready = false, visible = true, looping = false, pending = null;
 
   const kit = {
     sim: null, F: 0, speed: 1, glow: false, held: 0, onHold: null, padHtml, seg,
-    makeSim: opts => makeSim(mj, opts),
+    get board() { return scene.onBoard(); },
+    top: (x, y, h) => scene.top(x, y, h),
+    metres: pt => metres(pt, scene.area(), L.yard),
     reset(sim, th = 0, x = 0, rise = true) {
       if (rise && sim === kit.sim) scene.lift();
       sim.reset(th, x); kit.F = 0;
@@ -34,7 +38,10 @@ export function play(root, make) {
       float(root, text, 'st-pit', (W - pad.r) / 2, pad.t + (H - pad.t - pad.b) * .3, ';white-space:nowrap');
     },
   };
+  if (physics) kit.makeSim = opts => makeSim(mj, opts);
   const L = make(kit);
+  if (L.yard) scene.setYard(L.yard);
+  if (!physics) kit.show(AT_REST);
 
   const fps = new URLSearchParams(location.search).has('fps') && root.querySelector('.st-box').appendChild(Object.assign(document.createElement('p'), { className: 'op-fps' }));
   let last = 0, acc = 0, frames = 0, since = 0;
@@ -45,6 +52,7 @@ export function play(root, make) {
     last = now; acc += el * kit.speed;
     while (acc >= DT) { L.tick(); acc -= DT; }
     scene.draw(kit.sim, { now, el, glow: kit.glow, force: kit.F });
+    if (L.yard) view.marks(scene.onBoard() ? g => paintMarks(g, fit(scene.area(), L.yard), L.yard, L.marks()) : null);
     const [l, r] = L.chips();
     if (l + r !== lastChips) { lastChips = l + r; setChips(l, r); }
     requestAnimationFrame(frame);
@@ -79,11 +87,11 @@ export function play(root, make) {
     return b;
   };
   const loaded = paint => {
-    const files = [...scene.files, mujoco], tick = counter(files.length, paint);
+    const files = physics ? [...scene.files, mujoco] : scene.files, tick = counter(files.length, paint);
     for (const f of files) f.then(tick, () => {});
     return Promise.all(files).then(values => {
-      mj = values.at(-1);
-      scene.build(values.slice(0, -1));
+      if (physics) mj = values.pop();
+      scene.build(values);
       L.ready();
       ready = true; pending?.();
       resume();
@@ -94,8 +102,10 @@ export function play(root, make) {
   };
 
   const inTrack = flatLessons().filter(l => l.trackId === self.trackId);
+  const ld = root.querySelector('.st-ld');
+  if (!physics && ld) ld.dataset.says = JSON.stringify(SAYS.slice(0, -1));
   mountStage(root, build, {
-    makeView: (cv, gl) => makeView(cv, gl, scene, L.alt),
+    makeView: (cv, gl) => (view = makeView(cv, gl, scene, L.alt)),
     loaded,
     link: html => linkLessons(html, inTrack, id, '../'),
   });

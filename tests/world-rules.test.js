@@ -56,13 +56,18 @@ describe('worlds', () => {
   });
 
   it("the outpost's view has the stage's methods", async () => {
+    vi.stubGlobal('devicePixelRatio', 1);
     const { makeView } = await import('../worlds/outpost/view.js');
     const calls = [];
-    const scene = { attach: () => calls.push('attach'), resize: () => calls.push('resize'), setPad: () => calls.push('pad') };
-    const view = makeView({ setAttribute() {} }, {}, scene, 'alt');
+    const scene = { attach: () => calls.push('attach'), resize: () => calls.push('resize'), setPad: () => calls.push('pad'), setBoard() {} };
+    const view = makeView({ setAttribute() {}, getContext: () => ({}), addEventListener() {}, clientWidth: 1, clientHeight: 1 }, {}, scene, 'alt');
     for (const fn of ['resize', 'setPad', 'setFlat', 'wait', 'reset']) expect(view[fn], fn).toBeTypeOf('function');
     expect(Object.keys(view)).toEqual(expect.arrayContaining(['onTap', 'onLand']));
     expect(calls).toEqual(['attach', 'resize']);
+  });
+
+  it('the top-down board is pure maths: board.js does not import three', () => {
+    expect(readFileSync(join(root, 'worlds/outpost/board.js'), 'utf8')).not.toMatch(/^import .*three/m);
   });
 
   it('colours and fonts live in a world or a stylesheet', () => {

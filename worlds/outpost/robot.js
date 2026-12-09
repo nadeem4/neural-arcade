@@ -3,6 +3,9 @@ export const R = 0.26;
 export const DT = 0.01, FELL = 0.8, PAD = 3, DRAG = 0.01;
 export const TORSO = { y: 0.92, h: 0.8 }, HEAD_Y = 1.6;
 
+// A sim that never moves, for a lesson that does not step MuJoCo: the robot stands upright at the origin.
+export const AT_REST = { s: { x: 0, v: 0, th: 0, w: 0 }, drag: DRAG, slope: 0, pose: i => ({ p: [0, [0, 0, .37, -.37][i], R], q: [1, 0, 0, 0] }) };
+
 export const sec = v => v.toFixed(1);
 export const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export const deg = v => Math.round(Math.abs(v) * 180 / Math.PI);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { canvasTex, M3, put, BOX, CYL, dusk, duskEnv, kitMaterials, groundTiles } from './bits.js';
 import { makeRobot } from './robot-view.js';
+import { yardXZ, fit } from './board.js';
 import { R, FELL, PAD, DRAG } from './robot.js';
 import { mulberry32 } from '../../engine/rng.js';
 import { STATIONS, GROUND, LAMP, modelsOf } from './stations.js';
@@ -101,10 +102,38 @@ export function makeScene(stop, lesson) {
     for (let i = 0; i < DUST; i++) { dustPos.set([x + (rnd() - .5) * .5, y + .1, (rnd() - .5) * .6], i * 3); dustVel[i] = [(rnd() - .5) * 1.6, .5 + rnd() * 1.3, (rnd() - .5) * 1.6]; }
   };
 
+  const topCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60);
+  topCam.up.set(0, 0, -1);
+  let yard = null, slab = null, board = false, at = { x: 0, y: 0, h: 0 };
+
   let renderer, W = 1, H = 1, pad = { t: 0, b: 0, r: 0 }, rising = false, down = false, camX = 0, camY = 0;
+  const area = () => ({ x: 0, y: pad.t, w: Math.max(160, W - pad.r), h: Math.max(140, H - pad.t - pad.b) });
   const vis = { x: 0, y: 0, th: 0 }, frame = { d: 9, ox: 0, oy: 0 };
   return {
-    files, build,
+    files, build, area,
+    // The yard of a lesson with a board: a slab of `[W, H]` metres seen straight down while setBoard(true) holds. top(x, y, heading) puts the robot on it in map metres.
+    setYard(size) {
+      yard = size;
+      const [W, H] = size, [x, z] = yardXZ(W / 2, H / 2, size);
+      const tex = canvasTex(W * 100, H * 100, (g, w, h) => {
+        g.fillStyle = '#241c33'; g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2; g.beginPath();
+        for (let i = 0; i <= W; i++) { g.moveTo(i * 100, 0); g.lineTo(i * 100, h); }
+        for (let i = 0; i <= H; i++) { g.moveTo(0, i * 100); g.lineTo(w, i * 100); }
+        g.stroke();
+      });
+      slab = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+      slab.rotation.x = -Math.PI / 2; slab.position.set(x, .04, z); slab.visible = false;
+      scene.add(slab);
+    },
+    setBoard(on) {
+      board = !!(on && slab);
+      if (slab) slab.visible = board;
+      ramp.visible = !board;
+      robot.group.position.set(0, 0, 0); robot.group.rotation.y = 0;
+    },
+    onBoard: () => board,
+    top(x, y, h) { at = { x, y, h }; },
     attach(gl) {
       // The temple's phone tier, so both series run alike on one phone.
       const shadows = innerWidth >= 861;
@@ -152,6 +181,15 @@ export function makeScene(stop, lesson) {
       for (const l of lamps) l.material.opacity = .8 + Math.sin(now / 900 + l.position.x) * .12;
       for (const f of spin) f.rotation.z += el * 2.2;
 
+      if (board) {
+        const [px, pz] = yardXZ(at.x, at.y, yard), [cx, cz] = yardXZ(yard[0] / 2, yard[1] / 2, yard), f = fit(area(), yard);
+        const hx = cx - (f.ox + f.s * yard[0] / 2 - W / 2) / f.s, hz = cz - (f.oy + f.s * yard[1] / 2 - H / 2) / f.s;
+        robot.group.position.set(px, 0, pz); robot.group.rotation.y = at.h;
+        topCam.left = -W / f.s / 2; topCam.right = W / f.s / 2; topCam.top = H / f.s / 2; topCam.bottom = -H / f.s / 2;
+        topCam.updateProjectionMatrix(); topCam.position.set(hx, 20, hz); topCam.lookAt(hx, 0, hz);
+        renderer.render(scene, topCam);
+        return;
+      }
       const phone = W < 700, cw = Math.max(160, W - pad.r), ch = Math.max(140, H - pad.t - pad.b);
       const ppu = Math.min(ch / (down ? 3.1 : 2.5), cw / (phone ? (down ? 4.2 : 2.7) : 5));
       const d = Math.max(4.5, Math.min(20, H / (2 * ppu * TAN)));

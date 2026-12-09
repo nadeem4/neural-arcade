@@ -35,10 +35,11 @@ describe('mount', () => {
 
 describe('play', () => {
   const gate = () => { let go, fail; const p = new Promise((a, b) => { go = a; fail = b; }); return { p, go, fail }; };
-  const start = async files => {
+  const start = async (files, opts) => {
     const world = {}, handlers = {}, L = { alt: 'a', ready: vi.fn(), tick() {}, chips: () => ['', ''], build: () => ({ OPEN: { sync() {} }, STEPS: [] }) }, say = { textContent: '', innerHTML: '' };
-    vi.doMock('../worlds/outpost/mujoco.js', () => ({ loadMujoco: () => files.at(-1).p }));
-    vi.doMock('../worlds/outpost/scene.js', () => ({ makeScene: () => ({ files: files.slice(0, -1).map(f => f.p), build() {}, box: () => ({}) }) }));
+    const loadMujoco = vi.fn(() => files.at(-1).p);
+    vi.doMock('../worlds/outpost/mujoco.js', () => ({ loadMujoco }));
+    vi.doMock('../worlds/outpost/scene.js', () => ({ makeScene: () => ({ files: (opts ? files : files.slice(0, -1)).map(f => f.p), build() {}, box: () => ({}), attach() {}, setYard() {}, show() {} }) }));
     vi.doMock('../worlds/outpost/view.js', () => ({ makeView: () => ({}) }));
     vi.doMock('../assets/stage/stage.js', async importOriginal => ({ seg: (await importOriginal()).seg, float() {}, mountStage: (r, b, w) => Object.assign(world, w) }));
     vi.stubGlobal('document', { body: { dataset: { lesson: 'body-in-the-world' } } });
@@ -48,8 +49,9 @@ describe('play', () => {
     vi.stubGlobal('location', { search: '' });
     const { play } = await import('../worlds/outpost/play.js');
     let kit;
-    play({ querySelector: sel => (sel === '.st-ld-say' ? say : null), addEventListener() {} }, k => { kit = k; return L; });
-    return { world, L, say, kit, handlers };
+    const ld = { dataset: {} };
+    play({ querySelector: sel => (sel === '.st-ld-say' ? say : sel === '.st-ld' ? ld : null), addEventListener() {} }, k => { kit = k; return L; }, opts);
+    return { world, L, say, kit, handlers, loadMujoco, ld };
   };
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); vi.doUnmock('../worlds/outpost/mujoco.js'); vi.doUnmock('../worlds/outpost/scene.js'); vi.doUnmock('../worlds/outpost/view.js'); vi.doUnmock('../assets/stage/stage.js'); });
 
@@ -66,6 +68,18 @@ describe('play', () => {
     files[2].go(); await done;
     expect(seen.at(-1)).toEqual([3, 3]);
     expect([settled, L.ready.mock.calls.length]).toEqual([true, 1]);
+  });
+
+  it('with physics off, MuJoCo is never requested, the loader counts only the scene files and does not say it is starting the simulator', async () => {
+    const files = [gate(), gate()];
+    const { world, loadMujoco, ld, kit } = await start(files, { physics: false });
+    const seen = [];
+    world.loaded((d, t) => seen.push([d, t]));
+    files[0].go(); await Promise.resolve(); await Promise.resolve();
+    expect(seen).toEqual([[1, 2]]);
+    expect(loadMujoco).not.toHaveBeenCalled();
+    expect(kit.makeSim).toBeUndefined();
+    expect(JSON.parse(ld.dataset.says)).toEqual(['Unpacking the crate.', 'Laying the ground.']);
   });
 
   it('keeps the loader up with a reload link when a file fails, and does not reject', async () => {
