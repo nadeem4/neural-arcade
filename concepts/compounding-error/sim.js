@@ -10,7 +10,7 @@ const LOW = 18, FAIL = 10;
 const AMP = .12, VMAX = .012, STEPS = 140, SHOWN = 90;
 const HIDDEN = 12, LR = .03, NET_SEED = 5, SHUFFLE_SEED = 3, ROUNDS = 300, DEMO_SEED = 300;
 
-export const cm = d => Math.round(d * 100 * SIDE);
+const cm = d => Math.round(d * 100 * SIDE);
 const clamp = v => Math.max(-1, Math.min(1, v));
 
 // The corridor winds as a sine round the middle of the board; the demonstrated line runs down its middle.
@@ -41,7 +41,6 @@ export const play = (pol, seed, push, from = Infinity, jitter = .01) => {
   return { path, rec, crash, ok, worst: Math.max(...path.map(q => Math.abs(off(q)))) };
 };
 
-// The first step of a run at which the hand is farther than TAKE from the line, or -1.
 export const strayStep = run => run.path.findIndex(p => Math.abs(off(p)) > TAKE);
 
 const demo = k => play(teacher, DEMO_SEED + k, 0, 0, .004).rec;

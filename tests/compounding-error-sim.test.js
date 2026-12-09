@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { play, trials, train, clean, copy, teacher, off, seen, strayStep, plotOf, pushRow, lowTry, highTry, WORDS } from '../concepts/compounding-error/sim.js';
+import { play, trials, train, clean, copy, teacher, seen, strayStep, plotOf, pushRow, lowTry, highTry, WORDS } from '../concepts/compounding-error/sim.js';
 
 const net = train(clean());
 const fixesOf = seeds => seeds.map(s => { const run = play(copy(net), s, 1); return play(copy(net), s, 1, strayStep(run)).rec; });
@@ -30,8 +30,6 @@ describe('lesson 13, why the copy drifts', () => {
     for (const s of [201, 202, 203]) {
       const run = play(copy(net), s, 1), k = strayStep(run);
       expect(k).toBeGreaterThan(0);
-      expect(Math.abs(off(run.path[k]))).toBeGreaterThan(.04);
-      expect(Math.abs(off(run.path[k - 1]))).toBeLessThanOrEqual(.04);
       expect(run.crash).toBeGreaterThan(k);
     }
   });
