@@ -3,7 +3,7 @@ import { count } from '../../worlds/outpost/index.js';
 export const W = 12, H = 9, MAX_MINE = 20, MIN_MINE = 3;
 const id = (x, y) => y * W + x;
 export const START = id(0, 4), GOAL = id(11, 4);
-export const ROOM = { W, H, start: START, goal: GOAL };
+const ROOM = { W, H, start: START, goal: GOAL };
 export const FIX = [[6, 0], [6, 1], [6, 2], [6, 5], [6, 6], [6, 7], [3, 2], [3, 4], [3, 6], [8, 5], [9, 2], [9, 6]].map(([x, y]) => id(x, y));
 export const GATE = [id(6, 3), id(6, 4), id(11, 1)];
 

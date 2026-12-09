@@ -146,7 +146,7 @@ export function makeScene(stop, lesson) {
       if (!cells.length) return;
       const im = new THREE.InstancedMesh(crateMesh.geometry, crateMat, cells.length), m4 = new THREE.Matrix4();
       cells.forEach(([x, y], i) => { const [px, pz] = yardXZ(x, y, yard); im.setMatrixAt(i, m4.makeScale(CRATE, CRATE, CRATE).setPosition(px, .04, pz)); });
-      im.castShadow = im.receiveShadow = innerWidth >= 861; im.frustumCulled = false;
+      im.castShadow = im.receiveShadow = true; im.frustumCulled = false;
       crates.add(im);
     },
     top(x, y, h) { at = { x, y, h }; },
