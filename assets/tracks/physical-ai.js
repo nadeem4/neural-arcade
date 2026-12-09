@@ -105,7 +105,10 @@ export default {
     {
       title: 'Build the training world',
       lessons: [
-        { id: 'physics-step', title: 'A world in steps', level: 'physics-step', video: null, status: 'soon',
+        { id: 'physics-step', title: 'A world in steps', level: 'physics-step', video: null, status: 'live',
+          question: 'What is a simulator, if it has no robot in it?',
+          learn: "You'll learn that a simulator is one rule that turns numbers into the next numbers, repeated in small steps of time, and that the step must be small enough or the answer goes wrong.",
+          takeaway: 'A simulator is a state and one rule that gives the next state. Run the rule in steps that are small enough and it follows the real robot; make the steps too big and it falls over a robot that would have stayed up.',
           says: 'A simulator is one rule that turns a state and a force into the next state, repeated in small steps of time.' },
         { id: 'contact', title: 'The ground is the hard part', level: 'contact', video: null, status: 'soon',
           says: 'Touching and friction are approximations in every simulator. This is where a simulator and the world differ most.' },

@@ -110,6 +110,13 @@ describe('play', () => {
     expect(svg).toContain('points="34.0,146.0 412.0,78.0"');
   });
 
+  it('kit.plot writes a line label at the end of the line, and nothing for a line without one', async () => {
+    const { kit } = await start([gate()]);
+    const svg = kit.plot({ lines: [{ pts: [[0, 0], [1, .5]], label: '120 ms' }, { pts: [[0, 1], [1, 0]] }], x: [0, 1], y: [0, 1], xl: 'seconds', yl: 'lean' });
+    expect(svg).toContain('<text x="412.0" y="73.0" text-anchor="end">120 ms</text>');
+    expect(svg.match(/text-anchor="end"/g)).toHaveLength(2);
+  });
+
   it('kit.seg wraps buttons in a labelled group', async () => {
     const { kit } = await start([gate()]);
     expect(kit.seg('Motor force', '<button>a</button>')).toBe('<div class="st-seg" role="group" aria-label="Motor force"><button>a</button></div>');
