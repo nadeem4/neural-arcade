@@ -15,19 +15,13 @@ describe('lesson 21, the recorded runs', () => {
     }
   }, 30000);
 
-  it('all three runs reach the mark, and more robots need fewer updates but use more robot-seconds', () => {
-    for (const n of SIZES) expect(runs[n].ok).toBe(true);
-    expect(runs[1].upd).toBeGreaterThan(runs[100].upd);
-    expect(runs[100].upd).toBeGreaterThan(runs[1000].upd);
+  it('more robots use more robot-seconds', () => {
     expect(runs[1].rs).toBeLessThan(runs[100].rs);
     expect(runs[100].rs).toBeLessThan(runs[1000].rs);
   });
 
-  it('this lab runs robots one after another, so 1,000 robots wait longer than 1, but side by side they wait the least', () => {
+  it('this lab runs robots one after another, so 1,000 robots wait longer than 1', () => {
     expect(runs[1000].wall).toBeGreaterThan(runs[1].wall);
-    const side = n => runs[n].upd * 5;
-    expect(side(1000)).toBeLessThan(side(100));
-    expect(side(100)).toBeLessThan(side(1));
   });
 });
 
@@ -56,6 +50,8 @@ describe('lesson 21, scenes 2 and 3: the recorded runs on screen', () => {
   it('the tale quotes the recorded updates and waits', () => {
     const tale = WORDS.moreTale(runs);
     expect(tale).toContain(`in ${runs[1].upd} updates, with 100 robots in ${runs[100].upd}, and with 1,000 robots in ${runs[1000].upd}`);
+    expect(tale).toContain('when this lesson was recorded');
+    expect(WORDS.head[3]).toContain('when this lesson was recorded');
     expect(tale).toContain(`the waits would be ${runs[1000].upd * 5} seconds for 1,000 robots and ${runs[1].upd * 5} for 1`);
   });
 

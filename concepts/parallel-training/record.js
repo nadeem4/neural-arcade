@@ -6,10 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { train, SIZES } from './sim.js';
 
 export const recordRuns = () => {
-  const runs = Object.fromEntries(SIZES.map(n => {
-    const t0 = performance.now(), run = train(n);
-    return [n, { ...run, wall: +((performance.now() - t0) / 1000).toFixed(3) }];
-  }));
+  const runs = Object.fromEntries(SIZES.map(n => [n, train(n)]));
   const story = SIZES.every(n => runs[n].ok) && runs[1].upd > runs[100].upd && runs[100].upd > runs[1000].upd && runs[1000].wall > runs[1].wall;
   if (!story) throw new Error(`the recorded story failed: ${JSON.stringify(SIZES.map(n => [n, runs[n].ok, runs[n].upd, runs[n].wall]))}`);
   return runs;

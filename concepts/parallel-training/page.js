@@ -1,7 +1,7 @@
 import { mount, makeLab, FELL } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import runs from './runs.js';
-import { SIZES, SECONDS, measure, lines, rows, rateWords, WORDS } from './sim.js';
+import { SIZES, SECONDS, SPEED_POLICY, measure, lines, rows, rateWords, WORDS } from './sim.js';
 import { act } from '../continuous-actions/sim.js';
 
 const table = list => `<div class="op-scroll">${sheetTable(WORDS.head, rows(list))}</div>`;
@@ -32,7 +32,7 @@ mount(document.querySelector('.st-root'), kit => {
       kit.glow = job !== null;
       if (job === null) { kit.F = 0; return; }
       if (k === 0) kit.reset(lab, .05);
-      if (k % 2 === 0) u = act([6, 7, 6, 6], lab.s);
+      if (k % 2 === 0) u = act(SPEED_POLICY, lab.s);
       lab.tick(u); kit.F = u;
       if (Math.abs(lab.s.th) > FELL || ++k > 500) k = 0;
     },

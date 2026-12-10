@@ -4,7 +4,8 @@ import { act } from '../continuous-actions/sim.js';
 
 export const SIZES = [1, 100, 1000];
 export const SECONDS = 5;
-const TICKS = SECONDS / DT, NEAR = .1, TESTS = 8, SEED = 1, SPEED_POLICY = [6, 7, 6, 6];
+const TICKS = SECONDS / DT, NEAR = .1, TESTS = 8, SEED = 1;
+export const SPEED_POLICY = [6, 7, 6, 6];
 const CAP = { 1: 20000, 100: 400, 1000: 60 };
 
 const lab = makeLab();
@@ -27,12 +28,12 @@ const roll = (W, seed) => {
 const tests = W => Array.from({ length: TESTS }, (_, i) => roll(W, 9000 + i + 1));
 const held = W => tests(W).reduce((a, t) => a + t.n, 0) / (TESTS * TICKS / SECONDS);
 
-// The curve rolls only measure progress; they are not counted in the robot-seconds.
+// The curve rolls only measure progress; they are counted neither in the robot-seconds nor in the wait.
 export const train = n => {
   const r = mulberry32(SEED), pts = [[0, held([0, 0, 0, 0])]];
-  let m = [0, 0, 0, 0], g = 4, upd = 0, ticks = 0, ok = false;
+  let m = [0, 0, 0, 0], g = 4, upd = 0, ticks = 0, ok = false, wall = 0;
   while (!ok && upd < CAP[n]) {
-    const seed = 1000 + upd, base = roll(m, seed), P = [];
+    const t0 = performance.now(), seed = 1000 + upd, base = roll(m, seed), P = [];
     ticks += base.n;
     for (let i = 0; i < n; i++) { const w = m.map(v => v + g * randn(r)); const t = roll(w, seed); ticks += t.n; P.push({ w, R: t.R }); }
     upd++;
@@ -43,9 +44,10 @@ export const train = n => {
       if (kept.length > 1) g = Math.max(.3, Math.sqrt(kept.flatMap(p => p.w.map((v, j) => (v - em[j]) ** 2)).reduce((a, b) => a + b) / (4 * kept.length)));
     }
     if (base.R > 1000) { const t = tests(m); ticks += t.reduce((a, x) => a + x.n, 0); ok = t.every(x => x.R > 1000); }
+    wall += performance.now() - t0;
     pts.push([ticks * DT, held(m)]);
   }
-  return { n, upd, ok, rs: ticks * DT, pts };
+  return { n, upd, ok, rs: ticks * DT, wall: +(wall / 1000).toFixed(3), pts };
 };
 
 // Times n robots rolling one fixed policy on the learner's own clock. `pause(done)` runs every 50 robots so the page can repaint.
@@ -97,10 +99,10 @@ export const WORDS = {
   moreTitle: 'More robots for each update',
   moreTask: `Train the same policy three times, with 1 robot, 100 robots and 1,000 robots in every update. Each run stops when the policy balances ${SECONDS} seconds after a push and ends on its mark in all ${TESTS} tests.`,
   moreButton: n => robots(n),
-  moreTale: runs => `With 1 robot the policy was found in ${runs[1].upd} updates, with 100 robots in ${runs[100].upd}, and with 1,000 robots in ${runs[1000].upd}. This lab runs the robots one after another, so 1,000 robots took ${fmt(runs[1000].wall)} seconds of waiting and 1 robot took ${fmt(runs[1].wall)}. If every robot of an update ran at the same moment for ${SECONDS} seconds, the waits would be ${side(runs[1000])} seconds for 1,000 robots and ${side(runs[1])} for 1.`,
+  moreTale: runs => `With 1 robot the policy was found in ${runs[1].upd} updates, with 100 robots in ${runs[100].upd}, and with 1,000 robots in ${runs[1000].upd}. The lab runs the robots one after another, so when this lesson was recorded 1,000 robots took ${fmt(runs[1000].wall)} seconds of waiting and 1 robot took ${fmt(runs[1].wall)}. If every robot of an update ran at the same moment for ${SECONDS} seconds, the waits would be ${side(runs[1000])} seconds for 1,000 robots and ${side(runs[1])} for 1.`,
   moreMeans: 'Each extra robot gives the update a better view of what works, so it needs fewer updates. A graphics card can run all the robots of one update side by side, so the wait that counts there is the fifth column, not the fourth. A single real robot has no such choice: it needs the last column.',
   plotX: 'seconds of waiting', plotY: 'seconds upright',
-  head: ['Robots per update', 'Updates', 'Robot-seconds used', 'Waiting in this lab, seconds', 'Waiting if side by side, seconds', 'One real robot alone, hours'],
+  head: ['Robots per update', 'Updates', 'Robot-seconds used', 'Waiting in this lab when this lesson was recorded, seconds', 'Waiting if side by side, seconds', 'One real robot alone, hours'],
   costTitle: 'What it cost',
   costMeans: run => `One real robot would have needed ${fmt(hours(run.rs))} hours to collect what the 1,000-robot run used, with every fall and repair on the way. Simulation turns that into seconds of waiting, which is why robots practise in a simulator first.`,
 };
