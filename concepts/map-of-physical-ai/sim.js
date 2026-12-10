@@ -2,7 +2,7 @@
 import { flatLessons } from '../../assets/tracks/model.js';
 
 const lessons = flatLessons().filter(l => l.trackId === 'physical-ai');
-export const title = n => lessons.find(l => l.n === n).title;
+const title = n => lessons.find(l => l.n === n).title;
 
 export const LAYERS = [
   { name: 'Control', short: 'Control', ls: [1, 2, 3, 4, 5], job: 'Controls engineer' },
@@ -62,7 +62,7 @@ export const WORDS = {
   twoTask: c => `Switch on the layers you think "${CARDS[c].name.toLowerCase()}" needs, then press Check. The stage shows which layers do not match yet. Match two tasks to finish.`,
   twoChip: differ => differ.length ? `Not matching yet: ${differ.map(i => LAYERS[i].short).join(', ')}` : '',
   twoFloat: ok => ok ? 'Matches' : 'Not matching yet',
-  twoTale: won => `Your layers match for ${won.slice(0, 2).map(c => CARDS[c].name.toLowerCase()).join(' and for ')}. For the last one, ${CARDS[won.at(-1)].name.toLowerCase()}, the layers are ${list(need(won.at(-1)).map(i => LAYERS[i].name.toLowerCase()))}.`,
+  twoTale: won => `Your layers match for ${won.slice(0, 2).map(c => CARDS[c].name.toLowerCase()).join(' and for ')}. The last one needs ${list(need(won.at(-1)).map(i => LAYERS[i].name.toLowerCase()))}.`,
   twoMeans: 'Deciding which layers a task needs is the first design step. Each missing layer is a part that someone on the team has to build.',
   threeTitle: 'The whole stack',
   threeTale: () => `Control is needed by ${neededBy(0)} of the ${CARDS.length} tasks and vision and language by ${neededBy(5)}.`,

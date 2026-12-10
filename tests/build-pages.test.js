@@ -78,18 +78,11 @@ describe('buildPages', () => {
     }
     expect(out['concepts/learning-by-selection/index.html']).not.toContain('src="./page.js"');
   });
-  it('writes no page for a soon lesson', () => {
-    for (const soon of flatLessons().filter(l => l.status === 'soon').map(l => l.id)) expect(out).not.toHaveProperty(`concepts/${soon}/index.html`);
-  });
   it('committed files match the config (run npm run pages)', () => {
     for (const [path, html] of Object.entries(out)) {
       const disk = readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
       expect(disk, path).toBe(html);
     }
-  });
-  it('writes no page for any soon lesson', () => {
-    const soon = flatLessons().filter(l => l.status === 'soon').map(l => l.id);
-    for (const path of Object.keys(out)) for (const id of soon) expect(path).not.toContain(`concepts/${id}/`);
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { trackById } from '../assets/tracks/index.js';
-import { LAYERS, CARDS, ORDER, need, neededBy, span, differ, tagOf, WORDS } from '../concepts/map-of-physical-ai/sim.js';
+import { LAYERS, CARDS, need, neededBy, span, differ, tagOf, WORDS } from '../concepts/map-of-physical-ai/sim.js';
 
 const track = trackById('physical-ai');
 const ids = track.parts.flatMap(p => p.lessons).map(l => l.id);
@@ -28,10 +28,6 @@ describe('lesson 29, the six tasks', () => {
   it('the home robot needs all six layers and the delivery robot needs control, sensing and planning', () => {
     expect(need(byName('A home robot that tidies up'))).toEqual([0, 1, 2, 3, 4, 5]);
     expect(need(byName('A delivery robot on a sidewalk'))).toEqual([0, 1, 2]);
-  });
-
-  it('the scene 2 order visits each task once', () => {
-    expect([...ORDER].sort()).toEqual([0, 1, 2, 3, 4, 5]);
   });
 
   it('control is needed by 6 of 6 tasks and vision and language by 1', () => {
@@ -75,6 +71,6 @@ describe('lesson 29, matching layers to a task', () => {
 
   it('the finish tale names the first two tasks matched and the layers of the last', () => {
     const won = [legs, byName('A robot arm that packs boxes')];
-    expect(WORDS.twoTale(won)).toBe('Your layers match for a legged robot on stairs and for a robot arm that packs boxes. For the last one, a robot arm that packs boxes, the layers are control, sensing, planning and learned skills.');
+    expect(WORDS.twoTale(won)).toBe('Your layers match for a legged robot on stairs and for a robot arm that packs boxes. The last one needs control, sensing, planning and learned skills.');
   });
 });

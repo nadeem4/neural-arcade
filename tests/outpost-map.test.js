@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mapState, enterLesson } from '../assets/world-map/state.js';
 import { cardHtml, countHtml } from '../assets/world-map/card.js';
-import { drawerHtml } from '../assets/world-map/drawer.js';
+import { drawerHtml, rowHtml } from '../assets/world-map/drawer.js';
 import { trackPageHtml, lessonPageHtml } from '../assets/tracks/build.js';
 import { trackBodyHtml } from '../assets/tracks/track-view.js';
 import { trackById } from '../assets/tracks/index.js';
@@ -43,6 +43,12 @@ describe('outpost drawer', () => {
     expect(html).toContain('Your robot is here.');
     expect(html).toMatch(/<a class="tm-lr tm-next" href="\.\.\/concepts\/feedback\/"/);
     expect(html).toContain('<span>Continue</span><b>Lesson 3: Feedback</b>');
+  });
+
+  it('a lesson that is not live says Coming soon and is not a link', () => {
+    const d = rowHtml({ id: 'later', n: 30, title: 'Later', status: 'soon' }, [], null, '../');
+    expect(d).toContain('Coming soon');
+    expect(d).not.toContain('<a ');
   });
 
   it('every lesson is live, so every lesson is a link and none says Coming soon', () => {

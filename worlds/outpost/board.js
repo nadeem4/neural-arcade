@@ -102,10 +102,10 @@ export const paintBars = (g, { s, ox, oy }, [W, H], { title, bars }) => {
     const y = top + i * (bh + 4), one = bh < 34, ty = y + (one ? bh / 2 + 4 : 15);
     g.fillStyle = on ? GOLD : BAR_OFF; g.fillRect(ox, y, w, bh);
     if (tag) { g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(ox + 1, y + 1, w - 2, bh - 2); }
-    g.font = `500 ${one ? 11 : 12}px ui-monospace, monospace`; g.fillStyle = on ? BAR_INK : DIM;
-    g.fillText(name, ox + 8, ty, tag && one ? w - 24 - tag.length * 6.6 : w - 16);
+    g.fillStyle = on ? BAR_INK : DIM;
+    g.fillText(name, ox + 8, ty, tag && one ? w - 24 - tag.length * 7.2 : w - 16);
     if (!one) g.fillText(`Lessons ${lessons}`, ox + 8, y + 29, w - 16);
-    if (tag) { g.fillStyle = on ? BAR_INK : RED; g.textAlign = 'right'; g.fillText(tag, ox + w - 8, one ? ty : y + 29, tag.length * 6.6 + 4); g.textAlign = 'left'; }
+    if (tag) { g.fillStyle = on ? BAR_INK : RED; g.textAlign = 'right'; g.fillText(tag, ox + w - 8, one ? ty : y + 29, tag.length * 7.2 + 4); g.textAlign = 'left'; }
   });
 };
 

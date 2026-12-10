@@ -67,7 +67,7 @@ mount(document.querySelector('.st-root'), kit => {
         ],
         reset() { open(0); },
         auto: {
-          1: () => { sel = seen.size; seen.add(sel); },
+          1: () => { sel = CARDS.findIndex((_, i) => !seen.has(i)); seen.add(sel); },
           2: () => { guess = LAYERS.map((_, i) => need(target()).includes(i)); check(); },
         },
       };

@@ -85,8 +85,8 @@ describe('paintBars', () => {
   it('fills a lit bar gold and an unlit one dark, outlines and tags only the tagged bar, and holds every word to a maximum width', () => {
     const g = recorder();
     paintBars(g, frame, [4, 4], { title: 'A task', bars });
-    const fills = g.calls.filter(c => c[0] === 'set' && c[1] === 'fillStyle').map(c => c[2]);
-    expect(fills.slice(1, 3)).toEqual(['#ffcf5a', '#241c33']);
+    const rects = g.calls.map((c, i) => c[0] === 'fillRect' ? g.calls.slice(0, i).filter(x => x[0] === 'set' && x[1] === 'fillStyle').at(-1)[2] : null).filter(Boolean);
+    expect(rects).toEqual(['#ffcf5a', '#2f2542']);
     expect(g.calls.filter(c => c[0] === 'fillRect')).toHaveLength(2);
     expect(g.calls.filter(c => c[0] === 'strokeRect')).toHaveLength(1);
     const words = g.calls.filter(c => c[0] === 'fillText');
