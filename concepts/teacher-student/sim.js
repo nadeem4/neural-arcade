@@ -89,26 +89,36 @@ export const learn = (teachers, wiggle) => {
 const r7 = mulberry32(7);
 export const DELAYS = Array.from({ length: N }, () => Math.floor(r7() * KINDS));
 
-// One robot in the yard's N tests, each with a hidden delay. `pick(d)` is the setting for a test whose delay is kind d. `test` is the first test it fell in, else 0.
+// One robot in the yard's N tests, each with a hidden delay. `pick(d)` is the setting for a test whose delay is kind d. `lean` is the mean lean in degrees after
+// the push over the tests it stayed up in; `test` is the first test it fell in, else 0.
 export const yardTests = (yard, pick, wiggle = 0) => {
-  let n = 0, test = null;
-  DELAYS.forEach((d, i) => { if (trial(yard, pick(d), { delay: TICK * d, push: pushOf(i), wiggle, seed: 50 + i }).ok) n++; else test ??= i; });
-  return { n, test: test ?? 0 };
+  let n = 0, lean = 0, test = null;
+  DELAYS.forEach((d, i) => {
+    const e = trial(yard, pick(d), { delay: TICK * d, push: pushOf(i), wiggle, seed: 50 + i });
+    if (e.ok) { n++; lean += e.lean; } else test ??= i;
+  });
+  return { n, lean: n ? lean / n : 0, test: test ?? 0 };
 };
 
-// The test the student is watched in: a 40 ms delay.
+// The test the student is watched in live: a 40 ms delay.
 export const DEMO = { delay: 2 * TICK, push: 40, seed: 9 };
+
+// How many of the 20 tests a student's final guesses (in ticks) name the right delay.
+export const named = guesses => guesses.filter((g, i) => clampD(g) === DELAYS[i]).length;
 
 const pct = v => `${Math.round(v * 100)} percent`;
 const of20 = n => `${n} of ${N}`;
-const ms = v => `${Math.round(Math.max(0, v) * 10)} ms`;
+const lean = v => `${v.toFixed(2)} degrees`;
+const times = (a, b) => `${Math.round(a / b)} times`;
 
-// The chart: the true delay in gold, and what the student guessed as it listened. `heard` is [tick, reading].
-export const chartLines = heard => [
-  { pts: heard.map(([k]) => [k / 100, DEMO.delay * 10]), label: 'True delay', gold: true, below: true },
-  { pts: heard.map(([k, e]) => [k / 100, Math.max(0, e * 10)]), label: 'Guess' },
+// The chart: for the 20 yard tests in order of true delay, the true delay in gold and what two students finally guessed, in ms.
+const byDelay = DELAYS.map((d, i) => i).sort((a, b) => DELAYS[a] - DELAYS[b] || a - b);
+export const chartLines = (best, none) => [
+  { pts: byDelay.map((t, i) => [i + 1, DELAYS[t] * TICK * 10]), label: 'True delay', gold: true, below: true },
+  { pts: byDelay.map((t, i) => [i + 1, Math.max(0, best[t] * 10)]), label: 'Student' },
+  { pts: byDelay.map((t, i) => [i + 1, Math.max(0, none[t] * 10)]), label: 'No wiggle' },
 ];
-export const chart = (kit, heard) => kit.plot({ lines: chartLines(heard), x: [.3, 1.5], y: [0, 70], xl: 'Seconds', yl: 'Delay in ms' });
+export const chart = (kit, best, none) => kit.plot({ lines: chartLines(best, none), x: [1, N], y: [0, 70], xl: 'Test, by delay', yl: 'Delay in ms' });
 
 export const WORDS = {
   alt: 'The robot balancing on a marked strip at the proving ground',
@@ -127,7 +137,7 @@ export const WORDS = {
   chipYard: 'The yard',
   chipTeacher: i => `Training teacher ${i} of ${KINDS}`,
   chipStudent: `Student learning: ${PRACTICE} practice runs`,
-  chipRight: acc => `Delay named right: ${pct(acc)}`,
+
   floatFell: 'Fell',
   oneTitle: 'Train four teachers',
   oneTask: 'The motor delay in the yard can be 0, 20, 40 or 60 ms. Train one set of controller settings for each delay, in the lab.',
@@ -137,8 +147,8 @@ export const WORDS = {
   twoTitle: 'A robot that is not told',
   twoTask: `Test two robots in the yard, in ${N} tests where the delay is hidden and different from test to test. One always uses the settings for no delay. The other is a teacher that is told the delay.`,
   twoButton: 'Test in the yard',
-  twoTale: runs => `The robot that was not told the delay stayed up in ${of20(runs.blind.n)} tests. The teacher stayed up in ${of20(runs.teacher.n)}.`,
-  twoMeans: 'Knowing the delay is worth a lot. In the real world nobody hands the robot that number.',
+  twoTale: runs => `The robot that was not told the delay stayed up in ${of20(runs.blind.n)} tests and fell in ${N - runs.blind.n}. The teacher stayed up in ${of20(runs.teacher.n)}.`,
+  twoMeans: 'The settings for no delay are too forceful for a motor that answers late. A teacher that knows the delay picks settings that suit it. In the real world nobody hands the robot that number.',
   threeTitle: 'Teach the student to guess',
   threeTask: `The student guesses the delay from its last 20 lean readings. To learn that, it wiggles its motor a little and watches how the lean answers. Pick how much to wiggle, then train it. The student must name the right delay in at least ${pct(GATE)} of its practice tests.`,
   wiggleDial: w => `Wiggle: ${w.toFixed(1)} newton metres`,
@@ -146,14 +156,14 @@ export const WORDS = {
   threeTale: s => `With a wiggle of ${s.wiggle.toFixed(1)}, the student named the right delay in ${pct(s.acc)} of its lab practice tests.`,
   threeMeans: 'The student found the delay by fitting a line to what it felt. The more it wiggles, the more it has to feel, and a student that does not wiggle names the delay right far less often. Try a wiggle of 0 and see.',
   fourTitle: 'The student in the yard',
-  fourTask: `Now test the student in the same ${N} yard tests. It is not told the delay. The chart will show what it guessed in one test where the true delay is ${DEMO.delay * 10} ms.`,
+  fourTask: `Now test the student in the same ${N} yard tests. It is not told the delay. The chart will show, for each test in order of true delay, what the student finally guessed, beside a student that never wiggled.`,
   fourButton: 'Test the student',
-  fourTale: s => `The student stayed up in ${of20(s.yard)} yard tests. In the test shown, the true delay was ${DEMO.delay * 10} ms, its first guess was ${ms(s.demo[0][1])} and its last guess ${ms(s.demo.at(-1)[1])}.`,
-  fourMeans: 'The gold line is the true delay and the other line is what the student guessed at each moment it listened. The student never sees the gold line.',
+  fourTale: (s, none) => `The student stayed up in ${of20(s.yard)} yard tests with an average lean of ${lean(s.lean)} after the push, and named the delay right in ${named(s.guesses)} of the ${N} tests. The student that never wiggled named it right in ${named(none.guesses)}.`,
+  fourMeans: 'The gold line is the true delay. The closer a line follows it, the better the guess. The student that never wiggled only ever guesses the two middle delays.',
   fiveTitle: 'Teacher and student',
-  fiveTale: (runs, s) => `The student stayed up in ${of20(s.yard)} tests, the teacher in ${of20(runs.teacher.n)}, and the robot that was not told in ${of20(runs.blind.n)}. The student that never wiggled named the delay right in ${pct(runs.students[0].acc)} of its practice tests and stayed up in ${of20(runs.students[0].yard)}.`,
-  fiveHead: ['Robot', 'Stayed up'],
-  fiveRows: (runs, s) => [['Not told the delay', of20(runs.blind.n)], ['Student, guessing the delay', of20(s.yard)], ['Teacher, told the delay', of20(runs.teacher.n)], ['Student that never wiggled', of20(runs.students[0].yard)]],
-  fiveMeans: 'A teacher with secret knowledge trains a student that sees only what a real robot would see. The student stayed up about as often as the teacher without being told the delay. Naming the delay right and staying up are two different scores, and the robot that was not told at all stayed up least.',
+  fiveTale: (runs, s) => `The teacher stayed up in ${of20(runs.teacher.n)} with an average lean of ${lean(runs.teacher.lean)}. A robot that always used the gentlest setting stayed up in ${of20(runs.gentle.n)} but leaned ${times(runs.gentle.lean, runs.teacher.lean)} as much. The student leaned ${lean(s.lean)}, ${times(runs.students[0].lean, s.lean)} less than the student that never wiggled. The robot that was not told fell in ${N - runs.blind.n} tests.`,
+  fiveHead: ['Robot', 'Stayed up', 'Average lean after the push'],
+  fiveRows: (runs, s) => [['Not told the delay', runs.blind], ['Always the gentlest setting', runs.gentle], ['Student that never wiggled', { n: runs.students[0].yard, lean: runs.students[0].lean }], ['Student, guessing the delay', { n: s.yard, lean: s.lean }], ['Teacher, told the delay', runs.teacher]].map(([name, r]) => [name, of20(r.n), lean(r.lean)]),
+  fiveMeans: 'A teacher with secret knowledge trains a student that sees only what a real robot would see. The student leaned about as little as the teacher without being told the delay, and a student that never wiggled leaned much more. Staying up does not show this: the gentlest setting also stayed up in every test, at twice the lean.',
   yourBest: n => `Your best: ${of20(n)} in the yard.`,
 };

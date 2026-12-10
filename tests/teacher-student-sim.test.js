@@ -1,12 +1,9 @@
-import { describe, it, expect, beforeAll } from 'vitest';
-import { loadMujoco, makeSim } from '../worlds/outpost/index.js';
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import runs from '../concepts/teacher-student/runs.js';
 import { recordRuns } from '../concepts/teacher-student/record.js';
-import { YARD, trial } from '../concepts/reality-gap/sim.js';
-import { ridge, yardTests, studentPick, DEMO, DELAYS, GATE, KINDS, WORDS } from '../concepts/teacher-student/sim.js';
+import { ridge, clampD, named, DELAYS, GATE, KINDS, WORDS } from '../concepts/teacher-student/sim.js';
 
-let yard;
-beforeAll(async () => { yard = makeSim(await loadMujoco(), YARD); });
 const student = w => runs.students.find(s => s.wiggle === w);
 
 describe('ridge', () => {
@@ -29,11 +26,6 @@ describe('the teachers', () => {
     expect(runs.blind.n).toBeLessThanOrEqual(runs.teacher.n - 5);
   });
 
-  it('the recorded counts are what the yard gives now', () => {
-    expect(yardTests(yard, () => runs.teachers[0]).n).toBe(runs.blind.n);
-    expect(yardTests(yard, d => runs.teachers[d]).n).toBe(runs.teacher.n);
-  });
-
   it('the 20 hidden delays include every kind', () => {
     expect(DELAYS).toHaveLength(20);
     for (let d = 0; d < KINDS; d++) expect(DELAYS).toContain(d);
@@ -51,15 +43,21 @@ describe('the student', () => {
     expect(student(.6).yard).toBeGreaterThanOrEqual(runs.teacher.n - 3);
   });
 
-  it('in the watched test the last guess is within 1 tick of the true delay', () => {
-    const last = student(.6).demo.at(-1)[1];
-    expect(Math.abs(last - DEMO.delay)).toBeLessThanOrEqual(1);
+  it('the student that never wiggles leans at least 3 times more after the push than the one at .6', () => {
+    expect(student(0).lean).toBeGreaterThanOrEqual(3 * student(.6).lean);
   });
 
-  it('the recorded watched guesses are what the yard gives now', () => {
-    const s = student(.6), heard = [];
-    trial(yard, studentPick(s.w, runs.teachers, heard), { ...DEMO, wiggle: .6 });
-    expect(heard.map(([k, e]) => [k, +e.toFixed(2)])).toEqual(s.demo);
+  it('the student that never wiggles only ever names the two middle delays, and the one at .6 names more than 85 percent of the 20 tests', () => {
+    const kinds = new Set(student(0).guesses.map(clampD));
+    expect([...kinds].sort()).toEqual([1, 2]);
+    expect(named(student(.6).guesses)).toBeGreaterThanOrEqual(17);
+  });
+});
+
+describe('knowing the delay', () => {
+  it('a teacher leans less after the push than the one gentlest setting used for every delay, which also stays up in all 20', () => {
+    expect(runs.gentle.n).toBe(20);
+    expect(runs.teacher.lean).toBeLessThan(runs.gentle.lean);
   });
 });
 
@@ -70,12 +68,28 @@ describe('re-recording', () => {
 });
 
 describe('the words', () => {
-  it('quote the recorded counts', () => {
+  it('quote the recorded counts and leans', () => {
+    const s = student(.6), none = student(0);
     expect(WORDS.twoTale(runs)).toContain(`${runs.blind.n} of 20`);
     expect(WORDS.twoTale(runs)).toContain(`${runs.teacher.n} of 20`);
-    const s = student(.6);
-    expect(WORDS.fourTale(s)).toContain(`${s.yard} of 20`);
-    expect(WORDS.fiveRows(runs, s).map(r => r[1])).toEqual([`${runs.blind.n} of 20`, `${s.yard} of 20`, `${runs.teacher.n} of 20`, `${student(0).yard} of 20`]);
-    expect(WORDS.fiveTale(runs, s)).toContain(`${Math.round(student(0).acc * 100)} percent`);
+    expect(WORDS.fourTale(s, none)).toContain(`${s.lean.toFixed(2)} degrees`);
+    expect(WORDS.fiveRows(runs, s).map(r => r.slice(1))).toEqual([
+      [`${runs.blind.n} of 20`, `${runs.blind.lean.toFixed(2)} degrees`],
+      [`${runs.gentle.n} of 20`, `${runs.gentle.lean.toFixed(2)} degrees`],
+      [`${none.yard} of 20`, `${none.lean.toFixed(2)} degrees`],
+      [`${s.yard} of 20`, `${s.lean.toFixed(2)} degrees`],
+      [`${runs.teacher.n} of 20`, `${runs.teacher.lean.toFixed(2)} degrees`],
+    ]);
+  });
+
+  it('the write-up quotes the recorded numbers', () => {
+    const w = readFileSync(new URL('../concepts/teacher-student/writeup.html', import.meta.url), 'utf8');
+    const pc = a => `${Math.round(a * 100)} percent`;
+    for (const t of [`${runs.blind.n} of 20`, `${runs.teacher.n} of 20`, pc(student(0).acc), pc(student(.6).acc), `${runs.gentle.lean.toFixed(2)} degrees`, `${runs.teacher.lean.toFixed(2)} degrees`, `${student(0).lean.toFixed(2)} degrees`, `${student(.6).lean.toFixed(2)} degrees`]) expect(w).toContain(t);
+  });
+
+  it('internals.md quotes the recorded lean settings', () => {
+    const d = readFileSync(new URL('../docs/internals.md', import.meta.url), 'utf8');
+    expect(d).toContain(runs.teachers.map(p => p[0]).join(', '));
   });
 });

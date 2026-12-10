@@ -6,8 +6,8 @@ import { pathToFileURL } from 'node:url';
 
 globalThis.matchMedia ??= () => ({ matches: false });
 const { loadMujoco, makeSim } = await import('../../worlds/outpost/index.js');
-const { YARD, trial } = await import('../reality-gap/sim.js');
-const { KINDS, WIGGLES, DEMO, teach, learn, studentPick, yardTests } = await import('./sim.js');
+const { YARD } = await import('../reality-gap/sim.js');
+const { KINDS, WIGGLES, teach, learn, studentPick, yardTests } = await import('./sim.js');
 
 const r = (v, n) => +v.toFixed(n);
 
@@ -16,18 +16,16 @@ export const recordRuns = async () => {
   const teachers = Array.from({ length: KINDS }, (_, d) => teach(d).map(v => r(v, 2)));
   const students = WIGGLES.map(wiggle => {
     const { w, acc } = learn(teachers, wiggle);
-    const weights = w.map(v => r(v, 4));
-    const heard = [];
-    trial(yard, studentPick(weights, teachers, heard), { ...DEMO, wiggle });
-    return {
-      wiggle, w: weights, acc, yard: yardTests(yard, () => studentPick(weights, teachers), wiggle).n,
-      demo: heard.map(([k, e]) => [k, r(e, 2)]),
-    };
+    const weights = w.map(v => r(v, 4)), heard = [];
+    const { n, lean } = yardTests(yard, () => { const h = []; heard.push(h); return studentPick(weights, teachers, h); }, wiggle);
+    return { wiggle, w: weights, acc, yard: n, lean: r(lean, 4), guesses: heard.map(h => r(h.at(-1)[1], 2)) };
   });
+  const row = ({ n, lean, test }) => ({ n, lean: r(lean, 4), test });
   return {
     teachers,
-    blind: yardTests(yard, () => teachers[0]),
-    teacher: yardTests(yard, d => teachers[d]),
+    blind: row(yardTests(yard, () => teachers[0])),
+    gentle: row(yardTests(yard, () => teachers[KINDS - 1])),
+    teacher: row(yardTests(yard, d => teachers[d])),
     students,
   };
 };

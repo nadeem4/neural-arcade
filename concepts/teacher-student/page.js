@@ -24,7 +24,7 @@ mount(document.querySelector('.st-root'), kit => {
   const test = i => ({ delay: TICK * DELAYS[i], push: pushOf(i), seed: 50 + i });
   const demo = s => ({ ...DEMO, wiggle: s.wiggle });
   const compare = async () => { const i = runs.blind.test; await ride(runs.teachers[0], test(i)); await ride(runs.teachers[DELAYS[i]], test(i)); told = true; };
-  const watch = async () => { const s = latest(), heard = []; await ride(studentPick(s.w, runs.teachers, heard), demo(s)); tested = s; mine = keepBest(ID, s.yard); };
+  const watch = async () => { const s = latest(); await ride(studentPick(s.w, runs.teachers), demo(s)); tested = s; mine = keepBest(ID, s.yard); };
   const teach = async () => { for (let i = 1; i <= KINDS; i++) await labPause(WORDS.chipTeacher(i)); taught = true; show(yard); };
 
   return {
@@ -78,7 +78,7 @@ mount(document.querySelector('.st-root'), kit => {
             sync() { tested = null; show(yard); } },
           { title: WORDS.fiveTitle, done: () => true,
             tale: () => WORDS.fiveTale(runs, tested ?? latest()),
-            extra: () => `${sheetTable(WORDS.fiveHead, WORDS.fiveRows(runs, tested ?? latest()), 1)}${mine == null ? '' : `<p>${WORDS.yourBest(mine)}</p>`}`,
+            extra: () => `${sheetTable(WORDS.fiveHead, WORDS.fiveRows(runs, tested ?? latest()), 3)}${mine == null ? '' : `<p>${WORDS.yourBest(mine)}</p>`}`,
             means: WORDS.fiveMeans,
             sync() { show(yard); } },
         ],
