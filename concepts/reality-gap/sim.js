@@ -1,10 +1,10 @@
-import { makeLab, clamp, FELL, DT, sec, count } from '../../worlds/outpost/index.js';
+import { makeLab, clamp, FELL, DT, count } from '../../worlds/outpost/index.js';
 import { mulberry32, randn } from '../../engine/rng.js';
 
 export const N = 20, YARD = { drag: .03, load: 2 }, LAG = 3;
 export const TESTS = { friction: { drag: YARD.drag }, weight: { load: YARD.load }, delay: { delay: LAG } };
 export const NAMES = Object.keys(TESTS);
-export const STEPS = 60, CANDS = 8, SEED = 1;
+const STEPS = 60, CANDS = 8, SEED = 1;
 const TICKS = 600, PUSH_AT = 150, LOW = N - 3, START = [500, 12, 0, 0], SPREAD = [30, 3, 1, 1], STAND = .03;
 
 // The lab and the delay of one test. The lab never gets a delay of its own: the episode holds every command back, as the yard's does.
@@ -54,8 +54,8 @@ export const passes = (sim, p, o = {}) => {
 };
 
 // Try noisy copies of the setting, keep the best, step halfway to it; every step is scored on 6 pushes of its own.
-export const fit = (make = makeLab) => {
-  const r = mulberry32(SEED), sim = make();
+export const fit = () => {
+  const r = mulberry32(SEED), sim = makeLab();
   const rate = (q, i) => {
     const g = mulberry32(1000 + i);
     let t = 0;
@@ -75,7 +75,7 @@ export const fit = (make = makeLab) => {
 };
 
 const caps = n => n[0].toUpperCase() + n.slice(1);
-export const bad = runs => NAMES.filter(n => runs[n].n < LOW);
+const bad = runs => NAMES.filter(n => runs[n].n < LOW);
 const of20 = n => `${n} of ${N}`;
 
 export const WORDS = {
@@ -118,5 +118,4 @@ export const WORDS = {
   fourHead: ['Where', 'Stayed up'],
   fourRows: r => [['Lab, as trained', of20(r.lab.n)], ['Yard', of20(r.yard.n)]],
   fourMeans: 'The robot learned the simulator, including what the simulator leaves out. The difference between a simulator and the real world is called the reality gap.',
-  best: n => `Your best: ${of20(n)}`,
 };

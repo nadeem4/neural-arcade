@@ -1,7 +1,10 @@
-import { mount, ship, keepBest, makeLab, FELL, deg } from '../../worlds/outpost/index.js';
+import { mount, ship, makeLab, FELL, deg } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import runs from './runs.js';
 import { YARD, LAG, NAMES, episode, setting, WORDS } from './sim.js';
+
+// The lab has no floor, so a robot that falls is held lying at this lean.
+const HELD = 1.5;
 
 mount(document.querySelector('.st-root'), kit => {
   let lab, yard, sim, sc = 0, tried = [], from = 0, job = null, watching = null, view;
@@ -25,7 +28,11 @@ mount(document.querySelector('.st-root'), kit => {
     ready() { lab = makeLab(); yard = kit.makeSim(YARD); home(); },
     tick() {
       kit.glow = !!job; kit.speed = job ? 3 : 1;
-      if (!job) { kit.F = 0; if (Math.abs(sim.s.th) > FELL) sim.tick(0); return; }
+      if (!job) {
+        kit.F = 0;
+        if (Math.abs(sim.s.th) > FELL) { if (sim === yard) sim.tick(0); else Object.assign(sim.s, { th: Math.sign(sim.s.th) * HELD, w: 0, v: 0 }); }
+        return;
+      }
       job.step(); kit.F = job.u;
       if (job.fell) kit.float(WORDS.floatFell);
       if (job.done) job = null;
@@ -33,7 +40,6 @@ mount(document.querySelector('.st-root'), kit => {
     chips: () => [WORDS.chipLean(deg(sim.s.th)), watching ? WORDS.chipTrain : sim === yard ? WORDS.chipYard : WORDS.chipLab],
     build({ view: v, btn }) {
       view = v;
-      const best = () => keepBest('reality-gap', runs.yard.n);
       return {
         place: 7,
         OPEN: { ...WORDS.open, sync() { sc = 0; home(); } },
@@ -62,7 +68,7 @@ mount(document.querySelector('.st-root'), kit => {
             sync() { open(3); } },
           { title: WORDS.fourTitle, done: () => true,
             tale: () => WORDS.fourTale(runs),
-            extra: () => `${sheetTable(WORDS.fourHead, WORDS.fourRows(runs), 1)}<p>${WORDS.best(best())}</p>`,
+            extra: () => sheetTable(WORDS.fourHead, WORDS.fourRows(runs), 1),
             means: WORDS.fourMeans,
             sync() { open(4); } },
         ],
