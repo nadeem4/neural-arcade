@@ -13,6 +13,6 @@ export const ship = async (kit, view, sim, { begin, running }) => {
 // The learner's best count for a lesson, kept in localStorage; a blocked store just means the best is this run's.
 export const keepBest = (id, n) => {
   const key = `na-pa-best-${id}`;
-  try { n = Math.max(n, +localStorage.getItem(key) || 0); localStorage.setItem(key, n); } catch { /* storage blocked */ }
+  try { n = Math.max(n, +localStorage.getItem(key) || 0); localStorage.setItem(key, n); } catch {}
   return n;
 };

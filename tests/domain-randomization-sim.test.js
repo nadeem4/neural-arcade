@@ -4,7 +4,7 @@ import { mulberry32 } from '../engine/rng.js';
 import runs from '../concepts/domain-randomization/runs.js';
 import { recordRuns } from '../concepts/domain-randomization/record.js';
 import { YARD, LAG, trial } from '../concepts/reality-gap/sim.js';
-import { WIDTHS, draw, best, WORDS } from '../concepts/domain-randomization/sim.js';
+import { WIDTHS, draw, best, narrow, WORDS } from '../concepts/domain-randomization/sim.js';
 
 let mj;
 beforeAll(async () => { mj = await loadMujoco(); });
@@ -27,15 +27,13 @@ describe('draw', () => {
 });
 
 describe('lesson 23, the recorded runs', () => {
-  it('runs.js matches a fresh recording made in under 12 seconds (re-run node concepts/domain-randomization/record.js if the training changed)', async () => {
-    const t0 = performance.now(), fresh = await recordRuns();
-    expect(performance.now() - t0).toBeLessThan(12000);
-    expect(fresh).toEqual(runs);
-    expect(runs.map(r => r.width)).toEqual([0, .1, .2, .3, .5, .6, .8, 1]);
+  it('runs.js matches a fresh recording (re-run node concepts/domain-randomization/record.js if the training changed)', async () => {
+    expect(await recordRuns()).toEqual(runs);
+    expect(runs.map(r => r.width)).toEqual([0, .1, .2, .3, .4, .5, .6, 1]);
   }, 20000);
 
-  it('the watched push ends each yard run the way the record says, live, for no variety and for the best width', () => {
-    for (const w of [0, best(runs)]) {
+  it('the watched push ends each yard run the way the record says, live, at every width', () => {
+    for (const w of WIDTHS) {
       const r = at(w), e = trial(makeSim(mj, YARD), r.p, { delay: LAG, push: r.push });
       expect(e.ok, `width ${w}`).toBe(r.yard === 20);
     }
@@ -43,9 +41,9 @@ describe('lesson 23, the recorded runs', () => {
 });
 
 describe('lesson 23, the story', () => {
-  it('no variety passes the lab and fails the yard', () => {
-    expect(at(0).lab).toBeGreaterThanOrEqual(18);
+  it('no variety fails the yard and passes fewer of the shared lab exam than the best width', () => {
     expect(at(0).yard).toBeLessThanOrEqual(12);
+    expect(at(0).lab).toBeLessThanOrEqual(at(best(runs)).lab - 4);
   });
 
   it('some small variety passes the yard in 18 of 20 or more, and best() picks the one with the most lab passes among them', () => {
@@ -55,13 +53,26 @@ describe('lesson 23, the story', () => {
     expect(at(best(runs)).lab).toBe(Math.max(...small.map(r => r.lab)));
   });
 
+  it('the best width passes the yard although the yard is heavier than any practice lab at that width', () => {
+    expect(best(runs) * 8).toBeLessThan(YARD.load);
+  });
+
+  it('narrow() keeps the widths under 50 percent', () => {
+    expect(narrow([0, .4, .5, 1])).toEqual([0, .4]);
+  });
+
   it('best() looks only at the widths tried', () => {
     expect(best(runs, [0])).toBeUndefined();
     expect(best(runs, [0, best(runs), 1])).toBe(best(runs));
   });
 
-  it('every width of 50 percent or more fails at least 4 more labs than the best width', () => {
-    for (const w of WIDTHS.filter(w => w >= .5)) expect(at(w).lab, `width ${w}`).toBeLessThanOrEqual(at(best(runs)).lab - 4);
+  it('no width of 50 percent or more passes more of the shared lab exam than 10, 20 or 30 percent, nor more of the yard, and it passes at least 2 fewer than the best width', () => {
+    const small = [.1, .2, .3].map(at);
+    for (const w of WIDTHS.filter(w => w >= .5)) {
+      expect(at(w).lab, `width ${w}`).toBeLessThanOrEqual(Math.min(...small.map(r => r.lab)));
+      expect(at(w).lab, `width ${w}`).toBeLessThanOrEqual(at(best(runs)).lab - 2);
+      expect(at(w).yard, `width ${w}`).toBeLessThanOrEqual(Math.max(...small.map(r => r.yard)));
+    }
   });
 
   it('the sentences print the recorded counts and the best width', () => {

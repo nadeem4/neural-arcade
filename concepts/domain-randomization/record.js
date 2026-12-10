@@ -13,7 +13,7 @@ export const recordRuns = async () => {
   const yard = makeSim(await loadMujoco(), YARD);
   return WIDTHS.map(width => {
     const p = train(width).map(v => +v.toFixed(2)), { n, push } = passes(yard, p, { delay: LAG });
-    return { width, p, lab: labPasses(width, p), yard: n, push };
+    return { width, p, lab: labPasses(p), yard: n, push };
   });
 };
 

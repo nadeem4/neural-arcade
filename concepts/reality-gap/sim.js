@@ -54,9 +54,10 @@ export const passes = (sim, p, o = {}) => {
 };
 
 // Try noisy copies of the setting, keep the best, step halfway to it; every step is scored on 6 pushes of its own.
-// `world(g)` gives the `{ sim, delay }` of each practice push, drawn from that step's generator; the default is the one lab with no delay.
-export const fit = (world = (lab => () => ({ sim: lab, delay: 0 }))(makeLab())) => {
-  const r = mulberry32(SEED);
+// `world(g)` gives the `{ sim, delay }` of each practice push, drawn from that step's generator; without it every push is in one lab with no delay.
+export const fit = world => {
+  const r = mulberry32(SEED), one = makeLab();
+  world ??= () => ({ sim: one, delay: 0 });
   const rate = (q, i) => {
     const g = mulberry32(1000 + i);
     let t = 0;

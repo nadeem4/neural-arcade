@@ -43,7 +43,7 @@
   <div class="crumb"><a href="../../physical-ai/">Physical AI</a> / Part 8: From the lab to the yard</div>
   <h1>Lesson 23: Domain randomization</h1>
   <p class="question">How do you train a robot for a yard you cannot see?</p>
-  <p class="learn">You'll learn that practising in many labs that differ from each other teaches a robot to cope with a world it never saw, and that too little variety fails and too much makes it fail in the labs it practised in.</p>
+  <p class="learn">You'll learn that practising in many labs that differ from each other teaches a robot to cope with a world it never saw, and that too little variety fails and more than a middle width helps no more.</p>
   <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="reality-gap"></i><i data-id="domain-randomization" class="cur"></i></span></p>
 </section>
 
@@ -72,7 +72,7 @@
     <div class="st-irow"><button class="st-b st-go" data-st="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Step inside</button><button class="st-b" data-st="watch0" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Watch instead</button></div>
   </div><div class="st-ld" data-says="[&quot;Unpacking the crate.&quot;,&quot;Laying the ground.&quot;,&quot;Starting the simulator.&quot;]" role="status" aria-live="polite"><p class="st-ld-k">Lesson 23</p><h2>The proving ground</h2><p class="st-ld-sub">Domain randomization</p><div class="st-ld-track" aria-hidden="true"><i></i></div><p class="st-ld-say">Unpacking the crate.</p></div>
 </div></div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">With no variety the robot fell in the yard. With a little variety, a new weight, friction and delay in every practice run, it stayed up in the yard. With a lot of variety it failed many of the labs it practised in. Domain randomization is a middle width: wide enough that the real world is one more of the labs, and no wider.</p><p class="fin-go"><a class="btn" href="../../physical-ai/#room-8">Back to the outpost</a></p></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">With no variety the robot fell in the yard. With a little variety, a new weight, friction and delay in every practice run, it stayed up in the yard and passed more of the same 20 labs, even though the yard was heavier than any lab it practised in. Wider variety passed no more of those labs and did no more for the yard. Domain randomization is a middle width: enough variety to cope with a world you cannot see, and no more.</p><p class="fin-go"><a class="btn" href="../../physical-ai/#room-8">Back to the outpost</a></p></div>
 </section>
 
 <section class="idea"><h2>The idea</h2><p>Train across many versions of the world so the real one is just one more of them.</p></section>
@@ -89,10 +89,10 @@
       <tbody>
         <tr><th scope="row"><b>Domain randomization</b><span>Training in many simulators that differ from each other, so the real world is just one more of them.</span></th><td>Every practice run got its own weight, friction and motor delay.</td></tr>
         <tr><th scope="row"><b>Variety</b><span>How far the practice labs may differ from each other.</span></th><td>The dial: none, a little, or a lot.</td></tr>
-        <tr><th scope="row"><b>Lab test</b><span>A test in labs the robot has never practised in, each a little different.</span></th><td>Counted as the pushes the robot stayed up for, like the yard test.</td></tr>
+        <tr><th scope="row"><b>Lab exam</b><span>The same 20 labs, each a little different, given to the robot after every training.</span></th><td>Counted as the pushes the robot stayed up for, like the yard test, so the widths can be compared.</td></tr>
       </tbody>
     </table>
-    <p>The last lesson ended with a robot that had learned one lab so well that the yard broke it. This lesson changes the practice, not the robot. Before every practice run the lab gets a new weight on the robot, a new amount of friction and a new delay between a command and the motor acting on it, each drawn at random. The variety dial sets how far those three may stray from the lab you started with. At no variety the robot is trained as before and falls in the yard. With a little variety it has to find one setting that works in all of those labs, and here the setting that works in all of them also worked in the yard, which it has never seen. With a lot of variety the labs are so unlike each other that no single setting suits them, and the robot fails many of the labs it practised in. Domain randomization is the middle: wide enough that the real world is inside the range, no wider.</p>
+    <p>The last lesson ended with a robot that had learned one lab so well that the yard broke it. This lesson changes the practice, not the robot. Before every practice run the lab gets a new weight on the robot, a new amount of friction and a new delay between a command and the motor acting on it, each drawn at random. The variety dial sets how far those three may stray from the lab you started with. At no variety the robot is trained as before and falls in the yard. With a little variety it has to find one setting that works in all of those labs, and here the setting that works in all of them also worked in the yard, which it has never seen. The labs do not have to contain the yard exactly: at 20 percent, the best width in the recording, no practice lab was as heavy as the yard, and the robot still stayed up there. With a lot of variety the labs are so unlike each other that no single setting suits them, and the robot passed no more of the same 20 labs and did no more for the yard. Domain randomization is the middle: enough variety to cope with a world you cannot see, no more.</p>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code><span class="tk">def</span> <span class="tf">random_lab</span>(width):
@@ -108,7 +108,7 @@
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">With no variety the robot fell in the yard. With a little variety, a new weight, friction and delay in every practice run, it stayed up in the yard. With a lot of variety it failed many of the labs it practised in. Domain randomization is a middle width: wide enough that the real world is one more of the labs, and no wider.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">With no variety the robot fell in the yard. With a little variety, a new weight, friction and delay in every practice run, it stayed up in the yard and passed more of the same 20 labs, even though the yard was heavier than any lab it practised in. Wider variety passed no more of those labs and did no more for the yard. Domain randomization is a middle width: enough variety to cope with a world you cannot see, and no more.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/reality-gap/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/reality-gap/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../physical-ai/">Back to the outpost</a></div>
 </main>

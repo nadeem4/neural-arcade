@@ -2,7 +2,7 @@ import { mount, ship, keepBest, makeLab, FELL, deg } from '../../worlds/outpost/
 import { sheetTable } from '../../assets/stage/stage.js';
 import runs from './runs.js';
 import { YARD, LAG, episode } from '../reality-gap/sim.js';
-import { WIDTHS, best, WORDS } from './sim.js';
+import { WIDTHS, best, narrow, WORDS } from './sim.js';
 
 const ID = 'domain-randomization';
 const row = w => runs.find(r => r.width === w);
@@ -51,8 +51,8 @@ mount(document.querySelector('.st-root'), kit => {
             live: dial, input,
             controls: () => btn(WORDS.train, 'go'),
             act: () => go(WIDTHS[idx]),
-            done: () => best(runs, fresh()) != null,
-            tale: () => WORDS.twoTale(runs, fresh()),
+            done: () => best(runs, narrow(fresh())) != null,
+            tale: () => WORDS.twoTale(runs, narrow(fresh())),
             means: WORDS.twoMeans,
             sync() { open(1); } },
           { title: WORDS.threeTitle, task: WORDS.threeTask,
@@ -60,7 +60,7 @@ mount(document.querySelector('.st-root'), kit => {
             controls: () => btn(WORDS.train, 'go'),
             act: () => go(WIDTHS[idx]),
             done: () => fresh().some(w => w >= .5),
-            tale: () => WORDS.threeTale(runs, tried, Math.min(...fresh().filter(w => w >= .5))),
+            tale: () => WORDS.threeTale(runs, narrow(tried), Math.min(...fresh().filter(w => w >= .5))),
             extra: table,
             means: WORDS.threeMeans,
             sync() { open(WIDTHS.indexOf(.6)); } },
