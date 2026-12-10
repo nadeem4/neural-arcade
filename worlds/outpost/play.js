@@ -10,6 +10,7 @@ import { makeView } from './view.js';
 import { FAILED, SAYS } from './says.js';
 import { fit, metres, boardPoint, paintMarks, paintGrid, paintFollow, paintTrails, paintWheel, paintCamera, paintTable, paintBars } from './board.js';
 import { frame as armFrame, paintArm } from './arm.js';
+import { BANK, makeFrame } from './sound.js';
 
 const padHtml = `<span class="st-keys">You can also hold the Left or Right arrow key.</span><div class="st-pad"><button class="st-b" type="button" data-hold="-1" aria-label="Drive left">${ICON.back}</button><button class="st-b" type="button" data-hold="1" aria-label="Drive right">${ICON.next}</button></div>`;
 
@@ -21,7 +22,7 @@ export function play(root, make, { physics = true } = {}) {
   const say = root.querySelector('.st-ld-say');
   const mujoco = physics ? loadMujoco() : null;
   const scene = makeScene(self.partIndex, self.n);
-  let mj, view, setChips = () => {}, lastChips = '', ready = false, visible = true, looping = false, pending = null;
+  let mj, view, audio, sound, setChips = () => {}, lastChips = '', ready = false, visible = true, looping = false, pending = null;
 
   const kit = {
     sim: null, F: 0, speed: 1, glow: false, held: 0, onHold: null, padHtml, seg,
@@ -69,6 +70,7 @@ export function play(root, make, { physics = true } = {}) {
     const pose = rig && L.arm();
     rig?.set(pose);
     scene.draw(kit.sim, { now, el, glow: kit.glow, force: kit.F });
+    sound?.({ F: kit.F, th: kit.sim.s.th });
     if (L.yard || L.arm) view.marks(scene.onBoard() ? g => painter(g, frameOf(scene.area()), L.yard, pose || L[painterKey]()) : null);
     const [l, r] = L.chips();
     if (l + r !== lastChips) { lastChips = l + r; setChips(l, r); }
@@ -98,7 +100,9 @@ export function play(root, make, { physics = true } = {}) {
 
   // The opening card shows at once; a scene that needs the simulator waits for it.
   const build = api => {
-    setChips = api.chips;
+    setChips = api.chips; audio = api.audio; sound = makeFrame(audio);
+    root.addEventListener('input', e => { if (e.target.type === 'range') audio.play('dial'); });
+    root.addEventListener('click', e => { if (e.target.closest('[data-act]:not(:disabled)')) audio.play('tick'); });
     const b = L.build(api);
     for (const o of [b.OPEN, ...b.STEPS]) { const f = o.sync; o.sync = () => (ready ? f.call(o) : (pending = () => f.call(o))); }
     return b;
@@ -125,6 +129,7 @@ export function play(root, make, { physics = true } = {}) {
   mountStage(root, build, {
     makeView: (cv, gl) => { kit.cv = cv; return (view = makeView(cv, gl, scene, L.alt)); },
     loaded,
+    sound: BANK,
     link: html => linkLessons(html, inTrack, id, '../'),
   });
 }

@@ -1,0 +1,8 @@
+Outpost sound files. Every file is CC0 (public domain), converted to mono mp3 from an OpenGameArt item whose page lists the licence as CC0. Each line: file (cue), item page, original file name.
+
+wind.mp3 (wind bed): https://opengameart.org/content/windy-ambient-noise , windy_ambiance_0.ogg
+motor.mp3 (motor loop): https://opengameart.org/content/motor-sound-effect , motor_looping_0.mp3
+thud.mp3 (robot falls): https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx , bfh1_metal_falling_03.ogg
+click.mp3 (buttons): https://opengameart.org/content/interface-sounds , click_001.ogg
+dial.mp3 (dial step): https://opengameart.org/content/interface-sounds , tick_001.ogg
+chime.mp3 (scene done): https://opengameart.org/content/interface-sounds , confirmation_001.ogg

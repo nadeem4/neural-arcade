@@ -7,7 +7,7 @@ Small browser games where tiny neural networks learn in front of you; each game 
 - Browser only: no backend, no accounts, state in localStorage
 - One game teaches one ML idea; brief, (i) buttons, How it works, no tours or quizzes
 - Phone first: playable at 390 px wide; 3D keeps frame rate on a mid phone
-- Art, models and music CC0 only; vendored code keeps its licence beside it (three.js MIT, MuJoCo 4.1.0 Apache-2.0)
+- Art, models, music and sound CC0 only, sound files fetched only once sound is on; vendored code keeps its licence beside it (three.js MIT, MuJoCo 4.1.0 Apache-2.0)
 - Generated files (track/lesson pages, story.json, cavern-runs.js, concepts/ppo/runs.js, concepts/model-based/runs.js, concepts/search/runs.js, concepts/reward-for-a-body/runs.js, concepts/observations/runs.js, concepts/parallel-training/runs.js, concepts/reality-gap/runs.js, concepts/domain-randomization/runs.js, concepts/system-identification/runs.js, concepts/teacher-student/runs.js, concepts/camera-to-action/runs.js, concepts/vision-language-action/runs.js, chicago.json) never hand-edited
 - Tests: Vitest only; full suite stays under ~3 minutes
 
@@ -65,6 +65,7 @@ Release targets:
 - A grid room, the corridor and the chest room draw their floor in 3D: `worlds/temple/lens.js` puts the temple scene (`scene.js` in lesson mode) on a canvas behind the stage canvas, and the room view draws only its marks over it; flat scenes, lessons 23, 24 and 26, and a browser with no WebGL 2 stay 2D
 - A change of look touches files under `worlds/<name>/` and nothing else, except the temple's tokens and `st-` rules in `assets/stage.css`; a new world adds one entry to the `WORLDS` table in `assets/tracks/build.js` (where words, stops, place, loader words, styles); `tests/world-rules.test.js` enforces this
 - Art is CC0 and its licence file sits in `art/`
+- A world never copies a sound from the shell: its files are mp3 in `worlds/<name>/art/sound/` (with `LICENSE-sound.txt`) and its cue list is `worlds/<name>/sound.js`, handed to `mountStage` as `world.sound`; the shared sample player is `makeSound(bank)` in `assets/stage/sound.js`
 
 ## Conventions
 - Adding a lesson is one config entry in its track, its stage or game, one write-up, then `npm run pages`. Generated pages are committed; a test fails on drift. A game's chips and track crumb come from the track configs, so adding a game to a lesson (`game` or a `wild` entry) is all a game page needs; the game's own HTML carries only the empty `#uses` and `#moreFrom` sections
