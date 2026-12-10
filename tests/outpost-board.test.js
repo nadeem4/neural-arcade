@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { yardXZ, fit, metres, boardPoint, bodiesOf, paintTable } from '../worlds/outpost/board.js';
+import { yardXZ, fit, metres, boardPoint, bodiesOf, paintTable, paintBars } from '../worlds/outpost/board.js';
 
 const AREA = { x: 0, y: 40, w: 408, h: 248 };
 const YARD = [10, 6];
@@ -71,5 +71,26 @@ describe('paintTable', () => {
     paintTable(g, frame, [4, 4], { objs, from: null, to: null, say: null, verdict: null });
     expect(g.calls.some(c => c[0] === 'lineTo' && c[1] === 100)).toBe(false);
     expect(g.calls.filter(c => c[0] === 'fillText').map(c => c[1])).toEqual(['red crate', 'blue bucket']);
+  });
+});
+
+describe('paintBars', () => {
+  const frame = { s: 60, ox: 10, oy: 10 };
+  const recorder = () => {
+    const calls = [], g = new Proxy({}, { get: (_, k) => k === 'calls' ? calls : (...a) => calls.push([k, ...a]), set: (_, k, v) => { calls.push(['set', k, v]); return true; } });
+    return g;
+  };
+  const bars = [{ name: 'Control', lessons: '1 to 5', on: true, tag: '' }, { name: 'Sensing', lessons: '6 to 8', on: false, tag: 'needed' }];
+
+  it('fills a lit bar gold and an unlit one dark, outlines and tags only the tagged bar, and holds every word to a maximum width', () => {
+    const g = recorder();
+    paintBars(g, frame, [4, 4], { title: 'A task', bars });
+    const fills = g.calls.filter(c => c[0] === 'set' && c[1] === 'fillStyle').map(c => c[2]);
+    expect(fills.slice(1, 3)).toEqual(['#ffcf5a', '#241c33']);
+    expect(g.calls.filter(c => c[0] === 'fillRect')).toHaveLength(2);
+    expect(g.calls.filter(c => c[0] === 'strokeRect')).toHaveLength(1);
+    const words = g.calls.filter(c => c[0] === 'fillText');
+    expect(words.map(c => c[1])).toEqual(['A task', 'Control', 'Lessons 1 to 5', 'Sensing', 'Lessons 6 to 8', 'needed']);
+    for (const w of words) expect(w[4]).toBeLessThanOrEqual(240);
   });
 });

@@ -93,6 +93,22 @@ export const paintTrails = (g, { s, X, Y }, _, { lines, dots, shelf, reach, labe
   g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(label, X(shelf[0]), Y(shelf[1]) + reach * s + 16); g.textAlign = 'start';
 };
 
+// Six bars stacked over the slab, one for each layer of the stack: a gold bar when the layer is on and a dark one when it is off, with its name and lessons inside, a red outline and a word on the right where `tag` is set, and the title above. Every word is held to the bar by a maximum width.
+const BAR_OFF = '#2f2542', BAR_INK = '#241c33';
+export const paintBars = (g, { s, ox, oy }, [W, H], { title, bars }) => {
+  const w = s * W, top = oy + 20, bh = Math.max(22, (s * H - 20) / bars.length - 4);
+  g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'left'; g.fillStyle = DIM; g.fillText(title, ox, oy + 12, w);
+  bars.forEach(({ name, lessons, on, tag }, i) => {
+    const y = top + i * (bh + 4), one = bh < 34, ty = y + (one ? bh / 2 + 4 : 15);
+    g.fillStyle = on ? GOLD : BAR_OFF; g.fillRect(ox, y, w, bh);
+    if (tag) { g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(ox + 1, y + 1, w - 2, bh - 2); }
+    g.font = `500 ${one ? 11 : 12}px ui-monospace, monospace`; g.fillStyle = on ? BAR_INK : DIM;
+    g.fillText(name, ox + 8, ty, tag && one ? w - 24 - tag.length * 6.6 : w - 16);
+    if (!one) g.fillText(`Lessons ${lessons}`, ox + 8, y + 29, w - 16);
+    if (tag) { g.fillStyle = on ? BAR_INK : RED; g.textAlign = 'right'; g.fillText(tag, ox + w - 8, one ? ty : y + 29, tag.length * 6.6 + 4); g.textAlign = 'left'; }
+  });
+};
+
 // Which body the board shows: the robot unless `top` was given the cart, and neither while there is no place to draw it.
 export const bodiesOf = at => ({ robot: !!at && at.body !== 'cart', cart: !!at && at.body === 'cart' });
 
