@@ -9,7 +9,7 @@ const subsets = LEVELS.reduce((all, n) => all.concat(all.map(s => new Set([...s,
 describe('lesson 27, the recorded runs', () => {
   it('runs.js matches a fresh recording (re-run node concepts/camera-to-action/record.js if the training changed)', async () => {
     expect(await recordRuns()).toEqual(runs);
-  });
+  }, 30000);
 });
 
 describe('lesson 27, what the numbers show', () => {

@@ -1,0 +1,23 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Layer</b><span>One part of a robot's stack, with its own job and its own kind of engineer.</span></th><td>Control, sensing, planning, learned skills, simulator and transfer, and vision and language.</td></tr>
+        <tr><th scope="row"><b>Stack</b><span>All the layers of a robot, each standing on the ones below it.</span></th><td>Every task in this lesson needs control, so control is at the bottom of every stack.</td></tr>
+        <tr><th scope="row"><b>Task map</b><span>The list of layers a task needs.</span></th><td>The home robot's map has all six layers, and the delivery robot's has three.</td></tr>
+      </tbody>
+    </table>
+    <p>A team that builds a real robot does not work on all of it at once. One engineer owns control, another owns sensing, another owns planning, and the people who train the learned skills and the simulator behind them work apart again. This lesson is the map of who owns what.</p>
+    <p>The track put the 28 lessons before this one into six layers. Control keeps the body steady and on its path. Sensing works out where the robot is and what it can see. Planning finds a route and a reach. Learned skills hold what the robot copied or learned by reward. The simulator and transfer layer is where those skills are trained and then carried to the real world. Vision and language is the newest layer, on top, and it lets a robot act from a picture and a sentence.</p>
+    <p>Different tasks need different layers. A cart that follows a line needs only control and sensing. A home robot that tidies up needs all six. Control is needed by all six tasks in this lesson, and vision and language by one. Deciding which layers a task needs is the first design step, and every missing layer is a part someone has to build.</p>
+    <details class="incode">
+      <summary><h3>In code: a task map in Python</h3></summary>
+      <pre class="code"><code>layers = ["control", "sensing", "planning", "learned skills", "simulator", "vision and language"]
+delivery = {"control", "sensing", "planning"}
+
+missing = [l for l in layers if l in delivery and l not in my_guess]
+extra = [l for l in layers if l not in delivery and l in my_guess]</code></pre>
+      <p>A guess matches when nothing is missing and nothing is extra.</p>
+    </details>
+  </section>

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { categoryTarget, conceptsTarget } from '../assets/redirects.js';
-import { flatLessons } from '../assets/tracks/model.js';
 
 describe('old page redirects', () => {
   it('category targets the matching track, else All games', () => {
@@ -15,7 +14,6 @@ describe('old page redirects', () => {
   });
   it('concepts targets a live lesson page, else home', () => {
     expect(conceptsTarget('#pid')).toBe('concepts/pid/');
-    expect(conceptsTarget(`#${flatLessons().find(l => l.status === 'soon').id}`)).toBe('');
     expect(conceptsTarget('#nonsense')).toBe('');
     expect(conceptsTarget('')).toBe('');
   });

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mapState, enterLesson } from '../assets/world-map/state.js';
 import { cardHtml, countHtml } from '../assets/world-map/card.js';
-import { drawerHtml } from '../assets/world-map/drawer.js';
+import { drawerHtml, rowHtml } from '../assets/world-map/drawer.js';
 import { trackPageHtml, lessonPageHtml } from '../assets/tracks/build.js';
 import { trackBodyHtml } from '../assets/tracks/track-view.js';
 import { trackById } from '../assets/tracks/index.js';
@@ -14,7 +14,7 @@ const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
 const all = flatLessons([pai]);
 const NAMES = ['The drop pad', 'The balance rig', 'The sensor mast', 'The cargo maze', 'The workshop', 'The lab', 'The training floor', 'The proving ground', 'The lookout'];
-const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning', 'compounding-error', 'multimodal-actions', 'physics-step', 'contact', 'environment', 'continuous-actions', 'reward-for-a-body', 'observations', 'parallel-training', 'reality-gap', 'domain-randomization', 'system-identification', 'teacher-student', 'ready-to-ship', 'camera-to-action', 'vision-language-action'];
+const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning', 'compounding-error', 'multimodal-actions', 'physics-step', 'contact', 'environment', 'continuous-actions', 'reward-for-a-body', 'observations', 'parallel-training', 'reality-gap', 'domain-randomization', 'system-identification', 'teacher-student', 'ready-to-ship', 'camera-to-action', 'vision-language-action', 'map-of-physical-ai'];
 const card = (i, done = []) => cardHtml(mapState(done, pai), i, done, '../', enterLesson(i, done, pai));
 
 describe('outpost map state', () => {
@@ -45,9 +45,16 @@ describe('outpost drawer', () => {
     expect(html).toContain('<span>Continue</span><b>Lesson 3: Feedback</b>');
   });
 
-  it('every lesson that is not live says Coming soon and is not a link', () => {
+  it('a lesson that is not live says Coming soon and is not a link', () => {
+    const d = rowHtml({ id: 'later', n: 30, title: 'Later', status: 'soon' }, [], null, '../');
+    expect(d).toContain('Coming soon');
+    expect(d).not.toContain('<a ');
+  });
+
+  it('every lesson is live, so every lesson is a link and none says Coming soon', () => {
+    expect(LIVE).toHaveLength(all.length);
     expect(html.match(/href="\.\.\/concepts\//g)).toHaveLength(LIVE.length + 1);
-    expect(html.match(/Coming soon/g)).toHaveLength(all.length - LIVE.length);
+    expect(html).not.toContain('Coming soon');
   });
 
   it('with no live lesson left to do, has no Continue block', () => {
@@ -64,10 +71,10 @@ describe('the camera pod', () => {
 });
 
 describe('outpost station card', () => {
-  it('a station enters its first lesson that is not done and says Coming soon on the one that is not live', () => {
+  it('a station enters its first lesson that is not done', () => {
     const html = card(8);
     expect(html).toContain('<span>Enter</span><b>Lesson 27: From camera to action</b>');
-    expect(html.match(/Coming soon/g)).toHaveLength(1);
+    expect(html).not.toContain('Coming soon');
     expect(html).toContain('<h2>The lookout</h2>');
   });
 

@@ -8,14 +8,14 @@ import { makeSim, AT_REST, DT } from './robot.js';
 import { makeScene } from './scene.js';
 import { makeView } from './view.js';
 import { FAILED, SAYS } from './says.js';
-import { fit, metres, boardPoint, paintMarks, paintGrid, paintFollow, paintTrails, paintWheel, paintCamera, paintTable } from './board.js';
+import { fit, metres, boardPoint, paintMarks, paintGrid, paintFollow, paintTrails, paintWheel, paintCamera, paintTable, paintBars } from './board.js';
 import { frame as armFrame, paintArm } from './arm.js';
 
 const padHtml = `<span class="st-keys">You can also hold the Left or Right arrow key.</span><div class="st-pad"><button class="st-b" type="button" data-hold="-1" aria-label="Drive left">${ICON.back}</button><button class="st-b" type="button" data-hold="1" aria-label="Drive right">${ICON.next}</button></div>`;
 
 // `make(kit)` is the lesson: it returns { alt, ready(), tick(), chips(), build(api) }. The world runs tick() every DT of the frame clock, scaled by kit.speed, and draws the robot from kit.sim.
 // A lesson with `arm()` ({ a, b, bolt: { x, y, tol }, ghost: [up, down] or null, labels: [{ text, x, y, dy }] }) gets the arm's side view while a scene is flat, loaded only for it (arm-view.js); `kit.area()` is the clear area, for a tap read with `unframe(frame(area), point)`.
-// A lesson with `yard: [W, H]` and `marks()` ({ route, trail, dots, beacon, ring, note }), `grid()` ({ opened, mine, path, goal, note }, a room of tiles), `follow()` ({ path, band, trace, from, aim, goal }, a path to drive), `trails()` ({ lines: [{ pts, kind }], dots: [{ x, y, kind }], shelf: [x, y], reach, label }, paths and dots in map metres; `shelf` may be left out) or `wheel()` ({ z, note }, one wheel at height `z` metres over a floor line, drawn five times taller) or `table()` ({ objs: [{ x, y, col (0 to 4), kind (0 to 4), name, target }], from, to, say, verdict }, four objects on the floor and a line to the one chosen) or `camera()` ({ side, shelf, path, ok, pic, cells, label }, a square workshop of `side` metres with its shelf and path, and beside it the picture a camera takes of it), gets the top-down board while a scene is flat; `kit.blocks(cells)` puts crates on it at map metres [x, y]. With `{ physics: false }` MuJoCo never loads, there is no kit.makeSim and kit.sim is the robot at rest.
+// A lesson with `yard: [W, H]` and `marks()` ({ route, trail, dots, beacon, ring, note }), `grid()` ({ opened, mine, path, goal, note }, a room of tiles), `follow()` ({ path, band, trace, from, aim, goal }, a path to drive), `trails()` ({ lines: [{ pts, kind }], dots: [{ x, y, kind }], shelf: [x, y], reach, label }, paths and dots in map metres; `shelf` may be left out) or `wheel()` ({ z, note }, one wheel at height `z` metres over a floor line, drawn five times taller) or `table()` ({ objs: [{ x, y, col (0 to 4), kind (0 to 4), name, target }], from, to, say, verdict }, four objects on the floor and a line to the one chosen) or `bars()` ({ title, bars: [{ name, lessons, on, tag }] }, stacked bars, lit when on) or `camera()` ({ side, shelf, path, ok, pic, cells, label }, a square workshop of `side` metres with its shelf and path, and beside it the picture a camera takes of it), gets the top-down board while a scene is flat; `kit.blocks(cells)` puts crates on it at map metres [x, y]. With `{ physics: false }` MuJoCo never loads, there is no kit.makeSim and kit.sim is the robot at rest.
 export function play(root, make, { physics = true } = {}) {
   const id = document.body.dataset.lesson, self = lessonById(id);
   const say = root.querySelector('.st-ld-say');
@@ -52,7 +52,7 @@ export function play(root, make, { physics = true } = {}) {
   };
   if (physics) kit.makeSim = opts => makeSim(mj, opts);
   const L = make(kit);
-  const [painterKey, painter, frameOf] = L.arm ? ['arm', paintArm, armFrame] : [L.grid ? 'grid' : L.follow ? 'follow' : L.trails ? 'trails' : L.wheel ? 'wheel' : L.camera ? 'camera' : L.table ? 'table' : 'marks', L.grid ? paintGrid : L.follow ? paintFollow : L.trails ? paintTrails : L.wheel ? paintWheel : L.camera ? paintCamera : L.table ? paintTable : paintMarks, a => fit(a, L.yard)];
+  const [painterKey, painter, frameOf] = L.arm ? ['arm', paintArm, armFrame] : [L.grid ? 'grid' : L.follow ? 'follow' : L.trails ? 'trails' : L.wheel ? 'wheel' : L.camera ? 'camera' : L.table ? 'table' : L.bars ? 'bars' : 'marks', L.grid ? paintGrid : L.follow ? paintFollow : L.trails ? paintTrails : L.wheel ? paintWheel : L.camera ? paintCamera : L.table ? paintTable : L.bars ? paintBars : paintMarks, a => fit(a, L.yard)];
   const armFile = L.arm ? import('./arm-view.js') : null;
   let rig = null;
   if (L.yard) scene.setYard(L.yard);

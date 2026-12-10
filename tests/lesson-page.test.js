@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { mountLessonPage } from '../assets/lesson-page.js';
-import { flatLessons } from '../assets/tracks/model.js';
-
-const SOON = flatLessons().find(l => l.status === 'soon').id;
 
 // A tiny stand-in for the document: just the elements the runtime touches.
 function fakeDoc() {
@@ -70,9 +67,9 @@ describe('mountLessonPage', () => {
     mountLessonPage({ id: 'value', base: '../../', doc, storage: store('["policy"]') });
     expect(segs.map(x => x.classList.has('done'))).toEqual([true, false, false]);
   });
-  it('does nothing and does not throw for an unknown or soon lesson', () => {
+  it('does nothing and does not throw for an unknown lesson', () => {
     const { doc, markDone } = fakeDoc();
-    for (const id of [SOON, 'nope', undefined]) {
+    for (const id of ['nope', undefined]) {
       expect(() => mountLessonPage({ id, base: '../../', doc, storage: store(null) })).not.toThrow();
     }
     expect(markDone.handler).toBeNull();
