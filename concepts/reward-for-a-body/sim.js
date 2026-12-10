@@ -2,7 +2,7 @@ import { makeLab, makeSim, FELL, DT, sec, count } from '../../worlds/outpost/ind
 import { mulberry32, randn } from '../../engine/rng.js';
 import { act } from '../continuous-actions/sim.js';
 
-export const SECONDS = 5, STAND = 4.5, CALM = 12;
+const SECONDS = 5, STAND = 4.5, CALM = 12;
 export const YARD_LEAN = .05, PUSH_AT = 200;
 const ROUNDS = 25, TRIES = 16, KEPT = 4, SEED = 2, TICKS = SECONDS / DT, HZ = 1 / DT;
 // The mockup's policy tripled its weighted sum and started each weight 10 apart; lesson 18's act does not triple, so the same start is 30.

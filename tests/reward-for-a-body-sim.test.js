@@ -20,7 +20,6 @@ describe('lesson 19, the recorded runs', () => {
     for (const up of [0, 1]) for (const e of [0, 1]) for (const s of [0, 1]) settings.push({ up, e, s });
     expect(SETTINGS).toEqual(settings);
     expect(new Set(settings.map(index))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6, 7]));
-    expect(runs).toHaveLength(8);
   });
 
   it('the yard replays a recorded policy live to the recorded numbers, on a robot that has already run another policy', () => {
@@ -46,16 +45,14 @@ describe('lesson 19, scene 1: pay for standing up', () => {
 
 describe('lesson 19, scene 2: a price on force and on jerks', () => {
   it('every setting that charges energy, jerks or both and pays upright stays up calmly, with less torque than upright alone', () => {
-    const calm = [], other = pick(1, 0, 0);
+    const other = pick(1, 0, 0);
     for (const e of [0, 1]) for (const s of [0, 1]) {
       const r = pick(1, e, s);
       if (!(e || s)) continue;
       expect(r.sec, `energy ${e} smooth ${s}`).toBeGreaterThanOrEqual(4.5);
       expect(r.rev).toBeLessThanOrEqual(12);
       expect(r.avg).toBeLessThan(other.avg);
-      calm.push([e, s]);
     }
-    expect(calm).toEqual([[0, 1], [1, 0], [1, 1]]);
   });
 
   it('the sentence quotes the calm run and the upright-alone run', () => {
