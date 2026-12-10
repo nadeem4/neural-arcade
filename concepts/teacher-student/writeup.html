@@ -1,0 +1,22 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Teacher</b><span>A policy trained with a number the real robot is never told.</span></th><td>It was told the motor's delay and had one set of settings for each of four delays.</td></tr>
+        <tr><th scope="row"><b>Student</b><span>A policy that must work out that hidden number from what it can sense.</span></th><td>It guessed the delay from the last 20 lean readings and used the teacher's settings for its guess.</td></tr>
+        <tr><th scope="row"><b>Wiggle</b><span>A small extra push the robot adds to its own motor so that the lean has something to answer.</span></th><td>The dial: how much the student wiggled while it learned to guess.</td></tr>
+      </tbody>
+    </table>
+    <p>The last lesson matched the lab to the yard by measuring. Some numbers cannot be measured once and left: the delay between a command and the motor acting on it can differ from one robot to the next. This lesson trains a teacher for each delay, in the lab where the delay can be set. Each teacher is told the delay, so each finds settings that suit it. The later the motor, the gentler the settings have to be. A robot that always used the settings for no delay stayed up in 13 of 20 yard tests with a hidden delay. A teacher that was told the delay stayed up in all 20.</p>
+    <p>In the real world nobody tells the robot. So a student learns to guess the delay. It reads how the lean changed over the last 20 ticks and how each of its recent commands agrees with that change, and it learns a weighted sum of those eight numbers that comes out as the delay. A robot that holds perfectly still gives that sum little to work with, so the student adds a small wiggle to its motor while it learns. With no wiggle the student named the delay right in 45 percent of its lab practice tests. With a wiggle of 0.6 newton metres it named it right in 93 percent. Once it has listened it picks the teacher's settings for the delay it guessed. In the yard, with the delay hidden, it stayed up in 20 of 20 tests, as often as the teacher. The student that never wiggled stayed up in 20 of 20 as well, so staying up does not show how good the guess was. The practice score does.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>features = [agree(lean_change, command, lag) for lag in range(8)]
+delay = weights @ features + offset
+
+teacher = settings[true_delay]
+student = settings[round(delay / 2)]</code></pre>
+      <p>The teacher reads the true delay. The student reads its guess of it, learned from practice runs where the true delay was known.</p>
+    </details>
+  </section>

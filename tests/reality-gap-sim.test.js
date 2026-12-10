@@ -60,3 +60,33 @@ describe('lesson 22, the delay test', () => {
     expect(strong.s.v).not.toBe(idle.s.v);
   });
 });
+
+describe('the episode, for a student that feels its way', () => {
+  const lean = (o, p = [60, 14, 6, 9]) => {
+    const sim = makeLab(); sim.reset(.03);
+    const e = episode(sim, p, { delay: 2, ...o });
+    for (let k = 0; k < 200; k++) e.step();
+    return e;
+  };
+
+  it('records the lean and the command of every tick it has run', () => {
+    const e = lean({});
+    expect(e.tr.th).toHaveLength(200);
+    expect(e.tr.u).toHaveLength(200);
+    expect(e.tr.th[0]).toBeCloseTo(.03, 5);
+  });
+
+  it('a wiggle changes the commands, the same seed the same way each time, and none leaves them as they were', () => {
+    const plain = lean({}).tr.u, a = lean({ wiggle: .6, seed: 3 }).tr.u, b = lean({ wiggle: .6, seed: 3 }).tr.u;
+    expect(a).toEqual(b);
+    expect(a).not.toEqual(plain);
+    expect(lean({ wiggle: 0, seed: 3 }).tr.u).toEqual(plain);
+  });
+
+  it('a setting may be a function of the tick and the record so far, asked whenever the controller reads', () => {
+    const asked = [];
+    lean({}, (k, tr) => { asked.push([k, tr.th.length]); return [60, 14, 6, 9]; });
+    expect(asked.slice(0, 3)).toEqual([[0, 0], [2, 2], [4, 4]]);
+    expect(asked).toHaveLength(100);
+  });
+});
