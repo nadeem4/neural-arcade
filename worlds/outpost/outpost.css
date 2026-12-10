@@ -5,3 +5,6 @@
 [data-stage="outpost"] .op-scroll { overflow-x: auto; }
 [data-stage="outpost"] .op-scroll table { width: max-content; min-width: 100%; white-space: nowrap; }
 [data-stage="outpost"] .op-scroll th:first-child { position: sticky; left: 0; background: #14131b; }
+[data-stage="outpost"] .op-wide { flex: 1 1 100%; }
+[data-stage="outpost"] .op-wide .st-seg { flex-wrap: wrap; border-radius: 12px; }
+[data-stage="outpost"] .op-wide .st-seg .st-b { flex: 1 1 auto; white-space: normal; line-height: 1.15; padding: 8px 12px; }
