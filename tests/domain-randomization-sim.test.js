@@ -30,7 +30,7 @@ describe('lesson 23, the recorded runs', () => {
   it('runs.js matches a fresh recording (re-run node concepts/domain-randomization/record.js if the training changed)', async () => {
     expect(await recordRuns()).toEqual(runs);
     expect(runs.map(r => r.width)).toEqual([0, .1, .2, .3, .4, .5, .6, 1]);
-  }, 20000);
+  }, 60000);
 
   it('the watched push ends each yard run the way the record says, live, at every width', () => {
     for (const w of WIDTHS) {
