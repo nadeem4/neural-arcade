@@ -44,5 +44,6 @@ export const STATIONS = [
 
 export const LAMP = 'lights';
 export const CRATE_MODEL = 'cargo_A_packed';
+export const CART_MODEL = 'spacetruck';
 
 export const modelsOf = stop => [GROUND, ...new Set([CRATE_MODEL, ...STATIONS[stop].models.map(m => m[0]), ...(STATIONS[stop].lamps.length ? [LAMP] : [])])];

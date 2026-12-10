@@ -5,6 +5,21 @@ import { R, TORSO, HEAD_Y } from './robot.js';
 const GOLD = new THREE.Color(0xffcf5a), EMBER = new THREE.Color(0xff5a3a);
 const tp = new THREE.Vector3(), tq = new THREE.Quaternion(), eyeC = new THREE.Color();
 
+// The cart of lesson 28: the kit's truck, a metre long, standing on the floor with its middle at the origin and its front toward +x like the robot's, in the material it is given. The model is cloned, so the station that places the same truck is untouched.
+// The kit's truck is modelled along z; a quarter turn puts its length along x.
+const CART_YAW = Math.PI / 2;
+export function cartShapes(truck, mat) {
+  const cart = truck.clone(true), box = new THREE.Box3().setFromObject(cart), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), k = 1 / Math.max(size.x, size.z);
+  cart.traverse(m => { if (m.isMesh) m.material = mat; });
+  const holder = new THREE.Group();
+  cart.position.set(-mid.x, -box.min.y, -mid.z);
+  holder.add(cart); holder.scale.setScalar(k);
+  holder.rotation.y = CART_YAW;
+  const out = new THREE.Group();
+  out.add(holder);
+  return out;
+}
+
 // The robot: the wheels sit on the axle and everything else leans on the pivot. `draw` poses it from a MuJoCo sim. `sensors` adds the two tilt sensors from the sensor mast on, `beacon` the range sensor's dish on the head from lesson 7 on, and `camera` the camera pod on the head from lesson 27 on (returned as `eye`, so the map can show it only once the lesson is done).
 export function makeRobot({ sensors = false, beacon = false, camera = false } = {}) {
   const shell = M3(0xf2ead8, .42, .05), dark = M3(0x1a1e25, .55, .35), rubber = M3(0x0d0f13, .95), steel = M3(0xb4bdc9, .28, .9), accent = M3(0xe2531a, .45, .1);

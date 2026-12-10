@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { yardXZ, fit, metres, boardPoint } from '../worlds/outpost/board.js';
+import { yardXZ, fit, metres, boardPoint, bodiesOf, paintTable } from '../worlds/outpost/board.js';
 
 const AREA = { x: 0, y: 40, w: 408, h: 248 };
 const YARD = [10, 6];
@@ -37,5 +37,39 @@ describe('the board maps', () => {
     expect(boardPoint({ x: 404, y: 44 }, AREA, YARD)).toEqual({ x: 10, y: 6 });
     expect(boardPoint({ x: -36, y: 324 }, AREA, YARD)).toEqual({ x: -1, y: -1 });
     expect(boardPoint({ x: 444, y: 4 }, AREA, YARD)).toEqual({ x: 11, y: 7 });
+  });
+});
+
+describe('which body is drawn', () => {
+  it('the robot by default, the cart when asked, never both, and neither with no place', () => {
+    expect(bodiesOf({ x: 1, y: 1, h: 0, body: 'robot' })).toEqual({ robot: true, cart: false });
+    expect(bodiesOf({ x: 1, y: 1, h: 0, body: 'cart' })).toEqual({ robot: false, cart: true });
+    expect(bodiesOf(null)).toEqual({ robot: false, cart: false });
+  });
+});
+
+describe('paintTable', () => {
+  const recorder = () => {
+    const calls = [], g = new Proxy({}, { get: (_, k) => k === 'calls' ? calls : (...a) => calls.push([k, ...a]), set: (_, k, v) => { calls.push(['set', k, v]); return true; } });
+    return g;
+  };
+  const frame = { s: 100, X: x => x * 100, Y: y => 400 - y * 100 };
+  const objs = [{ x: 1, y: 3, col: 0, kind: 0, name: 'red crate', target: true }, { x: 3, y: 3, col: 1, kind: 4, name: 'blue bucket' }];
+
+  it('writes each object\'s name under it, rings only the target, and draws the way to the chosen object', () => {
+    const g = recorder();
+    paintTable(g, frame, [4, 4], { objs, from: [2, 2], to: [1, 3], say: 'push the red crate', verdict: { ok: true, text: 'It went to the right object.' } });
+    const said = g.calls.filter(c => c[0] === 'fillText').map(c => c[1]);
+    expect(said).toEqual(expect.arrayContaining(['red crate', 'blue bucket', 'push the red crate', 'It went to the right object.']));
+    expect(g.calls.filter(c => c[0] === 'strokeRect')).toHaveLength(2);
+    expect(g.calls).toContainEqual(['moveTo', 200, 200]);
+    expect(g.calls).toContainEqual(['lineTo', 100, 100]);
+  });
+
+  it('draws no line and no verdict before a try', () => {
+    const g = recorder();
+    paintTable(g, frame, [4, 4], { objs, from: null, to: null, say: null, verdict: null });
+    expect(g.calls.some(c => c[0] === 'lineTo' && c[1] === 100)).toBe(false);
+    expect(g.calls.filter(c => c[0] === 'fillText').map(c => c[1])).toEqual(['red crate', 'blue bucket']);
   });
 });

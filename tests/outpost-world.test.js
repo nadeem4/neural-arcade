@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { existsSync } from 'node:fs';
 import { STOPS } from '../worlds/outpost/index.js';
-import { STATIONS, modelsOf } from '../worlds/outpost/stations.js';
+import * as THREE from 'three';
+import { STATIONS, modelsOf, CART_MODEL } from '../worlds/outpost/stations.js';
+import { cartShapes } from '../worlds/outpost/robot-view.js';
 
 const kit = name => new URL(`../worlds/outpost/art/kit/${name}`, import.meta.url);
 
@@ -37,10 +39,10 @@ describe('mount', () => {
 describe('play', () => {
   const gate = () => { let go, fail; const p = new Promise((a, b) => { go = a; fail = b; }); return { p, go, fail }; };
   const start = async (files, opts) => {
-    const world = {}, handlers = {}, L = { alt: 'a', ready: vi.fn(), tick() {}, chips: () => ['', ''], build: () => ({ OPEN: { sync() {} }, STEPS: [] }) }, say = { textContent: '', innerHTML: '' };
+    const world = {}, handlers = {}, tops = [], L = { alt: 'a', ready: vi.fn(), tick() {}, chips: () => ['', ''], build: () => ({ OPEN: { sync() {} }, STEPS: [] }) }, say = { textContent: '', innerHTML: '' };
     const loadMujoco = vi.fn(() => files.at(-1).p);
     vi.doMock('../worlds/outpost/mujoco.js', () => ({ loadMujoco }));
-    vi.doMock('../worlds/outpost/scene.js', () => ({ makeScene: () => ({ files: (opts ? files : files.slice(0, -1)).map(f => f.p), build() {}, box: () => ({}), attach() {}, setYard() {}, show() {} }) }));
+    vi.doMock('../worlds/outpost/scene.js', () => ({ makeScene: () => ({ files: (opts ? files : files.slice(0, -1)).map(f => f.p), build() {}, box: () => ({}), attach() {}, setYard() {}, show() {}, top: (...a) => tops.push(a) }) }));
     vi.doMock('../worlds/outpost/view.js', () => ({ makeView: () => ({}) }));
     vi.doMock('../assets/stage/stage.js', async importOriginal => ({ seg: (await importOriginal()).seg, float() {}, mountStage: (r, b, w) => Object.assign(world, w) }));
     vi.stubGlobal('document', { body: { dataset: { lesson: 'body-in-the-world' } } });
@@ -52,7 +54,7 @@ describe('play', () => {
     let kit;
     const ld = { dataset: {} };
     play({ querySelector: sel => (sel === '.st-ld-say' ? say : sel === '.st-ld' ? ld : null), addEventListener() {} }, k => { kit = k; return L; }, opts);
-    return { world, L, say, kit, handlers, loadMujoco, ld };
+    return { world, L, say, kit, handlers, loadMujoco, ld, tops };
   };
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); vi.doUnmock('../worlds/outpost/mujoco.js'); vi.doUnmock('../worlds/outpost/scene.js'); vi.doUnmock('../worlds/outpost/view.js'); vi.doUnmock('../assets/stage/stage.js'); });
 
@@ -92,6 +94,12 @@ describe('play', () => {
     await new Promise(r => setTimeout(r, 10));
     expect(say.innerHTML).toContain('<a href="">Reload the page</a>');
     expect([out.mock.calls.length, L.ready.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  it('kit.top puts the robot on the board unless it is given the cart', async () => {
+    const { kit, tops } = await start([gate()]);
+    kit.top(1, 2, .5); kit.top(3, 1, 0, 'cart');
+    expect(tops).toEqual([[1, 2, .5, 'robot'], [3, 1, 0, 'cart']]);
   });
 
   it('kit.dial writes a labelled range input with the given limits and value', async () => {
@@ -135,5 +143,27 @@ describe('play', () => {
     handlers.keydown(key);
     expect(kit.onHold).not.toHaveBeenCalled();
     expect(key.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+describe('the cart', () => {
+  const truck = () => new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(4, 3, 8).translate(0, 5, 0), new THREE.MeshBasicMaterial()));
+
+  it('is the kit truck scaled to a metre long, sitting on the floor, in the material it is given', () => {
+    const mat = new THREE.MeshBasicMaterial(), cart = cartShapes(truck(), mat), box = new THREE.Box3().setFromObject(cart), size = box.getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(1, 5);
+    expect(size.z).toBeLessThan(size.x);
+    expect(box.min.y).toBeCloseTo(0, 5);
+    cart.traverse(m => { if (m.isMesh) expect(m.material).toBe(mat); });
+  });
+
+  it('leaves the truck it was given untouched, so the robot lesson can still place it', () => {
+    const t = truck();
+    cartShapes(t, new THREE.MeshBasicMaterial());
+    expect(new THREE.Box3().setFromObject(t).getSize(new THREE.Vector3()).x).toBeCloseTo(4, 5);
+  });
+
+  it('is loaded from the kit for lesson 28, and the truck is a file in it', () => {
+    expect(existsSync(kit(`${CART_MODEL}.glb`))).toBe(true);
   });
 });
