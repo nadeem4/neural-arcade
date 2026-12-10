@@ -45,6 +45,17 @@ describe('the lab', () => {
   });
 });
 
+describe('the lab on a slope', () => {
+  const settle = async (sim, th0) => { sim.reset(th0, 0); for (let k = 0; k < 800; k++) sim.tick(hold(sim.s)); return sim.s.x; };
+
+  it('the controller settles in a different place than on the flat, and in the same place as the yard on the same slope', async () => {
+    const mj = await loadMujoco();
+    const flat = await settle(makeLab(), 0), tilted = await settle(makeLab({ slope: 3 }), 0), yard = await settle(makeSim(mj, { slope: 3 }), 0);
+    expect(Math.abs(tilted - flat)).toBeGreaterThan(.05);
+    expect(Math.abs(tilted - yard)).toBeLessThan(.05);
+  });
+});
+
 describe('the lab with a load and a delay', () => {
   const holdTorque = lab => {
     let lo = -8, hi = 8;

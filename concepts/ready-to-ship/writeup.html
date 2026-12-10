@@ -1,0 +1,23 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Success rate</b><span>The share of tests a policy passes, counted over many tests and not a few.</span></th><td>Stayed up in 10 of 10 easy tests but in only 84 of 100 mixed ones.</td></tr>
+        <tr><th scope="row"><b>Safety guard</b><span>A hand-built rule under the learned policy that takes over when the robot gets into danger.</span></th><td>The dial: how far the lean may go before the old controller takes over.</td></tr>
+        <tr><th scope="row"><b>Unseen conditions</b><span>Tests that are worse than anything the policy practised on, used to see what it does when the world surprises it.</span></th><td>A hundred floors with more delay, weight and slope than the mixed tests.</td></tr>
+      </tbody>
+    </table>
+    <p>The robot from lesson 22 stayed up in 10 of 10 easy tests, so it looked ready. Ten easy tests only show that it can do what it practised. A hundred mixed tests, each with its own motor delay, weight, slope and push, showed more: it stayed up in 84 of 100. Every one of the 16 that did not had a motor that answered 20 ms or more late, the one thing the robot never practised, so one success rate over many varied tests found the weak spot that ten easy ones hid.</p>
+    <p>A safety guard hands the controls to the old hand-built controller when the lean passes a limit you choose. With the limit at 3 degrees the robot stayed up in 100 of 100 mixed tests, and the learned controller still did 89 percent of the driving after the push. A limit that is too high lets some tests fail. A limit that is too low means the old controller does most of the work and the learning adds little. On a hundred floors worse than any it had seen, the guard had to step in early, at 2 degrees, to keep the robot up in 93 of 100, and the learned controller then drove only 29 percent of the time. Being ready means the robot passed hard tests, has a guard for what it cannot handle, and you know how much of the work the learned controller really does.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>def act(state):
+    if abs(state.lean) > limit:
+        return hand_built(state)
+    return learned(state)
+
+passed = sum(stays_up(act, floor) for floor in unseen_floors)</code></pre>
+      <p>The guard is one check before the learned controller. The success rate is counted over many floors.</p>
+    </details>
+  </section>

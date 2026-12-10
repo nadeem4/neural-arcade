@@ -5,7 +5,8 @@ export const N = 20, YARD = { drag: .03, load: 2 }, LAG = 3;
 export const TESTS = { friction: { drag: YARD.drag }, weight: { load: YARD.load }, delay: { delay: LAG } };
 export const NAMES = Object.keys(TESTS);
 const STEPS = 60, CANDS = 8, SEED = 1;
-const TICKS = 600, PUSH_AT = 150, LOW = N - 3, START = [500, 12, 0, 0], SPREAD = [30, 3, 1, 1], STAND = .03;
+export const PUSH_AT = 150;
+const TICKS = 600, LOW = N - 3, START = [500, 12, 0, 0], SPREAD = [30, 3, 1, 1], STAND = .03;
 
 // The lab and the delay of one test. The lab never gets a delay of its own: the episode holds every command back, as the yard's does.
 export const setting = name => {
