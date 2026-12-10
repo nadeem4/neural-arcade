@@ -5,8 +5,8 @@ import { R, TORSO, HEAD_Y } from './robot.js';
 const GOLD = new THREE.Color(0xffcf5a), EMBER = new THREE.Color(0xff5a3a);
 const tp = new THREE.Vector3(), tq = new THREE.Quaternion(), eyeC = new THREE.Color();
 
-// The robot: the wheels sit on the axle and everything else leans on the pivot. `draw` poses it from a MuJoCo sim. `sensors` adds the two tilt sensors from the sensor mast on, and `beacon` the range sensor's dish on the head from lesson 7 on.
-export function makeRobot({ sensors = false, beacon = false } = {}) {
+// The robot: the wheels sit on the axle and everything else leans on the pivot. `draw` poses it from a MuJoCo sim. `sensors` adds the two tilt sensors from the sensor mast on, `beacon` the range sensor's dish on the head from lesson 7 on, and `camera` the camera pod on the head from lesson 27 on (returned as `eye`, so the map can show it only once the lesson is done).
+export function makeRobot({ sensors = false, beacon = false, camera = false } = {}) {
   const shell = M3(0xf2ead8, .42, .05), dark = M3(0x1a1e25, .55, .35), rubber = M3(0x0d0f13, .95), steel = M3(0xb4bdc9, .28, .9), accent = M3(0xe2531a, .45, .1);
   const visor = M3(0x04060a, .06, .7, { envMapIntensity: 1.6 });
   const eyeM = M3(0xffcf5a, .4, 0, { emissive: 0xffcf5a, emissiveIntensity: 2.4 }), ringM = M3(0x58a6ff, .4, 0, { emissive: 0x58a6ff, emissiveIntensity: .1 }), tipM = M3(0xff8a20, .4, 0, { emissive: 0xff8a20, emissiveIntensity: 2 }), tiltM = M3(0x58a6ff, .4, 0, { emissive: 0x58a6ff, emissiveIntensity: .1 });
@@ -51,10 +51,17 @@ export function makeRobot({ sensors = false, beacon = false } = {}) {
     put(dish, CYL(.11, .035, .045, 20), steel, 0, .1, 0);
     put(dish, new THREE.SphereGeometry(.022, 12, 8), tipM, 0, .14, 0);
   }
+  const eye = new THREE.Group();
+  if (camera) {
+    eye.position.set(.1, .33, -.1); head.add(eye);
+    put(eye, rbox(.16, .1, .12, .03, .012), dark);
+    put(eye, CYL(.04, .04, .05, 16), visor, .09, 0, 0).rotation.z = Math.PI / 2;
+    put(eye, new THREE.TorusGeometry(.04, .01, 8, 20), M3(0x58a6ff, .4, 0, { emissive: 0x58a6ff, emissiveIntensity: 2 }), .116, 0, 0).rotation.y = Math.PI / 2;
+  }
 
   let ant = 0, antV = 0;
   return {
-    group, pivot, head,
+    group, pivot, head, eye,
     // sim.pose(1) is the chassis and 2 and 3 the wheels; `ease` moves the parts part of the way to the pose (the robot standing up again).
     draw(sim, { th, fallen, glow, now, el, ease }) {
       const s = sim.s;

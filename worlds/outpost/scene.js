@@ -9,7 +9,7 @@ import { STATIONS, GROUND, LAMP, CRATE_MODEL, modelsOf } from './stations.js';
 
 const KIT = new URL('./art/kit/', import.meta.url);
 const LAB_FLOOR = '#060a14', LAB_LINE = '#3aa0ff', LAB_CELLS = [12, 5], LAB_SUN = [0x9bbcff, 2.2];
-const SCALE = 4, CRATE = 1.8, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7;
+const SCALE = 4, CRATE = 1.8, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7, CAMERA_LESSON = 27;
 
 // The drop pad scene of the outpost and the camera that frames the robot in the part of the box the stage leaves clear.
 // makeScene(stop, lesson) starts loading the stop's models and the atlas (`files`); `build(values)` places them once all are in.
@@ -108,7 +108,7 @@ export function makeScene(stop, lesson) {
   };
   const yardSun = [sun.color.clone(), sun.intensity];
 
-  const robot = makeRobot({ sensors: stop >= SENSOR_STOP, beacon: lesson >= BEACON_LESSON });
+  const robot = makeRobot({ sensors: stop >= SENSOR_STOP, beacon: lesson >= BEACON_LESSON, camera: lesson >= CAMERA_LESSON });
   scene.add(robot.group);
   const aim = new THREE.Vector3(1, 0, 0);
   let aimX = 1, aimLen = 1;
