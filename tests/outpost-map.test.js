@@ -8,25 +8,26 @@ import { trackById } from '../assets/tracks/index.js';
 import { flatLessons } from '../assets/tracks/model.js';
 import { GAMES } from '../assets/games.js';
 import { ROUTE, routeOf, leg, wears } from '../worlds/outpost/map/layout.js';
+import { makeRobot } from '../worlds/outpost/robot-view.js';
 
 const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
 const all = flatLessons([pai]);
 const NAMES = ['The drop pad', 'The balance rig', 'The sensor mast', 'The cargo maze', 'The workshop', 'The lab', 'The training floor', 'The proving ground', 'The lookout'];
-const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning', 'compounding-error', 'multimodal-actions', 'physics-step', 'contact', 'environment', 'continuous-actions', 'reward-for-a-body', 'observations', 'parallel-training', 'reality-gap', 'domain-randomization', 'system-identification', 'teacher-student', 'ready-to-ship'];
+const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning', 'compounding-error', 'multimodal-actions', 'physics-step', 'contact', 'environment', 'continuous-actions', 'reward-for-a-body', 'observations', 'parallel-training', 'reality-gap', 'domain-randomization', 'system-identification', 'teacher-student', 'ready-to-ship', 'camera-to-action'];
 const card = (i, done = []) => cardHtml(mapState(done, pai), i, done, '../', enterLesson(i, done, pai));
 
 describe('outpost map state', () => {
   it('counts every lesson of the track in the total, and only done live lessons as done', () => {
     expect(countHtml(mapState([], pai))).toBe('<b>0 / 29</b><span class="tm-w">lessons </span>done');
-    expect(countHtml(mapState(['pid', 'camera-to-action'], pai))).toBe('<b>1 / 29</b><span class="tm-w">lessons </span>done');
+    expect(countHtml(mapState(['pid', 'camera-to-action'], pai))).toBe('<b>2 / 29</b><span class="tm-w">lessons </span>done');
   });
 
   it('starts at the drop pad on Start, then Continue; with every live lesson done the robot waits at the last live lesson and the line offers the stations again', () => {
     expect(mapState([], pai)).toMatchObject({ line: 'Start', here: 0 });
     expect(mapState(['body-in-the-world'], pai)).toMatchObject({ line: 'Continue', here: 0, next: { id: 'open-loop' } });
     expect(mapState(['body-in-the-world', 'open-loop'], pai)).toMatchObject({ here: 1, next: { id: 'feedback' } });
-    expect(mapState(LIVE, pai)).toMatchObject({ line: 'Visit the stations again', here: 7, next: null });
+    expect(mapState(LIVE, pai)).toMatchObject({ line: 'Visit the stations again', here: 8, next: null });
   });
 });
 
@@ -55,11 +56,18 @@ describe('outpost drawer', () => {
   });
 });
 
+describe('the camera pod', () => {
+  it('is three shapes on the head when asked for and absent otherwise', () => {
+    expect(makeRobot({ camera: true }).eye.children).toHaveLength(3);
+    expect(makeRobot().eye.children).toHaveLength(0);
+  });
+});
+
 describe('outpost station card', () => {
-  it('a station with no live lesson has no Enter and says Coming soon on its rows', () => {
+  it('a station enters its one live lesson and says Coming soon on the others', () => {
     const html = card(8);
-    expect(html).not.toContain('class="tm-go"');
-    expect(html.match(/Coming soon/g)).toHaveLength(3);
+    expect(html).toContain('<span>Enter</span><b>Lesson 27: From camera to action</b>');
+    expect(html.match(/Coming soon/g)).toHaveLength(2);
     expect(html).toContain('<h2>The lookout</h2>');
   });
 
@@ -174,6 +182,10 @@ describe('outpost lesson order', () => {
     expect(foot('system-identification')[1]).toBe('teacher-student');
     expect(foot('teacher-student')).toEqual(['system-identification', 'ready-to-ship']);
     expect(foot('ready-to-ship')[0]).toBe('teacher-student');
+  });
+
+  it('lesson 27 follows lesson 26', () => {
+    expect(foot('camera-to-action')[0]).toBe('ready-to-ship');
   });
 });
 

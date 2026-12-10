@@ -180,7 +180,10 @@ export default {
     {
       title: 'Robots that see and understand',
       lessons: [
-        { id: 'camera-to-action', title: 'From camera to action', level: 'camera-to-action', video: null, status: 'soon',
+        { id: 'camera-to-action', title: 'From camera to action', level: 'camera-to-action', video: null, status: 'live',
+          question: 'Can a robot learn to act from a camera picture alone?',
+          learn: "You'll learn that a robot can go straight from a camera picture to an action by copying demonstrations, and why that takes far more demonstrations than learning from coordinates.",
+          takeaway: 'Trained on the camera picture alone, the robot reached the shelf in 0 percent of 30 new workshops after 5 demonstrations, 10 percent after 20, 47 percent after 80 and 97 percent after 320. Given the four coordinates of the hand and shelf instead, it reached it in 30, 77, 100 and 100 percent at the same amounts of data. A policy can go from pixels straight to actions, and the price is data.',
           says: "A policy can go from pixels straight to actions. The price is data, and collecting robot data is the field's bottleneck." },
         { id: 'vision-language-action', title: 'Vision, language, action', level: 'vision-language-action', video: null, status: 'soon',
           says: 'One model takes a picture and an instruction and gives actions. Training on a lot of data lets it recombine what it knows, and it fails outside that.' },

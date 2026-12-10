@@ -93,6 +93,24 @@ export const paintTrails = (g, { s, X, Y }, _, { lines, dots, shelf, reach, labe
   g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(label, X(shelf[0]), Y(shelf[1]) + reach * s + 16); g.textAlign = 'start';
 };
 
+// A workshop and the picture a camera takes of it, drawn over the slab: the workshop's frame (the left square, `side` metres), the shelf, the path so far and its end dot, and beside the frame the camera picture, `cells` by `cells` squares of two channels (the hand in blue, the shelf in gold), brighter where the number is larger.
+export const paintCamera = (g, { s, X, Y }, [W], { side, shelf, path, ok, pic, cells, label }) => {
+  g.strokeStyle = DIM; g.lineWidth = 1; g.strokeRect(X(0), Y(side), side * s, side * s);
+  if (shelf) { g.fillStyle = GOLD; g.fillRect(X(shelf[0]) - s * .2, Y(shelf[1]) - s * .2, s * .4, s * .4); }
+  if (path.length) {
+    g.strokeStyle = ok === false ? RED : INK; g.lineWidth = 2; g.lineJoin = g.lineCap = 'round'; poly(g, path, X, Y); g.stroke();
+  }
+  const gap = .2, size = (W - side - 2 * gap) / cells, left = side + gap, top = side - gap;
+  for (let c = 0; c < 2; c++) for (let i = 0; i < cells; i++) for (let j = 0; j < cells; j++) {
+    const v = pic[c * cells * cells + i * cells + j];
+    if (!v) continue;
+    g.fillStyle = c ? GOLD : INK; g.globalAlpha = Math.min(1, v) * (c ? .9 : .8);
+    g.fillRect(X(left + i * size), Y(top - j * size), size * s - 1, size * s - 1);
+  }
+  g.globalAlpha = 1; g.strokeStyle = DIM; g.strokeRect(X(left), Y(top), size * cells * s, size * cells * s);
+  g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(label, X(left + size * cells / 2), Y(top - size * cells) + 16); g.textAlign = 'start';
+};
+
 // The wheel dropped onto the spring floor, side on over the slab: the floor line and the wheel at height `z` metres above it, with the height drawn EXAG times taller so a few millimetres show, and a line of words along the bottom.
 const FLOOR = .35, EXAG = 5;
 export const paintWheel = (g, { s, ox, oy, X, Y }, [W, H], { z, note }) => {

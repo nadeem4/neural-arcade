@@ -160,21 +160,17 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
   });
 
   // The robot at rest: the robot's shapes, posed by a stand-in for the physics body that only knows where the chassis and wheels are.
-  const robot = makeRobot(), bot = robot.group, wheelQ = [1, 0, 0, 0], chassisQ = [1, 0, 0, 0];
+  const robot = makeRobot({ camera: true }), bot = robot.group, wheelQ = [1, 0, 0, 0], chassisQ = [1, 0, 0, 0];
   const poses = [null, { p: [0, 0, R], q: chassisQ }, { p: [0, .37, R], q: wheelQ }, { p: [0, -.37, R], q: wheelQ }];
   const body = { s: { v: 0, w: 0 }, pose: i => poses[i] };
   const accent = M3(0xe2531a, .45, .1), shell = M3(0xf2ead8, .42, .05);
-  const arm = new THREE.Group(), upper = new THREE.Group(), fore = new THREE.Group(), eye = new THREE.Group();
+  const arm = new THREE.Group(), upper = new THREE.Group(), fore = new THREE.Group(), eye = robot.eye;
   arm.position.set(0, 1.2, .31); robot.pivot.add(arm);
   put(arm, CYL(.07, .07, .08, 16), dark).rotation.x = Math.PI / 2;
   upper.rotation.z = -2.2; arm.add(upper); put(upper, rbox(.08, .42, .08, .03, .012), shell, 0, .21, .05);
   fore.position.set(0, .42, .05); fore.rotation.z = 1.3; upper.add(fore);
   put(fore, CYL(.05, .05, .1, 14), accent).rotation.x = Math.PI / 2; put(fore, rbox(.07, .38, .07, .03, .012), shell, 0, .19, 0);
   for (const x of [-.04, .04]) put(fore, BOX(.02, .12, .05), dark, x, .43, 0);
-  eye.position.set(.1, .33, -.1); robot.head.add(eye);
-  put(eye, rbox(.16, .1, .12, .03, .012), dark);
-  put(eye, CYL(.04, .04, .05, 16), M3(0x04060a, .06, .7), .09, 0, 0).rotation.z = Math.PI / 2;
-  put(eye, new THREE.TorusGeometry(.04, .01, 8, 20), glow(0x58a6ff, 2), .116, 0, 0).rotation.y = Math.PI / 2;
   bot.scale.setScalar(RS); bot.visible = false; scene.add(bot);
   if (wide) { const light = new THREE.PointLight(0xffc078, 14, 14, 1.6); light.position.set(.6, 1.6, 0); bot.add(light); }
 
