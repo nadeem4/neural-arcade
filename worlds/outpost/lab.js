@@ -16,16 +16,17 @@ const bodyOf = load => {
 // `spin` is the two wheels' turning inertia as a mass at the rim (2 x half of 0.5 kg).
 export const LAB = { R, ...bodyOf(0), wheels: 1.0, spin: 0.5, g: 9.81 };
 
-// drag: wheel bearing resistance. load: extra kilograms on the torso. dt: seconds per step of the rule; a tick is always 10 ms, made of 0.01 / dt steps.
-export const makeLab = ({ drag = 0.01, load = 0, dt = 0.002 } = {}) => {
+// drag: wheel bearing resistance. load: extra kilograms on the torso. slope: degrees the floor rises toward +x; x and v run along it, th stays the lean from upright. dt: seconds per step of the rule; a tick is always 10 ms, made of 0.01 / dt steps.
+export const makeLab = ({ drag = 0.01, load = 0, slope = 0, dt = 0.002 } = {}) => {
   const { wheels, spin, g } = LAB, { body: m, arm, turn } = bodyOf(load);
   const s = { x: 0, v: 0, th: 0, w: 0 };
+  const a = slope * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
   let shove = 0, shoveN = 0;
   // one step of the rule: forces, then accelerations, then speeds, then positions
   const step = (torque, h) => {
     const T = 2 * torque - 2 * drag * (s.v / R - s.w), F = shove > 0 ? shoveN : 0, c = Math.cos(s.th), sn = Math.sin(s.th);
-    const A = m + wheels + spin, B = m * arm * c, D = turn + m * arm * arm;
-    const e1 = T / R + m * arm * sn * s.w * s.w + F, e2 = -T + m * g * arm * sn + F * arm * c;
+    const A = m + wheels + spin, B = m * arm * Math.cos(s.th + a), D = turn + m * arm * arm;
+    const e1 = T / R + m * arm * Math.sin(s.th + a) * s.w * s.w - (m + wheels) * g * sa + F * ca, e2 = -T + m * g * arm * sn + F * arm * c;
     const det = A * D - B * B, acc = (e1 * D - B * e2) / det, alpha = (A * e2 - B * e1) / det;
     s.v += acc * h; s.w += alpha * h; s.x += s.v * h; s.th += s.w * h;
   };
