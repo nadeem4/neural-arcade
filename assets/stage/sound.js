@@ -24,9 +24,9 @@ export function makeSound(bank) {
     o.connect(g).connect(out); o.start(t0); o.stop(t0 + dur);
   };
 
-  const loop = (buf, vol) => {
+  const sample = (buf, vol, loop = false) => {
     const src = ac.createBufferSource(), g = ac.createGain();
-    src.buffer = buf; src.loop = true; g.gain.value = vol;
+    src.buffer = buf; src.loop = loop; g.gain.value = vol;
     src.connect(g).connect(out); src.start();
     return { g, src };
   };
@@ -37,8 +37,8 @@ export function makeSound(bank) {
       try { return await ac.decodeAudioData(await (await fetch(bank.base + file)).arrayBuffer()); } catch { return null; }
     };
     for (const [name, file] of Object.entries(bank.cues)) get(file).then(b => { bufs[name] = b; });
-    if (bank.bed) get(bank.bed).then(b => b && loop(b, 0.35));
-    if (bank.voice) get(bank.voice).then(b => { if (b) voice = loop(b, 0); });
+    if (bank.bed) get(bank.bed).then(b => b && sample(b, 0.35, true));
+    if (bank.voice) get(bank.voice).then(b => { if (b) voice = sample(b, 0, true); });
   };
 
   return {
@@ -69,12 +69,7 @@ export function makeSound(bank) {
     },
     play(what) {
       if (!ac || muted) return;
-      if (bank) {
-        if (!bufs[what]) return;
-        const src = ac.createBufferSource(), g = ac.createGain();
-        src.buffer = bufs[what]; g.gain.value = 0.8; src.connect(g).connect(out); src.start();
-        return;
-      }
+      if (bank) return void (bufs[what] && sample(bufs[what], 0.8));
       if (what === 'coins') for (let k = 0; k < 7; k++) tone(0.03 + k * 0.045, 0.13, 1900 + (k % 3) * 340, 1900 + (k % 3) * 340, 0.06, 'triangle');
       else if (what === 'pit') { tone(0, 0.32, 120, 55, 0.2, 'sine'); noise(0.02, 0.2, 200, 0.5); }
       else if (what === 'tick') tone(0, 0.04, 2100, 2100, 0.03, 'triangle');
