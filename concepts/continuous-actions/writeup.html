@@ -1,0 +1,21 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Continuous action</b><span>An action that is a number on a scale, not one choice from a short list.</span></th><td>The force on the wheels, anywhere from -8 to 8 newton metres.</td></tr>
+        <tr><th scope="row"><b>Spread</b><span>How far the tries wander from the preferred value.</span></th><td>The width of the bell of forces the policy picks from.</td></tr>
+        <tr><th scope="row"><b>Weights</b><span>The numbers a policy multiplies what it sees by to get its action.</span></th><td>Four of them: one for the lean, the lean speed, the position and the speed.</td></tr>
+      </tbody>
+    </table>
+    <p>A motor does not have four buttons. It takes any force between two limits, so the policy cannot just pick the best of a short list. It keeps a preferred force and a spread, tries forces near the preferred one, and moves the preferred force toward the tries that scored well. As it grows sure, the spread shrinks. The same trick works on four weights at once, so the force depends on what the robot sees. A real robot arm meets this idea at every joint, where the policy must choose a torque and not a button.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>force = clip(sum(w * x for w, x in zip(weights, features)), -8, 8)
+
+tries = [mean + spread * random.gauss(0, 1) for _ in range(10)]
+best = sorted(tries, key=score, reverse=True)[:3]
+mean += 0.6 * (sum(best) / len(best) - mean)</code></pre>
+      <p>The first line turns what the robot sees into a force. The rest keeps the best tries and moves the mean 0.6 of the way toward them.</p>
+    </details>
+  </section>

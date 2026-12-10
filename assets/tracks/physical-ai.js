@@ -125,7 +125,10 @@ export default {
     {
       title: 'Learning by reward, with a body',
       lessons: [
-        { id: 'continuous-actions', title: 'Actions that are not buttons', level: 'continuous-actions', video: null, status: 'soon',
+        { id: 'continuous-actions', title: 'Actions that are not buttons', level: 'continuous-actions', video: null, status: 'live',
+          question: 'How does a robot learn a force, when there is no short list of buttons to choose from?',
+          learn: "You'll learn that a policy can give a preferred force and a spread around it, and that trying forces, scoring them and moving toward the best ones teaches it both.",
+          takeaway: 'A motor takes any force, so the policy keeps a preferred force and a spread. Try forces near the preferred one, keep the best tries, move toward them, and the spread shrinks as the policy grows sure; four weights learn the same way, if the starting spread is neither too small nor too wide.',
           says: 'The policy gives a preferred force and a spread around it, and it learns both. Try, score, and shift toward the forces that scored well.' },
         { id: 'reward-for-a-body', title: 'Reward for a body', level: 'reward-for-a-body', video: null, status: 'soon',
           says: 'A body finds loopholes in a reward as an agent does. Each reward term puts a price on something you care about.' },
