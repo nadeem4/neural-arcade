@@ -72,6 +72,8 @@ describe('the words', () => {
     const s = student(.6), none = student(0);
     expect(WORDS.twoTale(runs)).toContain(`${runs.blind.n} of 20`);
     expect(WORDS.twoTale(runs)).toContain(`${runs.teacher.n} of 20`);
+    expect(WORDS.twoTale(runs)).toContain(`did not stay up in ${20 - runs.blind.n}`);
+    expect(WORDS.twoTale(runs)).not.toContain('fell');
     expect(WORDS.fourTale(s, none)).toContain(`${s.lean.toFixed(2)} degrees`);
     expect(WORDS.fiveRows(runs, s).map(r => r.slice(1))).toEqual([
       [`${runs.blind.n} of 20`, `${runs.blind.lean.toFixed(2)} degrees`],
