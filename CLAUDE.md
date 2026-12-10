@@ -8,7 +8,7 @@ Small browser games where tiny neural networks learn in front of you; each game 
 - One game teaches one ML idea; brief, (i) buttons, How it works, no tours or quizzes
 - Phone first: playable at 390 px wide; 3D keeps frame rate on a mid phone
 - Art, models and music CC0 only; vendored code keeps its licence beside it (three.js MIT, MuJoCo 4.1.0 Apache-2.0)
-- Generated files (track/lesson pages, story.json, cavern-runs.js, concepts/ppo/runs.js, concepts/model-based/runs.js, concepts/search/runs.js, concepts/reward-for-a-body/runs.js, concepts/observations/runs.js, concepts/parallel-training/runs.js, concepts/reality-gap/runs.js, concepts/domain-randomization/runs.js, concepts/system-identification/runs.js, concepts/teacher-student/runs.js, concepts/vision-language-action/runs.js, concepts/camera-to-action/runs.js, chicago.json) never hand-edited
+- Generated files (track/lesson pages, story.json, cavern-runs.js, concepts/ppo/runs.js, concepts/model-based/runs.js, concepts/search/runs.js, concepts/reward-for-a-body/runs.js, concepts/observations/runs.js, concepts/parallel-training/runs.js, concepts/reality-gap/runs.js, concepts/domain-randomization/runs.js, concepts/system-identification/runs.js, concepts/teacher-student/runs.js, concepts/camera-to-action/runs.js, concepts/vision-language-action/runs.js, chicago.json) never hand-edited
 - Tests: Vitest only; full suite stays under ~3 minutes
 
 ## Check and release
