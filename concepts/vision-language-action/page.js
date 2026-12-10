@@ -1,7 +1,7 @@
 import { mount } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import runs from './runs.js';
-import { YARD, AW, CW, OW, RUNS, cat, say, gen, fromWeights, probs, act, rate, spot, WORDS } from './sim.js';
+import { YARD, AW, CW, OW, RUNS, cat, say, gen, fromWeights, pickOf, act, rate, spot, WORDS } from './sim.js';
 
 const model = fromWeights(runs.weights), CENTRE = [2, 2], STOP = .6, FRAMES = 3, TICKS = 36;
 
@@ -20,7 +20,7 @@ mount(document.querySelector('.st-root'), kit => {
   };
 
   const go = async () => {
-    const i = { ...ins }, sc = gen(i.c, i.o, 500), { p } = probs(model, i, sc), pick = p.indexOf(Math.max(...p)), wrong = act(model, i) !== i.a;
+    const i = { ...ins }, sc = gen(i.c, i.o, 500), pick = pickOf(model, i, sc), wrong = act(model, i) !== i.a;
     shown = { i, sc, pick, ok: undefined };
     const t = { i, words: say(i), kind: cat(i), r: rate(model, i, RUNS) };
     last = t;
@@ -64,9 +64,9 @@ mount(document.querySelector('.st-root'), kit => {
         place: 8,
         OPEN: { ...WORDS.open, sync() { clear(); open(0); } },
         STEPS: [
-          step(0, WORDS.oneTitle, WORDS.oneTask, () => !!out[0], () => WORDS.live(ins, last, 'seen'), () => WORDS.oneTale(out[0]), null, WORDS.oneMeans),
-          step(1, WORDS.twoTitle, WORDS.twoTask, () => !!out[1], () => WORDS.live(ins, last, 'held'), () => WORDS.twoTale(out[1]), null, WORDS.twoMeans),
-          step(2, WORDS.threeTitle, WORDS.threeTask, () => WORDS.newDone(out[2]), () => WORDS.live(ins, last, 'new') || WORDS.threeLive(out[2]), () => WORDS.threeTale(out[2]), null, WORDS.means3),
+          step(0, WORDS.oneTitle, WORDS.oneTask, () => !!out[0], () => WORDS.live(last, 'seen'), () => WORDS.oneTale(out[0]), null, WORDS.oneMeans),
+          step(1, WORDS.twoTitle, WORDS.twoTask, () => !!out[1], () => WORDS.live(last, 'held'), () => WORDS.twoTale(out[1]), null, WORDS.twoMeans),
+          step(2, WORDS.threeTitle, WORDS.threeTask, () => WORDS.newDone(out[2]), () => WORDS.live(last, 'new') || WORDS.threeLive(out[2]), () => WORDS.threeTale(out[2]), null, WORDS.means3),
           { flat: true, title: WORDS.fourTitle, done: () => true, tale: () => WORDS.fourTale(runs.models), extra: () => sheetTable(WORDS.head, WORDS.rows(runs.models), 0), means: WORDS.fourMeans, sync() { open(3); } },
         ],
         reset() { clear(); open(0); },

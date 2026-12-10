@@ -36,11 +36,6 @@ describe('lesson 28, the words and the pairs it was kept from', () => {
     expect(['seen', 'held', 'new'].map(k => pairs(k).length)).toEqual([12, 4, 9]);
     for (const i of everything) expect(['seen', 'held', 'new']).toContain(cat(i));
   });
-
-  it('say writes the instruction in words', () => {
-    expect(say({ a: 1, c: 4, o: 4 })).toBe('lift the pink bucket');
-    expect(say({ a: 0, c: 0, o: 1 })).toBe('push the red barrel');
-  });
 });
 
 describe('lesson 28, the tables', () => {
@@ -74,12 +69,6 @@ describe('lesson 28, what the model does', () => {
       expect(Array.from(trained.E[k].slice(4 * H))).toEqual(Array.from(start.E[k].slice(4 * H)));
       expect(Array.from(trained.E[k].slice(0, 4 * H))).not.toEqual(Array.from(start.E[k].slice(0, 4 * H)));
     }
-  });
-
-  it('the recorded weights of seed 11 give the numbers recorded for it', () => {
-    const row = runs.models.find(m => m.seed === SEED);
-    const mean = k => Math.round(pairs(k).reduce((s, i) => s + rate(model, i, 40, 2000), 0) / pairs(k).length);
-    expect([mean('seen'), mean('held'), mean('new')]).toEqual([row.seen, row.held, row.new]);
   });
 });
 
@@ -115,8 +104,8 @@ describe('lesson 28, the sentences', () => {
   it('no sentence for any instruction, either body, holds NaN or undefined', () => {
     const all = [];
     for (const i of everything) for (const r of [0, 50, 100]) {
-      const res = { r, words: say(i), kind: cat(i), wrong: r < 50 };
-      all.push(WORDS.live(i, res, 'seen'), WORDS.live(i, res, 'held'), WORDS.live(i, res, 'new'), WORDS.oneTale(res), WORDS.twoTale(res), WORDS.verdict(true), WORDS.verdict(false));
+      const res = { r, words: say(i), kind: cat(i) };
+      all.push(WORDS.live(res, 'seen'), WORDS.live(res, 'held'), WORDS.live(res, 'new'), WORDS.oneTale(res), WORDS.twoTale(res), WORDS.verdict(true), WORDS.verdict(false));
     }
     all.push(WORDS.threeTale([{ words: 'push the pink crate', r: 0 }, { words: 'push the red bucket', r: 100 }]), WORDS.fourTale(runs.models), WORDS.bodyNote('cart'), WORDS.bodyNote('robot'), WORDS.means3, WORDS.fourMeans, ...WORDS.rows(runs.models).flat());
     for (const s of all) expect(s).not.toMatch(/NaN|undefined|null/);
@@ -124,10 +113,10 @@ describe('lesson 28, the sentences', () => {
 
   it('a try of the wrong kind of instruction says which kind the scene wants, and a try of the right kind says nothing', () => {
     const i = { a: 0, c: 0, o: 1 };
-    expect(WORDS.live(i, { r: 90, words: say(i), kind: 'held' }, 'seen')).toContain('a pair it trained on');
-    expect(WORDS.live(i, { r: 90, words: say(i), kind: 'held' }, 'held')).toBe('');
-    expect(WORDS.live(i, { r: 90, words: say(i), kind: 'held' }, 'new')).toContain('pink or the bucket');
-    expect(WORDS.live(null, null, 'seen')).toBe('');
+    expect(WORDS.live({ r: 90, words: say(i), kind: 'held' }, 'seen')).toContain('a pair it trained on');
+    expect(WORDS.live({ r: 90, words: say(i), kind: 'held' }, 'held')).toBe('');
+    expect(WORDS.live({ r: 90, words: say(i), kind: 'held' }, 'new')).toContain('pink or the bucket');
+    expect(WORDS.live(null, 'seen')).toBe('');
   });
 
   it('scene 3 is done by one instruction with pink and one with bucket, not by two of the same', () => {

@@ -36,7 +36,7 @@ export const mk = r => ({
   b: new Float32Array(H), v: Float32Array.from({ length: H }, () => r() - .5), A: Float32Array.from({ length: 4 }, () => r() - .5), ab: new Float32Array(2),
 });
 const hid = (m, i, p) => Float32Array.from({ length: H }, (_, j) => Math.tanh(m.b[j] + m.E[0][p[0] * H + j] + m.E[1][p[1] * H + j] + m.E[2][i.c * H + j] + m.E[3][i.o * H + j]));
-export const probs = (m, i, sc) => {
+const probs = (m, i, sc) => {
   const h = sc.objs.map(p => hid(m, i, p)), s = h.map(x => x.reduce((a, v, j) => a + v * m.v[j], 0)), mx = Math.max(...s), e = s.map(x => Math.exp(x - mx)), z = e.reduce((a, b) => a + b);
   return { h, p: e.map(x => x / z) };
 };
@@ -114,7 +114,7 @@ export const WORDS = {
   },
   threeTale: tries => `Over ${tables} each, ${tries.map(t => `"${t.words}" was right ${t.r}% of the time`).join(' and ')}. Picking at random among four objects would be right 25% of the time.`,
   means3: 'Neither word was ever in its training, so the numbers the model holds for them are the random ones it started with. Whether such numbers happen to work is luck, and it is not the same for every model. The next scene shows five models.',
-  live: (i, t, key) => {
+  live: (t, key) => {
     if (!t || t.kind === key) return '';
     if (key === 'new') return `"${t.words}" uses only words the model knows. Build an instruction with the pink or the bucket.`;
     return `"${t.words}" is ${KIND[t.kind]}. This scene needs ${KIND[key]}.`;
