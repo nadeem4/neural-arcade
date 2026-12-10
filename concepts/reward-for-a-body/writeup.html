@@ -1,0 +1,17 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Reward term</b><span>One part of a reward that puts a price on one thing.</span></th><td>A payment for standing up, a charge for the energy the motor uses, a charge for jerky changes in force.</td></tr>
+        <tr><th scope="row"><b>Loophole</b><span>A way to score well that the designer did not mean.</span></th><td>Falling at once, so the charges stop.</td></tr>
+        <tr><th scope="row"><b>Wheel direction change</b><span>The wheels stop going one way and start going the other.</span></th><td>Counted when the speed passes 0.02 metres a second, as a measure of shaking.</td></tr>
+      </tbody>
+    </table>
+    <p>In the grid world the reward was a chest. A body needs a reward built from small terms, and every term sets a price. Pay only for standing up and the policy stands up, but nothing told it that wasting force or shaking is bad, so it may do both. Charge for the energy the motor uses and for jerky changes in force, and the same policy learns a gentle way to stand. Take the payment for standing away and a robot that is only charged finds that falling ends the try and stops the charges, so lying down is the cheapest way to score. Each of the eight settings of the three switches was trained for 25 rounds of 16 tries in the lab, and then run for 5 seconds in the yard with a push at 2 seconds, which is where the table's numbers come from. A real robot's reward is built the same way, one term at a time, and each term is checked by watching what the policy really does.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>reward = up - energy * 0.5 * abs(torque) / 8 - smooth * 0.5 * abs(torque - last_torque) / 16</code></pre>
+      <p>Each switch is a 0 or a 1 in front of one term. With up at 0 and both charges at 1, the reward is never above zero, and the fewer steps the robot lasts, the fewer charges it pays.</p>
+    </details>
+  </section>
