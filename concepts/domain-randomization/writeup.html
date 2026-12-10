@@ -1,0 +1,24 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Domain randomization</b><span>Training in many simulators that differ from each other, so the real world is just one more of them.</span></th><td>Every practice run got its own weight, friction and motor delay.</td></tr>
+        <tr><th scope="row"><b>Variety</b><span>How far the practice labs may differ from each other.</span></th><td>The dial: none, a little, or a lot.</td></tr>
+        <tr><th scope="row"><b>Lab exam</b><span>The same 20 labs, each a little different, given to the robot after every training.</span></th><td>Counted as the pushes the robot stayed up for, like the yard test, so the widths can be compared.</td></tr>
+      </tbody>
+    </table>
+    <p>The last lesson ended with a robot that had learned one lab so well that the yard broke it. This lesson changes the practice, not the robot. Before every practice run the lab gets a new weight on the robot, a new amount of friction and a new delay between a command and the motor acting on it, each drawn at random. The variety dial sets how far those three may stray from the lab you started with. At no variety the robot is trained as before and falls in the yard. With a little variety it has to find one setting that works in all of those labs, and here the setting that works in all of them also worked in the yard, which it has never seen. The labs do not have to contain the yard exactly: at 20 percent, the best width in the recording, no practice lab was as heavy as the yard, and the robot still stayed up there. With a lot of variety the labs are so unlike each other that no single setting suits them, and the robot passed no more of the same 20 labs and did no more for the yard. Domain randomization is the middle: enough variety to cope with a world you cannot see, no more.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>def random_lab(width):
+    return Lab(weight=rand() * width * 8,
+               friction=0.01 + rand() * width * 0.3,
+               delay=int(rand() * (width * 30 + 1)))
+
+for step in range(60):
+    lab = random_lab(width)          # a new lab for every practice push
+    score = run(policy, lab, push)</code></pre>
+      <p>The robot is scored in a different lab each time, so the setting it keeps is the one that works across all of them.</p>
+    </details>
+  </section>
