@@ -79,9 +79,12 @@ describe('the sample player', () => {
     expect(loud[1]).toBeGreaterThan(quiet[1]);
   });
 
-  it('ignores a cue or a voice level before the files have loaded', () => {
-    world();
+  it('ignores a cue or a voice level while the files are still loading', () => {
+    const w = world();
     const s = makeSound(BANK);
-    expect(() => { s.play('thud'); s.follow(1); }).not.toThrow();
+    s.unlock();
+    s.play('thud'); s.follow(1);
+    expect(w.started).toEqual([]);
+    expect(w.gains).toEqual([]);
   });
 });

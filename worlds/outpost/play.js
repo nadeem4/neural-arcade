@@ -81,7 +81,9 @@ export function play(root, make, { physics = true } = {}) {
     if (!ready || !visible || looping) return;
     looping = true; last = performance.now(); requestAnimationFrame(frame);
   };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(root);
+  const hush = () => audio?.hush(!visible || document.hidden);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; hush(); resume(); }).observe(root);
+  document.addEventListener('visibilitychange', hush);
 
   const press = d => {
     if (d && !root.querySelector('[data-hold]')) return;
