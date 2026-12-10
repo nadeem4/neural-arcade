@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { loadMujoco, makeLab, makeSim } from '../worlds/outpost/index.js';
 import runs from '../concepts/observations/runs.js';
 import { recordRuns } from '../concepts/observations/record.js';
-import { pass, yardDemo, table, WORDS } from '../concepts/observations/sim.js';
+import { run, pass, yardDemo, table, WORDS } from '../concepts/observations/sim.js';
 
 let mj;
 beforeAll(async () => { mj = await loadMujoco(); });
@@ -14,7 +14,12 @@ describe('lesson 20, the recorded runs', () => {
 });
 
 describe('lesson 20, scenes 1 and 2: what each policy saw', () => {
-  it('four readings keep the robot on its mark on at most 30 percent of lab tries', () => {
+  it('four readings stay up on most lab tries, can sit on the mark with no pull and drift off it under a pull', () => {
+    const lab = makeLab(), W = runs.four.w;
+    const tries = pull => Array.from({ length: 6 }, (_, i) => run('four', W, lab, pull, 50000 + i));
+    const all = [-5, -2.5, 0, 2.5, 5].flatMap(tries);
+    expect(all.filter(r => r.up).length).toBeGreaterThanOrEqual(24);
+    expect(tries(0).filter(r => r.ok).length).toBeGreaterThanOrEqual(2);
     expect(runs.four.lab).toBeLessThanOrEqual(30);
   });
 

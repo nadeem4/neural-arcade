@@ -29,7 +29,7 @@ Release targets:
 - Record lesson 23's race: `node concepts/model-based/record.js` rewrites concepts/model-based/runs.js (about 2 s; a test fails if it drifts)
 - Record lesson 24's test: `node concepts/search/record.js` rewrites concepts/search/runs.js (about 6 s; a test fails if it drifts)
 - Record Physical AI lesson 19's eight settings: `node concepts/reward-for-a-body/record.js` rewrites concepts/reward-for-a-body/runs.js (about 1 s; a test fails if it drifts)
-- Record Physical AI lesson 20's three policies: `node concepts/observations/record.js` rewrites concepts/observations/runs.js (about 2.5 s; a test fails if it drifts)
+- Record Physical AI lesson 20's three policies: `node concepts/observations/record.js` rewrites concepts/observations/runs.js (about 3 s; a test fails if it drifts)
 - README cards: `node scripts/readme-cards.mjs` redraws assets/readme/ (hero, one card per game and per track) with headless Chrome, from assets/games.js and the track configs; run it when a game or track is added or renamed, or a shot.jpg changes
 - Record the temple intro: open `/reinforcement-learning/?record=1` in a 1920 by 1080 window (header, rows and buttons hidden, sound off), then drive `window.__tm.frames(fps)` and `window.__tm.seek(ms)`; see docs/internals.md
 - Record Reward City footage: open `/games/city/?record=1&card=<preset id>&fps=<n>&cam=<default|map|auto>&endcard=1&maxms=<n>` (frame-stepped through `window.__rc`; see docs/internals.md)

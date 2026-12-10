@@ -5,7 +5,7 @@ import { act } from '../continuous-actions/sim.js';
 const SECONDS = 5, TICKS = SECONDS / DT, NEAR = .1, MAX_PULL = 5, PUSH = 30;
 const ROUNDS = 40, TRIES = 32, KEPT = TRIES / 4, EPISODES = 4, SEED = 5;
 const PULLS = [-5, -2.5, 0, 2.5, 5], PER_PULL = 6;
-export const PASS_TRIES = PULLS.length * PER_PULL;
+const PASS_TRIES = PULLS.length * PER_PULL;
 
 export const POLICIES = ['four', 'pull', 'memory'];
 export const NAMES = { four: 'Four readings', pull: 'Four readings and the true pull', memory: 'Four readings and a short memory' };
@@ -32,20 +32,19 @@ export const run = (id, W, sim, pull, seed, guess = pull / MAX_PULL) => {
     sim.tick(u);
     if (Math.abs(q.th) > FELL || Math.abs(q.x) > 3) break;
   }
-  return { pay, ok: n >= TICKS && Math.abs(q.x) < NEAR };
+  const up = n >= TICKS;
+  return { pay, up, ok: up && Math.abs(q.x) < NEAR };
 };
 
-// PASS_TRIES tries on pulls from -5 to 5 newtons; the whole percent that end up and on the mark.
 export const pass = (id, W, sim, guess) => {
   let ok = 0;
   for (const pull of PULLS) for (let i = 0; i < PER_PULL; i++) ok += run(id, W, sim, pull, 50000 + i, guess).ok;
   return Math.round(100 * ok / PASS_TRIES);
 };
 
-// ROUNDS rounds of TRIES guesses around the mean, each scored on EPISODES floors with a random pull; keep the best KEPT and move the mean 0.6 of the way to theirs.
 export const train = id => {
   const r = mulberry32(SEED), lab = makeLab();
-  let m = [6, 7, 6, 6, ...(id === 'four' ? [] : [0])], g = 6;
+  let m = [6, 10, 6, 6, ...(id === 'four' ? [] : [0])], g = 6;
   for (let round = 0; round < ROUNDS; round++) {
     const P = Array.from({ length: TRIES }, () => {
       const w = m.map(v => v + g * randn(r));
@@ -60,7 +59,7 @@ export const train = id => {
   return m;
 };
 
-// The yard's pass: no sensor reads the pull, so the true-pull policy is told there is none.
+// shortcut: the yard has no sensor for the pull, so the true-pull policy is told 0; upgrade if a pull sensor is added.
 export const yardPass = (mj, id, W) => pass(id, W, makeSim(mj), 0);
 
 // The yard demo, one tick a step: the policy on a floor that pulls with MAX_PULL newtons and told there is no pull. step() returns true when the try ends.
@@ -69,7 +68,6 @@ export const yardDemo = (sim, id, W) => {
   let u = 0, k = 0;
   return {
     get u() { return u; },
-    get k() { return k; },
     step() {
       if (k % 2 === 0) u = think(sim.s);
       sim.push(1, MAX_PULL); sim.tick(u); k++;
@@ -81,7 +79,10 @@ export const yardDemo = (sim, id, W) => {
 const pct = n => `${n} percent`;
 const HEAD = ['What the policy sees', 'Where', 'Tries that ended on the mark'];
 const rows = (tried, runs) => POLICIES.flatMap(id => ['lab', 'yard'].filter(where => tried.some(t => t.id === id && t.where === where)).map(where => [NAMES[id], where, pct(runs[id][where])]));
-export const table = (tried, runs) => ({ head: HEAD, rows: rows(tried, runs), win: rows(tried, runs).findIndex(r => r[0] === NAMES.memory && r[1] === 'yard') });
+export const table = (tried, runs) => {
+  const r = rows(tried, runs);
+  return { head: HEAD, rows: r, win: r.findIndex(x => x[0] === NAMES.memory && x[1] === 'yard') };
+};
 
 export const WORDS = {
   alt: 'The robot on a marked strip on the training floor, on a floor that may pull it to one side',
