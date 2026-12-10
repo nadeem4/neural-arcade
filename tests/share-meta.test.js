@@ -34,6 +34,7 @@ const PINNED = {
   'concepts/reality-gap/index.html': 'games/balance/share.png',
   'concepts/domain-randomization/index.html': 'games/balance/share.png',
   'concepts/system-identification/index.html': 'games/balance/share.png',
+  'concepts/teacher-student/index.html': 'games/balance/share.png',
   'concepts/reward-design/index.html': 'concepts/reward-design/share.png',
   'concepts/learning-from-examples/index.html': 'games/teach/share.png',
   'concepts/learning-by-selection/index.html': 'games/racer/share.png',
@@ -85,7 +86,7 @@ const meta = (html, key, name) => attr(html, 'meta', key, name)?.match(/content=
 
 describe('share and SEO tags', () => {
   it('covers every page, including each game and its write-up', () => {
-    expect(GENERATED_PAGES.filter(([f]) => f.startsWith('concepts/'))).toHaveLength(52);
+    expect(GENERATED_PAGES.filter(([f]) => f.startsWith('concepts/'))).toHaveLength(53);
     expect(GENERATED_PAGES.filter(([f]) => !f.startsWith('concepts/'))).toHaveLength(3);
     expect(pages.length).toBe(3 + GAMES.length * 2 + GENERATED_PAGES.length);
   });

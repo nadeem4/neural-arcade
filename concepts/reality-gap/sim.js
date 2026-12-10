@@ -1,4 +1,4 @@
-import { makeLab, clamp, FELL, DT, count } from '../../worlds/outpost/index.js';
+import { makeLab, clamp, FELL, DT, count, deg } from '../../worlds/outpost/index.js';
 import { mulberry32, randn } from '../../engine/rng.js';
 
 export const N = 20, YARD = { drag: .03, load: 2 }, LAG = 3;
@@ -14,15 +14,19 @@ export const setting = name => {
 };
 
 // One push test, a tick at a time. The controller reads the robot every second tick; its command reaches the motor `delay` ticks late.
-export const episode = (sim, p, { delay = 0, push = 40 }) => {
-  const x = sim.s, held = [];
+// `p` is the setting, or a function of the tick and the record so far (`tr`, the lean and command of every tick) that gives it; `wiggle` newton metres
+// of seeded noise ride on every command until the push. `lean` is the mean lean in degrees over the 3 seconds after the push.
+export const episode = (sim, p, { delay = 0, push = 40, wiggle = 0, seed = 1 }) => {
+  const x = sim.s, held = [], tr = { th: [], u: [] }, r = mulberry32(seed);
   let k = 0, u = 0, err = 0;
   const e = {
-    fell: false, ok: false, done: false, u: 0, err: 0,
+    fell: false, ok: false, done: false, u: 0, err: 0, lean: 0, tr,
     step() {
       if (k === PUSH_AT) sim.push(1, push);
-      if (k % 2 === 0) u = clamp(p[0] * x.th + p[1] * x.w + p[2] * x.x + p[3] * x.v);
+      if (k % 2 === 0) { const q = typeof p === 'function' ? p(k, tr) : p; u = clamp(q[0] * x.th + q[1] * x.w + q[2] * x.x + q[3] * x.v) + (k < PUSH_AT ? wiggle * randn(r) : 0); }
+      tr.th.push(x.th); tr.u.push(u);
       held.push(u); e.u = k >= delay ? held[k - delay] : 0; sim.tick(e.u);
+      if (k > PUSH_AT && k <= PUSH_AT + 300) e.lean += deg(Math.abs(x.th)) / 300;
       if (k > PUSH_AT) err += Math.abs(x.th) * (k > 500 ? 4 : 1);
       if (Math.abs(x.th) > FELL) { e.fell = e.done = true; err += TICKS - k; } else if (++k === TICKS) { e.done = true; e.ok = Math.abs(x.th) < .1; }
       e.err = err;
@@ -55,7 +59,7 @@ export const passes = (sim, p, o = {}) => {
 
 // Try noisy copies of the setting, keep the best, step halfway to it; every step is scored on 6 pushes of its own.
 // `world(g)` gives the `{ sim, delay }` of each practice push, drawn from that step's generator; without it every push is in one lab with no delay.
-export const fit = world => {
+export const fit = (world, start = START) => {
   const r = mulberry32(SEED), one = makeLab();
   world ??= () => ({ sim: one, delay: 0 });
   const rate = (q, i) => {
@@ -64,7 +68,7 @@ export const fit = world => {
     for (let j = 0; j < 6; j++) { const { sim, delay } = world(g); t += score(trial(sim, q, { delay, push: (j % 2 ? -1 : 1) * (20 + 40 * g()) })); }
     return t;
   };
-  let p = START;
+  let p = start;
   for (let i = 0; i < STEPS; i++) {
     let best = p, top = rate(p, i);
     for (let c = 0; c < CANDS; c++) {
