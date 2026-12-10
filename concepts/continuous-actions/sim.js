@@ -2,19 +2,23 @@ import { makeLab, clamp, FELL, DT, sec, count, deg } from '../../worlds/outpost/
 import { mulberry32, randn } from '../../engine/rng.js';
 
 export const START = { mu: 4, sd: 2 };
-export const LEAN = .15, NEAR = .4, SHARP = .2, SECONDS = 5, DEMO_LEAN = .05, PUSH = 40;
-export const ROUNDS = 5, TRIES = 10, KEPT = 3, FORCES = 20, TOP = 5, TESTS = 8;
+export const LEAN = .15, SHARP = .2, DEMO_LEAN = .05;
+const NEAR = .4, SECONDS = 5, PUSH = 40;
+const ROUNDS = 5, TRIES = 10, KEPT = 3, FORCES = 20, TOP = 5, TESTS = 8;
 const SEED = 16, TICKS = SECONDS / DT, DEMO_PUSH_AT = 150;
 
 const f = (v, d = 2) => v.toFixed(d);
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const std = (xs, m) => Math.sqrt(mean(xs.map(x => (x - m) ** 2)));
 
-export const feat = s => [10 * s.th, 2 * s.w, s.x, 1.5 * s.v];
-export const act = (W, s) => clamp(W.reduce((a, w, i) => a + w * feat(s)[i], 0));
+const feat = s => [10 * s.th, 2 * s.w, s.x, 1.5 * s.v];
+export const act = (W, s) => {
+  const F = feat(s);
+  return clamp(W.reduce((a, w, i) => a + w * F[i], 0));
+};
 
 // One try for a single force: lean at LEAN, push for 0.3 s, then score how upright and still the robot is.
-export const hold = u => {
+const hold = u => {
   const lab = makeLab(), q = lab.s;
   lab.reset(LEAN);
   for (let i = 0; i < 30; i++) lab.tick(u);
@@ -36,7 +40,7 @@ export const roll = (W, seed) => {
   return n;
 };
 const tests = W => Array.from({ length: TESTS }, (_, i) => roll(W, 9000 + i + 1));
-export const held = ticks => ticks.reduce((a, b) => a + b) / (TESTS * TICKS / SECONDS);
+const held = ticks => ticks.reduce((a, b) => a + b) / (TESTS * TICKS / SECONDS);
 
 // One step of the picture's try: the policy chooses every second tick and takes a PUSH newton shove at 1.5 seconds. k counts ticks from 0.
 export const demoTick = (lab, W, k, u) => {
@@ -53,7 +57,7 @@ export const round1 = (prev, n) => {
   const top = [...pts].sort((a, b) => b[1] - a[1]).slice(0, TOP).map(p => p[0]), mu = mean(top);
   return { pts: pts.sort((a, b) => a[0] - b[0]), mu, sd: Math.max(.05, std(top, mu)) };
 };
-export const near = round => round.pts.filter(p => p[1] > -NEAR).length;
+const near = round => round.pts.filter(p => p[1] > -NEAR).length;
 
 // Scene 2: four weights, ROUNDS rounds of TRIES guesses around the mean; keep the best KEPT and move the mean 0.6 of the way to theirs.
 export const trainSpread = sigma => {

@@ -7,7 +7,6 @@ const rounds = n => { const out = []; for (let i = 0; i < n; i++) out.push(round
 describe('lesson 18, one number', () => {
   it('three rounds take the spread from 2 to under 0.2, and two do not', () => {
     const r = rounds(3);
-    expect(START.sd).toBe(2);
     expect(rounds(2).at(-1).sd).toBeGreaterThan(.2);
     expect(r[2].sd).toBeLessThan(.2);
   });
@@ -44,10 +43,10 @@ describe('lesson 18, every lean and speed', () => {
     for (let k = 0; k < 450; k++) { u = demoTick(lab, w, k, u); expect(Math.abs(lab.s.th), `tick ${k}`).toBeLessThan(FELL); }
   });
 
-  it('a very wide spread of 40 does not pass, so the slider has a bad end', () => {
-    const wide = trainSpread(40);
-    expect(wide.ok).toBe(false);
-    expect(wide.held).toBeLessThan(5);
+  it('only starting spreads from 1 to 3 pass, so the dial has a bad end at both sides', () => {
+    const passed = [];
+    for (let sd = .5; sd <= 20; sd += .5) if (trainSpread(sd).ok) passed.push(sd);
+    expect(passed).toEqual([1, 1.5, 2, 2.5, 3]);
   });
 
   it('the sentence names the run that did not pass and its seconds, after the one that did', () => {

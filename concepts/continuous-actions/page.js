@@ -1,4 +1,3 @@
-// Lesson 18 on the outpost stage, in the lab: one force learned live, then four weights learned live. It never steps MuJoCo.
 import { mount, makeLab, clamp, FELL } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import { START, LEAN, DEMO_LEAN, SHARP, round1, trainSpread, demoTick, WORDS } from './sim.js';
@@ -55,7 +54,7 @@ mount(document.querySelector('.st-root'), kit => {
             means: WORDS.oneMeans,
             sync() { sc = 1; rounds = []; home(LEAN); } },
           { title: WORDS.allTitle, task: WORDS.allTask,
-            live: () => kit.dial('sg', label(), .5, 40, .5, sigma),
+            live: () => kit.dial('sg', label(), .5, 20, .5, sigma),
             input(el) { sigma = +el.value; el.previousElementSibling.textContent = label(); },
             controls: () => btn(WORDS.allButton, 'go'),
             act: train,
