@@ -8,6 +8,7 @@ import { trackById } from '../assets/tracks/index.js';
 import { flatLessons } from '../assets/tracks/model.js';
 import { GAMES } from '../assets/games.js';
 import { ROUTE, routeOf, leg, wears } from '../worlds/outpost/map/layout.js';
+import { makeRobot } from '../worlds/outpost/robot-view.js';
 
 const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
@@ -52,6 +53,13 @@ describe('outpost drawer', () => {
   it('with no live lesson left to do, has no Continue block', () => {
     const d = drawerHtml(mapState(LIVE, pai), LIVE, '../');
     expect(d).not.toContain('class="tm-go"');
+  });
+});
+
+describe('the camera pod', () => {
+  it('is three shapes on the head when asked for and absent otherwise', () => {
+    expect(makeRobot({ camera: true }).eye.children).toHaveLength(3);
+    expect(makeRobot().eye.children).toHaveLength(0);
   });
 });
 

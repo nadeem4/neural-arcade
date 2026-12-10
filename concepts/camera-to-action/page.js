@@ -1,11 +1,10 @@
-// Lesson 27 on the outpost stage, seen from above: the workshop on the left and the camera's picture of it on the right. Training is recorded; the page replays the recorded test.
 import { mount } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import runs from './runs.js';
 import { G, LEVELS, SIDE, YARD, START, scene, pic, runExpert, metres, shelfAt, chart, WORDS } from './sim.js';
 
 const AHEAD = .35, FRAMES = 5;
-const map = p => metres(p);
+const map = p => metres(p.map(v => Math.min(1.05, Math.max(-.05, v))));
 const sameAs = (a, b) => a[0] === b[0] && a[1] === b[1];
 
 mount(document.querySelector('.st-root'), kit => {
@@ -67,7 +66,7 @@ mount(document.querySelector('.st-root'), kit => {
             tale: () => WORDS.oneTale(exp.steps),
             means: WORDS.oneMeans,
             sync() { back(); shelf = scene(3).shelf; moved = false; exp = null; } },
-          { flat: true, title: WORDS.twoTitle, task: WORDS.twoTask, controls: () => levels(0),
+          { flat: true, title: WORDS.twoTitle, task: WORDS.twoTask, controls: () => `<div class="op-wide">${levels(0)}</div>`,
             act: n => showRun(0, +n),
             done: () => picked(0),
             live: () => WORDS.twoLive(runs, tried[0]),

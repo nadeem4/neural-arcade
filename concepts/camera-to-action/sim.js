@@ -21,7 +21,7 @@ export const pic = w => {
   });
   return o;
 };
-export const nums = w => Float32Array.from([...w.hand, ...w.shelf]);
+const nums = w => Float32Array.from([...w.hand, ...w.shelf]);
 const LOOK = [pic, nums];
 
 export const expert = w => { const d = dist(w.hand, w.shelf) || 1; return [(w.shelf[0] - w.hand[0]) / d, (w.shelf[1] - w.hand[1]) / d]; };
@@ -112,7 +112,7 @@ export const WORDS = {
   oneMeans: 'The picture holds the same facts as the coordinates, but hidden inside a grid of numbers. The robot must learn to read the shelf out of it.',
   twoTitle: 'Learn from demonstrations',
   twoTask: 'Train the robot from the picture with 5, 20, 80 and 320 demonstrations. Each time the stage tests it on 30 new workshops.',
-  button: n => `${n} demos`,
+  button: n => `${n} demonstrations`,
   twoLive: (runs, set) => tried(runs, 0, set),
   twoTale: runs => `Success from the picture on ${TESTS} new workshops: ${LEVELS.map(n => `${pc(runs, 0, n)} with ${n}`).join(', ')}.`,
   twoMeans: 'A policy can go from pixels straight to actions. With few demonstrations it fails, and success climbs as the robot sees more of them.',

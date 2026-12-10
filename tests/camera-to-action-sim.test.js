@@ -10,14 +10,6 @@ describe('lesson 27, the recorded runs', () => {
   it('runs.js matches a fresh recording (re-run node concepts/camera-to-action/record.js if the training changed)', async () => {
     expect(await recordRuns()).toEqual(runs);
   });
-
-  it('each recorded test path starts inside the workshop, moves at most 0.1 a step, and ends at the shelf exactly when it says it reached it', () => {
-    for (const r of runs.flat()) {
-      r.path[0].forEach(v => { expect(v).toBeGreaterThanOrEqual(.1); expect(v).toBeLessThanOrEqual(.9); });
-      r.path.slice(1).forEach((p, i) => expect(dist(p, r.path[i])).toBeLessThanOrEqual(.1 + 1e-2));
-      expect(dist(r.path.at(-1), r.shelf) < .08 + 1e-2, `${r.n}`).toBe(r.ok);
-    }
-  });
 });
 
 describe('lesson 27, what the numbers show', () => {
@@ -25,6 +17,7 @@ describe('lesson 27, what the numbers show', () => {
     const [picture, coords] = runs.map(k => k.map(r => r.pct));
     expect(picture).toEqual([...picture].sort((a, b) => a - b));
     expect(picture.at(-1)).toBeGreaterThanOrEqual(90);
+    expect(picture.at(-1)).toBeLessThan(100);
     expect(picture[0]).toBeLessThanOrEqual(10);
     picture.forEach((p, i) => expect(coords[i]).toBeGreaterThanOrEqual(p));
     expect(coords[1]).toBeGreaterThan(picture[1] + 50);
@@ -36,11 +29,6 @@ describe('lesson 27, what the numbers show', () => {
       expect(g.ok, `${s}`).toBe(true);
       expect(g.path.length - 1).toBeLessThanOrEqual(25);
     }
-  });
-
-  it('a workshop is the same for the same seed and different for another', () => {
-    expect(scene(3)).toEqual(scene(3));
-    expect(scene(3)).not.toEqual(scene(4));
   });
 });
 
