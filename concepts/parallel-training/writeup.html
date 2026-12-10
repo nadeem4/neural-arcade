@@ -1,0 +1,21 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Robot-seconds</b><span>One robot living for one second.</span></th><td>How much experience a run collects, whatever number of robots collect it.</td></tr>
+        <tr><th scope="row"><b>Update</b><span>One round of trying many policies, keeping the best and moving toward them.</span></th><td>With 1, 100 or 1,000 robots, one policy on each.</td></tr>
+        <tr><th scope="row"><b>Parallel</b><span>Run at the same moment instead of one after another.</span></th><td>A graphics card can run all the robots of one update side by side.</td></tr>
+      </tbody>
+    </table>
+    <p>A real robot lives one second per second. It falls, wears out and needs a person to put it back. A simulator can run a robot faster than real time and copy it as often as you like, and a copy that falls costs nothing. In the first scene the lab runs up to 1,000 robots for 5 seconds each and the page times it with your own device's clock. In the second scene the same policy is trained three times: in every update it tries 1, 100 or 1,000 policies, keeps the best and moves toward them. More robots show more clearly what works, so the run needs fewer updates. The lab here runs the robots one after another, so more robots take longer to wait for, but a graphics card runs them side by side, and then the wait is the number of updates times the 5 seconds each takes. The last scene shows what that experience would have cost one real robot. The second scene replays three recorded runs, so the waits in its table are the ones measured when the lesson was built.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>for update in range(max_updates):
+    policies = [mean + spread * noise() for _ in range(robots)]
+    scores = [run_robot(p) for p in policies]
+    best = top_quarter(policies, scores)
+    mean += 0.6 * (average(best) - mean)</code></pre>
+      <p>Each pass of the loop is one update. With more robots the list is longer, and on a graphics card every robot in it runs at once.</p>
+    </details>
+  </section>

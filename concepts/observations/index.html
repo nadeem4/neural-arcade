@@ -44,7 +44,7 @@
   <h1>Lesson 20: What the robot may know</h1>
   <p class="question">What should a robot be allowed to know when it learns, if the real robot cannot read everything the lab can?</p>
   <p class="learn">You'll learn that a policy trained on a reading no real sensor gives fails in the yard, and that a short memory of the robot's own readings can stand in for what it cannot see.</p>
-  <p class="way"><span>3 of 3 in this part</span><span class="segs" aria-hidden="true"><i data-id="continuous-actions"></i><i data-id="reward-for-a-body"></i><i data-id="observations" class="cur"></i></span></p>
+  <p class="way"><span>3 of 4 in this part</span><span class="segs" aria-hidden="true"><i data-id="continuous-actions"></i><i data-id="reward-for-a-body"></i><i data-id="observations" class="cur"></i><i data-id="parallel-training"></i></span></p>
 </section>
 
 <section class="play own-stage" id="play" aria-label="Play this lesson">
@@ -72,7 +72,7 @@
     <div class="st-irow"><button class="st-b st-go" data-st="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Step inside</button><button class="st-b" data-st="watch0" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Watch instead</button></div>
   </div><div class="st-ld" data-says="[&quot;Unpacking the crate.&quot;,&quot;Laying the ground.&quot;,&quot;Starting the simulator.&quot;]" role="status" aria-live="polite"><p class="st-ld-k">Lesson 20</p><h2>The training floor</h2><p class="st-ld-sub">What the robot may know</p><div class="st-ld-track" aria-hidden="true"><i></i></div><p class="st-ld-say">Unpacking the crate.</p></div>
 </div></div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">With four readings the policy cannot tell a steady pull from a push and drifts off its mark. Told the true pull it does well in the lab, but the yard has no sensor for the pull, so it does far worse there. A short memory built from the robot's own readings works in both places. Give the policy only what real sensors give.</p><p class="fin-go"><a class="btn" href="../../physical-ai/#room-7">Back to the outpost</a></p></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">With four readings the policy cannot tell a steady pull from a push and drifts off its mark. Told the true pull it does well in the lab, but the yard has no sensor for the pull, so it does far worse there. A short memory built from the robot's own readings works in both places. Give the policy only what real sensors give.</p><p class="fin-go"><a class="btn primary" href="../../concepts/parallel-training/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 21: A thousand robots at once</span></a><a class="btn" href="../../physical-ai/#room-7">Back to the outpost</a></p></div>
 </section>
 
 <section class="idea"><h2>The idea</h2><p>Give the policy only what real sensors give. A short history of readings stands in for what it cannot see.</p></section>
@@ -104,7 +104,7 @@ features = [lean, lean_speed, position, speed, <span class="tn">5</span> * total
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">With four readings the policy cannot tell a steady pull from a push and drifts off its mark. Told the true pull it does well in the lab, but the yard has no sensor for the pull, so it does far worse there. A short memory built from the robot's own readings works in both places. Give the policy only what real sensors give.</p></section>
 
-<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/reward-for-a-body/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/reward-for-a-body/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../physical-ai/">Back to the outpost</a></div>
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/reward-for-a-body/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/reward-for-a-body/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/parallel-training/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 21: A thousand robots at once</span></a></div>
 </main>
 
 <footer data-site></footer>
