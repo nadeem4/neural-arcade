@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 19: Reward for a body · Neural Arcade</title>
+<meta name="description" content="A body finds loopholes in a reward as an agent does. Each reward term puts a price on something you care about.">
+<link rel="canonical" href="https://arcade.codewithnk.com/concepts/reward-for-a-body/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Neural Arcade">
+<meta property="og:title" content="Lesson 19: Reward for a body · Neural Arcade">
+<meta property="og:description" content="A body finds loopholes in a reward as an agent does. Each reward term puts a price on something you care about.">
+<meta property="og:url" content="https://arcade.codewithnk.com/concepts/reward-for-a-body/">
+<meta property="og:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Lesson 19: Reward for a body, a Neural Arcade lesson">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 19: Reward for a body · Neural Arcade">
+<meta name="twitter:description" content="A body finds loopholes in a reward as an agent does. Each reward term puts a price on something you care about.">
+<meta name="twitter:image" content="https://arcade.codewithnk.com/games/balance/share.png">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/studio.css">
+<link rel="stylesheet" href="../../assets/concept.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/stage/loader.css">
+<link rel="stylesheet" href="../../assets/stage.css">
+<link rel="stylesheet" href="../../worlds/outpost/outpost.css">
+<link rel="stylesheet" href="../../assets/world-map/drawer.css">
+<link rel="stylesheet" href="../../worlds/outpost/map/theme.css">
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
+<script>try { const t = localStorage.getItem('na-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body data-lesson="reward-for-a-body">
+<header data-site="physical-ai"><div class="wrap top">
+  <a class="logo" href="../../"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><circle cx="8" cy="9" r="2.4" fill="var(--bg)"/><circle cx="8" cy="17" r="2.4" fill="var(--bg)"/><circle cx="18" cy="13" r="3" fill="var(--signal)"/><path d="M8 9 L18 13 L8 17" stroke="var(--bg)" stroke-width="1.4" fill="none"/></svg>Neural Arcade</a>
+  <nav aria-label="Main"><a href="../../neural-networks/">Neural networks</a><a href="../../reinforcement-learning/">Reinforcement learning</a><a href="../../physical-ai/" aria-current="page">Physical AI</a><a href="../../about/">About</a><button class="btn lamp" id="lamp" type="button" aria-label="Switch theme" title="Switch theme"><svg class="ic ic-sun" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ic ic-moon" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button></nav>
+</div></header>
+
+<main class="wrap concept-page lesson-page">
+<section class="lhead">
+  <p class="ltop"><a class="btn back" href="../../physical-ai/#room-7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Back to the outpost</a><button class="btn" type="button" id="openLessons" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><button class="btn icon" type="button" id="share" aria-label="Share this lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><span id="shareSaid" role="status"></span></p>
+  <div class="crumb"><a href="../../physical-ai/">Physical AI</a> / Part 7: Learning by reward, with a body</div>
+  <h1>Lesson 19: Reward for a body</h1>
+  <p class="question">What does a robot learn when you pay it only for the goal, and how do you stop it finding a cheap way to get there?</p>
+  <p class="learn">You'll learn that a reward is a sum of terms that each put a price on something, and that a policy finds the cheapest way to score, so you must price what you care about and keep the goal paid.</p>
+  <p class="way"><span>2 of 2 in this part</span><span class="segs" aria-hidden="true"><i data-id="continuous-actions"></i><i data-id="reward-for-a-body" class="cur"></i></span></p>
+</section>
+
+<section class="play own-stage" id="play" aria-label="Play this lesson">
+  <div class="st-root" data-stage="outpost"><ol class="st-trail" data-st="trail" aria-label="Where this lesson is in the outpost"><li class="st-past"><span>The drop pad</span></li><li class="st-past"><span>The balance rig</span></li><li class="st-past"><span>The sensor mast</span></li><li class="st-past"><span>The cargo maze</span></li><li class="st-past"><span>The workshop</span></li><li class="st-past"><span>The lab</span></li><li class="st-here" aria-current="step"><span>The training floor</span></li><li class=""><span>The proving ground</span></li><li class=""><span>The lookout</span></li></ol>
+<div class="st-box st-wait" data-st="box" aria-label="Play this lesson">
+  <canvas data-st="gl" aria-hidden="true"></canvas>
+  <canvas data-st="cv" role="img"></canvas>
+  <div class="st-floats" data-st="floats" aria-hidden="true"></div>
+  <div class="st-top" data-st="top">
+    <div class="st-segs" data-st="segs" aria-hidden="true"></div>
+    <div class="st-row"><span class="st-chip" data-st="chipL"></span><span class="st-rt"><span class="st-chip" data-st="chipR"></span><span class="st-vs" data-st="viewSeg" role="group" aria-label="View" hidden></span><button class="st-snd" data-st="snd" type="button"></button></span></div>
+    <div class="st-tape" data-st="tape"></div>
+  </div>
+  <div class="st-sheet" data-st="sheet" hidden><button class="st-fold" data-st="fold" type="button"></button><div class="st-res" data-st="res" aria-live="polite"></div><p class="st-sr" data-st="said" aria-live="polite"></p></div>
+  <div class="st-bot" data-st="bot" hidden>
+    <div class="st-cap" data-st="cap"></div>
+    <div class="st-ctl" data-st="ctl"></div>
+    <div class="st-nav" data-st="nav"></div>
+  </div>
+  <div class="st-intro" data-st="intro">
+    <p class="st-k" data-st="ik"></p>
+    <h2 data-st="ih"></h2>
+    <ul class="st-how" data-st="how"></ul>
+    <p data-st="ip"></p>
+    <div class="st-irow"><button class="st-b st-go" data-st="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Step inside</button><button class="st-b" data-st="watch0" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Watch instead</button></div>
+  </div><div class="st-ld" data-says="[&quot;Unpacking the crate.&quot;,&quot;Laying the ground.&quot;,&quot;Starting the simulator.&quot;]" role="status" aria-live="polite"><p class="st-ld-k">Lesson 19</p><h2>The training floor</h2><p class="st-ld-sub">Reward for a body</p><div class="st-ld-track" aria-hidden="true"><i></i></div><p class="st-ld-say">Unpacking the crate.</p></div>
+</div></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">Pay only for standing and the policy stands, but shakes and wastes force. Charge for the energy the motor uses and for jerky changes and it stands calmly. Take the payment for standing away and falling is the cheapest way to score. Each term is a price, so price what you care about and keep the goal paid.</p><p class="fin-go"><a class="btn" href="../../physical-ai/#room-7">Back to the outpost</a></p></div>
+</section>
+
+<section class="idea"><h2>The idea</h2><p>A body finds loopholes in a reward as an agent does. Each reward term puts a price on something you care about.</p></section>
+
+<div class="side">
+  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
+  
+</div>
+<div id="read">
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Reward term</b><span>One part of a reward that puts a price on one thing.</span></th><td>A payment for standing up, a charge for the energy the motor uses, a charge for jerky changes in force.</td></tr>
+        <tr><th scope="row"><b>Loophole</b><span>A way to score well that the designer did not mean.</span></th><td>Falling at once, so the charges stop.</td></tr>
+        <tr><th scope="row"><b>Wheel direction change</b><span>The wheels stop going one way and start going the other.</span></th><td>Counted when the speed passes 0.02 metres a second, as a measure of shaking.</td></tr>
+      </tbody>
+    </table>
+    <p>In the grid world the reward was a chest. A body needs a reward built from small terms, and every term sets a price. Pay only for standing up and the policy stands up, but nothing told it that wasting force or shaking is bad, so it may do both. Charge for the energy the motor uses and for jerky changes in force, and the same policy learns a gentle way to stand. Take the payment for standing away and a robot that is only charged finds that falling ends the try and stops the charges, so lying down is the cheapest way to score. Each of the eight settings of the three switches was trained for 25 rounds of 16 tries in the lab, and then run for 5 seconds in the yard with a push at 2 seconds, which is where the table's numbers come from. A real robot's reward is built the same way, one term at a time, and each term is checked by watching what the policy really does.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>reward = up - energy * <span class="tn">0.5</span> * <span class="tf">abs</span>(torque) / <span class="tn">8</span> - smooth * <span class="tn">0.5</span> * <span class="tf">abs</span>(torque - last_torque) / <span class="tn">16</span></code></pre>
+      <p>Each switch is a 0 or a 1 in front of one term. With up at 0 and both charges at 1, the reward is never above zero, and the fewer steps the robot lasts, the fewer charges it pays.</p>
+    </details>
+  </section>
+</div>
+
+<section class="take"><h2>The lesson</h2><p class="takeaway">Pay only for standing and the policy stands, but shakes and wastes force. Charge for the energy the motor uses and for jerky changes and it stands calmly. Take the payment for standing away and falling is the cheapest way to score. Each term is a price, so price what you care about and keep the goal paid.</p></section>
+
+<p class="prev-up"><a class="btn quiet fprev" href="../../concepts/continuous-actions/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/continuous-actions/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../physical-ai/">Back to the outpost</a></div>
+</main>
+
+<footer data-site></footer>
+
+<script type="module" src="../../assets/lesson-page.js"></script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>
