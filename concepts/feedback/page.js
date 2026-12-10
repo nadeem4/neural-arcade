@@ -1,5 +1,5 @@
 // Lesson 3 on the outpost stage: one dial sets how hard the robot pushes back against its lean, and the learner finds what too little and too much do.
-import { mount, sec, deg, DT, FELL } from '../../worlds/outpost/index.js';
+import { mount, deg, DT, FELL } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import { LEAN, WORDS, trial, told, isLow, isHigh, isOk } from './sim.js';
 
@@ -32,7 +32,7 @@ mount(document.querySelector('.st-root'), kit => {
       tries.push(r); tr = null;
       kit.float(r.fell ? WORDS.floatFell(r.t) : r.off ? WORDS.floatOff : WORDS.floatUp);
     },
-    chips: () => [tr ? WORDS.chips.up(sec(tr.k * DT)) : WORDS.chips.lean(deg(sim.s.th)), WORDS.dial(kp)],
+    chips: () => [tr ? WORDS.chips.up(tr.k * DT) : WORDS.chips.lean(deg(sim.s.th)), WORDS.dial(kp)],
     build({ view: v, btn }) {
       view = v;
       const step = (n, key, extra) => ({
