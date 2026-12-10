@@ -2,14 +2,14 @@ import { makeLab, count } from '../../worlds/outpost/index.js';
 import { mulberry32 } from '../../engine/rng.js';
 import { episode, trial, pushOf, PUSH_AT } from '../reality-gap/sim.js';
 
-export const TESTS = 100, EASY = 10;
+const TESTS = 100, EASY = 10;
 // The dial for the lean, in degrees; OFF is a lean no run reaches, so a guard at OFF never steps in.
 export const GUARD = { min: 1, max: 15, step: .5, start: 10 }, OFF = 90;
 // The settings the page tries when the learner asks to Watch instead: one for the guard scene, one for the unseen floors.
 export const WATCH = [3, 2];
 // The hand-built controller of the first lessons: the settings of lean, lean speed, position and speed.
 export const PID = [60, 14, 6, 9];
-const SEED = 1, RAD = Math.PI / 180, SHARE = .8, PASS = 90;
+const SEED = 1, RAD = Math.PI / 180, SHARE = .8, PASS = 91;
 
 // The learned setting `p` drives until the lean passes `limit` degrees; while it is past it the hand-built controller drives.
 // `share` is the part of the control decisions after the push that the learned setting made.
@@ -38,19 +38,20 @@ export const easy = p => {
   return n;
 };
 
-// 100 tests, each on its own lab. `progress(done, stayedUp)` is awaited after every 10 so a page can show it. `late` counts the tests it did not stay up in that had a delay of 2 ticks or more.
+// `share` is averaged over the tests that were still running when the push came. 100 tests, each on its own lab. `progress(done, stayedUp)` is awaited after every 10 so a page can show it. `late` counts the tests it did not stay up in that had a delay of 2 ticks or more.
 export const batch = async (kind, p, limit, progress) => {
   const draw = FLOORS[kind], a = mulberry32(SEED);
-  let ok = 0, share = 0, late = 0;
+  let ok = 0, share = 0, late = 0, timed = 0;
   for (let i = 0; i < TESTS; i++) {
     const f = draw(a), sim = makeLab({ load: f.load, slope: f.slope, drag: f.drag }), g = guard(sim, p, limit);
     sim.reset(f.th0);
     const e = episode(sim, g.pick, { delay: f.delay, push: f.push });
     while (!e.done) e.step();
-    ok += e.ok; share += g.share(); late += !e.ok && f.delay >= 2;
+    ok += e.ok; late += !e.ok && f.delay >= 2;
+    if (!Number.isNaN(g.share())) { share += g.share(); timed++; }
     if (i % 10 === 9) await progress?.(i + 1, ok);
   }
-  return { ok, share: share / TESTS, late, at: limit };
+  return { ok, share: share / timed, late, at: limit };
 };
 
 export const goodGuard = r => r.ok === TESTS && r.share >= SHARE;
@@ -91,14 +92,14 @@ export const WORDS = {
   threeTask: `Choose a lean angle. The learned controller drives until the lean passes it, then the old hand-built controller takes over. Find a setting that stays up in all ${TESTS} tests while the learned controller still drives at least ${pct(SHARE)} of the time after the push.`,
   guardDial: v => `Hand over at ${deg(v)} of lean`,
   threeTale: g => `With the guard at ${deg(g.at)} the robot stayed up in ${g.ok} of ${TESTS} tests, and on average the learned controller drove ${pct(g.share)} of the time after the push.`,
-  threeHint: g => g.ok < TESTS ? 'The guard stepped in too late to save every test.' : 'The guard stepped in so often that the old controller did most of the driving.',
+  threeHint: g => g.ok === TESTS ? 'The guard stepped in so often that the old controller did most of the driving.' : g.at > 3 ? 'The guard stepped in too late to save every test.' : 'It still did not stay up in every test. Try another setting.',
   threeHead: ['Test', 'Stayed up'],
   threeRows: (m, g) => [['No guard', `${m.ok} of ${TESTS}`], [`Guard at ${deg(g.at)}`, `${g.ok} of ${TESTS}`]],
   threeMeans: 'A guard that steps in too late leaves some tests it cannot save. One that steps in too early means the old controller does the work and the learning was for nothing.',
   fourTitle: 'Floors it never saw',
   fourTask: `These floors are worse than anything in the ${TESTS} tests: more delay, more weight, steeper slopes. Run ${TESTS} tests and bring the result to at least ${PASS} stayed up. You may move the guard.`,
   fourTale: h => `On the unseen floors, with the guard at ${deg(h.at)}, the robot stayed up in ${h.ok} of ${TESTS} tests, and on average the learned controller drove ${pct(h.share)} of the time.`,
-  fourHint: 'Some floors still knocked the robot over. Move the guard lower.',
+  fourHint: 'On some floors the robot still did not stay up. Move the guard lower.',
   fourMeans: h => `To stay up on floors it never saw, the guard had to step in early, so the old controller did ${pct(1 - h.share)} of the work.`,
   fiveTitle: 'Ship it',
   fiveTask: 'Ship the robot with its guard to the yard for one last run.',

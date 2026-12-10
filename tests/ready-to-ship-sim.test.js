@@ -42,20 +42,23 @@ describe('the tests', () => {
     expect(goodGuard(await batch('mix', P, WATCH[0]))).toBe(true);
   });
 
-  it('on the unseen floors the guard at the watched setting passes at least 90, with the learned controller driving under half the time', async () => {
-    const r = await batch('hard', P, WATCH[1]);
-    expect(hardGate(r)).toBe(true);
-    expect(r.share).toBeLessThan(.5);
-  });
-
-  it('every guard setting that passes 90 of the unseen floors leaves the learned controller driving under half the time', async () => {
+  it('every guard setting on the unseen floors has a finite share, and one that passes 91 leaves the learned controller under half the time and stays up in the yard', async () => {
+    const yard = makeSim(await loadMujoco(), YARD);
     let passing = 0;
     for (const at of positions) {
       const r = await batch('hard', P, at);
-      if (hardGate(r)) { passing++; expect(r.share).toBeLessThan(.5); }
+      expect(Number.isFinite(r.share)).toBe(true);
+      if (!hardGate(r)) continue;
+      passing++;
+      expect(r.share).toBeLessThan(.5);
+      yard.reset(.03);
+      const e = episode(yard, guard(yard, P, at).pick, { delay: LAG, push: 40 });
+      while (!e.done) e.step();
+      expect(e.ok).toBe(true);
     }
     expect(passing).toBeGreaterThan(0);
-  });
+    expect(hardGate(await batch('hard', P, GUARD.start))).toBe(false);
+  }, 30000);
 
   it('every guard setting that passes all 100 mixed tests and keeps the learned controller driving 80 percent sits below the start of the dial', async () => {
     for (const at of positions) if (goodGuard(await batch('mix', P, at))) expect(at).toBeLessThan(GUARD.start);
@@ -63,22 +66,10 @@ describe('the tests', () => {
 });
 
 describe('the yard', () => {
-  it('the guard at the watched setting stays up in the yard, and the end of the dial does not', async () => {
+  it('a guard at the end of the dial does not stay up in the yard', async () => {
     const yard = makeSim(await loadMujoco(), YARD);
     const ride = at => { yard.reset(.03); const e = episode(yard, guard(yard, P, at).pick, { delay: LAG, push: 40 }); while (!e.done) e.step(); return e.ok; };
-    expect(ride(WATCH[1])).toBe(true);
     expect(ride(GUARD.max)).toBe(false);
-  });
-
-  it('every guard setting that passes the unseen floors stays up in the yard', async () => {
-    const yard = makeSim(await loadMujoco(), YARD);
-    for (const at of positions) {
-      if (!hardGate(await batch('hard', P, at))) continue;
-      yard.reset(.03);
-      const e = episode(yard, guard(yard, P, at).pick, { delay: LAG, push: 40 });
-      while (!e.done) e.step();
-      expect(e.ok).toBe(true);
-    }
   });
 });
 
@@ -108,6 +99,12 @@ describe('the words', () => {
       ['100 unseen floors, guard at 2 degrees', '92 of 100'],
       ['One yard run', 'Stayed up'],
     ]);
+  });
+
+  it('say too late only for a guard above 3 degrees, and never claim a fall the count cannot show', () => {
+    expect(WORDS.threeHint({ ok: 99, at: 6 })).toContain('too late');
+    expect(WORDS.threeHint({ ok: 99, at: 2 })).not.toContain('too late');
+    expect(WORDS.fourHint).not.toContain('knocked');
   });
 
   it('the write-up quotes the recorded counts', async () => {

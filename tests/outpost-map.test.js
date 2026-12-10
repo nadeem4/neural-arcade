@@ -169,6 +169,12 @@ describe('outpost lesson order', () => {
     expect(foot('kalman-filter')).toEqual(['sensor-fusion', 'localization']);
     expect(foot('localization')[0]).toBe('kalman-filter');
   });
+
+  it('lessons 24 to 26 follow in order in Previous and Next', () => {
+    expect(foot('system-identification')[1]).toBe('teacher-student');
+    expect(foot('teacher-student')).toEqual(['system-identification', 'ready-to-ship']);
+    expect(foot('ready-to-ship')[0]).toBe('teacher-student');
+  });
 });
 
 describe('outpost route', () => {

@@ -4,7 +4,7 @@ import runs from '../reality-gap/runs.js';
 import { YARD, LAG, episode } from '../reality-gap/sim.js';
 import { GUARD, OFF, WATCH, guard, batch, easy, goodGuard, hardGate, WORDS } from './sim.js';
 
-const ID = 'ready-to-ship', P = runs.p, HELD = 1.5;
+const ID = 'ready-to-ship', P = runs.p;
 const fresh = () => ({ easy: null, mix: null, guard: null, hard: null, yard: null });
 
 mount(document.querySelector('.st-root'), kit => {
@@ -34,7 +34,6 @@ mount(document.querySelector('.st-root'), kit => {
     ready() { lab = makeLab(YARD); yard = kit.makeSim(YARD); show(yard); },
     tick() {
       kit.glow = !!job; kit.speed = job ? 3 : 1;
-      if (sim === lab && Math.abs(lab.s.th) > FELL) Object.assign(lab.s, { th: Math.sign(lab.s.th) * HELD, w: 0, v: 0 });
       if (!job) { kit.F = 0; if (Math.abs(yard.s.th) > FELL) yard.tick(0); return; }
       job.step(); kit.F = job.u;
       if (job.fell) kit.float(WORDS.floatFell);
