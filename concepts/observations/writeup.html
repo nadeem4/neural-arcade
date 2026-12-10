@@ -1,0 +1,18 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Observation</b><span>What the policy is allowed to read before it chooses a force.</span></th><td>The lean, the lean speed, the position and the speed, and in two of the policies one more thing.</td></tr>
+        <tr><th scope="row"><b>Privileged information</b><span>A number the lab can give a policy that no sensor on the real robot can read.</span></th><td>How hard the floor pulls the robot to one side.</td></tr>
+        <tr><th scope="row"><b>Memory</b><span>A short record of the robot's own past readings, kept as one running total.</span></th><td>How far the robot has been from its mark, with older readings fading by 1 percent a step.</td></tr>
+      </tbody>
+    </table>
+    <p>A policy can only act on what it is shown. With four readings it cannot tell a steady pull on the floor from a push, so the pull carries it off its mark. The lab can show it more, such as the true pull, and then it leans against the pull and does well. But the real robot has no sensor for the pull, so the same policy, told there is no pull, fails in the yard. A short memory is different. The robot keeps a running total of how far it has been from its mark, a steady pull makes that total grow, and the policy leans against it. That total is built from the robot's own readings, so it is there in the lab and in the yard. Each of the three policies was trained for 40 rounds of 32 tries in the lab, and then tried 30 times on floors that pull from 5 newtons one way to 5 newtons the other. A real robot's policy is built the same way: give it only what its sensors can give, and let a short history stand in for the rest.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>total = total * 0.99 + position * 0.02
+features = [lean, lean_speed, position, speed, 5 * total]</code></pre>
+      <p>The first line is the memory: a running total of the position that forgets 1 percent each step. The second line gives it to the policy as one more reading.</p>
+    </details>
+  </section>

@@ -12,8 +12,8 @@ const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const std = (xs, m) => Math.sqrt(mean(xs.map(x => (x - m) ** 2)));
 
 const feat = s => [10 * s.th, 2 * s.w, s.x, 1.5 * s.v];
-export const act = (W, s) => {
-  const F = feat(s);
+export const act = (W, s, extra = []) => {
+  const F = [...feat(s), ...extra];
   return clamp(W.reduce((a, w, i) => a + w * F[i], 0));
 };
 
