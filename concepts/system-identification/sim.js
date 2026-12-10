@@ -2,9 +2,9 @@ import { makeLab, clamp, count } from '../../worlds/outpost/index.js';
 import { N, fit } from '../reality-gap/sim.js';
 
 export const PUSHES = [10, 20, 30, 40, 50, 60];
-export const DIALS = 6, LIMIT = .5, PASS = N - 2;
-// A controller and how many ticks after the push its lean is measured.
-export const PROBES = [[[150, 9, 2, 3], 25], [[60, 14, 6, 9], 40]];
+export const DIALS = 6, LIMIT = .15, PASS = N - 2;
+// A controller and how many ticks after the push its lean is measured. The late looks see the weight; the early looks see a late motor.
+export const PROBES = [[[150, 9, 2, 3], 25], [[60, 14, 6, 9], 40], [[150, 9, 2, 3], 8], [[60, 14, 6, 9], 8]];
 
 // The push test: the biggest lean, in degrees, in the `win` ticks after a push. The command reaches the motor `delay` ticks late.
 export const peak = (sim, delay, [p, win], push) => {
@@ -44,7 +44,6 @@ export const chart = (kit, lab, yard) => kit.plot({ lines: chartLines(lab, yard)
 
 const of20 = n => `${n} of ${N}`;
 const deg1 = v => `${v.toFixed(1)} degrees`;
-const failed = r => r.matched.n < PASS || r.around.n < PASS;
 
 const labName = (delay, load) => `a delay of ${delay * 10} ms and ${load} kg of extra weight`;
 
@@ -84,16 +83,13 @@ export const WORDS = {
   threeTask: 'Train one robot in the lab as it was, one in your matched lab, and one in your lab with a little variety around your numbers. Then test all three in the yard.',
   threeButton: 'Train all three',
   threeTale: d => `In the yard the robot from the old lab passed ${of20(d.default.n)} pushes, the one from your matched lab ${of20(d.matched.n)}, and the one with a little variety ${of20(d.around.n)}.`,
-  threeMeans: d => {
-    const m = d.matched.n >= PASS, a = d.around.n >= PASS;
-    return `The robot from your matched lab ${m ? 'works' : 'fell'} in the yard. The one with a little variety ${a ? (m ? 'works there too' : 'works there') : (m ? 'fell there' : 'fell there too')}.${failed(d) ? ' More than one lab can fit the same push test, so a match does not prove the lab is the yard.' : ''}`;
-  },
+  threeMeans: 'The robot from your matched lab works in the yard. The one with a little variety works there too.',
   threeHead: ['Trained in', 'Yard'],
   threeRows: d => [['The lab as it was', of20(d.default.n)], ['Your matched lab', of20(d.matched.n)], ['Matched, plus a little variety', of20(d.around.n)]],
   fourTitle: 'Measure, then match',
   fourTale: d => `The old lab passed ${of20(d.default.n)} yard pushes. A lab matched to measurements passed ${of20(d.matched.n)}.`,
   fourHead: ['Step', 'What it did'],
   fourRows: (d, gap) => [['Measure', `Pushed the yard and read ${PUSHES.length * PROBES.length} lean numbers`], ['Match', `Gap went to ${deg1(gap)}`], ['Then add variety', `Around your numbers: ${of20(d.around.n)}`]],
-  fourMeans: 'Measure the real machine, match the simulator to what you measured, then add a little variety around it. A match shows the lab behaves like the yard in this test, which is not proof that it is the yard.',
+  fourMeans: 'Measure the real machine, match the simulator to what you measured, then add a little variety around it. A match shows the lab behaves like the yard in these tests, which is not proof that it is the yard.',
   yourBest: n => `Your best: ${of20(n)} in the yard.`,
 };

@@ -1,4 +1,4 @@
-import { mount, ship, keepBest, FELL, deg } from '../../worlds/outpost/index.js';
+import { mount, ship, keepBest, makeLab, FELL, deg } from '../../worlds/outpost/index.js';
 import { sheetTable } from '../../assets/stage/stage.js';
 import runs from './runs.js';
 import { YARD, LAG, episode } from '../reality-gap/sim.js';
@@ -6,16 +6,16 @@ import { LIMIT, DIALS, labCurves, gapOf, key, chart, WORDS } from './sim.js';
 
 const ID = 'system-identification';
 const gapTo = (d, l) => gapOf(labCurves(d, l), runs.yard);
-const nearest = Object.keys(runs.labs).map(k => k.split(',').map(Number)).sort((a, b) => gapTo(...a) - gapTo(...b))[0];
+const [best] = Object.keys(runs.labs).map(k => k.split(',').map(Number));
 
 mount(document.querySelector('.st-root'), kit => {
-  let yard, sim, dl = 0, ld = 0, ran = false, tried = [], compared = [], from = 0, fromCmp = 0, job = null, gap = null, watching = false, mine = null, view;
+  let lab, yard, dl = 0, ld = 0, ran = false, tried = [], compared = [], from = 0, fromCmp = 0, job = null, gap = null, watching = false, mine = null, view;
 
   const fresh = k => tried.slice(from).includes(k);
   const passed = () => compared.filter(c => c.gap <= LIMIT);
-  const match = () => passed().at(-1) ?? { dl: nearest[0], ld: nearest[1], gap: gapTo(...nearest) };
+  const match = () => passed().at(-1) ?? { dl: best[0], ld: best[1], gap: gapTo(...best) };
   const recorded = () => ({ default: runs.default, ...runs.labs[key(match().dl, match().ld)] });
-  const home = () => { sim = yard; kit.show(yard); job = null; };
+  const home = () => { kit.show(yard); job = null; };
   const open = () => { from = tried.length; fromCmp = compared.length; home(); };
   const compare = async () => {
     const g = gapTo(dl, ld);
@@ -23,7 +23,7 @@ mount(document.querySelector('.st-root'), kit => {
     kit.float(WORDS.chipGap(g));
   };
   const watch = async (k, r) => {
-    kit.show(yard); watching = true; await view.wait(1200); watching = false;
+    kit.show(lab); kit.reset(lab, .03); watching = true; await view.wait(1200); watching = false;
     await ship(kit, view, yard, { begin: () => { job = episode(yard, r.p, { delay: LAG, push: r.push }); }, running: () => !!job });
     tried.push(k);
   };
@@ -40,7 +40,7 @@ mount(document.querySelector('.st-root'), kit => {
 
   return {
     alt: WORDS.alt,
-    ready() { yard = kit.makeSim(YARD); home(); },
+    ready() { lab = makeLab(); yard = kit.makeSim(YARD); home(); },
     tick() {
       kit.glow = !!job; kit.speed = job ? 3 : 1;
       if (!job) { kit.F = 0; if (Math.abs(yard.s.th) > FELL) yard.tick(0); return; }
@@ -78,7 +78,7 @@ mount(document.querySelector('.st-root'), kit => {
             done: () => fresh('around'),
             tale: () => WORDS.threeTale(recorded()),
             extra: () => sheetTable(WORDS.threeHead, WORDS.threeRows(recorded()), 1),
-            means: WORDS.threeMeans(recorded()),
+            means: WORDS.threeMeans,
             sync() { open(); } },
           { title: WORDS.fourTitle, done: () => true,
             tale: () => WORDS.fourTale(recorded()),
@@ -89,7 +89,7 @@ mount(document.querySelector('.st-root'), kit => {
         reset() { tried = []; compared = []; from = fromCmp = 0; ran = false; dl = ld = 0; gap = null; job = null; },
         auto: {
           1: async () => { ran = true; },
-          2: async () => { [dl, ld] = nearest; await compare(); },
+          2: async () => { [dl, ld] = best; await compare(); },
           3: trainAll,
         },
       };
