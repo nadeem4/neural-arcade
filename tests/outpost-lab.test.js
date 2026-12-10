@@ -44,3 +44,19 @@ describe('the lab', () => {
     expect(Math.abs(lab.s.th)).toBeLessThan(.05);
   });
 });
+
+describe('the lab with a load and a delay', () => {
+  const holdTorque = lab => {
+    let lo = -8, hi = 8;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      lab.reset(.05, 0);
+      if (lab.explain(mid).alpha > 0) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+
+  it('needs more torque to hold the same lean with a load on the torso', () => {
+    expect(Math.abs(holdTorque(makeLab({ load: 2 })))).toBeGreaterThan(Math.abs(holdTorque(makeLab())));
+  });
+});

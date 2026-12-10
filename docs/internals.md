@@ -238,6 +238,16 @@ The measured wait times only the training rolls, not the rolls that draw the cur
 
 Each scene's done reads only the sizes run since it opened and the table grows by one row per run; opening a scene clears the lab timing and starts counting the runs of scene 2 afresh, while the dial for the number of robots keeps its value.
 
+### Lesson 22, the reality gap (station 8)
+
+Lesson 22 (`concepts/reality-gap/`, `place: 7`) trains in the lab and ships to the yard, so it mounts with MuJoCo. The controller is lesson 18's weighted sum of four readings, read every second tick and held to the motors' 8 newton metres. A test (`episode` in `sim.js`) is 600 ticks of 10 ms with a push at tick 150, and the command reaches the motor `delay` ticks late; `passes` runs 20 pushes of 20 to 58 newtons, alternating sides, and counts the runs that end standing. `fit` is the one training: 60 steps, each trying 8 noisy copies of the setting (plus the setting itself) on 6 pushes of its own and moving halfway to the best, on seed 1. The yard differs from the lab in three things the lab leaves out: more friction (`drag` 0.03), 2 kg more on the torso (`load`, which `makeSim` and `makeLab` both take) and a 3 tick delay. The lab has no delay of its own: the episode holds the commands back, so the lab and the yard are delayed by the same code.
+
+Recorded and live: `concepts/reality-gap/record.js` runs `fit`, rounds the setting to 2 decimals and counts the lab, the yard and the three one-thing tests (friction, weight, delay) in Node, and writes them into the generated `runs.js`; a test re-records and compares (about 1 second). The page trains nothing: Train waits a short fixed time with a "Training..." chip and replays the recorded setting. Only the one watched push runs live, in the lab with arithmetic and in the yard with MuJoCo, so the picture and the counts agree; the push shown is the first that knocked the robot over (else the first that left it shaking). A test checks that the watched push ends as recorded in both.
+
+`ship(kit, view, sim, { begin, running })` in `worlds/outpost/ship.js` is the Ship to the yard scene: it shows the sim, stands the robot up, waits, calls `begin` to start the run, waits while `running()` is true, holds the end for a moment and stands the robot up again. A robot that falls in the lab is held lying at 1.5 radians by the page, as in lesson 17, because the lab has no floor.
+
+Each scene's done and sentences read only the actions since it opened (`tried`, with `from` set when a scene opens); Watch instead finishes every scene. The sentences quote only recorded counts, name no algorithm, and call the yard a stand-in for the real world, never a real robot. The phone tier is the temple's (no shadows under 861 px, pixel ratio at most 1.5, `?fps=1`).
+
 ## Build and tests
 
 There is no build step for the site. Pages are plain HTML, CSS and JavaScript ES modules. The only script is `npm run pages` (`scripts/build-pages.mjs`), which writes the generated pages (`neural-networks/`, `reinforcement-learning/`, `physical-ai/`) from the track configs; `node scripts/build-pages.mjs --check` exits 1 if a committed page is out of date.

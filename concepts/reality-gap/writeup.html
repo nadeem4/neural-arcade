@@ -1,0 +1,19 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Reality gap</b><span>The difference between a simulator and the world the robot is sent to.</span></th><td>The lab passed almost every push and the yard passed far fewer.</td></tr>
+        <tr><th scope="row"><b>Delay</b><span>The time between a command and the motor acting on it.</span></th><td>The yard's motor answers 30 milliseconds late. The lab's answers at once.</td></tr>
+        <tr><th scope="row"><b>Test</b><span>One run of 20 pushes of different sizes and directions.</span></th><td>Counted as the pushes the robot stayed up for.</td></tr>
+      </tbody>
+    </table>
+    <p>The robot trained in the lab, a simulator made of plain arithmetic. It tried small changes to how hard it pushes back against a lean, kept the ones that worked, and ended up passing nearly every push the lab gave it. Then it was sent to the yard with the same controller and the same pushes, and it fell. The yard stands in for the real world: it is a system whose numbers you have to measure, because nobody hands them to you. The robot cannot be told what is different, so the lesson finds it the way an engineer would, by changing the lab to match the yard one thing at a time, friction, then weight, then delay, and seeing which change makes the robot fall. Only one of them made it fall. The robot had learned the simulator, including everything the simulator left out, and one of those things was enough to break it. Training in the lab gives no sign of this, because the lab's own score stays perfect.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>for name, world in {"friction": f, "weight": w, "delay": d}.items():
+    passed = sum(stays_up(policy, world, push) for push in pushes)
+    print(name, passed, "of", len(pushes))</code></pre>
+      <p>The same policy runs in each changed lab. The one whose count drops is the difference that matters.</p>
+    </details>
+  </section>

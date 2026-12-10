@@ -150,7 +150,10 @@ export default {
     {
       title: 'From the lab to the yard',
       lessons: [
-        { id: 'reality-gap', title: 'The reality gap', level: 'reality-gap', video: null, status: 'soon',
+        { id: 'reality-gap', title: 'The reality gap', level: 'reality-gap', video: null, status: 'live',
+          question: 'Why does a robot that never fell in the lab fall in the yard?',
+          learn: "You'll learn that a policy learns its simulator, including what the simulator leaves out, and that finding which difference matters is the hard part of the reality gap.",
+          takeaway: 'The robot stayed up in the lab and fell in the yard, with the same controller and the same pushes. Changing the lab to match the yard one thing at a time showed which difference mattered: the robot learned the simulator, and only some of what the simulator leaves out is enough to break it. That difference between a simulator and the real world is the reality gap.',
           says: 'The policy learned the simulator, mistakes included. The difference between the lab and the world is called the reality gap.' },
         { id: 'domain-randomization', title: 'Domain randomization', level: 'domain-randomization', video: null, status: 'soon',
           says: 'Train across many versions of the world so the real one is just one more of them.' },

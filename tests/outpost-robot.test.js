@@ -56,3 +56,11 @@ describe('the robot on a slope', () => {
     expect(settle(sim).x).toBeLessThan(-0.01);
   });
 });
+
+describe('the robot with a load on its torso', () => {
+  const fallAt = sim => { sim.reset(0.02); for (let k = 1; k <= 300; k++) { sim.tick(0); if (Math.abs(sim.s.th) > FELL) return k; } return Infinity; };
+
+  it('a heavier torso falls sooner from the same lean', () => {
+    expect(fallAt(makeSim(mj, { load: 2 }))).toBeLessThan(fallAt(makeSim(mj)));
+  });
+});
