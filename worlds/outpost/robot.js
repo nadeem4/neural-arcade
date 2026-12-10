@@ -13,8 +13,8 @@ export const clamp = (v, lim = 8) => Math.max(-lim, Math.min(lim, v));
 // the balancing controller, steering toward position xt at speed vt
 export const hold = (s, xt = 0, vt = 0) => clamp(60 * s.th + 14 * s.w + 6 * (s.x - xt) + 9 * (s.v - vt));
 
-// drag: how hard the wheel bearings resist turning. slope: degrees the floor rises toward +x
-export const robotXml = ({ drag = DRAG, slope = 0 } = {}) => `
+// drag: how hard the wheel bearings resist turning. slope: degrees the floor rises toward +x. load: extra kilograms on the torso
+export const robotXml = ({ drag = DRAG, slope = 0, load = 0 } = {}) => `
 <mujoco model="outpost-robot">
   <option timestep="0.002"/>
   <worldbody>
@@ -23,7 +23,7 @@ export const robotXml = ({ drag = DRAG, slope = 0 } = {}) => `
       <freejoint name="root"/>
       <geom name="axle" type="capsule" fromto="0 -0.23 0 0 0.23 0" size="0.1" mass="0.6"/>
       <geom name="stem" type="cylinder" fromto="0 0 0.08 0 0 0.52" size="0.1" mass="0.3"/>
-      <geom name="torso" type="box" pos="0 0 ${TORSO.y}" size="0.18 0.26 ${TORSO.h / 2}" mass="1.6"/>
+      <geom name="torso" type="box" pos="0 0 ${TORSO.y}" size="0.18 0.26 ${TORSO.h / 2}" mass="${1.6 + load}"/>
       <geom name="head" type="box" pos="0 0 ${HEAD_Y}" size="0.18 0.24 0.135" mass="0.5"/>
       <body name="wheel_l" pos="0 0.37 0">
         <joint name="hinge_l" type="hinge" axis="0 1 0" damping="${drag}"/>

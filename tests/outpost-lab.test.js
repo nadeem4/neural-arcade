@@ -44,3 +44,36 @@ describe('the lab', () => {
     expect(Math.abs(lab.s.th)).toBeLessThan(.05);
   });
 });
+
+describe('the lab with a load and a delay', () => {
+  const holdTorque = lab => {
+    let lo = -8, hi = 8;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      lab.reset(.05, 0);
+      if (lab.explain(mid).alpha > 0) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+
+  it('needs more torque to hold the same lean with a load on the torso', () => {
+    expect(Math.abs(holdTorque(makeLab({ load: 2 })))).toBeGreaterThan(Math.abs(holdTorque(makeLab())));
+  });
+
+  it('a delay of 3 ticks lets the first command act at tick 3, not before', () => {
+    const late = makeLab({ delay: 3 }), now = makeLab();
+    late.reset(0, 0); now.reset(0, 0);
+    for (let k = 1; k <= 4; k++) {
+      late.tick(5); now.tick(0);
+      if (k <= 3) expect(late.s.v).toBeCloseTo(now.s.v, 12);
+    }
+    expect(Math.abs(late.s.v - now.s.v)).toBeGreaterThan(1e-4);
+  });
+
+  it('with no delay the first command acts at once', () => {
+    const a = makeLab(), b = makeLab();
+    a.reset(0, 0); b.reset(0, 0);
+    a.tick(5); b.tick(0);
+    expect(Math.abs(a.s.v - b.s.v)).toBeGreaterThan(1e-4);
+  });
+});
