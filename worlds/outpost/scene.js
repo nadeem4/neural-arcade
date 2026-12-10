@@ -1,21 +1,21 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { canvasTex, M3, put, BOX, CYL, dusk, duskEnv, kitMaterials, groundTiles } from './bits.js';
-import { makeRobot } from './robot-view.js';
-import { yardXZ, fit } from './board.js';
+import { makeRobot, cartShapes } from './robot-view.js';
+import { yardXZ, fit, bodiesOf } from './board.js';
 import { R, FELL, PAD, DRAG } from './robot.js';
 import { mulberry32 } from '../../engine/rng.js';
-import { STATIONS, GROUND, LAMP, CRATE_MODEL, modelsOf } from './stations.js';
+import { STATIONS, GROUND, LAMP, CRATE_MODEL, CART_MODEL, modelsOf } from './stations.js';
 
 const KIT = new URL('./art/kit/', import.meta.url);
 const LAB_FLOOR = '#060a14', LAB_LINE = '#3aa0ff', LAB_CELLS = [12, 5], LAB_SUN = [0x9bbcff, 2.2];
-const SCALE = 4, CRATE = 1.8, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7, CAMERA_LESSON = 27;
+const SCALE = 4, CRATE = 1.8, TAN = Math.tan(34 * Math.PI / 360), DUST = 28, SENSOR_STOP = 2, BEACON_LESSON = 7, CAMERA_LESSON = 27, CART_LESSON = 28;
 
 // The drop pad scene of the outpost and the camera that frames the robot in the part of the box the stage leaves clear.
 // makeScene(stop, lesson) starts loading the stop's models and the atlas (`files`); `build(values)` places them once all are in.
 export function makeScene(stop, lesson) {
   const loader = new GLTFLoader();
-  const files = [...modelsOf(stop).map(n => loader.loadAsync(new URL(`${n}.glb`, KIT).href)), new THREE.TextureLoader().loadAsync(new URL('atlas.png', KIT).href)];
+  const files = [...[...modelsOf(stop), ...(lesson === CART_LESSON ? [CART_MODEL] : [])].map(n => loader.loadAsync(new URL(`${n}.glb`, KIT).href)), new THREE.TextureLoader().loadAsync(new URL('atlas.png', KIT).href)];
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .1, 600);
   const rnd = mulberry32(11);
   scene.fog = new THREE.Fog(0x4a2238, 30, 85);
@@ -31,6 +31,7 @@ export function makeScene(stop, lesson) {
     atlas.colorSpace = THREE.SRGBColorSpace; atlas.flipY = false;
     const { kitMat, landMat } = kitMaterials(atlas);
     crateMesh = models[CRATE_MODEL].scene.getObjectByProperty('isMesh', true); crateMat = kitMat;
+    if (lesson === CART_LESSON) { cart = cartShapes(values[modelsOf(stop).length].scene, kitMat); cart.visible = false; scene.add(cart); }
     const at = new THREE.Matrix4(), tiles = [];
     for (let i = -5; i <= 5; i++) for (let j = -6; j <= 1; j++) tiles.push(at.clone().makeScale(SCALE, SCALE, SCALE).setPosition(i * 8, 0, j * 8));
     groundTiles(scene, models[GROUND].scene, tiles, landMat);
@@ -127,7 +128,7 @@ export function makeScene(stop, lesson) {
 
   const topCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60);
   topCam.up.set(0, 0, -1);
-  let yard = null, slab = null, rig = null, board = false, labLook = false, at = { x: 0, y: 0, h: 0 };
+  let cart = null, yard = null, slab = null, rig = null, board = false, labLook = false, at = { x: 0, y: 0, h: 0 };
 
   let renderer, W = 1, H = 1, pad = { t: 0, b: 0, r: 0 }, rising = false, down = false, camX = 0, camY = 0;
   const area = () => ({ x: 0, y: pad.t, w: Math.max(160, W - pad.r), h: Math.max(140, H - pad.t - pad.b) });
@@ -159,6 +160,7 @@ export function makeScene(stop, lesson) {
       robot.group.visible = !(board && rig);
       floors(); crates.visible = board;
       robot.group.position.set(0, 0, 0); robot.group.rotation.y = 0;
+      if (cart) cart.visible = false;
     },
     onBoard: () => board,
     // Crates on the board, one instanced mesh of the kit's packed cargo box, at map metres [x, y]; the mesh is rebuilt only when the list changes.
@@ -175,7 +177,7 @@ export function makeScene(stop, lesson) {
       crates.add(im);
     },
     // top() with no point takes the robot off the board, for a scene that draws something else on it.
-    top(x, y, h) { at = x == null ? null : { x, y, h }; },
+    top(x, y, h, body = 'robot') { at = x == null ? null : { x, y, h, body }; },
     attach(gl) {
       // The temple's phone tier, so both series run alike on one phone.
       const shadows = innerWidth >= 861;
@@ -236,9 +238,11 @@ export function makeScene(stop, lesson) {
       }
       if (board) {
         const [cx, cz] = yardXZ(yard[0] / 2, yard[1] / 2, yard), f = fit(area(), yard);
-        robot.group.visible = !!at;
+        const shown = bodiesOf(at);
+        robot.group.visible = shown.robot;
+        if (cart) cart.visible = shown.cart;
         const hx = cx - (f.ox + f.s * yard[0] / 2 - W / 2) / f.s, hz = cz - (f.oy + f.s * yard[1] / 2 - H / 2) / f.s;
-        if (at) { const [px, pz] = yardXZ(at.x, at.y, yard); robot.group.position.set(px, 0, pz); robot.group.rotation.y = at.h; }
+        if (at) { const [px, pz] = yardXZ(at.x, at.y, yard), body = shown.cart ? cart : robot.group; body.position.set(px, 0, pz); body.rotation.y = at.h; }
         topCam.left = -W / f.s / 2; topCam.right = W / f.s / 2; topCam.top = H / f.s / 2; topCam.bottom = -H / f.s / 2;
         topCam.updateProjectionMatrix(); topCam.position.set(hx, 20, hz); topCam.lookAt(hx, 0, hz);
         renderer.render(scene, topCam);

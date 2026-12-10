@@ -1,0 +1,23 @@
+  <section id="writeup">
+    <h2>Key terms</h2>
+    <table class="terms">
+      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><b>Instruction</b><span>A short sentence in words that says what to do.</span></th><td>An action, a colour and an object, such as lift the green can.</td></tr>
+        <tr><th scope="row"><b>Recombining</b><span>Putting words the model knows together in a way it has not seen.</span></th><td>Red barrel was never in training, but red and barrel each were.</td></tr>
+        <tr><th scope="row"><b>Word it never saw</b><span>A word with no training behind it, so the model has only the random numbers it started with.</span></th><td>The colour pink and the object bucket.</td></tr>
+      </tbody>
+    </table>
+    <p>Until now the robot was told what to do by a number or a picture. A person gives instructions in words. In this lesson one small model gets the four objects on the table and an instruction made of an action, a colour and an object, and it picks the object to go to.</p>
+    <p>It was trained on 12 of the 16 pairs of four colours and four objects. Four pairs were kept out: red barrel, blue box, green can and yellow crate. Each of those words still appeared in other pairs. Five models trained this way were right 100 percent of the time on the pairs they trained on and on the four they never saw whole. Putting words it knows together is reliable.</p>
+    <p>Pink and bucket were never in training at all, so the model has only the random numbers it started with for them. Those numbers decide what happens. The five models were right between 44 and 100 percent of the time with a word they never saw, and one model can be right with pink and wrong with bucket. The model cannot be trusted with a word it never saw.</p>
+    <p>The cart uses the same model as the robot. The model does not know what body it has: it only picks the object, and the body drives there. This model is tiny. Real models of this kind get their range from very large amounts of robot and web data.</p>
+    <details class="incode">
+      <summary><h3>In code: the same idea in Python</h3></summary>
+      <pre class="code"><code>scores = [model(obj, instruction) for obj in table]
+target = table[scores.index(max(scores))]
+
+right = sum(pick(model, new_table) == target for new_table in tests)</code></pre>
+      <p>The model scores each object against the instruction and goes to the highest. It is judged on tables it has not seen.</p>
+    </details>
+  </section>

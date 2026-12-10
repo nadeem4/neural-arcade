@@ -93,6 +93,32 @@ export const paintTrails = (g, { s, X, Y }, _, { lines, dots, shelf, reach, labe
   g.fillStyle = DIM; g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText(label, X(shelf[0]), Y(shelf[1]) + reach * s + 16); g.textAlign = 'start';
 };
 
+// Which body the board shows: the robot unless `top` was given the cart, and neither while there is no place to draw it.
+export const bodiesOf = at => ({ robot: !!at && at.body !== 'cart', cart: !!at && at.body === 'cart' });
+
+// Four objects on the table and the body's way to the one it chose, drawn over the slab: each object is a shape of one of five colours (`col` 0 to 4: red, blue, green, yellow, pink) for its kind (`kind` 0 to 4: square, circle, wide block, tall block, triangle) with its name below, the target one ringed in gold, and a line from `from` to `to` when there is a choice.
+const TABLE_COLOURS = ['#e5484d', '#4aa3ff', '#46c37b', '#ffd34d', '#ff8ad8'];
+export const paintTable = (g, { s, X, Y }, [W, H], { objs, from, to, say, verdict }) => {
+  g.strokeStyle = DIM; g.lineWidth = 1; g.strokeRect(X(0), Y(H), W * s, H * s);
+  const R = s * .26;
+  if (from && to) { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(X(from[0]), Y(from[1])); g.lineTo(X(to[0]), Y(to[1])); g.stroke(); }
+  g.font = '500 12px ui-monospace, monospace'; g.textAlign = 'center';
+  for (const { x, y, col, kind, name, target } of objs) {
+    const cx = X(x), cy = Y(y);
+    g.fillStyle = TABLE_COLOURS[col];
+    if (kind === 0) g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    else if (kind === 1) { g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); }
+    else if (kind === 2) g.fillRect(cx - R * 1.4, cy - R * .7, R * 2.8, R * 1.4);
+    else if (kind === 3) g.fillRect(cx - R * .6, cy - R * 1.2, R * 1.2, R * 2.4);
+    else { g.beginPath(); g.moveTo(cx, cy - R); g.lineTo(cx + R, cy + R); g.lineTo(cx - R, cy + R); g.fill(); }
+    if (target) { g.strokeStyle = GOLD; g.lineWidth = 2; g.strokeRect(cx - R * 1.6, cy - R * 1.5, R * 3.2, R * 3); }
+    g.fillStyle = DIM; g.fillText(name, cx, cy + R * 1.5 + 14);
+  }
+  if (say) { g.textAlign = 'start'; g.fillStyle = DIM; g.fillText(say, X(0), Y(H) - 6); }
+  if (verdict) { g.textAlign = 'start'; g.fillStyle = verdict.ok ? INK : RED; g.fillText(verdict.text, X(0), Y(0) + 16); }
+  g.textAlign = 'start';
+};
+
 // A workshop and the picture a camera takes of it, drawn over the slab: the workshop's frame (the left square, `side` metres), the shelf, the path so far and its end dot, and beside the frame the camera picture, `cells` by `cells` squares of two channels (the hand in blue, the shelf in gold), brighter where the number is larger.
 export const paintCamera = (g, { s, X, Y }, [W], { side, shelf, path, ok, pic, cells, label }) => {
   g.strokeStyle = DIM; g.lineWidth = 1; g.strokeRect(X(0), Y(side), side * s, side * s);

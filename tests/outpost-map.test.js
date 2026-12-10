@@ -14,7 +14,7 @@ const real = trackById('physical-ai');
 const pai = { ...real, world: 'outpost' };
 const all = flatLessons([pai]);
 const NAMES = ['The drop pad', 'The balance rig', 'The sensor mast', 'The cargo maze', 'The workshop', 'The lab', 'The training floor', 'The proving ground', 'The lookout'];
-const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning', 'compounding-error', 'multimodal-actions', 'physics-step', 'contact', 'environment', 'continuous-actions', 'reward-for-a-body', 'observations', 'parallel-training', 'reality-gap', 'domain-randomization', 'system-identification', 'teacher-student', 'ready-to-ship', 'camera-to-action'];
+const LIVE = ['body-in-the-world', 'open-loop', 'feedback', 'pid', 'real-motors', 'sensor-fusion', 'kalman-filter', 'localization', 'path-planning', 'path-following', 'arm-kinematics', 'behaviour-cloning', 'compounding-error', 'multimodal-actions', 'physics-step', 'contact', 'environment', 'continuous-actions', 'reward-for-a-body', 'observations', 'parallel-training', 'reality-gap', 'domain-randomization', 'system-identification', 'teacher-student', 'ready-to-ship', 'camera-to-action', 'vision-language-action'];
 const card = (i, done = []) => cardHtml(mapState(done, pai), i, done, '../', enterLesson(i, done, pai));
 
 describe('outpost map state', () => {
@@ -64,10 +64,10 @@ describe('the camera pod', () => {
 });
 
 describe('outpost station card', () => {
-  it('a station enters its one live lesson and says Coming soon on the others', () => {
+  it('a station enters its first lesson that is not done and says Coming soon on the one that is not live', () => {
     const html = card(8);
     expect(html).toContain('<span>Enter</span><b>Lesson 27: From camera to action</b>');
-    expect(html.match(/Coming soon/g)).toHaveLength(2);
+    expect(html.match(/Coming soon/g)).toHaveLength(1);
     expect(html).toContain('<h2>The lookout</h2>');
   });
 
