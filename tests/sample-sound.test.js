@@ -87,4 +87,13 @@ describe('the sample player', () => {
     expect(w.started).toEqual([]);
     expect(w.gains).toEqual([]);
   });
+
+  it('applies a voice level set before the voice loaded once it has', async () => {
+    const w = world();
+    const s = makeSound(BANK);
+    s.unlock();
+    s.follow(0.4);
+    await settle();
+    expect(w.gains.at(-1)).toBeGreaterThan(0);
+  });
 });

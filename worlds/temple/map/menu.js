@@ -2,18 +2,15 @@ import { STOPS } from '../stops.js';
 import { lessonHref } from '../../../assets/tracks/model.js';
 import { esc } from '../../../assets/tracks/shell.js';
 import { loaderHtml } from '../../../assets/stage/loader.js';
-import { shellHtml } from '../../../assets/world-map/shell.js';
+import { shellHtml, soundHtml } from '../../../assets/world-map/shell.js';
 import { full, countHtml } from '../../../assets/world-map/card.js';
-
-const SPEAKER = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="tm-x" d="M11 6l4 4M15 6l-4 4"/></svg>';
-const sound = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' aria-label="Sound"' : ''}>${SPEAKER}<span${bar ? ' class="tm-w"' : ''}>Sound: off</span></button>`;
 
 export const worldHtml = (s, base) => shellHtml({
   unit: 'room',
   alt: 'The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them.',
   title: titleHtml(s, base),
-  barExtra: sound(true),
-  film: `<div class="tm-film" hidden><div class="tm-cap off" aria-live="polite"><p class="tm-label"></p><h2></h2><p></p></div><div class="tm-top">${sound()}<button class="tm-btn" type="button" data-go="map">Skip the intro</button></div></div>`,
+  barExtra: soundHtml(true),
+  film: `<div class="tm-film" hidden><div class="tm-cap off" aria-live="polite"><p class="tm-label"></p><h2></h2><p></p></div><div class="tm-top">${soundHtml()}<button class="tm-btn" type="button" data-go="map">Skip the intro</button></div></div>`,
   loader: loaderHtml({ label: 'Reinforcement learning', name: 'The Sunken Temple', sub: 'One explorer, ten rooms.', link: { href: '#lessons', text: 'See all lessons' } }),
   count: countHtml(s),
 });
@@ -28,5 +25,5 @@ export function titleHtml(s, base) {
 <button class="tm-item tm-intro" type="button" data-go="intro"><span>Watch the intro<small>A walk through all ten rooms, about a minute and a half.</small></span></button>
 <button class="tm-item" type="button" data-go="map"><span>Choose a room<small>Open the map and enter any room you like.</small></span></button>
 </nav>
-<div class="tm-foot"><span class="tm-pips" aria-hidden="true">${STOPS.map((_, i) => `<i class="${full(s, i) ? 'done' : i === s.here && n ? 'here' : ''}"></i>`).join('')}</span><span>${s.count} of ${s.total} lessons done</span>${sound()}</div></div>`;
+<div class="tm-foot"><span class="tm-pips" aria-hidden="true">${STOPS.map((_, i) => `<i class="${full(s, i) ? 'done' : i === s.here && n ? 'here' : ''}"></i>`).join('')}</span><span>${s.count} of ${s.total} lessons done</span>${soundHtml()}</div></div>`;
 }

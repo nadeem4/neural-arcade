@@ -7,7 +7,7 @@ import { openVideo } from '../video.js';
 import { makeLoader, counter } from '../stage/loader.js';
 
 // Wires the screen the page already wrote into `el` (the loader, the title and the pins), brings it up to date with progress and loads the world's 3D scene behind it; the loader goes and the menu fades in once the scene and the hero have loaded, or failed to.
-// `module()` resolves to the world's `{ createScene, LOAD_TOTAL }`. `hooks` is how a world adds what only it has: `title(s, base)` is the title screen's markup; `click(e)` and `mode(m, scene)` return true when the world took the press or the mode itself; `ready(scene)` returns true to stop the screen starting its frame loop; `visible(on)` follows the page being seen.
+// `module()` resolves to the world's `{ createScene, LOAD_TOTAL }`. `hooks` is how a world adds what only it has: `title(s, base)` is the title screen's markup; `click(e)` and `mode(m, scene)` return true when the world took the press or the mode itself; `ready(scene)` returns true to stop the screen starting its frame loop; `visible(on)` follows the page being seen; `arrive()` is called when the walker's drive ends at a stop.
 export function mountMap(el, track, { storage, calm, module, hooks }) {
   const base = '../';
   let done = loadProgress(storage), s = mapState(done, track);
@@ -119,6 +119,7 @@ export function mountMap(el, track, { storage, calm, module, hooks }) {
             if ((els[i].dataset.side ?? '') !== side) side ? els[i].dataset.side = side : delete els[i].dataset.side;
           });
         },
+        onArrive: () => hooks.arrive?.(),
         onFps: n => { if (showFps) fps.textContent = `${n} frames a second`; },
       });
       sc.setState(s);

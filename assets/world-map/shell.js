@@ -1,4 +1,9 @@
 export const cap = w => w[0].toUpperCase() + w.slice(1);
+const SPEAKER = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="tm-x" d="M11 6l4 4M15 6l-4 4"/></svg>';
+
+// The Sound button, in the bar (`bar`, words hidden on a phone) or on the title; `paintSound` sets its words and pressed state.
+export const soundHtml = bar => `<button class="tm-btn" type="button" data-snd${bar ? ' aria-label="Sound"' : ''}>${SPEAKER}<span${bar ? ' class="tm-w"' : ''}>Sound: off</span></button>`;
+export const paintSound = (el, on) => el.querySelectorAll('[data-snd]').forEach(b => { b.lastChild.textContent = on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', on); });
 const LIST = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>';
 
 // The markup both track pages write before any script runs; a world gives its unit word (room, station), canvas words, title screen, count, extra bar buttons, intro film and loader.

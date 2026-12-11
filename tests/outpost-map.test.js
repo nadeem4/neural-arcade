@@ -105,7 +105,7 @@ describe('outpost station card', () => {
 describe('outpost track page', () => {
   const page = trackPageHtml(pai, GAMES);
 
-  it('carries the title screen, the rows, the gl2 script and the outpost styles, and no Sound button', () => {
+  it('carries the title screen, the rows, the gl2 script and the outpost styles, and a Sound button in the bar and on the title', () => {
     expect(page).toMatch(/<div id="world" data-world="outpost">\s*<a class="tm-skip"/);
     expect(page).toContain('<p class="tm-label">Physical AI · 29 lessons</p>');
     expect(page).toContain('<h1>The Outpost</h1>');
@@ -113,7 +113,7 @@ describe('outpost track page', () => {
     expect(page).toContain("d.classList.add('gl2')");
     for (const css of ['worlds/outpost/map/theme.css', 'worlds/outpost/map/screen.css', 'assets/world-map/map.css']) expect(page).toContain(css);
     expect(page).not.toContain('worlds/temple/map');
-    expect(page).not.toContain('data-snd');
+    expect(page.match(/data-snd/g)).toHaveLength(2);
     expect(page).not.toContain('Watch the intro');
   });
 
