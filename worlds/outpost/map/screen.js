@@ -1,10 +1,11 @@
 import { mountMap } from '../../../assets/world-map/screen.js';
+import { paintSound } from '../../../assets/world-map/shell.js';
 import { titleHtml } from './menu.js';
 import { makeMapSound } from './sound.js';
 
 export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
   const snd = makeMapSound();
-  const paintSound = () => el.querySelectorAll('[data-snd]').forEach(b => { b.lastChild.textContent = snd.on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', snd.on); });
+  const paint = () => paintSound(el, snd.on);
   const map = mountMap(el, track, {
     storage,
     calm,
@@ -13,13 +14,13 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
       title: titleHtml,
       click(e) {
         if (e.target.closest('[data-snd]')) snd.press(); else snd.begin();
-        paintSound();
+        paint();
         return false;
       },
       arrive: () => snd.play('arrive'),
       visible: on => snd.hush(!on),
     },
   });
-  paintSound();
-  return { refresh() { map.refresh(); paintSound(); }, ready: map.ready };
+  paint();
+  return { refresh() { map.refresh(); paint(); }, ready: map.ready };
 }

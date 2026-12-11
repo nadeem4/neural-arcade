@@ -26,6 +26,7 @@ html.gl2 { overflow-y: scroll; }
 
 #world .tm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid var(--tm-line); border-radius: 999px; background: rgba(24, 21, 28, .92); color: var(--tm-fg); font: 600 14px var(--sans); text-decoration: none; cursor: pointer; }
 #world .tm-btn:hover { border-color: var(--tm-gold); }
+#world [data-snd][aria-pressed=true] .tm-x { display: none; }
 
 #world .tm-bar { position: absolute; left: 8px; right: 8px; top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
 #world .tm-bar > * { pointer-events: auto; }

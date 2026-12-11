@@ -1,4 +1,5 @@
 import { mountMap } from '../../../assets/world-map/screen.js';
+import { paintSound } from '../../../assets/world-map/shell.js';
 import { partLine } from '../../../assets/world-map/card.js';
 import { titleHtml } from './menu.js';
 import { introLength } from './intro.js';
@@ -9,7 +10,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
   const rec = new URLSearchParams(location.search).has('record');
   if (rec) document.documentElement.classList.add('tm-rec');
   const snd = makeMapSound();
-  const paintSound = () => el.querySelectorAll('[data-snd]').forEach(b => { b.lastChild.textContent = snd.on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', snd.on); });
+  const paint = () => paintSound(el, snd.on);
   const film = el.querySelector('.tm-film');
   const [capLabel, capTitle, capText] = el.querySelectorAll('.tm-cap > *');
   let shown = null, lit = 0, stepAt = 0;
@@ -39,7 +40,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
         if (!b) return false;
         if ('snd' in b.dataset) snd.press();
         else { snd.begin(); map.setMode('intro'); }
-        paintSound();
+        paint();
         return true;
       },
       mode(m, scene) {
@@ -59,7 +60,7 @@ export function mountWorld(el, track, { storage, calm = matchMedia('(prefers-red
       visible: on => snd.hush(!on),
     },
   });
-  paintSound();
+  paint();
 
-  return { refresh() { map.refresh(); paintSound(); }, ready: map.ready };
+  return { refresh() { map.refresh(); paint(); }, ready: map.ready };
 }

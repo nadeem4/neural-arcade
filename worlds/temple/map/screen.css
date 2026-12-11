@@ -19,7 +19,6 @@
 #world .tm-pips i.here { background: var(--tm-ember); }
 #world .tm-pips i.done { background: var(--tm-gold); }
 
-#world [data-snd][aria-pressed=true] .tm-x { display: none; }
 #world.tm-fail .tm-intro { display: none; }
 
 #world .tm-film { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
