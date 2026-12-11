@@ -20,7 +20,7 @@ export const LOAD_TOTAL = 1 + NAMES.length + 1;
 const glow = (color, k = 1.6) => M3(color, .4, 0, { emissive: color, emissiveIntensity: k });
 const turn = (d, to) => Math.atan2(Math.sin(to - d), Math.cos(to - d));
 
-// The outpost: the island from the kit, the lit path and the robot at rest. `calm` is reduced motion. `onFrame(pins)` gets each station's pin place in map mode, and `onFps` the frames of the last second, `onArrive(stop)` the station the robot has just driven to.
+// The outpost: the island from the kit, the lit path and the robot at rest. `calm` is reduced motion. `onFrame(pins)` gets each station's pin place in map mode, and `onFps` the frames of the last second, and `onArrive()` is called when the robot ends a drive at a station.
 export async function createScene(canvas, { calm, onFrame, onFps, onArrive, onLoad = () => {} }) {
   const loader = new GLTFLoader();
   const tick = f => f.then(v => { onLoad(); return v; });
@@ -252,7 +252,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onArrive, onLo
     let moving = 0;
     if (queue.length) {
       const [tx, tz] = ROUTE[queue[0]], dx = tx - bot.position.x, dz = tz - bot.position.z, d = Math.hypot(dx, dz), step = SPEED * el;
-      if (d <= step) { bot.position.x = tx; bot.position.z = tz; ri = queue.shift(); rolled += d; if (!queue.length) { arrive?.(); arrive = null; onArrive(ROUTE[ri][2]); } }
+      if (d <= step) { bot.position.x = tx; bot.position.z = tz; ri = queue.shift(); rolled += d; if (!queue.length) { arrive?.(); arrive = null; onArrive(); } }
       else {
         bot.position.x += dx / d * step; bot.position.z += dz / d * step; rolled += step; moving = 1;
         heading += turn(heading, Math.atan2(-dz, dx)) * Math.min(1, el * 8);

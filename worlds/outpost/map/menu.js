@@ -4,7 +4,6 @@ import { loaderHtml } from '../../../assets/stage/loader.js';
 import { shellHtml, soundHtml } from '../../../assets/world-map/shell.js';
 import { full, countHtml } from '../../../assets/world-map/card.js';
 
-
 export const worldHtml = (s, base) => shellHtml({
   unit: 'station',
   alt: 'The outpost: a base on a red mesa at dusk, with nine stations joined by a lit path and the robot standing at one of them.',

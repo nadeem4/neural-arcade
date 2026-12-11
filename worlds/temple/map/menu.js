@@ -5,7 +5,6 @@ import { loaderHtml } from '../../../assets/stage/loader.js';
 import { shellHtml, soundHtml } from '../../../assets/world-map/shell.js';
 import { full, countHtml } from '../../../assets/world-map/card.js';
 
-
 export const worldHtml = (s, base) => shellHtml({
   unit: 'room',
   alt: 'The temple seen from above: ten rooms joined by passages, with the explorer standing in one of them.',
