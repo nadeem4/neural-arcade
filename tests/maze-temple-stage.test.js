@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { mountStage, float } from '../assets/stage/stage.js';
 
+const CREAK_BANK = { base: 'http://x/', cues: { creak: 'creak.mp3' } };
+
 const unmarked = [];
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove(c) { unmarked.push(c); } }, append(n) { this.appended = n; }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, on: {}, addEventListener(type, fn) { (this.on[type] ??= []).push(fn); }, removeEventListener(type, fn) { this.on[type] = (this.on[type] ?? []).filter(f => f !== fn); }, setPointerCapture() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}, link, world = {}) {
@@ -12,7 +14,7 @@ function setup(buildSteps, extra = {}, link, world = {}) {
     place: 2, map: null, reset() { calls.reset++; },
     OPEN: { story: 'Behind the chest room', title: 'A door', body: () => 'Step through.', rules: [['coin', 'Chests pay gold.']], sync() { calls.sync.push('open'); } },
     STEPS: buildSteps(calls, api), ...extra,
-  }), { where: 'the temple', stops: ['One', 'Two', 'Three'], makeView, link, loaded: world.loaded });
+  }), { where: 'the temple', stops: ['One', 'Two', 'Three'], makeView, link, loaded: world.loaded, sound: world.sound });
   const tap = (name, key, value) => els[name].onclick({ target: { closest: () => ({ dataset: { [key]: value }, disabled: false }) } });
   return { els, events, calls, doc, start: () => els.start.onclick(), next: () => tap('nav', 'go', 'next'), back: () => tap('nav', 'go', 'back'), watch: () => tap('nav', 'go', 'watch'), again: () => tap('nav', 'go', 'again') };
 }
@@ -26,6 +28,7 @@ beforeEach(() => {
 });
 
 describe('mountStage', () => {
+  afterEach(() => vi.unstubAllGlobals());
   it('takes the loader and the wait mark away only when the view is ready', async () => {
     unmarked.length = 0;
     const added = [], bar = { style: {} }, say = {};
@@ -63,6 +66,23 @@ describe('mountStage', () => {
     expect(t.els.floats.innerHTML).toMatch(/st-pit[^>]*>[^<]*0</);
     t.calls.view.onLand({ outcome: 'coins' }, { x: 1, y: 2, gain: 5 });
     expect(t.els.floats.innerHTML).toContain('+5');
+  });
+
+  it('plays the creak when a chest lid starts to open', async () => {
+    const started = [];
+    vi.stubGlobal('AudioContext', class {
+      constructor() { this.destination = {}; }
+      createGain() { return { gain: {}, connect: o => o }; }
+      createBufferSource() { const s = { connect: o => o, start() { started.push(s.buffer.file); } }; return s; }
+      decodeAudioData(b) { return Promise.resolve({ file: b.file }); }
+    });
+    vi.stubGlobal('fetch', url => Promise.resolve({ arrayBuffer: () => Promise.resolve({ file: url.split('/').pop() }) }));
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} });
+    const t = setup(scenes(1), {}, undefined, { sound: CREAK_BANK });
+    t.start();
+    await flush();
+    t.calls.view.onOpen();
+    expect(started).toEqual(['creak.mp3']);
   });
 
   it('the view buttons and the sound button are icons with a name and a tip, and the sound tip and state follow mute', () => {

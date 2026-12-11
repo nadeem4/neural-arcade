@@ -1,0 +1,10 @@
+Temple sound files. Every file is CC0 (public domain), converted to mono mp3 from an OpenGameArt item whose page lists the licence as CC0. Each line: file (cue), item page, original file name.
+
+step.mp3 (step): https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud , stone01.ogg
+creak.mp3 (creak): https://opengameart.org/content/open-chest-sfx , open chest_0.wav
+coins.mp3 (coins): https://opengameart.org/content/50-rpg-sound-effects , handleCoins2.ogg
+pit.mp3 (pit): https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx , bfh1_rock_falling_03.ogg
+stone.mp3 (stone slab): https://opengameart.org/content/stone-door , stone_door.ogg
+tick.mp3 (tick): https://opengameart.org/content/tick-and-tock , tick.wav
+chime.mp3 (chime): https://opengameart.org/content/bell-dingschimes , bell_ding1.wav
+room.mp3 (room): https://opengameart.org/content/loopable-dungeon-ambience , dungeon_ambient_1_0.ogg
