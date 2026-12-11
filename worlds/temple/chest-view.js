@@ -49,7 +49,7 @@ export function makeChestRoom(canvas, gl, stop) {
     for (let k = 0; k < n; k++) coins.push({ s, x, y, vx: (Math.random() - 0.5) * 150, vy: -260 - Math.random() * 130, t0: now + k * 18, spin: Math.random() * 6 });
   };
   const view = {
-    onTap: null, onLand: null, wait, resize: size,
+    onTap: null, onLand: null, onOpen: null, wait, resize: size,
     setFlat(on) { flat = on; lens?.show(onScreen && !on); putAt = ''; lidAt3 = null; },
     setPad(t, b, r) { want.t = t; want.b = b; want.r = r; lens?.setPad(t, b, r); },
     lit(a) { lit = a; },
