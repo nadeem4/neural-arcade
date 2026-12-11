@@ -85,10 +85,12 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     view.setPad(ht + 6, hb + (!wide() && on ? sheet.offsetHeight + 8 : 0), wide() && on ? sheet.offsetWidth + 20 : 0);
   });
 
+  // A scene whose only control is one button gets no Watch instead: watching would press that same button.
+  const asks = () => !!(L.auto?.[ph] || S().tap || S().keys || (ctl.innerHTML + $('res').innerHTML).split('data-act=').length > 2);
   const navHtml = ok => {
     const n = L.STEPS.length, off = busy ? ' disabled' : '';
     const back = `<button class="st-b st-sq" type="button" data-go="back" aria-label="Back"${off}>${ICON.back}<span class="st-lb">Back</span></button><span class="st-sp"></span>`;
-    if (!ok) return `${back}<button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>`;
+    if (!ok) return asks() ? `${back}<button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>` : back;
     if (ph < n) return `${back}<button class="st-b st-go" type="button" data-go="next"${off}>Next${ICON.next}</button>`;
     return `${back}<button class="st-b st-sq" type="button" data-go="again" aria-label="Start again"${off}>${ICON.again}<span class="st-lb">Start again</span></button>`;
   };
@@ -181,7 +183,6 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     else { view.reset(); L.reset(); rang = false; go(0, false); }
   };
   $('start').onclick = () => { audio.unlock(); audio.play('stone'); go(1, true); };
-  $('watch0').onclick = async () => { audio.unlock(); await go(1, true); if (!ready()) watch(); };
   root.addEventListener('keydown', e => { if (e.key === 'Escape') e.target.closest('[data-tip]')?.classList.add('st-notip'); });
   root.addEventListener('focusout', e => e.target.classList.remove('st-notip'));
   if (sound) root.addEventListener('pointerdown', () => audio.unlock(), { once: true });

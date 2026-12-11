@@ -147,15 +147,36 @@ describe('mountStage', () => {
     const t = setup(scenes(2, [gate]));
     t.start();
     expect(t.els.nav.innerHTML).not.toContain('data-go="next"');
-    expect(t.els.nav.innerHTML).toContain('Watch instead');
     gate.ok = true;
     t.back(); t.next();
     expect(t.els.nav.innerHTML).toContain('data-go="next"');
   });
 
+  it('offers Watch instead only on a scene that asks for a choice: taps, keys, two buttons or a routine of its own', () => {
+    const shows = (scene, extra = {}) => {
+      const t = setup(calls => [{ ...scenes(1, [{ ok: false }])(calls)[0], ...scene }], extra);
+      t.start();
+      return t.els.nav.innerHTML.includes('Watch instead');
+    };
+    const one = '<button data-act="play">Play</button>';
+    expect(shows({ controls: one })).toBe(false);
+    expect(shows({ controls: one + '<button data-act="stop">Stop</button>' })).toBe(true);
+    expect(shows({ controls: one, live: '<button data-act="c1">Chest</button>' })).toBe(true);
+    expect(shows({ controls: one, tap() {} })).toBe(true);
+    expect(shows({ controls: one, keys: { ArrowUp: 'm0' } })).toBe(true);
+    expect(shows({ controls: one }, { auto: { 1: async () => {} } })).toBe(true);
+  });
+
+  it('the opening card offers only Step inside', async () => {
+    const { stageHtml } = await import('../assets/stage/skeleton.js');
+    const html = stageHtml({ where: 'the temple', stops: ['One'], place: 0 });
+    expect(html).toContain('data-st="start"');
+    expect(html).not.toContain('Watch instead');
+  });
+
   it('Watch instead presses the first enabled control until the scene is done', async () => {
     const gate = { ok: false }, pressed = [];
-    const t = setup((calls) => [{ ...scenes(1, [gate])(calls)[0], controls: '<button data-act="m3">Right</button>', act: async v => { pressed.push(v); gate.ok = true; } }]);
+    const t = setup((calls) => [{ ...scenes(1, [gate])(calls)[0], controls: '<button data-act="m3">Right</button><button data-act="m2">Left</button>', act: async v => { pressed.push(v); gate.ok = true; } }]);
     t.els.ctl.querySelector = () => ({ dataset: { act: 'm3' } });
     t.start();
     t.watch();
