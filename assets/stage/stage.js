@@ -1,9 +1,9 @@
 // The stage: one dark box with a room, two chips, an opening card, scenes with a task, a result sheet,
 // Back and Next, "Watch instead", a sound switch and (when the lesson has a map) a room and map switch.
 //
-// mountStage(root, build, world): the generated page already holds the stage (`stageHtml` in skeleton.js: the trail, the box and a `.st-ld` loader inside it, the box marked `st-wait`) and mountStage wires it. `world` is { makeView, loaded, link } (the loader's lines come from the markup, `data-says` on `.st-ld`, the temple's when it has none; `loaded(paint)` calls paint(done, total) as the view's files arrive and settles when the view is ready, and is a promise that has already settled when left out; the loader fades and `st-wait` goes then; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
+// mountStage(root, build, world): the generated page already holds the stage (`stageHtml` in skeleton.js: the trail, the box and a `.st-ld` loader inside it, the box marked `st-wait`) and mountStage wires it. `world` is { makeView, loaded, link, sound } (the loader's lines come from the markup, `data-says` on `.st-ld`, the temple's when it has none; `loaded(paint)` calls paint(done, total) as the view's files arrive and settles when the view is ready, and is a promise that has already settled when left out; the loader fades and `st-wait` goes then; `link(html)` turns each mention of another lesson in the opening card's text and a scene's tale and means into a link, and is the identity when left out; `sound` is the world's bank, `{ base, cues, bed, voice }`, for the sample player in sound.js, which fetches those files on the first tap and plays them, and with no bank the temple's code-made cues play); `makeView(canvas, glCanvas)` returns the lesson's view (`glCanvas` sits behind `canvas`, for a view that draws in 3D). The stage uses its
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right), turn(rad) when it has one (a sideways drag of more than 8 px on the canvas sends the angle, 300 px a radian; the view returns the angle it kept; a new scene sends 0) and the hooks onTap(tile) and
-// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint })` (`said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
+// onLand(move, { x, y, gain }) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint, audio })` (`audio` is the player: `play(cue)`, `follow(level)`, `muted`; `said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
 // title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, sync, during and play.
 import { finish } from '../finish.js';
@@ -26,11 +26,11 @@ export const float = (root, html, cls, x, y, style = '') => {
 
 export const bell = cells => `<div class="st-bell">${cells.map(c => (typeof c === 'string' ? `<i>${c}</i>` : `<div><small>${c[0]}</small><b>${c[1]}</b></div>`)).join('')}</div>`;
 
-export function mountStage(root, build, { makeView, loaded = () => Promise.resolve(), link = html => html }) {
+export function mountStage(root, build, { makeView, loaded = () => Promise.resolve(), link = html => html, sound }) {
   const ld = root.querySelector('.st-ld');
   const $ = name => root.querySelector(`[data-st="${name}"]`);
   const [box, sheet, bot, top, intro, nav, ctl] = ['box', 'sheet', 'bot', 'top', 'intro', 'nav', 'ctl'].map($);
-  const view = makeView($('cv'), $('gl')), audio = makeSound(), wide = () => matchMedia('(min-width: 861px)').matches;
+  const view = makeView($('cv'), $('gl')), audio = makeSound(sound), wide = () => matchMedia('(min-width: 861px)').matches;
   let ph = 0, busy = false, folded = false, rang = false, flat = false, picked = false;
 
   const btn = (label, value, { off = false, on = null, aria = '' } = {}) => `<button class="st-b st-act" type="button" data-act="${value}"${aria ? ` aria-label="${aria}"` : ''}${on === null ? '' : ` aria-pressed="${on}"`}${busy || off ? ' disabled' : ''}>${on !== null || /^<svg/.test(label) ? '' : ICON.play}${label}</button>`;
@@ -39,7 +39,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
   const addLine = html => $('res').querySelector('[data-st="extra"]').insertAdjacentHTML('beforeend', html);
   const resync = () => S().sync();
   const said = text => { $('said').textContent = text; };
-  const L = build({ view, chips, tape, btn, addLine, said, resync, paint });
+  const L = build({ view, chips, tape, btn, addLine, said, resync, paint, audio });
   const S = () => L.STEPS[ph - 1], ready = () => ph === 0 || !S().task || S().done();
 
   const paintSound = () => {
@@ -183,6 +183,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
   $('watch0').onclick = async () => { audio.unlock(); await go(1, true); if (!ready()) watch(); };
   root.addEventListener('keydown', e => { if (e.key === 'Escape') e.target.closest('[data-tip]')?.classList.add('st-notip'); });
   root.addEventListener('focusout', e => e.target.classList.remove('st-notip'));
+  if (sound) root.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   $('snd').onclick = () => { audio.unlock(); audio.toggle(); paintSound(); };
   $('viewSeg').onclick = e => {
     const b = e.target.closest('[data-view]');

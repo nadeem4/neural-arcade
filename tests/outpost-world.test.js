@@ -45,7 +45,7 @@ describe('play', () => {
     vi.doMock('../worlds/outpost/scene.js', () => ({ makeScene: () => ({ files: (opts ? files : files.slice(0, -1)).map(f => f.p), build() {}, box: () => ({}), attach() {}, setYard() {}, show() {}, top: (...a) => tops.push(a) }) }));
     vi.doMock('../worlds/outpost/view.js', () => ({ makeView: () => ({}) }));
     vi.doMock('../assets/stage/stage.js', async importOriginal => ({ seg: (await importOriginal()).seg, float() {}, mountStage: (r, b, w) => Object.assign(world, w) }));
-    vi.stubGlobal('document', { body: { dataset: { lesson: 'body-in-the-world' } } });
+    vi.stubGlobal('document', { body: { dataset: { lesson: 'body-in-the-world' } }, addEventListener() {} });
     vi.stubGlobal('IntersectionObserver', class { observe() {} });
     vi.stubGlobal('addEventListener', (ev, fn) => { handlers[ev] = fn; });
     vi.stubGlobal('requestAnimationFrame', () => 0);
