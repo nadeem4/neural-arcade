@@ -19,6 +19,8 @@
 #world[data-world="outpost"] .tm-pips i.here { background: var(--tm-ember); }
 #world[data-world="outpost"] .tm-pips i.done { background: var(--tm-gold); }
 
+#world[data-world="outpost"] [data-snd][aria-pressed=true] .tm-x { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   #world[data-world="outpost"] .tm-lower { transition: none; }
 }

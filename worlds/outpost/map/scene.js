@@ -20,8 +20,8 @@ export const LOAD_TOTAL = 1 + NAMES.length + 1;
 const glow = (color, k = 1.6) => M3(color, .4, 0, { emissive: color, emissiveIntensity: k });
 const turn = (d, to) => Math.atan2(Math.sin(to - d), Math.cos(to - d));
 
-// The outpost: the island from the kit, the lit path and the robot at rest. `calm` is reduced motion. `onFrame(pins)` gets each station's pin place in map mode, and `onFps` the frames of the last second.
-export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () => {} }) {
+// The outpost: the island from the kit, the lit path and the robot at rest. `calm` is reduced motion. `onFrame(pins)` gets each station's pin place in map mode, and `onFps` the frames of the last second, `onArrive(stop)` the station the robot has just driven to.
+export async function createScene(canvas, { calm, onFrame, onFps, onArrive, onLoad = () => {} }) {
   const loader = new GLTFLoader();
   const tick = f => f.then(v => { onLoad(); return v; });
   const [atlas, ...models] = await Promise.all([tick(new THREE.TextureLoader().loadAsync(new URL('atlas.png', KIT).href)),
@@ -252,7 +252,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     let moving = 0;
     if (queue.length) {
       const [tx, tz] = ROUTE[queue[0]], dx = tx - bot.position.x, dz = tz - bot.position.z, d = Math.hypot(dx, dz), step = SPEED * el;
-      if (d <= step) { bot.position.x = tx; bot.position.z = tz; ri = queue.shift(); rolled += d; if (!queue.length) { arrive?.(); arrive = null; } }
+      if (d <= step) { bot.position.x = tx; bot.position.z = tz; ri = queue.shift(); rolled += d; if (!queue.length) { arrive?.(); arrive = null; onArrive(ROUTE[ri][2]); } }
       else {
         bot.position.x += dx / d * step; bot.position.z += dz / d * step; rolled += step; moving = 1;
         heading += turn(heading, Math.atan2(-dz, dx)) * Math.min(1, el * 8);

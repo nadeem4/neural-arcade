@@ -5,7 +5,7 @@
 const KEY = 'na-sound';
 
 export function makeSound(bank) {
-  let ac = null, out = null, hiss = null, muted = false, fetched = false, voice = null;
+  let ac = null, out = null, hiss = null, muted = false, fetched = false, voice = null, level = 0;
   const bufs = {};
   try { muted = localStorage.getItem(KEY) === 'off'; } catch { /* blocked storage: sound stays on */ }
 
@@ -30,6 +30,10 @@ export function makeSound(bank) {
     src.connect(g).connect(out); src.start();
     return { g, src };
   };
+  const drive = () => {
+    voice.g.gain.setTargetAtTime(level * 0.5, ac.currentTime, 0.05);
+    voice.src.playbackRate.setTargetAtTime(0.7 + level * 0.9, ac.currentTime, 0.05);
+  };
   const fetchBank = () => {
     if (!bank || fetched || muted || !ac) return;
     fetched = true;
@@ -38,7 +42,7 @@ export function makeSound(bank) {
     };
     for (const [name, file] of Object.entries(bank.cues)) get(file).then(b => { bufs[name] = b; });
     if (bank.bed) get(bank.bed).then(b => b && sample(b, 0.35, true));
-    if (bank.voice) get(bank.voice).then(b => { if (b) voice = sample(b, 0, true); });
+    if (bank.voice) get(bank.voice).then(b => { if (b) { voice = sample(b, 0, true); drive(); } });
   };
 
   return {
@@ -62,10 +66,9 @@ export function makeSound(bank) {
       fetchBank();
       try { localStorage.setItem(KEY, muted ? 'off' : 'on'); } catch { /* blocked storage: the choice lasts this visit */ }
     },
-    follow(level) {
-      if (!voice || muted) return;
-      voice.g.gain.setTargetAtTime(level * 0.5, ac.currentTime, 0.05);
-      voice.src.playbackRate.setTargetAtTime(0.7 + level * 0.9, ac.currentTime, 0.05);
+    follow(l) {
+      level = l;
+      if (voice && !muted) drive();
     },
     play(what) {
       if (!ac || muted) return;

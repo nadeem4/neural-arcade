@@ -6,3 +6,5 @@ thud.mp3 (robot falls): https://opengameart.org/content/75-cc0-breaking-falling-
 click.mp3 (buttons): https://opengameart.org/content/interface-sounds , click_001.ogg
 dial.mp3 (dial step): https://opengameart.org/content/interface-sounds , tick_001.ogg
 chime.mp3 (scene done): https://opengameart.org/content/interface-sounds , confirmation_001.ogg
+hum.mp3 (map hum loop): https://opengameart.org/content/droning-sound-effects , drone55.wav
+arrive.mp3 (robot arrives at a station): https://opengameart.org/content/interface-sounds , select_004.ogg
