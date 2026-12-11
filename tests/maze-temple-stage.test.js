@@ -28,6 +28,7 @@ beforeEach(() => {
 });
 
 describe('mountStage', () => {
+  afterEach(() => vi.unstubAllGlobals());
   it('takes the loader and the wait mark away only when the view is ready', async () => {
     unmarked.length = 0;
     const added = [], bar = { style: {} }, say = {};
@@ -82,7 +83,6 @@ describe('mountStage', () => {
     await flush();
     t.calls.view.onOpen();
     expect(started).toEqual(['creak.mp3']);
-    vi.unstubAllGlobals();
   });
 
   it('the view buttons and the sound button are icons with a name and a tip, and the sound tip and state follow mute', () => {

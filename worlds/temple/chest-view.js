@@ -66,7 +66,7 @@ export function makeChestRoom(canvas, gl, stop) {
     },
     async open(i, p, fast) {
       lids[i] = { t0: performance.now(), dur: fast ? 420 : 900 };
-      view.onOpen?.();
+      if (!fast) view.onOpen?.();
       paid = { i, p, t0: performance.now() };
       await wait(fast ? 80 : 170);
       burst(i, p);
