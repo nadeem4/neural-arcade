@@ -1,8 +1,9 @@
 import { makeSound } from '../../../assets/stage/sound.js';
+import { BANK } from '../sound.js';
 
-// Footsteps and the chime are made in code by the stage's own sound; the music loop is a file fetched only once sound is on.
+// Footsteps and the chime are the bank's recorded cues; the music loop is a file fetched only once sound is on.
 export function makeMapSound() {
-  const fx = makeSound();
+  const fx = makeSound({ base: BANK.base, cues: { step: BANK.cues.step, chime: BANK.cues.chime } });
   const src = new URL('../art/music.mp3', import.meta.url).href;
   let music = null, started = false, away = false;
   const sync = () => {

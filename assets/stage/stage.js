@@ -152,6 +152,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     }
   });
 
+  view.onOpen = () => audio.play('creak');
   view.onLand = (c, { x, y, gain }) => {
     audio.play(c.outcome === 'pit' ? 'pit' : c.outcome ? 'coins' : 'step');
     if (!gain && c.outcome !== 'pit') return;

@@ -1,4 +1,5 @@
 import { mountStage } from '../../assets/stage/stage.js';
+import { BANK } from './sound.js';
 import { flatLessons, lessonById } from '../../assets/tracks/model.js';
 import { linkLessons } from '../../assets/tracks/links.js';
 import { makeRoom } from '../../games/maze/lesson-room.js';
@@ -42,5 +43,5 @@ export const mount = (root, build, roomName, alt) => {
   const id = document.body.dataset.lesson, self = lessonById(id);
   const at = stopOf(self?.n), stop = at === MAP_ROOM ? undefined : at;
   const inTrack = flatLessons().filter(l => l.trackId === self?.trackId);
-  mountStage(root, build, { makeView: VIEWS[room.view](room, alt, stop), loaded: whenLoaded, link: html => linkLessons(html, inTrack, id, '../') });
+  mountStage(root, build, { makeView: VIEWS[room.view](room, alt, stop), loaded: whenLoaded, sound: BANK, link: html => linkLessons(html, inTrack, id, '../') });
 };

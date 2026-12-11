@@ -19,20 +19,17 @@ describe('the temple screen sound', () => {
     expect(snd.on).toBe(false);
   });
 
-  it('stops the stage hiss too while the screen is hidden, without changing the saved choice', () => {
-    const calls = [];
+  it('suspends the recorded cues too while the screen is hidden, without changing the saved choice', () => {
+    const calls = [], saved = [];
     class FakeContext {
-      constructor() { this.currentTime = 0; this.sampleRate = 8; this.destination = {}; }
-      createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: o => o }; }
-      createBuffer() { return { getChannelData: () => new Float32Array(8) }; }
-      createBufferSource() { return { connect: () => ({ connect: () => ({ connect: o => o }) }), start() {} }; }
-      createBiquadFilter() { return { frequency: {}, connect: o => o }; }
+      constructor() { this.destination = {}; }
+      createGain() { return { gain: {}, connect: o => o }; }
       resume() { calls.push('resume'); }
       suspend() { calls.push('suspend'); }
     }
-    const saved = [];
     vi.stubGlobal('AudioContext', FakeContext);
     vi.stubGlobal('Audio', FakeAudio);
+    vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
     vi.stubGlobal('localStorage', { getItem: () => null, setItem: (k, v) => saved.push([k, v]) });
     const snd = makeMapSound();
     snd.begin();
@@ -40,6 +37,24 @@ describe('the temple screen sound', () => {
     snd.hush(false);
     expect(calls.slice(-2)).toEqual(['suspend', 'resume']);
     expect(saved).toEqual([]);
+  });
+
+  it('fetches only the footstep and the chime for the recorded cues, and only once sound is begun', async () => {
+    const fetched = [];
+    vi.stubGlobal('AudioContext', class {
+      constructor() { this.destination = {}; }
+      createGain() { return { gain: {}, connect: o => o }; }
+      decodeAudioData() { return Promise.resolve({}); }
+    });
+    vi.stubGlobal('Audio', FakeAudio);
+    vi.stubGlobal('fetch', url => { fetched.push(url.split('/').pop()); return Promise.resolve({ arrayBuffer: () => Promise.resolve({}) }); });
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} });
+    const snd = makeMapSound();
+    await new Promise(r => setTimeout(r, 0));
+    expect(fetched).toEqual([]);
+    snd.begin();
+    await new Promise(r => setTimeout(r, 0));
+    expect(fetched.sort()).toEqual(['chime.mp3', 'step.mp3']);
   });
 
   it('makes no Audio when the saved choice is off', () => {
