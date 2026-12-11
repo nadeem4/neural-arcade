@@ -23,7 +23,7 @@ const boxHtml = (tall, loader) => `<div class="st-box${tall ? ' st-tall' : ''}${
     <h2 data-st="ih"></h2>
     <ul class="st-how" data-st="how"></ul>
     <p data-st="ip"></p>
-    <div class="st-irow"><button class="st-b st-go" data-st="start" type="button">${ICON.play}Step inside</button><button class="st-b" data-st="watch0" type="button">${ICON.eye}Watch instead</button></div>
+    <div class="st-irow"><button class="st-b st-go" data-st="start" type="button">${ICON.play}Step inside</button></div>
   </div>${loader}
 </div>`;
 
