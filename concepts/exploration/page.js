@@ -110,10 +110,11 @@ mount(root, ({ view, chips, btn, said, resync }) => {
     live: board,
     extra: () => `${board()}<p>${spendTale(seen, order, byMe)}</p>`,
     means: spendMeans,
+    next: `Press <b>Next</b>, then <b>Watch ${KEYS} keys</b>. What happens to an explorer that always opens the chest that looks best?`,
     done: () => d[0],
     sync: sync(0),
-  }, replay(1, 'The greedy explorer', greedyTask, greedyTale, greedyEq, greedyMeans),
-  replay(2, 'An explorer that sometimes picks at random', tenthTask, tenthTale, tenthEq, tenthMeans), {
+  }, { ...replay(1, 'The greedy explorer', greedyTask, greedyTale, greedyEq, greedyMeans), next: `Press <b>Next</b>, then <b>Watch ${KEYS} keys</b> again. Can a random key now and then find the best chest?` },
+  { ...replay(2, 'An explorer that sometimes picks at random', tenthTask, tenthTale, tenthEq, tenthMeans), next: `Press <b>Next</b> and try every answer with ${ROOMS} explorers. How often should an explorer spend a key exploring?` }, {
     title: 'One explorer can just be lucky',
     task: labTask,
     act: v => choose(+v.slice(1)),

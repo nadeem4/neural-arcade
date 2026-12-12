@@ -61,18 +61,21 @@ mount(root, ({ view, chips, btn, said, resync }) => {
     live: () => padNow(),
     extra: () => `${padNow()}<p>${firstTale(seen)}</p>`,
     means: 'Each chest has paid only once so far. Is one payout enough to tell how good a chest is?',
+    next: 'Press <b>Next</b>, then open the Middle chest again. Will it pay nothing a second time?',
   }), step(1, {
     title: 'Open the Middle chest again',
     task: 'The Middle chest paid nothing. Open it one more time, or press Watch instead.',
     live: () => padNow(),
     extra: () => `${padNow()}<p>${againTale(seen)}</p><p class="st-eq">${againEq(seen)}</p>`,
     means: 'A single payout can be lucky or unlucky. On its own, it told you almost nothing about what this chest usually pays.',
+    next: `Press <b>Next</b> and spend your ${KEYS} keys on any chests you like. How much do your estimates move as you open more?`,
   }), step(2, {
     title: 'Ten keys to spend as you like',
     task: `You have ${KEYS} new keys. The cards still show the four chests you opened in scenes 1 and 2, and those did not use any of these keys. Open any chests you like, or press Watch instead. Each card now has a line from 0 to 18 gold: each dot is one payout, and the gold marker is your estimate, the average of the dots.`,
     live: () => padNow(),
     extra: () => `${padNow()}<p>${tenTale(total(seen) - total(base(2)))}</p>`,
     means: 'With only a few opens, one more payout can still change an estimate by a lot.',
+    next: `Press <b>Next</b>, then <b>Open ${MORE} more each</b>. How close were your estimates to what the chests really pay?`,
   }), {
     title: 'What the chests really pay',
     task: `Press Open ${MORE} more each to open every chest ${MORE} more times, and watch how the gold markers move.`,

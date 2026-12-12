@@ -5,7 +5,7 @@
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right), turn(rad) when it has one (a sideways drag of more than 8 px on the canvas sends the angle, 300 px a radian; the view returns the angle it kept; a new scene sends 0) and the hooks onTap(tile),
 // onLand(move, { x, y, gain }) and onOpen() (a chest's lid starts to open) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint, audio })` (`audio` is the player: `play(cue)`, `follow(level)`, `muted`; `said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
-// title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, sync, during and play.
+// title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, next (the line after means: what to press next and the question it answers, button names in <b>), sync, during and play.
 import { finish } from '../finish.js';
 import { ICON } from './icons.js';
 import { makeSound } from './sound.js';
@@ -102,7 +102,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     const s = S(), ok = ready(), n = L.STEPS.length, was = root.ownerDocument?.activeElement?.dataset?.act;
     $('segs').innerHTML = L.STEPS.map((_, i) => `<i${i < ph ? ' class="st-on"' : ''}></i>`).join('');
     $('cap').innerHTML = `<p class="st-k">Scene ${ph} of ${n}</p><b>${s.title}</b>${ok ? '' : `<p>${val(s.task)}</p>`}`;
-    $('res').innerHTML = ok ? `${val(s.tale) ? `<p>${link(val(s.tale))}</p>` : ''}${val(s.extra)}<p class="st-sum">${link(val(s.means))}</p>` : val(s.live);
+    $('res').innerHTML = ok ? `${val(s.tale) ? `<p>${link(val(s.tale))}</p>` : ''}${val(s.extra)}<p class="st-sum">${link(val(s.means))}</p>${s.next ? `<p class="st-next">${s.next}</p>` : ''}` : val(s.live);
     sheet.hidden = !$('res').textContent.trim();
     sheet.scrollTop = 0;
     const fold = $('fold');

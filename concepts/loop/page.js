@@ -96,6 +96,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: () => `The explorer decided, so it is called the agent. The temple answered, so it is called the environment. Its answer had two parts: ${f1(GOOD.steps[0].r)} points, called the reward, and the tile the explorer stands on now, called the new situation.`,
     extra: () => ringNow(),
     means: 'That was one turn: the agent acts, then the environment answers.',
+    next: 'Press <b>Next</b>, then <b>Play the walk</b>. Will every turn have the same two halves?',
     sync() { base(); chip(1); if (d1) { const s0 = GOOD.steps[0]; view.place(s0.s2); sc.path = [s0]; score = s0.r; Object.assign(ring, { move: s0.a, ans: s0 }); chip(1); } },
   }, {
     title: 'The loop keeps turning',
@@ -113,6 +114,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: '',
     extra: () => ringNow() + stripHtml(cursor, null, 'Turn to show', true, turnRead(cursor)),
     means: `The walk took ${LEN} turns, and every turn had the same two halves: the explorer picked a move, and the temple answered. Drag along the turns to see any of them.`,
+    next: "Press <b>Next</b>, choose a turn, then press <b>Blow out the lantern</b>. What happens when the explorer cannot see the temple's answer?",
     sync() { base(); const s0 = GOOD.steps[0]; view.place(s0.s2); sc.path = [s0]; score = s0.r; Object.assign(ring, { move: s0.a, ans: s0 }); chip(1); if (d2) showTurn(cursor); },
   }, {
     title: 'The lantern goes out',
@@ -144,6 +146,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     },
     extra: () => stripHtml(cutN - 1, cutN, 'Turn after which the lantern goes out', true, cutRead(cutN)),
     means: () => (cutRun?.out === 'door' ? 'Here the same move happened to be right. Press Again and choose an earlier turn.' : "Without the temple's answer, the loop breaks. The agent needs the environment's answer to choose its next move."),
+    next: 'Press <b>Next</b> to see the names for each part of the loop.',
     sync() {
       base(); const s0 = GOOD.steps[0]; chip(1);
       tape(tapeHtml(cuts));
