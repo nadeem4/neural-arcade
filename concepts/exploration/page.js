@@ -3,7 +3,7 @@ import { mount, cardsHtml } from '../../worlds/temple/index.js';
 import { ICON } from '../../assets/stage/icons.js';
 import { MEAN, NAMES, avg, f1, opens } from '../bandit/sim.js';
 import {
-  ROOM, KEYS, ROOMS, SPEND, MODES, GREEDY, TENTH, hundred, gold, howOf, keyLine, spendTask, spendTale, spendMeans, greedyTask, tenthTask, labTask,
+  ROOM, KEYS, ROOMS, SPEND, MODES, GREEDY, TENTH, hundred, gold, howOf, keyLine, spendTask, spendTale, spendMeans, greedyTask, tenthTask, labTask, keysCaption,
   greedyTale, greedyEq, greedyMeans, tenthTale, tenthEq, tenthMeans, labQuestion, labFound, labNote, labMeans,
 } from './sim.js';
 
@@ -55,7 +55,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
   const say = text => { const el = root.querySelector('[data-now]'); if (el) el.textContent = text; };
   const going = async fn => { working = true; show(); try { await fn(); } finally { working = false; show(); } };
   const again = () => btn(`${ICON.again}Again`, 'again');
-  const board = () => `${pad()}${squares().join('')}`;
+  const board = () => `${pad()}<p class="st-foot">${keysCaption(cur === 0)}</p>${squares().join('')}`;
   const now = `<p class="st-now" data-now></p>`;
 
   async function openChest(i, fast) {
@@ -98,7 +98,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
   });
 
   const STEPS = [{
-    title: 'Twenty keys, your choice',
+    title: 'Twenty keys to spend as you like',
     task: () => spendTask(seen, SPEND - order.length),
     controls: () => (d[0] ? again() : ''),
     act: v => {
@@ -113,7 +113,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
     done: () => d[0],
     sync: sync(0),
   }, replay(1, 'The greedy explorer', greedyTask, greedyTale, greedyEq, greedyMeans),
-  replay(2, 'A random key now and then', tenthTask, tenthTale, tenthEq, tenthMeans), {
+  replay(2, 'An explorer that sometimes picks at random', tenthTask, tenthTale, tenthEq, tenthMeans), {
     title: 'One explorer can just be lucky',
     task: labTask,
     act: v => choose(+v.slice(1)),
@@ -132,7 +132,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
     OPEN: {
       story: 'A new room',
       title: 'The same chests, in a new order',
-      body: 'The explorer is still in the chest room, and the three chests are back in a new order. From lesson 3 it carries one idea: a chest is worth what it pays on average. Every key is a choice: the chest that looks best so far, or a chest you know less about.',
+      body: 'The explorer is still in the chest room, and the three chests are back in a new order. From lesson 3 it carries one idea: a chest is worth what it pays on average. Every key is a choice between the chest that looks best so far and a chest you know less about.',
       rules: [['key', `You have ${SPEND} keys, and one key opens one chest once.`], ['coin', 'One chest pays more on average than the other two.'], ['ask', `Nothing says which chest that is. Your aim is the most gold from ${SPEND} keys.`]],
       sync() { cur = -1; chips('', ''); view.lit([false, false, false]); },
     },

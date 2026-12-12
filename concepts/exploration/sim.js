@@ -36,7 +36,7 @@ export const howOf = (seen, i) => { const est = seen.map(a => (a.length ? avg(a)
 
 export function spendTask(seen, left) {
   const est = seen.map(a => (a.length ? avg(a) : -1)), top = Math.max(...est);
-  return top < 0 ? `You have ${SPEND} keys. Collect as much gold as you can. Open any chest marked Open, or press Watch instead.`
+  return top < 0 ? `You have ${SPEND} keys. Collect as much gold as you can. Tap a chest card that shows a key, or press Watch instead.`
     : `The ${NAMES[est.indexOf(top)]} chest looks best so far. You have ${left} keys left. Open it again to exploit, or open another chest to explore.`;
 }
 
@@ -52,8 +52,8 @@ export function spendTale(seen, order, byMe) {
 
 export const spendMeans = 'Opening the chest that looks best so far is exploiting. Opening a chest that looks worse, to learn more about it, is exploring.';
 
-export const greedyTask = 'This explorer opens each chest once. After that it always opens the chest with the highest estimate.';
-export const tenthTask = 'Same room, same payouts. Before each key, this explorer has a one in ten chance of opening a random chest. A square with a dark centre is a key spent exploring.';
+export const greedyTask = `This explorer opens each chest once. After that it always opens the chest with the highest estimate. Press Watch ${KEYS} keys to see how it spends them.`;
+export const tenthTask = `This is the same room, and each chest pays the same amounts in the same order as before. Before each key, this explorer has a one in ten chance of opening a random chest instead of the one that looks best. Press Watch ${KEYS} keys to see how it spends them.`;
 export const labTask = `One explorer can be lucky or unlucky. So ${ROOMS} explorers now try the same thing, each with ${KEYS} keys and three chests like these. Choose how often they explore, and try every answer.`;
 
 export const keyLine = (k, pick) => `Key ${k}, ${HOW[pick.how]}: the ${NAMES[pick.i]} chest paid ${pick.p}.`;
@@ -74,8 +74,11 @@ export const tenthMeans = () => `A little exploring found the best chest, and th
 
 export const labQuestion = 'How often should an explorer spend a key exploring?';
 export const labFound = t => `Each square is one explorer. It is gold if that explorer ended its ${KEYS} keys with its highest estimate on the best chest. ${t.n} of the ${ROOMS} explorers did${t.n < ROOMS ? `, and the other ${ROOMS - t.n} ended on a worse chest` : ''}.`;
-export const labNote = `Gold per key, averaged over the ${ROOMS} explorers. The best chest pays ${MEAN('wild')} gold per key on average.`;
-export const labMeans = 'Too little exploring and early luck traps the explorer. Too much and it wastes keys on chests it already knows are poor.';
+export const labNote = `Each bar is the gold per key, averaged over the ${ROOMS} explorers. The best chest pays ${MEAN('wild')} gold per key on average.`;
+export const labMeans = 'With too little exploring, early luck can trap the explorer on a worse chest. With too much exploring, it wastes keys on chests it already knows are poor.';
+
+// The line above the key squares: whose keys they are, what a colour and a dot mean.
+export const keysCaption = mine => `${mine ? `Your ${SPEND} keys, in the order you use them.` : `The explorer's ${KEYS} keys, in the order it used them.`} Each square takes the colour of the chest it opened, and a dark dot marks a key spent exploring.`;
 
 // The write-up picture and numbers; writeup.html holds this text as the sim prints it for these seeds.
 export const picHtml = () => {

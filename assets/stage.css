@@ -245,10 +245,10 @@
 .st-ln { font: 700 12px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
 .st-ln.st-est { color: var(--gold); } .st-ln.st-dim { color: var(--parch-2); font-weight: 500; }
 .st-squares { display: grid; grid-template-columns: repeat(var(--n, 20), minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
-.st-squares i, .st-rooms i { aspect-ratio: 1; border-radius: 3px; background-color: rgba(255, 255, 255, .08); }
+:where(.st-squares, .st-rooms) i { aspect-ratio: 1; border-radius: 3px; background-color: rgba(255, 255, 255, .08); }
 .st-squares i.st-rnd, .st-leg i.st-rnd { background-image: radial-gradient(circle, #14110b 0 30%, transparent 34%); }
 .st-leg { display: flex; gap: 16px; margin: 6px 0 0; font: 500 12px/1.2 var(--mono); color: var(--parch-2); }
-.st-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background-color: rgba(244, 236, 220, .75); vertical-align: -1px; }
+.st-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, .45); vertical-align: -1px; }
 .st-now { margin: 6px 0 0; min-height: 17px; font: 500 12px/1.4 var(--mono); color: var(--parch-2); }
 .st-lab { display: grid; gap: 8px; }
 .st-lbl { font: 700 14px/1.3 var(--sans); }
