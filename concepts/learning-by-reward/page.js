@@ -74,9 +74,9 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: () => (you.auto ? `This walk reached the door on try ${you.tries.length}, after ${falls()} falls. Nobody said where the pits were. The temple took points, and the walk changed.`
       : falls() ? `You reached the door on try ${you.tries.length}, after ${falls()} fall${falls() > 1 ? 's' : ''}. Nobody told you where the pits were. The temple took points, and you changed your walk.`
       : 'You reached the door on your first try. That was luck: two pits lie in the dark, and you never saw them.'),
-    means: () => (you.auto ? 'That is learning the corridor from points alone. The explorer has to do the same.'
-      : falls() ? 'You learned the corridor from points alone. The explorer has to do the same.'
-      : 'You did not learn the corridor yet. The explorer cannot count on luck.'),
+    means: () => (you.auto ? 'That walk learned the corridor from the points alone. Next, nobody presses the arrows: the explorer walks by itself, and it has to learn the corridor the same way.'
+      : falls() ? 'You learned the corridor from the points alone. Next, nobody presses the arrows: the explorer walks by itself, and it has to learn the corridor the same way.'
+      : 'You have not learned the corridor yet. Next, the explorer walks by itself, and it cannot count on luck the way you just did.'),
     sync() {
       base(); sc.found = you.found; you.s = START; you.score = you.moves = 0;
       view.place(d1 ? DOOR : START); sc.you = d1 || you.auto ? null : START;
@@ -84,8 +84,8 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       chip(you.tries.length + (d1 ? 0 : 1), d1 ? you.best : 0);
     },
   }, {
-    title: 'The explorer starts with nothing',
-    task: 'The explorer did not see your walk. Press Play 4 tries and watch what it does.',
+    title: 'Now the explorer walks alone',
+    task: 'From here on, the explorer chooses every move itself. It did not see your walk, so it knows nothing about the corridor. Press Play 4 tries to watch its first four tries.',
     controls: () => (d2 ? again() : btn('Play 4 tries', 'play')),
     act: async v => {
       if (v === 'again') { d2 = false; return resync(); } for (let i = 0; i < 4; i++) await playTry(i, i ? 100 : 280); d2 = true; resync(); },
@@ -150,8 +150,8 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       story: 'The story begins',
       title: 'Nobody left a map',
       start: 'Step into the corridor',
-      body: 'An explorer walks into an old temple, and the door shuts behind it. This is the corridor, the first of the temple\'s ten rooms.',
-      rules: [['arrow', 'You walk the explorer one tile at a time.'], ['door', 'The lit door at the far end is the way out.'], ['ask', 'Nobody says what is on the tiles between. You find out by walking.']],
+      body: 'An explorer walks into an old temple, and the door shuts behind it. This is the corridor, the first of the temple\'s ten rooms. First you guide the explorer out yourself. Then you watch the explorer learn the way out on its own.',
+      rules: [['arrow', 'You move the explorer one tile at a time, with the arrow buttons or by tapping a tile next to it.'], ['door', 'The lit door at the far end of the corridor is the only way out.'], ['ask', 'Nobody tells you what is on the tiles in between. The only way to find out is to walk on them.']],
       sync() { base(); view.place(START); chips('', ''); },
     },
   };
