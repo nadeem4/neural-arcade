@@ -30,7 +30,7 @@ const stripHtml = (cur, cutAt, label, on, read) => `<div class="st-tlw"><div cla
 const turnRead = i => `Turn ${i + 1}: the explorer chose ${MOVES[GOOD.steps[i].a][0]}. The temple answered: ${ansOf(GOOD.steps[i])}.`;
 const cutRead = n => `The lantern goes out after turn ${n}. Drag to choose another turn.`;
 const tapeHtml = cuts => (cuts.length ? `<em>Lantern out</em>${cuts.slice(-3).map(c => `<span class="${c.out}">after turn ${c.n}: ${f1(c.score)}</span>`).join('')}` : '');
-const DEFS = [['Agent', 'The explorer. It picks each move.'], ['Environment', 'The temple. It answers each move.'], ['Action', 'The move the agent picks.'], ['Reward', 'The points the temple gives back.']];
+const DEFS = [['Agent', 'The explorer is the agent. It picks every move.'], ['Environment', 'The temple is the environment. It answers every move.'], ['Action', 'An action is the move the agent picks.'], ['Reward', 'A reward is the points the temple gives or takes away after a move.']];
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn, resync, paint }) => {
   const sc = view.scene;
@@ -83,7 +83,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
   }
 
   const STEPS = [{
-    title: 'One turn',
+    title: 'One turn, in two halves',
     task: () => (half ? `The explorer chose ${MOVES[GOOD.steps[0].a][0]}. Nothing has happened yet. Press Temple answers.` : 'Press Explorer picks, and watch who decides.'),
     controls: () => (d1 ? again() : btn(half ? 'Temple answers' : 'Explorer picks', 'go')),
     act: async v => {
@@ -112,7 +112,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     done: () => d2,
     tale: '',
     extra: () => ringNow() + stripHtml(cursor, null, 'Turn to show', true, turnRead(cursor)),
-    means: `${LEN} turns, and the same two beats on every one. Drag along the turns to see any of them.`,
+    means: `The walk took ${LEN} turns, and every turn had the same two halves: the explorer picked a move, and the temple answered. Drag along the turns to see any of them.`,
     sync() { base(); const s0 = GOOD.steps[0]; view.place(s0.s2); sc.path = [s0]; score = s0.r; Object.assign(ring, { move: s0.a, ans: s0 }); chip(1); if (d2) showTurn(cursor); },
   }, {
     title: 'The lantern goes out',
@@ -143,7 +143,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
         : `${lead} It still reached the door, but only by luck: every move left on this walk was the same move.`;
     },
     extra: () => stripHtml(cutN - 1, cutN, 'Turn after which the lantern goes out', true, cutRead(cutN)),
-    means: () => (cutRun?.out === 'door' ? 'Here the same move happened to be right. Press Again and choose an earlier turn.' : 'Cut the answer and the loop breaks. The agent needs the environment\'s answer to choose its next move.'),
+    means: () => (cutRun?.out === 'door' ? 'Here the same move happened to be right. Press Again and choose an earlier turn.' : "Without the temple's answer, the loop breaks. The agent needs the environment's answer to choose its next move."),
     sync() {
       base(); const s0 = GOOD.steps[0]; chip(1);
       tape(tapeHtml(cuts));
@@ -154,7 +154,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       } else Object.assign(ring, { move: s0.a });
     },
   }, {
-    title: 'The loop, named',
+    title: 'The names for each part of the loop',
     task: '',
     done: () => true,
     tale: '',
@@ -172,8 +172,8 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       story: 'The lantern is lit',
       title: 'One walk, slowed down',
       start: 'Slow the walk down',
-      body: 'The explorer is still in the corridor. From lesson 1 it carries the arrows it learned from points alone, with no map. Now you watch one of its walks, slowed right down.',
-      rules: [['arrow', 'First the explorer picks a move.'], ['chat', 'Then the temple answers, with points and a new tile.'], ['go', 'You press a button for each half, so nothing moves until you are ready.']],
+      body: 'The explorer is still in the corridor. In lesson 1 it learned which way to move on each tile from points alone, with no map, and it still remembers. Now you watch one of its walks, slowed right down so you can see every move.',
+      rules: [['arrow', 'On each turn, the explorer first picks a move.'], ['chat', 'Then the temple answers: it gives or takes away points, and the explorer ends up on a new tile.'], ['go', 'You press one button for each half of the turn, so nothing moves until you are ready.']],
       sync() { base(); chips('', ''); },
     },
   };
