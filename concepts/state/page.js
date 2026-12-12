@@ -27,14 +27,14 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
     live: () => `<p class="st-line">${one.steps.map(rightLine).join('<br>')}</p>`,
     done: () => one.steps.length >= 3,
     tale: () => sameMoveTale(one.steps),
-    means: 'Where the explorer stands decides what a move does.',
+    means: 'Where the explorer stands decides what a move does. What the explorer needs to know to choose a move is called its state. In this chamber, the state is the tile it stands on, and the chip at the top shows it.',
     sync() {
       const n = one.steps.length;
       view.set({ at: n ? one.steps.at(-1).s2 : START, face: RIGHT, outcome: n >= 3 ? 'pit' : null, e: n >= 3 ? .4 : 0 });
       chips(`State: ${tile(st.at)}`, gold(one.steps.reduce((t, c) => t + c.r, 0)));
     },
   }, {
-    title: 'Your walk',
+    title: 'Walk the explorer to a chest',
     task: 'Walk the explorer to a chest with the four move buttons. Each tile it leaves keeps an arrow for the move it made there.',
     controls: () => moveBtns(() => mine.ended),
     live: () => noteLine(mine.note),
@@ -53,15 +53,15 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
     },
     done: () => mine.ended,
     tale: () => walkTale(mine.steps, mine.reward),
-    means: 'Each arrow shows the move the explorer made on that tile.',
+    means: 'Each arrow shows the move the explorer made on that tile. Together, the arrows say what to do on every tile of your walk.',
     sync() {
       const last = mine.steps.at(-1);
       view.set({ at: last ? last.s2 : START, arrows: mine.arrows.slice(), outcome: mine.ended ? last.outcome : null, e: mine.ended ? .4 : 0, face: last ? last.a : null });
       chips(`State: ${tile(st.at)}`, gold(mine.reward));
     },
   }, {
-    title: 'Lantern out',
-    task: 'The lantern is out, and the tile numbers are gone. Press any move and see where it leads.',
+    title: 'The lantern goes out',
+    task: 'The lantern is out, so you cannot see which tile the explorer is on. Press any move and see where it leads.',
     controls: () => moveBtns(() => dark.res),
     act: async v => {
       const res = step(LOST, +v.slice(1));
@@ -78,7 +78,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
       return sheetTable(['The same press', 'Where it leads', 'Gold'], [[`From ${tile(LOST)}`, where(r), f1(r.r)], [`From ${tile(START)}`, where(same), f1(same.r)]])
         + `<p>The best move on ${tile(LOST)} is ${bestNames(LOST)}. The best move on ${tile(START)} is ${bestNames(START)}.</p>`;
     },
-    means: 'Without the tile, the explorer cannot tell which move is good. The tile is exactly what it needed to know.',
+    means: 'Without its state, the tile it stands on, the explorer cannot tell which move is good. The same press that is safe on one tile can lead into the pit on another.',
     sync() {
       if (!dark.res) { view.set({ at: LOST, dark: true, nums: false, badges: false }); chips('State: unknown', `${ICON.coin}Gold 0`); return; }
       view.set({ at: dark.res.s2, face: dark.res.a, outcome: dark.res.outcome, e: dark.res.outcome ? .4 : 0 });
@@ -116,8 +116,8 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
     OPEN: {
       story: 'Behind the chest room',
       title: 'A door behind the chests',
-      body: 'The explorer steps through the door behind the chests into the tiled chamber. It carries the habit of lesson 4: try things to learn what pays. Every tile has a number, and every move puts the explorer on a different tile.',
-      rules: [['move', 'One press moves the explorer one tile: Up, Right, Left or Down.'], ['coin', 'The big chest pays 10 gold and the small chest pays 3.'], ['alert', 'The pit takes 10 gold, and every step burns 0.1 gold of lantern oil.']],
+      body: 'The explorer steps through the door behind the chests into the tiled chamber. From lesson 4 it carries one habit: it tries things to learn what pays. Every tile in this chamber has a number, and each move takes the explorer to the next tile in that direction.',
+      rules: [['move', 'Each press of Up, Right, Left or Down moves the explorer one tile that way.'], ['coin', 'The big chest pays 10 gold, and the small chest pays 3 gold.'], ['alert', 'The pit takes away 10 gold, and every step uses 0.1 gold of lantern oil.']],
       sync: () => view.set({ at: START }),
     },
   };
