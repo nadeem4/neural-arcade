@@ -49,3 +49,15 @@ describe.each([['learning-by-reward', 4], ['loop', 4], ['bandit', 4], ['explorat
     expect(t.els.res.innerHTML).toContain('st-sum');
   });
 });
+
+describe('the line after a scene', () => {
+  it('ends a done scene with what to press next, and the last scene has none', async () => {
+    const t = await open('learning-by-reward');
+    t.els.start.onclick();
+    t.press('nav', 'go', 'watch');
+    await flush();
+    expect(t.els.res.innerHTML).toMatch(/<p class="st-next">Press <b>Next<\/b>, then <b>Play 4 tries<\/b>\. [^<]+\?<\/p>$/);
+    for (let i = 2; i <= 4; i++) { t.press('nav', 'go', 'next'); await flush(); t.press('nav', 'go', 'watch'); await flush(); }
+    expect(t.els.res.innerHTML).not.toContain('st-next');
+  });
+});

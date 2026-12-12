@@ -71,12 +71,12 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     act: v => (v === 'again' ? (Object.assign(you, { tries: [], found: new Set(), auto: false, best: 0 }), d1 = false, resync()) : move(+v.slice(1))),
     tap: move,
     done: () => d1,
-    tale: () => (you.auto ? `This walk reached the door on try ${you.tries.length}, after ${falls()} falls. Nobody said where the pits were. It found them by falling in, and the lost points showed which way was safe. That is learning from points alone.`
-      : falls() ? `You reached the door on try ${you.tries.length}, after ${falls()} fall${falls() > 1 ? 's' : ''}. Nobody told you where the pits were. You found them by falling in, and the lost points told you which way was safe. That is learning from points alone.`
+    tale: () => (you.auto ? `This walk reached the door on try ${you.tries.length}, after ${falls()} falls. Nobody said where the pits were. It found them by falling in, and the lost points showed which way was safe.`
+      : falls() ? `You reached the door on try ${you.tries.length}, after ${falls()} fall${falls() > 1 ? 's' : ''}. Nobody told you where the pits were. You found them by falling in, and the lost points told you which way was safe.`
       : 'You reached the door on your first try. That was luck: two pits lie in the dark, and you never fell into one, so you still do not know where they are.'),
-    means: () => `Press <b>Next</b> to watch the explorer play the corridor without you. ${you.auto ? 'It has to learn the safe way from points alone, too.'
-      : falls() ? 'It has to learn the safe way exactly as you did, from points alone.'
-      : 'It has to find out where the pits are, and it cannot count on luck.'}`,
+    means: () => (you.auto || falls() ? 'That is learning from points alone: nobody explained the corridor, and the points were enough.'
+      : 'Luck is not learning. To learn the corridor, you have to find out where the pits are.'),
+    next: 'Press <b>Next</b>, then <b>Play 4 tries</b>. Can the explorer find the door when nobody shows it the way?',
     sync() {
       base(); sc.found = you.found; you.s = START; you.score = you.moves = 0;
       view.place(d1 ? DOOR : START); sc.you = d1 || you.auto ? null : START;
@@ -93,6 +93,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: 'The explorer made four tries and got a score for each one. The temple never explains what went right or wrong. It only gives or takes away points, and these are its prices.',
     extra: () => `<ul class="st-pay">${PAYS.map(([icon, text, n, tone]) => `<li>${icon}<span>${text}</span><b class="${tone}">${n}</b></li>`).join('')}</ul>`,
     means: 'These points are called rewards. The explorer wants the biggest total, so it tries to reach the door in as few steps as it can.',
+    next: `Press <b>Next</b>, then <b>Play ${TRAIN} tries</b>. Will the explorer stop falling into the pits?`,
     sync() {
       base(); const n = d2 ? 4 : 0;
       sc.found = foundIn(n); sc.badges = d2; view.place(START);
@@ -115,6 +116,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: '',
     extra: () => timeline(TRAIN, cursor, true),
     means: () => `The average score of every 10 tries climbs from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}, and nobody explained anything to the explorer. Drag along the chart to see any try.`,
+    next: "Press <b>Next</b>, then <b>Walk</b>. Will the explorer's walk score better than the first walk in scene 1?",
     sync() {
       base(); sc.badges = true;
       if (!d3) { sc.found = foundIn(4); view.place(START); tape(tapeHtml('Its tries', TRIES.slice(0, 4))); chip(4, TRIES[3].score); } else showTry(cursor);

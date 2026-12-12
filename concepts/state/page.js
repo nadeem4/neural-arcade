@@ -28,6 +28,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
     done: () => one.steps.length >= 3,
     tale: () => sameMoveTale(one.steps),
     means: 'Where the explorer stands decides what a move does. What the explorer needs to know to choose a move is called its state. In this chamber, the state is the tile it stands on, and the chip at the top shows it.',
+    next: 'Press <b>Next</b> and walk the explorer to a chest with the four move buttons. Can you reach one without falling into the pit?',
     sync() {
       const n = one.steps.length;
       view.set({ at: n ? one.steps.at(-1).s2 : START, face: RIGHT, outcome: n >= 3 ? 'pit' : null, e: n >= 3 ? .4 : 0 });
@@ -54,6 +55,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
     done: () => mine.ended,
     tale: () => walkTale(mine.steps, mine.reward),
     means: 'Each arrow shows the move the explorer made on that tile. Together, the arrows say what to do on every tile of your walk.',
+    next: 'Press <b>Next</b>, then press any move with the lantern out. Can you choose well when you cannot see the tile?',
     sync() {
       const last = mine.steps.at(-1);
       view.set({ at: last ? last.s2 : START, arrows: mine.arrows.slice(), outcome: mine.ended ? last.outcome : null, e: mine.ended ? .4 : 0, face: last ? last.a : null });
@@ -79,6 +81,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
         + `<p>The best move on ${tile(LOST)} is ${bestNames(LOST)}. The best move on ${tile(START)} is ${bestNames(START)}.</p>`;
     },
     means: 'Without its state, the tile it stands on, the explorer cannot tell which move is good. The same press that is safe on one tile can lead into the pit on another.',
+    next: 'Press <b>Next</b> to see the best move on three tiles. Is it the same move on every tile?',
     sync() {
       if (!dark.res) { view.set({ at: LOST, dark: true, nums: false, badges: false }); chips('State: unknown', `${ICON.coin}Gold 0`); return; }
       view.set({ at: dark.res.s2, face: dark.res.a, outcome: dark.res.outcome, e: dark.res.outcome ? .4 : 0 });
