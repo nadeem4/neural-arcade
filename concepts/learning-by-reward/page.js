@@ -65,18 +65,18 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
 
   const STEPS = [{
     title: 'You go first',
-    task: () => (you.auto ? 'Watch this walk. Nobody told it where the pits are.' : you.tries.length ? 'A pit you fall into stays lit. Walk to the door another way.' : 'Walk the explorer to the lit door. Tap a glowing tile or press an arrow, or press Watch instead.'),
+    task: () => (you.auto ? 'Watch this walk. Nobody told it where the pits are.' : you.tries.length ? 'The pit you fell into now stays lit. Try to reach the door another way.' : 'Walk the explorer to the lit door. Tap a glowing tile or press an arrow, or press Watch instead.'),
     controls: () => (d1 ? again() : `<span class="st-keys">The arrow keys work too.</span><div class="st-pad">${PAD.map(([a, word, deg]) => btn(dirSvg(deg), 'm' + a, { aria: `Move ${word}` })).join('')}</div>`),
     keys: { ArrowUp: 'm0', ArrowDown: 'm1', ArrowLeft: 'm2', ArrowRight: 'm3' },
     act: v => (v === 'again' ? (Object.assign(you, { tries: [], found: new Set(), auto: false, best: 0 }), d1 = false, resync()) : move(+v.slice(1))),
     tap: move,
     done: () => d1,
-    tale: () => (you.auto ? `This walk reached the door on try ${you.tries.length}, after ${falls()} falls. Nobody said where the pits were. The temple took points, and the walk changed.`
-      : falls() ? `You reached the door on try ${you.tries.length}, after ${falls()} fall${falls() > 1 ? 's' : ''}. Nobody told you where the pits were. The temple took points, and you changed your walk.`
-      : 'You reached the door on your first try. That was luck: two pits lie in the dark, and you never saw them.'),
-    means: () => (you.auto ? 'That walk learned the corridor from the points alone. Next, nobody presses the arrows: the explorer walks by itself, and it has to learn the corridor the same way.'
-      : falls() ? 'You learned the corridor from the points alone. Next, nobody presses the arrows: the explorer walks by itself, and it has to learn the corridor the same way.'
-      : 'You have not learned the corridor yet. Next, the explorer walks by itself, and it cannot count on luck the way you just did.'),
+    tale: () => (you.auto ? `This walk reached the door on try ${you.tries.length}, after ${falls()} falls. Nobody said where the pits were. It found them by falling in, and the lost points showed which way was safe. That is learning from points alone.`
+      : falls() ? `You reached the door on try ${you.tries.length}, after ${falls()} fall${falls() > 1 ? 's' : ''}. Nobody told you where the pits were. You found them by falling in, and the lost points told you which way was safe. That is learning from points alone.`
+      : 'You reached the door on your first try. That was luck: two pits lie in the dark, and you never fell into one, so you still do not know where they are.'),
+    means: () => `Press <b>Next</b> to watch the explorer play the corridor without you. ${you.auto ? 'It has to learn the safe way from points alone, too.'
+      : falls() ? 'It has to learn the safe way exactly as you did, from points alone.'
+      : 'It has to find out where the pits are, and it cannot count on luck.'}`,
     sync() {
       base(); sc.found = you.found; you.s = START; you.score = you.moves = 0;
       view.place(d1 ? DOOR : START); sc.you = d1 || you.auto ? null : START;
@@ -84,15 +84,15 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       chip(you.tries.length + (d1 ? 0 : 1), d1 ? you.best : 0);
     },
   }, {
-    title: 'Now the explorer walks alone',
-    task: 'From here on, the explorer chooses every move itself. It did not see your walk, so it knows nothing about the corridor. Press Play 4 tries to watch its first four tries.',
+    title: 'The explorer plays without you',
+    task: 'From now on, the explorer chooses every move itself, and you only watch. It did not see your walk, so it knows nothing about the corridor yet. Press Play 4 tries to watch its first four tries.',
     controls: () => (d2 ? again() : btn('Play 4 tries', 'play')),
     act: async v => {
       if (v === 'again') { d2 = false; return resync(); } for (let i = 0; i < 4; i++) await playTry(i, i ? 100 : 280); d2 = true; resync(); },
     done: () => d2,
     tale: 'The explorer made four tries and got a score for each one. The temple never explains what went right or wrong. It only gives or takes away points, and these are its prices.',
     extra: () => `<ul class="st-pay">${PAYS.map(([icon, text, n, tone]) => `<li>${icon}<span>${text}</span><b class="${tone}">${n}</b></li>`).join('')}</ul>`,
-    means: 'These numbers are called rewards. The explorer wants the biggest total, so it wants the door in as few steps as it can.',
+    means: 'These points are called rewards. The explorer wants the biggest total, so it tries to reach the door in as few steps as it can.',
     sync() {
       base(); const n = d2 ? 4 : 0;
       sc.found = foundIn(n); sc.badges = d2; view.place(START);
@@ -100,7 +100,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     },
   }, {
     title: `The explorer tries ${TRAIN} times`,
-    task: `Press Play ${TRAIN} tries. After each step the explorer does a little more of what paid, and a little less of what cost points.`,
+    task: `Press Play ${TRAIN} tries. After each step, the explorer does a little more of the moves that earned points and a little less of the moves that cost points.`,
     controls: () => (d3 ? again() : btn(`Play ${TRAIN} tries`, 'play')),
     act: async v => {
       if (v === 'again') { d3 = false; cursor = TRAIN - 1; return resync(); }
@@ -121,7 +121,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     },
   }, {
     title: 'The walk the explorer learned',
-    task: 'Press Walk. The explorer now takes only the move that paid best on each tile.',
+    task: 'Press Walk. Now the explorer uses only what it learned: on each tile, it takes the move that paid best.',
     controls: () => (d4 ? again() : btn('Walk', 'walk')),
     act: async v => {
       if (v === 'again') { d4 = false; return resync(); }

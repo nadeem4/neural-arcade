@@ -88,6 +88,7 @@
 .st-res { display: grid; gap: 8px; }
 .st-res:empty { display: none; }
 .st-sum { font-weight: 700; font-size: 14px; line-height: 1.4; padding-top: 8px; border-top: 1px solid var(--hair); }
+.st-sum b { color: var(--gold); }
 .st-sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .st-sheet th, .st-sheet td { padding: 5px 10px 5px 0; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--hair); }
 .st-sheet th:last-child, .st-sheet td:last-child { padding-right: 0; }
