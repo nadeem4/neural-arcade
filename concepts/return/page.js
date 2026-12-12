@@ -53,7 +53,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => secondTale(first),
     extra: () => cells(returnsRows(1), ['', 'Steps', 'Return']),
     means: 'So far every reward counts the same, however late it arrives.',
-    next: `Press <b>Next</b>, then <b>${LOW}</b> under Discount. Does the big chest still win when later gold counts for less?`,
+    next: `Press <b>Next</b>, then press <b>${LOW}</b> under Discount. Does the big chest still win when later gold counts for less?`,
     sync: () => { const id = second || first; if (id) endView(id); else openSync(); },
   }, {
     title: 'Gold later counts less',
