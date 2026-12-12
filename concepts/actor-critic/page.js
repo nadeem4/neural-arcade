@@ -36,10 +36,11 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => A.oneTale(steps),
     extra: () => `${A.sumLine(last())}${table(last())}`,
     means: 'One surprise did two jobs. The tile now expects some gold, and the arrow that earned it is thicker.',
+    next: 'Press <b>Next</b>, then <b>Walk 10 times</b>. Will the numbers spread back from the chest toward the start?',
     sync() { const l = last(); room(one, l ? { at: l.s2, lit: [l.s], hot: [{ s: l.s, a: l.a }] } : {}); chips(steps.length ? `Step ${steps.length}` : '', l ? `Surprise ${A.signed(l.surprise)}` : ''); },
   }, {
     title: 'Walk 10 more times',
-    task: 'Press the button. Watch the numbers spread back from the chest toward the start.',
+    task: 'Press Walk 10 times. Watch the numbers spread back from the chest toward the start.',
     controls: () => btn('Walk 10 times', 'many', { off: one.walks >= 11 }),
     act: async () => {
       for (let i = 0; i < 10; i++) { A.walkAC(one); STEPS[1].sync(); paint(); await view.wait(160); }
@@ -49,10 +50,11 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => A.manyTale(one.V),
     extra: () => sheetTable(['Tile', 'Expects'], A.manyRows(one.V)),
     means: 'The numbers carry news of the chest back along the path, one tile at a time, as they did in lesson 14.',
+    next: 'Press <b>Next</b>, then <b>Show the step</b>. Can an arrow now shrink when a step goes worse than the explorer expected?',
     sync() { room(one); chips(`Walk ${one.walks}`, `Start expects ${f1(one.V[START])}`); },
   }, {
     title: 'A bad surprise',
-    task: 'In lesson 20 a walk could only thicken the arrows it used. Press the button to see one step from those walks that went worse than the explorer expected.',
+    task: 'In lesson 20 a walk could only thicken the arrows it used. Press Show the step to see one step from the walks so far that went worse than the explorer expected.',
     controls: () => btn('Show the step', 'show', { off: shown }),
     act: () => { shown = true; STEPS[2].sync(); },
     live: () => '<p class="st-line">The explorer has made every kind of step by now, good and bad.</p>',
@@ -60,10 +62,11 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => A.badTale(one.bad),
     extra: () => `${A.sumLine(one.bad)}${table(one.bad)}`,
     means: 'An arrow now shrinks when its step disappoints. The explorer can learn that a move is bad, which lesson 20 could not do.',
+    next: 'Press <b>Next</b>, then <b>Walk 300 times</b>. Does judging each step leave less to luck than judging the whole walk?',
     sync() { room(one, shown ? bad() : {}); chips('', shown ? `Surprise ${A.signed(one.bad.surprise)}` : ''); },
   }, {
     title: 'The same question, 300 times',
-    task: 'Is there less luck now? This explorer walked 50 times with equal arrows and kept only its tile numbers. Press the button to send it on 300 more walks. After each walk, both rules answer one question: how much should the Up arrow on the start tile change?',
+    task: 'Is there less luck now? This explorer walked 50 times with equal arrows and kept only its tile numbers. Press Walk 300 times to send it on 300 more walks. After each walk, both rules answer one question: how much should the Up arrow on the start tile change?',
     controls: () => btn('Walk 300 times', 'send', { off: sent }),
     act: () => { sent = true; STEPS[3].sync(); },
     live: () => '<p class="st-line">Each dot will be one answer. Dots far apart mean that luck decided the answer.</p>',

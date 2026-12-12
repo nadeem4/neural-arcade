@@ -35,7 +35,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
 
   const STEPS = [{
     title: 'Pay for speed',
-    task: `You want a quick walk. The chest holds ${R.CHEST} gold and every step costs ${R.COST} gold. Let the explorer learn.`,
+    task: `You want a quick walk. The chest holds ${R.CHEST} gold and every step costs ${R.COST} gold. Press Let the explorer learn.`,
     controls: () => btn('Let the explorer learn', 'go', { off: trained }),
     act: async () => { trained = true; room(null); await view.walk(R.run(0, 0).moves, { beat: 140 }); STEPS[0].sync(); },
     live: () => `<p class="st-line">${R.waitLive()}</p>`,
@@ -43,20 +43,22 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => R.oneTale(R.run(0, 0)),
     extra: () => R.slipHtml({ chest: R.CHEST, fine: 0, perTile: 0 }, R.run(0, 0)),
     means: 'You meant "be quick and keep off the painted floor". The gold only said "be quick".',
+    next: 'Press <b>Next</b> and drag the <b>Fine for each painted tile</b> slider. How big does the fine have to be to send the explorer around the painted floor?',
     sync() { const r = R.run(0, 0); room(trained ? r : null); chips(`A step costs ${R.COST}`, trained ? `${r.steps} steps` : ''); },
   }, {
     title: 'Fine the painted floor',
-    task: 'Take gold away for every painted tile the explorer steps on. Raise the fine until it takes the stone path.',
+    task: 'Drag the Fine for each painted tile slider to take gold away for every painted tile the explorer steps on. Raise the fine until the explorer takes the stone path.',
     controls: () => '',
     input: turn(1, fineParts, v => { fine = v; }),
     live: fineDial,
     done: () => R.run(fine, 0).painted === 0,
     extra: fineDial,
     means: 'To the explorer a fine is a price. It pays the fine whenever the shortcut saves more than the fine costs.',
+    next: 'Press <b>Next</b> and drag the <b>Gold for each tile walked</b> slider. Will paying the explorer for walking get it to the chest?',
     sync() { const r = R.run(fine, 0); room(r, fine); chips(`Fine ${f1(fine)}`, `${r.painted} painted tiles`); },
   }, {
     title: 'Pay for walking',
-    task: `The fine stays at ${R.FINE3}. Now you want an explorer that keeps moving, so you give it gold for every tile it walks. Raise the gold and watch.`,
+    task: `The fine stays at ${R.FINE3}. Now you want an explorer that keeps moving, so you give it gold for every tile it walks. Drag the Gold for each tile walked slider up and watch.`,
     controls: () => '',
     input: turn(2, payParts, v => { perTile = v; }),
     live: payDial,

@@ -29,6 +29,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: tales.first,
     extra: () => sumsAt(1),
     means: 'The number on a tile is the best return the explorer can expect from there, so far.',
+    next: 'Press <b>Next</b>, then <b>Spread</b> again. Can a tile two moves from a chest get a number too?',
   }, {
     ...spreadStep(1),
     title: 'One tile further',
@@ -36,12 +37,14 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: tales.second,
     extra: () => sumsAt(2),
     means: 'A tile never looks past its neighbour. The neighbour has already done that work.',
+    next: 'Press <b>Next</b>, then press <b>Spread</b> until no number changes. How many presses does it take?',
   }, {
     ...spreadStep(2),
-    title: 'Keep spreading',
+    title: 'Keep spreading the numbers',
     task: 'Press Spread until no number changes.',
     tale: tales.third,
-    means: 'These numbers are the values of the tiles.',
+    means: 'These settled numbers are called the values of the tiles.',
+    next: 'Press <b>Next</b> to watch the explorer walk toward the biggest numbers. Does it step on the small chest on the way?',
   }, {
     title: 'Walk past the small chest',
     during: 'The explorer walks from the start tile, each time taking the move toward the biggest number.',
@@ -54,9 +57,10 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: tales.walk,
     extra: () => `<p>The gold it collected, with each step discounted: ${walkSum(GREEDY)} = ${f2(GREEDY.ret)}. The number on ${tile(START)} was ${f2(V[START])}.</p>`,
     means: 'The number on a tile is what the walk from that tile really earns.',
+    next: 'Press <b>Next</b> and tap three floor tiles. Does the number on each tile match the gold the walk from it collects?',
     sync() { view.set({ at: BIG, outcome: 'big', e: .4, labels: labelsAt(LAST) }); chips(`Return ${f2(GREEDY.ret)}`, `${tile(START)}: ${f2(V[START])}`); },
   }, {
-    title: 'Check any tile',
+    title: 'Check three tiles',
     task: 'Tap three different floor tiles. The explorer walks from each one, and you can compare the gold it collects with the number on the tile.',
     controls: () => '',
     tap: async t => {
@@ -86,7 +90,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
       story: 'A blank floor',
       title: 'Numbers on the tiles',
       body: 'The explorer is still in the tiled chamber. In lesson 7 it carved an arrow on every tile, but an arrow does not say how good a tile is. It wants to know how good each tile is without walking to every chest to find out. It starts from the chests and works backward, writing a number on each tile.',
-      rules: [['coin', 'The chests pay 10 and 3 gold, the pit takes 10, and each step costs 0.1.'], ['percent', 'Gold counts for 0.9 of its worth for each step it arrives later.'], ['arrow', 'From every tile the explorer takes the best move it can.']],
+      rules: [['coin', 'The big chest pays 10 gold and the small chest pays 3 gold. The pit takes 10 gold, and each step costs 0.1 gold.'], ['percent', 'Gold counts for 0.9 of its worth for each step it arrives later.'], ['arrow', 'From every tile the explorer takes the best move it can.']],
       sync: () => { view.set({ at: START }); chips('', ''); },
     },
   };

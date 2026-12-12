@@ -21,7 +21,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
 
   const STEPS = [{
     title: 'Try to fill the table',
-    task: `Q-learning needs one row for every move. Drag the lean, then press the button until the table has ${G.LEANS} rows.`,
+    task: `Q-learning needs one row for every move. Drag the lean, then press Allow finer leans until the table has ${G.LEANS} rows.`,
     controls: () => btn('Allow finer leans', 'finer', { off: leans >= 65 }),
     act: () => { leans = leans * 2 - 1; lean = G.leanValue(leans, G.leanAt(leans, lean)); STEPS[0].sync(); },
     input: el => {
@@ -35,9 +35,10 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     done: () => leans >= G.LEANS,
     tale: () => `The table has ${leans} rows now, and every row needs many tries before its number can be trusted. The bridge allows any lean between them, so the rows never end.`,
     means: 'A table cannot hold every lean. The explorer needs a way to choose that does not score every move.',
+    next: 'Press <b>Next</b> and press <b>Walk</b> five times. Can an explorer improve by keeping only a habit, with no table?',
     sync() { room({}); chips('', `Table: ${leans} rows`); },
   }, {
-    title: 'Turn one habit',
+    title: 'Let one habit follow the gold',
     task: `Start small: one tile and two moves. Left leads to a chest with ${REWARD.small} gold, and right leads to a chest with ${REWARD.big}. The explorer keeps only a habit, how often it goes right. The line shows the average gold for every habit, and the dot is the habit now. Press Walk five times.`,
     controls: () => btn('Walk', 'one') + btn('Walk 20 times', 'many', { off: hill.trail.length >= 60 }),
     act: async v => {
@@ -49,6 +50,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: () => G.hillTale(hill),
     extra: () => `${G.hillSvg(hill)}<p>Nobody told the explorer which move was right, so there was no error to shrink. There was only gold, and the habit climbed toward it.</p>`,
     means: 'The explorer cannot see the line. Each walk is one rough hint about which way is up, and the hints added together are the policy gradient.',
+    next: 'Press <b>Next</b>, then press <b>Walk</b> and <b>Turn the odds</b>, three times. Does the same idea work in a whole room?',
     sync() { room({}); chips(`Goes right: ${G.pct(G.chance(hill))}`, `${f1(G.avgGold(G.chance(hill)))} gold a walk`); },
   }, {
     title: 'Walk the arrow chamber',
@@ -71,6 +73,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: () => G.threeTale(one.walks.slice(0, 3)),
     extra() { const [rows, win] = G.startTable(one.first); return sheetTable(['Move on the start tile', 'At first', 'Now'], rows, win); },
     means: 'The explorer holds no numbers for its moves. It holds only odds, and gold bends them.',
+    next: 'Press <b>Next</b>, then <b>Walk 20 times</b>. Which chest will the explorer end up walking to?',
     sync() {
       const w = !one.turned && one.last;
       room({ odds: G.oddsOf(one.theta), ...(w ? { at: w.end, hot: w.steps, outcome: w.outcome, e: .4, face: w.steps.at(-1).a } : {}) });
@@ -78,7 +81,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     },
   }, {
     title: 'Walk 20 times',
-    task: 'Press the button. The explorer repeats the same two steps twenty times: walk, then turn the odds by what the walk was worth.',
+    task: 'Press Walk 20 times. The explorer repeats the same two steps twenty times: walk, then turn the odds by what the walk was worth.',
     controls: () => btn('Walk 20 times', 'many', { off: one.walks.length >= 23 }),
     act: async () => {
       for (let i = 0; i < 20; i++) { one.last = G.learn(one); STEPS[3].sync(); await view.wait(110); }
@@ -88,10 +91,11 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: () => G.manyTale(one.walks.slice(3)),
     extra() { const [rows, win] = G.manyTable(one.walks.slice(3)); return sheetTable(['Walk to', 'Worth of the walk', 'Walks of the 20'], rows, win); },
     means: 'Plain policy gradient rewards whatever paid at all. The first chest the explorer finds can become its habit.',
+    next: 'Press <b>Next</b>, then <b>Give each 20 walks</b>. Will two explorers that follow the same rule end up in the same place?',
     sync() { room({ odds: G.oddsOf(one.theta) }); chips(`Walk ${one.walks.length}`, ''); },
   }, {
     title: 'Two explorers, one rule',
-    task: 'Two explorers start in the same room with equal arrows and follow the same rule. Press the button and compare them.',
+    task: 'Two explorers start in the same room with equal arrows and follow the same rule. Press Give each 20 walks and compare them.',
     controls: () => btn('Give each 20 walks', 'both', { off: pair[0].walks.length >= 20 }),
     act: async () => {
       for (let i = 0; i < 20; i++) { pair.forEach(G.learn); paint(); await view.wait(140); }
@@ -112,7 +116,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       story: 'A bridge with no rows',
       title: 'The table runs out',
       body: 'The explorer comes out of the cavern into the arrow chamber, where no numbers are written on the tiles. In lesson 19 its network still gave every move a number, and it took the biggest. Ahead is a narrow bridge, where a move is a lean and a lean can be any amount. The explorer needs a new way to choose.',
-      rules: [['alert', 'On the bridge a move is a lean, and a lean can be any amount.'], ['arrow', 'In this lesson the explorer keeps no numbers for its moves. It keeps odds: how often it makes each move.'], ['coin', `A big chest pays ${REWARD.big} gold and a small chest pays ${REWARD.small}. Gold is worth a tenth less for every step it takes to reach.`]],
+      rules: [['alert', 'On the bridge a move is a lean, and a lean can be any amount.'], ['arrow', 'In this lesson the explorer keeps no numbers for its moves. It keeps odds: how often it makes each move.'], ['coin', `A big chest pays ${REWARD.big} gold and a small chest pays ${REWARD.small} gold. Gold is worth a tenth less for every step it takes to reach.`]],
       sync: () => { room({}); chips('', ''); },
     },
   };
