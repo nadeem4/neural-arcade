@@ -56,26 +56,26 @@ mount(root, ({ view, chips, btn, said, resync }) => {
   });
 
   const STEPS = [step(0, {
-    title: 'One key each',
-    task: 'Open each chest once. Choose any chest marked Open, or press Watch instead.',
+    title: 'One key for each chest',
+    task: 'Open each chest once. Tap a chest card that shows a key, or press Watch instead.',
     live: () => padNow(),
     extra: () => `${padNow()}<p>${firstTale(seen)}</p>`,
-    means: 'Each chest has paid only once. Is that enough to judge it?',
+    means: 'Each chest has paid only once so far. Is one payout enough to tell how good a chest is?',
   }), step(1, {
-    title: 'The same chest again',
+    title: 'Open the Middle chest again',
     task: 'The Middle chest paid nothing. Open it one more time, or press Watch instead.',
     live: () => padNow(),
     extra: () => `${padNow()}<p>${againTale(seen)}</p><p class="st-eq">${againEq(seen)}</p>`,
-    means: 'One payout is luck. It told you almost nothing about this chest.',
+    means: 'A single payout can be lucky or unlucky. On its own, it told you almost nothing about what this chest usually pays.',
   }), step(2, {
-    title: 'Ten keys, your choice',
-    task: `You have ${KEYS} keys. Open any chests you like, or press Watch instead. Each card is now a line from 0 to 18 gold. A dot is one payout, and the gold marker is your estimate.`,
+    title: 'Ten keys to spend as you like',
+    task: `You have ${KEYS} new keys. The cards still show the four chests you opened in scenes 1 and 2, and those did not use any of these keys. Open any chests you like, or press Watch instead. Each card now has a line from 0 to 18 gold: each dot is one payout, and the gold marker is your estimate, the average of the dots.`,
     live: () => padNow(),
     extra: () => `${padNow()}<p>${tenTale(total(seen) - total(base(2)))}</p>`,
     means: 'With only a few opens, one more payout can still change an estimate by a lot.',
   }), {
     title: 'What the chests really pay',
-    task: `Press Open ${MORE} more each, and watch the gold markers.`,
+    task: `Press Open ${MORE} more each to open every chest ${MORE} more times, and watch how the gold markers move.`,
     controls: () => (d[3] ? '' : btn(`Open ${MORE} more each`, 'more')),
     act: more,
     live: () => `${padNow()}<p>${realPre(seen, KINDS)}</p>`,
@@ -94,8 +94,8 @@ mount(root, ({ view, chips, btn, said, resync }) => {
     OPEN: {
       story: 'Deeper in the temple',
       title: 'Three chests, no labels',
-      body: 'The corridor ends in the chest room. The explorer brings the loop of lesson 2: act, read the answer, act again. Nothing in the room says which chest is worth a key.',
-      rules: [['key', 'One key opens one chest, once.'], ['coin', 'The chest pays between 0 and 18 gold coins.'], ['again', 'Then it fills up again, and next time it may pay a different amount.']],
+      body: "The corridor ends in the chest room. The explorer still uses the loop from lesson 2: it acts, reads the temple's answer, and acts again. Nothing in the room says which chest is worth a key.",
+      rules: [['key', 'Each key opens one chest one time, and then the key is used up.'], ['coin', 'An opened chest pays between 0 and 18 gold coins.'], ['again', 'Then the chest fills up again, and the next time you open it, it may pay a different amount.']],
       sync() { cur = -1; chips('', ''); view.lit([false, false, false]); },
     },
   };

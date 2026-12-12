@@ -18,7 +18,7 @@ function dotsSvg(a, real, avg) {
 // pays: what each chest has paid. avg, f1 and opens: the lesson's own average, one-decimal and "n opens" words. can[i]: the card is a live button. plain: only the payouts, no line. means: what each chest really pays. swatch: the colour square of lesson 4's key squares.
 export function cardsHtml(pays, { avg, f1, opens, can = [], hit = -1, plain = false, means = null, swatch = false } = {}) {
   return `<div class="st-cards" data-pad aria-live="off">${NAMES.map((n, i) => {
-    const a = pays[i], really = means ? [['', `Really ${means[i]}`]] : [];
+    const a = pays[i], really = means ? [['', `Really pays ${means[i]}`]] : [];
     const lines = plain ? [['st-dim', a.length ? `Paid ${a.join(', then ')}` : 'Not opened yet']]
       : a.length ? [['st-est', `Estimate ${f1(avg(a))}`], ...really, ['st-dim', opens(a.length)]] : [['st-dim', 'Not opened yet'], ...really];
     return `<button class="st-col${i === hit ? ' st-hit' : ''}" type="button" data-act="${i}"${can[i] ? '' : ' disabled'} aria-label="${can[i] ? 'Open the' : 'The'} ${n} chest. ${lines.map(l => l[1]).join('. ')}.">`
