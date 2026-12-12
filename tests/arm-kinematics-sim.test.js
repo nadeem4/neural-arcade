@@ -24,6 +24,6 @@ describe('lesson 11, joints and the hand', () => {
 
   it('a grab names how far the hand is when it is over the tolerance', () => {
     expect(WORDS.away(.034)).toBe('3.4 cm away');
-    expect(WORDS.tooFar(.052)).toBe('The hand is 5.2 centimetres from the bolt, and Grab needs 3 centimetres or less.');
+    expect(WORDS.tooFar(.052)).toBe('The hand is 5.2 centimetres from the bolt, and Grab the bolt needs 3 centimetres or less.');
   });
 });

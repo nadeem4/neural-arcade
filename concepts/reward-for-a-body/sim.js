@@ -82,7 +82,7 @@ export const WORDS = {
     story: 'Station 7: the training floor',
     title: 'What you pay for is what you get',
     start: 'Start',
-    body: 'The robot arrives with a policy that can balance. In the grid world the reward was a chest. A body needs a reward made of small terms, and each term sets a price on something. You switch terms on, get the policy that 25 rounds of training in the lab learn for each setting, and then watch what that policy really does in the yard.',
+    body: 'The robot arrives with a policy that can balance. In the grid world the reward was a chest. A body needs a reward made of small terms, and each term sets a price on something. You switch terms on and press Train, which shows the policy that 25 rounds of training in the lab produce for that setting. Then you watch what that policy really does in the yard.',
     rules: [
       ['play', 'Train shows the policy that the lab learns from the reward you chose.'],
       ['flag', `The yard then runs it for ${SECONDS} seconds with a push at ${PUSH_AT * DT} seconds.`],
@@ -102,16 +102,19 @@ export const WORDS = {
   oneTask: 'The only term on is upright: the policy earns a point for every moment the robot is up. Press Train and watch what it learns.',
   oneTale: r => `The policy stays up, but with ${lines(r)}.`,
   oneMeans: 'The robot was paid for being upright and nothing else, so any way of staying up scores the same. Nothing told it that wasting force or shaking is bad.',
+  oneNext: 'Press <b>Next</b>, set <b>Energy used</b> to <b>Charged</b> or <b>Smooth motion</b> to <b>Rewarded</b>, then press <b>Train</b>. Can a price on force and on jerks stop the shaking?',
   twoTitle: 'Put a price on force and on jerks',
-  twoTask: `Switch on a charge for the energy the motor uses, a charge for jerky changes in force, or both. Then press Train. Find a setting that stays up for ${sec(STAND)} seconds or more with ${CALM} or fewer wheel direction changes.`,
+  twoTask: `Set Energy used to Charged to put a price on the force the motor uses, set Smooth motion to Rewarded to put a price on jerky changes in force, or do both. Then press Train. Find a setting that stays up for ${sec(STAND)} seconds or more with ${CALM} or fewer wheel direction changes.`,
   twoTale: (c, o) => `With ${charged(c)} charged the policy had ${lines(c)}. With upright alone it had ${lines(o)}.`,
   twoMeans: 'Each extra term is a price. The policy still earns the upright payment, but it now looks for a way to stay up that costs less, and it settles on gentle forces.',
+  twoNext: 'Press <b>Next</b>, set <b>Upright</b> to <b>Not paid</b>, then press <b>Train</b>. What does a policy do when it is never paid for standing?',
   threeTitle: 'Take away the upright payment',
-  threeTask: 'Switch the upright payment off and press Train. The two charges stay as you set them. A policy that is only charged may find a cheaper way than standing.',
+  threeTask: 'Set Upright to Not paid and press Train. The two charges stay as you set them. A policy that is only charged may find a cheaper way than standing.',
   threeTale: r => `With no payment for standing, the policy had ${lines(r)}.`,
   threeMeans: r => (r.e || r.s)
     ? 'Falling ends the try, so a robot that has fallen stops paying the charges. Lying down was the cheapest way to score. A body finds the loophole in a reward the way an agent in a grid world does.'
     : 'With nothing paid and nothing charged, every policy scores the same, so what the robot does is chance. Switch a charge on to see what it does to a policy that is never paid for standing.',
+  threeNext: 'Press <b>Next</b> to see every setting you tried in one table. What did each reward make the policy do?',
   fourTitle: 'Every setting you tried',
   fourMeans: 'Each reward term puts a price on something you care about. Pay only for the goal and the policy may reach it in a way you did not mean. Price the other things you care about, and keep the goal paid.',
 };

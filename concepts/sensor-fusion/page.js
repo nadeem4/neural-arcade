@@ -43,13 +43,14 @@ mount(document.querySelector('.st-root'), kit => {
         place: 2,
         OPEN: { ...WORDS.open, sync() { sc = 0; tr = null; est = 0; kit.reset(sim, LEAN); } },
         STEPS: [
-          step(1, 'shaky', ACCEL_ONLY, { done: () => !!out[1], tale: () => WORDS.shakyTale(lastOf(1)), means: WORDS.shakyMeans }),
-          step(2, 'drift', GYRO_ONLY, { done: () => !!out[2], tale: () => WORDS.driftTale(lastOf(2)), means: WORDS.driftMeans }),
+          step(1, 'shaky', ACCEL_ONLY, { done: () => !!out[1], tale: () => WORDS.shakyTale(lastOf(1)), means: WORDS.shakyMeans, next: WORDS.shakyNext }),
+          step(2, 'drift', GYRO_ONLY, { done: () => !!out[2], tale: () => WORDS.driftTale(lastOf(2)), means: WORDS.driftMeans, next: WORDS.driftNext }),
           step(3, 'blend', null, {
             ...dial,
             done: () => !!out[3]?.some(ok),
             tale: () => WORDS.blendTale(out[3].findLast(ok), lastOf(1), out[3].filter(r => !ok(r)).length),
             means: WORDS.blendMeans,
+            next: WORDS.blendNext,
             sync() { sc = 3; a = DEFAULT; },
           }),
           { title: WORDS.endTitle, task: WORDS.endTask, done: () => true, tale: () => WORDS.endTale, means: WORDS.endMeans,

@@ -95,11 +95,13 @@ export const WORDS = {
   wheelsTask: 'Drive the route using only the wheels. Watch the dots spread.',
   wheelsTale: off => `By the end the dots were ${mm(off.width)} wide, and the middle of the cloud was ${mm(off.error)} from the robot. After a long drive, the wheels alone could not say where the robot was.`,
   wheelsMeans: 'Each slip is small, but the errors add up and no wheel can tell it slipped. The cloud is the honest picture of how unsure the robot is.',
+  wheelsNext: 'Press <b>Next</b>, switch the <b>Beacon</b> to <b>On</b>, then press <b>Drive the route</b>. Can a beacon shrink the cloud of guesses?',
   beaconTitle: 'Switch on the beacon',
   beaconTask: `A beacon stands in the middle of the yard at a known place. Switch it on and drive the same route. The beacon measures how far away the robot is, ${centi(BEACON_NOISE)} off either way.`,
   beaconLabel: 'Beacon', beaconOff: 'Off', beaconOn: 'On',
   beaconTale: (on, off) => `With the beacon on, the dots ended ${mm(on.width)} wide, against ${mm(off.width)} with the wheels alone. The middle of the cloud was ${mm(on.error)} from the robot, against ${mm(off.error)}.`,
   beaconMeans: 'Each reading says how far away the robot is. Guesses at the wrong distance from the beacon are dropped and the rest are copied, so the cloud shrinks.',
+  beaconNext: 'Press <b>Next</b>, tap the yard to place the beacon, then press <b>Drive the route</b>. Does it matter where the beacon stands?',
   placeTitle: 'Where should the beacon go?',
   placeTask: `Tap the yard to place the beacon, then drive. Try at least two places. Find one where the cloud stays under ${mm(GOOD)} wide on average.`,
   placeTale: tries => {
@@ -107,6 +109,7 @@ export const WORDS = {
     return `The best place was ${at(b[0])}: the cloud was ${line(b[0])}.${(w.x !== b[0].x || w.y !== b[0].y) ? ` The worst of your ${count(tries.length, 'drive')}, at ${at(w)}, left it ${line(w)}.` : ''}`;
   },
   placeMeans: 'One beacon only says how far away the robot is, so the guesses are left on an arc around it. The route, moving across that arc from many sides, is what finally pins the robot down.',
+  placeNext: 'Press <b>Next</b> to compare your drives. What did moving and the beacon each do to the guesses?',
   placeHead: ['Beacon at', 'Width on average', 'Error at the end'],
   placeRow: r => [at(r), mm(r.avg), mm(r.error)],
   endTitle: 'What the cloud told you',

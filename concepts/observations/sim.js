@@ -107,10 +107,12 @@ export const WORDS = {
   oneTask: `Choose what the policy sees and press Train. The lab then tries the policy ${PASS_TRIES} times on floors that pull different amounts. Do this for all three choices.`,
   oneTale: runs => `In the lab, the policy with four readings kept the robot on its mark on ${pct(runs.four.lab)} of tries. With the true pull added it did so on ${pct(runs.pull.lab)}. With a short memory added it did so on ${pct(runs.memory.lab)}.`,
   oneMeans: 'With only four readings the policy cannot tell a steady pull from a push, so it drifts off its mark. Knowing the pull, or having a memory of how far it has drifted, lets it lean against the pull.',
+  oneNext: 'Press <b>Next</b>, choose a policy, then press <b>Run in the yard</b>. Do the three policies stay on their mark in the real world as well as in the lab?',
   twoTitle: 'Run them in the yard',
   twoTask: `The yard is the real world, and no sensor reads the pull. Choose a policy and press Run in the yard. The policy that was given the true pull is told there is no pull instead. Run all three.`,
   twoTale: runs => `In the yard, four readings kept the robot on its mark on ${pct(runs.four.yard)} of tries. The policy that was given the true pull, told there was none, managed ${pct(runs.pull.yard)}, against ${pct(runs.pull.lab)} in the lab. The short memory managed ${pct(runs.memory.yard)}.`,
   twoMeans: 'The true pull was the best thing to give the policy in the lab and the one thing the real robot cannot have. The memory is built from the robot\'s own readings, so the yard cannot take it away, and it works in both places.',
+  twoNext: 'Press <b>Next</b> to see what each policy saw. Which one saw something the real robot cannot read?',
   threeTitle: 'What each policy saw',
   threeMeans: 'Give the policy only what real sensors give. A short history of readings stands in for what it cannot see: here the robot keeps a running total of how far it has been from its mark, and a steady pull makes that total grow until the policy leans against it.',
 };

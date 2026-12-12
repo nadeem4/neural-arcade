@@ -42,6 +42,7 @@ mount(document.querySelector('.st-root'), kit => {
             tale: () => WORDS.oneTale(sel),
             extra: () => sheetTable(WORDS.oneHead, WORDS.oneRows(sel)),
             means: WORDS.oneMeans,
+            next: WORDS.oneNext,
             sync() { open(1); },
           },
           {
@@ -55,6 +56,7 @@ mount(document.querySelector('.st-root'), kit => {
             done: () => won.length >= 2,
             tale: () => WORDS.twoTale(won),
             means: WORDS.twoMeans,
+            next: WORDS.twoNext,
             sync() { open(2); },
           },
           {

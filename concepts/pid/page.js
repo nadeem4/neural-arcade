@@ -55,18 +55,21 @@ mount(document.querySelector('.st-root'), kit => {
             done: () => runs[1].length >= 2,
             tale: () => WORDS.pTale(runs[1].at(-2), runs[1].at(-1)),
             means: WORDS.pMeans,
+            next: WORDS.pNext,
           }),
           step(2, 'd', 'D', {
             set: { P: P_HELD, I: 0 },
             done: () => runs[2].some(settled),
             tale: () => WORDS.dTale(runs[2].findLast(settled), runs[2].find(r => r.fell)),
             means: WORDS.dMeans,
+            next: WORDS.dNext,
           }),
           step(3, 'i', 'I', {
             set: { P: P_HELD, D: D_HELD, I: 0 },
             done: () => runs[3].some(parked),
             tale: () => WORDS.iTale(runs[3].find(r => r.I === 0 && !r.fell), runs[3].findLast(parked)),
             means: WORDS.iMeans,
+            next: WORDS.iNext,
           }),
           {
             title: WORDS.endTitle, tale: WORDS.endTale, means: WORDS.endMeans,
