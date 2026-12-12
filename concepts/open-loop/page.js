@@ -44,6 +44,7 @@ mount(document.querySelector('.st-root'), kit => {
         done: () => !!out[key],
         tale: () => WORDS[`${p}Tale`](out[key]),
         means: WORDS[`${p}Means`],
+        next: WORDS[`${p}Next`],
         sync() { setup(sim()); },
         ...extra,
       });

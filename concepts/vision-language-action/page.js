@@ -59,14 +59,14 @@ mount(document.querySelector('.st-root'), kit => {
     },
     build({ view: v, btn: b }) {
       view = v; btn = b;
-      const step = (n, title, task, done, live, tale, extra, means) => ({ flat: true, title, task, controls: picker, act: press, done, live, tale, extra, means, sync() { open(n); } });
+      const step = (n, title, task, done, live, tale, extra, means, next) => ({ flat: true, title, task, controls: picker, act: press, done, live, tale, extra, means, next, sync() { open(n); } });
       return {
         place: 8,
         OPEN: { ...WORDS.open, sync() { clear(); open(0); } },
         STEPS: [
-          step(0, WORDS.oneTitle, WORDS.oneTask, () => !!out[0], () => WORDS.live(last, 'seen'), () => WORDS.oneTale(out[0]), null, WORDS.oneMeans),
-          step(1, WORDS.twoTitle, WORDS.twoTask, () => !!out[1], () => WORDS.live(last, 'held'), () => WORDS.twoTale(out[1]), null, WORDS.twoMeans),
-          step(2, WORDS.threeTitle, WORDS.threeTask, () => WORDS.newDone(out[2]), () => WORDS.live(last, 'new') || WORDS.threeLive(out[2]), () => WORDS.threeTale(out[2]), null, WORDS.means3),
+          step(0, WORDS.oneTitle, WORDS.oneTask, () => !!out[0], () => WORDS.live(last, 'seen'), () => WORDS.oneTale(out[0]), null, WORDS.oneMeans, WORDS.oneNext),
+          step(1, WORDS.twoTitle, WORDS.twoTask, () => !!out[1], () => WORDS.live(last, 'held'), () => WORDS.twoTale(out[1]), null, WORDS.twoMeans, WORDS.twoNext),
+          step(2, WORDS.threeTitle, WORDS.threeTask, () => WORDS.newDone(out[2]), () => WORDS.live(last, 'new') || WORDS.threeLive(out[2]), () => WORDS.threeTale(out[2]), null, WORDS.means3, WORDS.threeNext),
           { flat: true, title: WORDS.fourTitle, done: () => true, tale: () => WORDS.fourTale(runs.models), extra: () => sheetTable(WORDS.head, WORDS.rows(runs.models), 0), means: WORDS.fourMeans, sync() { open(3); } },
         ],
         reset() { clear(); open(0); },

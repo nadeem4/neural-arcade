@@ -61,7 +61,7 @@ describe('lesson 29, matching layers to a task', () => {
     const chip = WORDS.twoChip(d);
     expect(chip).toBe('Not matching yet: Planning, Simulator');
     expect(chip.toLowerCase()).not.toContain('wrong');
-    expect(WORDS.twoFloat(false)).toBe('Not matching yet');
+    expect(WORDS.twoFloat(false)).toBe('Your layers do not match this task yet.');
   });
 
   it('a layer is tagged needed when left off and not needed when switched on without need', () => {
