@@ -11,8 +11,8 @@ const PAYS = [
 const PAD = [[2, 'up and left', -153.4], [0, 'up and right', -26.6], [1, 'down and left', 153.4], [3, 'down and right', 26.6]];
 const dirSvg = deg => `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path transform="rotate(${deg})" d="M-9-3h8v-5l10 8-10 8v-5h-8z" fill="currentColor"/></svg>`;
 const readLine = i => `Try ${i + 1}: the explorer ${WHAT[TRIES[i].out]} and scored ${f1(TRIES[i].score)}.`;
-const timeline = (n, cur, on) => `<div class="st-tlw"><div class="st-tlh"><b>The score of every try</b><span class="st-lg"><span><i class="st-door"></i>Reached the door</span><span><i class="st-pit"></i>Fell in a pit</span><span><i class="st-mean"></i>Mean of 10 tries</span></span></div>
-  <div class="st-tl"><svg viewBox="0 0 ${VB.w} ${VB.h}" role="img" aria-label="Score of each try, with the mean of every 10 tries rising from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}">${chartInner(TRIES, MEANS, n, cur)}</svg><input type="range" min="1" max="${TRAIN}" value="${cur + 1}" aria-label="Try to show"${on ? '' : ' disabled'}></div>
+const timeline = (n, cur, on) => `<div class="st-tlw"><div class="st-tlh"><b>The score of every try</b><span class="st-lg"><span><i class="st-door"></i>Reached the door</span><span><i class="st-pit"></i>Fell in a pit</span><span><i class="st-mean"></i>Average of 10 tries</span></span></div>
+  <div class="st-tl"><svg viewBox="0 0 ${VB.w} ${VB.h}" role="img" aria-label="Score of each try, with the average of every 10 tries rising from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}">${chartInner(TRIES, MEANS, n, cur)}</svg><input type="range" min="1" max="${TRAIN}" value="${cur + 1}" aria-label="Try to show"${on ? '' : ' disabled'}></div>
   <p class="st-read">${n ? readLine(cur) : ''}</p></div>`;
 const tapeHtml = (label, list) => {
   const show = list.slice(-5), more = list.length - show.length;
@@ -74,9 +74,9 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: () => (you.auto ? `This walk reached the door on try ${you.tries.length}, after ${falls()} falls. Nobody said where the pits were. The temple took points, and the walk changed.`
       : falls() ? `You reached the door on try ${you.tries.length}, after ${falls()} fall${falls() > 1 ? 's' : ''}. Nobody told you where the pits were. The temple took points, and you changed your walk.`
       : 'You reached the door on your first try. That was luck: two pits lie in the dark, and you never saw them.'),
-    means: () => (you.auto ? 'That is learning the corridor from points alone. The explorer has to do the same.'
-      : falls() ? 'You learned the corridor from points alone. The explorer has to do the same.'
-      : 'You did not learn the corridor yet. The explorer cannot count on luck.'),
+    means: () => (you.auto ? 'That walk learned the corridor from the points alone. Next, nobody presses the arrows: the explorer walks by itself, and it has to learn the corridor the same way.'
+      : falls() ? 'You learned the corridor from the points alone. Next, nobody presses the arrows: the explorer walks by itself, and it has to learn the corridor the same way.'
+      : 'You have not learned the corridor yet. Next, the explorer walks by itself, and it cannot count on luck the way you just did.'),
     sync() {
       base(); sc.found = you.found; you.s = START; you.score = you.moves = 0;
       view.place(d1 ? DOOR : START); sc.you = d1 || you.auto ? null : START;
@@ -84,13 +84,13 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       chip(you.tries.length + (d1 ? 0 : 1), d1 ? you.best : 0);
     },
   }, {
-    title: 'The explorer starts with nothing',
-    task: 'The explorer did not see your walk. Press Play 4 tries and watch what it does.',
+    title: 'Now the explorer walks alone',
+    task: 'From here on, the explorer chooses every move itself. It did not see your walk, so it knows nothing about the corridor. Press Play 4 tries to watch its first four tries.',
     controls: () => (d2 ? again() : btn('Play 4 tries', 'play')),
     act: async v => {
       if (v === 'again') { d2 = false; return resync(); } for (let i = 0; i < 4; i++) await playTry(i, i ? 100 : 280); d2 = true; resync(); },
     done: () => d2,
-    tale: 'Four tries, four scores. The temple never explains anything. It only pays, and these are its prices.',
+    tale: 'The explorer made four tries and got a score for each one. The temple never explains what went right or wrong. It only gives or takes away points, and these are its prices.',
     extra: () => `<ul class="st-pay">${PAYS.map(([icon, text, n, tone]) => `<li>${icon}<span>${text}</span><b class="${tone}">${n}</b></li>`).join('')}</ul>`,
     means: 'These numbers are called rewards. The explorer wants the biggest total, so it wants the door in as few steps as it can.',
     sync() {
@@ -99,7 +99,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       tape(tapeHtml('Its tries', TRIES.slice(0, n))); chip(n || 1, n ? TRIES[3].score : 0);
     },
   }, {
-    title: `${TRAIN} tries`,
+    title: `The explorer tries ${TRAIN} times`,
     task: `Press Play ${TRAIN} tries. After each step the explorer does a little more of what paid, and a little less of what cost points.`,
     controls: () => (d3 ? again() : btn(`Play ${TRAIN} tries`, 'play')),
     act: async v => {
@@ -114,13 +114,13 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     done: () => d3,
     tale: '',
     extra: () => timeline(TRAIN, cursor, true),
-    means: () => `The mean score climbs from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}, and nothing was explained. Drag along the chart to see any try.`,
+    means: () => `The average score of every 10 tries climbs from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}, and nobody explained anything to the explorer. Drag along the chart to see any try.`,
     sync() {
       base(); sc.badges = true;
       if (!d3) { sc.found = foundIn(4); view.place(START); tape(tapeHtml('Its tries', TRIES.slice(0, 4))); chip(4, TRIES[3].score); } else showTry(cursor);
     },
   }, {
-    title: 'The walk it learned',
+    title: 'The walk the explorer learned',
     task: 'Press Walk. The explorer now takes only the move that paid best on each tile.',
     controls: () => (d4 ? again() : btn('Walk', 'walk')),
     act: async v => {
@@ -150,8 +150,8 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       story: 'The story begins',
       title: 'Nobody left a map',
       start: 'Step into the corridor',
-      body: 'An explorer walks into an old temple, and the door shuts behind it. This is the corridor, the first of the temple\'s ten rooms.',
-      rules: [['arrow', 'You walk the explorer one tile at a time.'], ['door', 'The lit door at the far end is the way out.'], ['ask', 'Nobody says what is on the tiles between. You find out by walking.']],
+      body: 'An explorer walks into an old temple, and the door shuts behind it. This is the corridor, the first of the temple\'s ten rooms. First you guide the explorer out yourself. Then you watch the explorer learn the way out on its own.',
+      rules: [['arrow', 'You move the explorer one tile at a time, with the arrow buttons or by tapping a tile next to it.'], ['door', 'The lit door at the far end of the corridor is the only way out.'], ['ask', 'Nobody tells you what is on the tiles in between. The only way to find out is to walk on them.']],
       sync() { base(); view.place(START); chips('', ''); },
     },
   };
