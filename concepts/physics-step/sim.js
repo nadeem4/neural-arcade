@@ -82,7 +82,7 @@ export const WORDS = {
   runTale: (lab, yard) => `From the same lean, the lab's robot fell in ${sec(lab)} seconds and the yard's robot fell in ${sec(yard)} seconds.`,
   runMeans: 'The lab is only the rule repeated, yet it falls as the yard does, so the rule is a good one.',
   runNext: 'Press <b>Next</b>, set the <b>Time step</b> dial, then press <b>Try this step</b>. How big can a step be before the robot falls?',
-  floatFell: 'The robot fell.',
+  floatFell: 'Fell',
   sizeTitle: 'How big a step?',
   sizeTask: last => `The controller now looks once per step. Find the largest time step that still balances the robot for ${SECONDS} seconds. Run it, and run the next size up.${last ? ` The last step, ${last.ms} milliseconds, ${line(last)}. Try a ${last.fell ? 'smaller' : 'bigger'} step.` : ''}`,
   sizeLabel: ms => `Time step: ${ms} milliseconds`,

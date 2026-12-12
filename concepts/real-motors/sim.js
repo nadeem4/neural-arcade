@@ -62,7 +62,7 @@ export const WORDS = {
     late: late => `Motor ${late ? `${late * READ * MS_PER_TICK} ms late` : 'on time'}`,
     loop: every => `Loop every ${every * MS_PER_TICK} ms`,
   },
-  floatFell: 'The robot fell.',
+  floatFell: 'Fell',
   late: `${LATE_READS * READ * MS_PER_TICK} ms late`,
   every: [`Every ${READ * MS_PER_TICK} ms`, `Every ${SLOW * MS_PER_TICK} ms`],
   dial: g => `Controller strength: ${percent(g)} percent`,

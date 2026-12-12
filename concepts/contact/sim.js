@@ -77,7 +77,7 @@ export const WORDS = {
   chipStiff: k => `Stiffness ${kN(k)} kN/m`,
   note: z => `Height ${f(z * 1000, 0)} mm, drawn 5 times taller`,
   noteBlown: 'The numbers blew up',
-  floatBlown: 'The simulation blew up.',
+  floatBlown: 'Blew up',
   frictionTitle: 'Match the friction',
   frictionTask: `The yard has a friction setting you cannot see. Run the yard once: it rolls at ${V} metres per second and the chip shows the motor torque it needs. Then set the lab's dial until the lab needs the same torque, within ${TOL} newton metres.`,
   frictionLabel: d => `Friction in the wheels: ${f(d)}`,

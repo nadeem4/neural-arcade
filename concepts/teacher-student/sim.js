@@ -137,7 +137,7 @@ export const WORDS = {
   chipYard: 'The yard',
   chipTeacher: i => `Training teacher ${i} of ${KINDS}`,
   chipStudent: `Student learning: ${PRACTICE} practice runs`,
-  floatFell: 'The robot fell.',
+  floatFell: 'Fell',
   oneTitle: 'Train four teachers',
   oneTask: 'The motor delay in the yard can be 0, 20, 40 or 60 ms. Train one set of controller settings for each delay, in the lab.',
   oneButton: 'Train the teachers',

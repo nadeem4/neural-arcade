@@ -82,7 +82,7 @@ export const WORDS = {
     story: 'Station 7: the training floor',
     title: 'What you pay for is what you get',
     start: 'Start',
-    body: 'The robot arrives with a policy that can balance. In the grid world the reward was a chest. A body needs a reward made of small terms, and each term sets a price on something. You switch terms on, and Train shows the policy that 25 rounds of training in the lab learn for each setting. Then you watch what that policy really does in the yard.',
+    body: 'The robot arrives with a policy that can balance. In the grid world the reward was a chest. A body needs a reward made of small terms, and each term sets a price on something. You switch terms on and press Train, which shows the policy that 25 rounds of training in the lab produce for that setting. Then you watch what that policy really does in the yard.',
     rules: [
       ['play', 'Train shows the policy that the lab learns from the reward you chose.'],
       ['flag', `The yard then runs it for ${SECONDS} seconds with a push at ${PUSH_AT * DT} seconds.`],
@@ -93,7 +93,7 @@ export const WORDS = {
   chipTest: k => `Test: ${sec(k * DT)} of ${SECONDS} seconds`,
   chipRuns: n => `${count(n, 'run')} so far`,
   chipPays: rw => `Pays ${rw.up ? 'upright' : 'nothing'}, charges ${charged(rw) || 'nothing'}`,
-  floatPush: 'The robot was pushed.', floatFell: 'The robot fell.', floatUp: 'The robot stayed up.',
+  floatPush: 'Pushed', floatFell: 'Fell', floatUp: 'Stayed up',
   train: 'Train',
   swEnergy: ['Energy used', 'Free', 'Charged'], swSmooth: ['Smooth motion', 'Ignored', 'Rewarded'], swUp: ['Upright', 'Not paid', 'Paid'],
   head: ['Reward', 'Seconds upright', 'Average torque', 'Direction changes'],

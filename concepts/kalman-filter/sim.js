@@ -73,7 +73,7 @@ export const WORDS = {
     at: x => `Really at ${x.toFixed(2)} m`,
     says: (est, P) => `Filter says ${est.toFixed(2)} m, give or take ${Math.round(Math.sqrt(P) * 100)} cm`,
   },
-  floatSensor: z => `The range sensor says the robot is at ${z.toFixed(2)} m.`,
+  floatSensor: z => `Sensor says ${z.toFixed(2)} m`,
   roundsTitle: 'Predict, measure, blend',
   roundsTask: `Press the three buttons in turn, ${ROUNDS} times. The robot drives while you predict. The gold flag is where the filter thinks it is.`,
   roundsTale: r => `In the last round the wheels moved the guess to ${m(r.p)}, which was ${centi(Math.abs(r.p - r.t))} from the truth. The sensor read ${m(r.z)}, ${centi(Math.abs(r.z - r.t))} from the truth. The blend gave ${m(r.b)}, ${centi(Math.abs(r.b - r.t))} from the truth. The gain was ${r.K.toFixed(2)}, so the guess took ${pct(r.K)} percent of the way to the reading.`,

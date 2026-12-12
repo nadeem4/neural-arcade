@@ -46,7 +46,7 @@ export const WORDS = {
   chipLean: v => `Lean ${count(v, 'degree')}`,
   chipYard: shown => `The yard${shown ? `: ${of20(shown.yard)}` : ''}`,
   chipTrain: w => `Training in labs ${pct(w)} percent different`,
-  floatFell: 'The robot fell.',
+  floatFell: 'Fell',
   dial: w => `Variety: ${pct(w)} percent`,
   train: 'Train at this variety',
   oneTitle: 'One lab only',

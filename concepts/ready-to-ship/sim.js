@@ -77,7 +77,7 @@ export const WORDS = {
   chipLean: v => `Lean ${count(v, 'degree')}`,
   chipLab: 'The lab', chipYard: 'The yard', chipEasy: 'Ten easy tests in the lab',
   chipBatch: (kind, done, ok) => `${NAMES[kind]}: test ${done} of ${TESTS}, ${ok} stayed up`,
-  floatFell: 'The robot fell.',
+  floatFell: 'Fell',
   oneTitle: 'Ten easy tests',
   oneTask: `Run ${EASY} easy pushes on a plain lab floor with the robot you trained in lesson 22.`,
   oneButton: 'Run ten tests',

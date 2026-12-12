@@ -64,7 +64,7 @@ export const WORDS = {
   chipYard: 'The yard',
   chipGap: g => `Gap ${deg1(g)}`,
   chipTrain: 'Training in the lab',
-  floatFell: 'The robot fell.',
+  floatFell: 'Fell',
   oneTitle: 'Push the robot in the yard',
   oneTask: 'Run the push test in the yard. The robot gets pushes from 10 to 60 newtons and we record how far it leans.',
   oneButton: 'Run the push test',

@@ -47,7 +47,7 @@ const tiles = n => count(n, 'tile'), steps = n => count(n, 'step');
 export const WORDS = {
   alt: 'A grid of floor tiles seen from above, with the robot on the left, the goal on the right and crates in between',
   none: 'No way through',
-  full: `You have already placed ${MAX_MINE} crates.`,
+  full: 'No more crates',
   noSearch: 'No search yet',
   opened: n => `Tiles opened: ${n}`,
   style: ['Plain outward', 'Goal first'],

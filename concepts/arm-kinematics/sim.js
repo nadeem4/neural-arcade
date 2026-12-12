@@ -20,9 +20,9 @@ export const WORDS = {
   chipHand: h => `Hand ${cm(h.x)} cm across, ${cm(h.y)} cm up`,
   chipFrom: d => `${(d * 100).toFixed(1)} cm from the bolt`,
   label: (id, a, b) => (id === 'a' ? `Shoulder angle: ${dg(a)} degrees` : `Elbow bend: ${dg(b)} degrees`),
-  noAnswer: 'The solver found no answer.',
-  outOf: 'That spot is out of reach of the arm.',
-  away: d => `The hand is ${(d * 100).toFixed(1)} cm from the bolt.`,
+  noAnswer: 'No answer',
+  outOf: 'Out of reach',
+  away: d => `${(d * 100).toFixed(1)} cm away`,
   elbow: ['elbow up', 'elbow down'],
   open: {
     story: 'Station 4: the cargo maze',

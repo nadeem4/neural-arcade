@@ -62,7 +62,7 @@ export const pushed = sim => {
   return worst;
 };
 
-export const fellFloat = (t, off) => off ? `The robot rolled off the strip after ${sec(t)} seconds.` : `The robot fell after ${sec(t)} seconds.`;
+export const fellFloat = (t, off) => off ? `Off the strip after ${sec(t)} s` : `Fell after ${sec(t)} s`;
 
 export const WORDS = {
   alt: 'The robot on a marked strip at the drop pad, with the lander and cargo crates behind it',
@@ -78,7 +78,7 @@ export const WORDS = {
   handTale: (best, presses) => `Your best try lasted ${sec(best)} seconds, and you pressed ${count(presses, 'time')} in it. You can keep trying.`,
   watchedTale: best => `A person with ordinary reactions kept the robot up for ${sec(best)} seconds at best, in three tries.`,
   handNext: 'Press <b>Next</b> to watch the robot fall with nobody steering. How fast does a small lean grow?',
-  pushed: 'The robot was pushed.',
+  pushed: 'Pushed',
   handMeans: 'Nothing is wrong with the hands on the buttons. The robot starts to fall faster than a person can correct it.',
   fallTitle: 'Why it is so hard',
   fallTale: doubling => `Nobody is steering now. Left alone, the robot's lean doubles about every ${doubling.toFixed(2)} seconds. The stage shows that fall at a third of its real speed.`,

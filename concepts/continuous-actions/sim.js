@@ -111,7 +111,7 @@ export const WORDS = {
   allMeans: `Too small a spread and the guesses barely differ, so ${ROUNDS * TRIES} tries are not enough to find weights that balance. A wider spread finds them. A very wide spread wastes tries on wild policies that fall at once.`,
   allNext: 'Press <b>Next</b> to see both steps in one table. How did the preferred force and the spread change?',
   plotTries: 'tries', plotSeconds: 'seconds upright', plotRun: s => `Spread ${s}`,
-  fell: 'The robot fell.',
+  fell: 'Fell',
   endTitle: 'What it learned',
   endHead: ['Step', 'Start', 'Result'],
   endRows: (rounds, runs) => [

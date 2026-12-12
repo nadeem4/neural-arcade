@@ -101,7 +101,7 @@ export const WORDS = {
   chipLean: v => `Lean ${count(v, 'degree')}`,
   chipLab: 'The lab', chipYard: 'The yard',
   chipTrain: `Training: ${STEPS} rounds of ${CANDS + 1} settings`,
-  floatFell: 'The robot fell.',
+  floatFell: 'Fell',
   oneTitle: 'Train in the lab',
   oneTask: `Press Train. The robot tries many small changes to how hard it reacts to a lean, keeps the best, and is then pushed ${N} times.`,
   train: 'Train',
