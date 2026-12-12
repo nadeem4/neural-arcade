@@ -77,7 +77,7 @@ export function mapCards({ sw = START_SW, all = false, tap = false, dark = false
   const lit = new Set(litLessons(sw)), on = n => all || (!dark && lit.has(n));
   const chip = (n, isOn) => ({ act: `l${n}`, label: `${n} ${lesson(n).title}`, on: isOn, pressed: pressed === `l${n}` });
   const rooms = [
-    { part: 'Parts 1 to 3 and lesson 25', name: 'The first rooms', base: true, text: tap ? '' : 'Reward, the loop, state, return, arrows, numbers and the rulebook. Every room stands on these.', chips: tap ? FIRST.map(n => chip(n, true)) : [] },
+    { part: 'Parts 1 to 3 and lesson 25', name: 'The first rooms', base: true, text: tap ? '' : 'These rooms teach reward, the loop, state, return, arrows, numbers and the rulebook. Every other room stands on these.', chips: tap ? FIRST.map(n => chip(n, true)) : [] },
     ...ROOMS.map(r => ({ part: r.part, name: r.name, on: r.ls.some(l => on(l[0])), chips: r.ls.map(l => chip(l[0], on(l[0]))) })),
   ];
   if (tap) rooms.push({ part: 'Past the edge', name: 'Three doors out', edge: true, chips: EDGES.map((e, i) => ({ act: `e${i}`, label: e[0], on: false, pressed: pressed === `e${i}` })) });

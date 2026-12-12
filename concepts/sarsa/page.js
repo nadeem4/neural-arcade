@@ -19,28 +19,30 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
 
   const STEPS = [{
     title: 'Count the falls',
-    task: 'Press the button to watch one walk with a random move in it, then count the last 1,000 walks.',
+    task: 'Press Walk and count to watch one walk with a random move in it, then count the falls in the last 1,000 walks.',
     controls: () => btn('Walk and count', 'w', { off: n >= 1 }),
     act: async () => { hall({ arrows: arrowsOf(QL.q) }); await view.walk(FALL, { beat: 260 }); n = 1; STEPS[0].sync(); },
     done: () => n >= 1,
-    tale: () => `One random move, ${NAMES[1]} on ${tile(S + 1)}, and the walk ended in a pit. In its last 1,000 walks the explorer of lesson 16 fell ${QL.falls} times.`,
+    tale: () => `The explorer made one random move, ${NAMES[1]} on ${tile(S + 1)}, and the walk ended in a pit. In its last 1,000 walks the explorer of lesson 16 fell ${QL.falls} times.`,
     extra: () => `${sheetTable(['Q-learning, last 1,000 walks', ''], [['Falls into a pit', QL.falls], ['Gold brought home per walk, with no discount', f2(QL.reward)]])}<p>The last row counts the gold itself, so it can be bigger than the discounted values on the tiles.</p>`,
     means: 'That path is the best one only for an explorer that never makes a random move. This explorer still does.',
+    next: 'Press <b>Next</b>, then <b>Change the target</b>. Will a random move into a pit lower the value of the move before it?',
     sync() { hall({ at: n >= 1 ? FALL[1].s2 : S, arrows: arrowsOf(QL.q), outcome: n >= 1 ? 'pit' : null, e: n >= 1 ? 0.4 : 0 }); chips('Q-learning', n >= 1 ? `${QL.falls} falls` : ''); },
   }, {
     title: 'Change one thing in the update',
-    task: 'Take the random step from lesson 16 again. Press the button to aim the update at the move the explorer really made next.',
+    task: 'Take the random step from lesson 16 again. Press Change the target to aim the update at the move the explorer really made next.',
     controls: () => btn('Change the target', 'c', { off: n >= 2 }),
     act: async () => { n = 2; STEPS[1].sync(); await view.wait(300); },
     done: () => n >= 2,
     tale: () => oddStep(odd),
     extra: () => sheetTable(['Update', 'Aims at', 'Target'], [['Q-learning', 'The best next move', `${f2(odd.r)} + ${GAMMA} \u00d7 ${f2(odd.best)} = ${f2(odd.r + GAMMA * odd.best)}`], ['SARSA', 'The move really made next', `${f2(odd.r)} + ${GAMMA} \u00d7 ${par(odd.taken)} = ${f2(SARSA_TARGET)}`]], 1)
       + `<p>The value moves a tenth of the way to the target.</p><p class="st-line">${nudgeLine({ old: odd.old, target: SARSA_TARGET, now: SARSA_NOW })}</p>`,
-    means: () => `SARSA lets the random move count. The move toward the tile beside the pits drops from ${f2(odd.old)} to ${f2(SARSA_NOW)}, and walk after walk it keeps dropping.`,
+    means: () => `This update is called SARSA. It lets the random move count. The move toward the tile beside the pits drops from ${f2(odd.old)} to ${f2(SARSA_NOW)}, and walk after walk it keeps dropping.`,
+    next: `Press <b>Next</b>, then <b>Walk ${TIMES} times</b>. Will the explorer choose a different path now?`,
     sync() { hall({ at: n >= 2 ? odd.s2 : S, lit: n >= 2 ? [odd.s, odd.s2] : [], arrows: arrowsOf(QL.q) }); chips(n >= 2 ? 'SARSA' : 'Q-learning', ''); },
   }, {
     title: `Walk ${TIMES} times with the new update`,
-    task: `Press the button. The explorer starts again from 0 and uses the new update on every step of ${TIMES} walks.`,
+    task: `Press Walk ${TIMES} times. The explorer starts again from 0 and uses the new update on every step of ${TIMES} walks.`,
     controls: () => btn(`Walk ${TIMES} times`, 'w', { off: n >= 3 }),
     act: async () => {
       hall({ arrows: arrowsOf(SA.q) });
@@ -52,6 +54,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     tale: () => `The new arrows reach the chest in ${SA.path.length} moves, against ${QL.path.length} for lesson 16. The new path runs one row away from the pits, where one random move is not a fall. These are the safe arrows of lesson 9, found again with no book.`,
     extra: () => sheetTable(['', 'Moves from the start to the chest'], [['Q-learning', QL.path.length], ['SARSA', SA.path.length]]),
     means: 'SARSA learned the path that is best for an explorer that still makes random moves.',
+    next: 'Press <b>Next</b>, then <b>Compare</b>. Does the longer path fall into pits less often?',
     sync() { hall({ at: n >= 3 ? BIG : S, arrows: arrowsOf(n >= 3 ? SA.q : QL.q), outcome: n >= 3 ? 'big' : null, e: n >= 3 ? 0.4 : 0 }); chips('SARSA', n >= 3 ? `${SA.path.length} moves` : ''); },
   }, {
     title: 'Count the falls again',

@@ -110,7 +110,7 @@ export const walkLine = (w, turned) => {
 };
 export const threeTale = walks => {
   const none = walks.some(w => !w.gold);
-  return `${walks.length} walks, worth ${walks.map(w => f1(worth(w))).join(', ')} gold. A walk that found gold made every arrow on it thicker.${none ? ' A walk that found nothing changed nothing, so the explorer never learns that the pit is bad, only that nothing there paid.' : ''}`;
+  return `The ${walks.length} walks were worth ${walks.map(w => f1(worth(w))).join(', ')} gold. A walk that found gold made every arrow on it thicker.${none ? ' A walk that found nothing changed nothing, so the explorer never learns that the pit is bad, only that nothing there paid.' : ''}`;
 };
 export const startTable = odds => [NAMES.map((n, a) => [n, pct(1 / NAMES.length), pct(odds[a])]), argmax(odds)];
 
@@ -127,7 +127,7 @@ export const manyTable = walks => {
 // Scene 5: two explorers.
 export const pairTale = ([a, b]) => {
   const [x, y] = [a, b].map(p => reached(p.walks));
-  return `Same room, same rule, different luck. The first explorer reached the big chest ${times(x.big)} and the small chest ${times(x.small)}. The second reached the big chest ${times(y.big)} and the small chest ${times(y.small)}.`;
+  return `The room and the rule were the same, but the luck was different. The first explorer reached the big chest ${times(x.big)} and the small chest ${times(x.small)}. The second reached the big chest ${times(y.big)} and the small chest ${times(y.small)}.`;
 };
 
 export const tapeHtml = walks => {

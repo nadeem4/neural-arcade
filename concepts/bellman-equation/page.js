@@ -35,16 +35,18 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, resy
     tale: () => `The walk from ${tile(X)} took ${DRY.steps.length} moves. Each reward counts for less the later it arrives, and together they come to ${f2(DRY.ret)}.`,
     extra: () => sheetTable(HEAD, longRows(), DRY.steps.length),
     means: () => `The value of ${tile(X)} is ${f2(DRY.ret)}. Scoring it this way took the whole walk.`,
+    next: 'Press <b>Next</b>, then <b>Use the next tile</b>. Can one step and one stored number give the same value as the whole walk?',
     sync() { hall({ at: walked ? DRY.steps.at(-1).s2 : X, lit: [X], outcome: walked ? 'big' : null, e: walked ? 0.4 : 0 }); chips(cap(tile(X)), walked ? `Return ${f2(DRY.ret)}` : ''); },
   }, {
     title: 'Score it the short way',
-    task: () => `${cap(tile(NEXT))} already has its value. Press the button to score ${tile(X)} from one step and that one number.`,
+    task: () => `${cap(tile(NEXT))} already has its value. Press Use the next tile to score ${tile(X)} from one step and that one number.`,
     controls: () => btn('Use the next tile', 'short', { off: shortcut }),
     act: async () => { shortcut = true; resync(); await view.wait(300); },
     done: () => shortcut,
     tale: () => `One step costs ${f1(-REWARD.step)} gold of oil. The rest of the walk is already stored on ${tile(NEXT)}, so it only needs the discount.`,
     extra: () => bell(bellCells()),
     means: () => `This is the Bellman equation. It gives ${f2(REWARD.step + GAMMA * DRY_NEXT)}, the same value as the long walk.`,
+    next: 'Press <b>Next</b>, then <b>Wet the floor</b>. Does the equation still work when a move can slide to the side?',
     sync() {
       const labels = [];
       labels[NEXT] = f2(DRY_NEXT);
@@ -54,13 +56,14 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, resy
     },
   }, {
     title: 'Make the floor wet',
-    task: () => `On a wet floor a move has three possible landings, and the best move on ${tile(X)} is now ${NAMES[MOVE]}, away from the pits. Press the button to see the landings of that move.`,
+    task: () => `On a wet floor a move has three possible landings, and the best move on ${tile(X)} is now ${NAMES[MOVE]}, away from the pits. Press Wet the floor to see the landings of that move.`,
     controls: () => btn('Wet the floor', 'wet', { off: wet }),
     act: async () => { wet = true; resync(); await view.wait(300); },
     done: () => wet,
     tale: () => `${STRAIGHT} times in 10 the move ${NAMES[MOVE]} lands where it was sent. ${SIDEWAYS} time in 10 it slides to each side. Each landing has its own worth: the reward of the step plus ${GAMMA} times the value of the tile it lands on. Every tile is worth less on a wet floor, because any move can slide. The next lesson shows where these wet values come from.`,
     extra: () => sheetTable(['Lands on', 'Odds', 'Worth'], wetRows(), LANDS.length),
     means: () => `On a wet floor the Bellman equation takes the average over the landings, each weighted by its odds. ${cap(tile(X))} is worth ${f2(STAR[X])}.`,
+    next: `Press <b>Next</b>, then <b>Walk ${TIMES} times</b>. Will the average of the walks match the value the equation gave?`,
     sync() {
       if (!wet) { hall({ lit: [X] }); chips(cap(tile(X)), ''); return; }
       const labels = [], arrows = [];
@@ -71,7 +74,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, resy
     },
   }, {
     title: `Check with ${TIMES} walks`,
-    task: () => `The equation says ${tile(X)} is worth ${f2(STAR[X])}. Press the button to walk from it ${TIMES} times on the wet floor and take the average.`,
+    task: () => `The equation says ${tile(X)} is worth ${f2(STAR[X])}. Press Walk ${TIMES} times. The explorer walks from it ${TIMES} times on the wet floor, and you compare the average with that number.`,
     controls: () => btn(`Walk ${TIMES} times`, 'many', { off: many !== null }),
     act: async () => {
       hall({ at: X, arrows: ARROWS.slice() });
@@ -94,7 +97,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, resy
       story: 'A book on the wall',
       title: 'The rulebook in hand',
       body: 'The explorer is still in the great hall. From lesson 9 it holds the rulebook of the hall. It asks whether a tile can be scored without walking all the way to the chest.',
-      rules: [['book', 'The rulebook lists the odds and the reward of every move on every tile.'], ['drop', 'On the wet floor, 8 moves in 10 go where they were sent, and 1 in 10 slides to each side.'], ['coin', 'The chest pays 10 gold, a pit takes 10, a step costs 0.1, and the discount is 0.9.']],
+      rules: [['book', 'The rulebook lists the odds and the reward of every move on every tile.'], ['drop', 'On the wet floor, 8 moves in 10 go where they were sent, and 1 in 10 slides to each side.'], ['coin', 'The chest pays 10 gold, a pit takes 10 gold, a step costs 0.1 gold, and the discount is 0.9.']],
       sync: () => { hall({ lit: [X] }); chips('', ''); },
     },
   };

@@ -30,7 +30,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
 
   const STEPS = [{
     title: 'Ten walks, used once',
-    task: 'Press the button. The explorer walks 10 times with equal arrows and learns from the walks once. Watch the arrows on the start tile, at the lower left.',
+    task: 'Press Walk 10 times and learn once. The explorer walks 10 times with equal arrows and learns from the walks once. Watch the arrows on the start tile, at the lower left.',
     controls: () => btn('Walk 10 times and learn once', 'go', { off: free.uses > 0 }),
     act: () => { P.use(free, 0); P.use(held, P.BAND); STEPS[0].sync(); },
     live: () => `<p class="st-line">${P.oneLive}</p>`,
@@ -38,22 +38,25 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     tale: () => P.oneTale(free),
     extra: () => logTable(free, 1),
     means: 'Ten walks bought one change to the arrows. The walks still hold what they held a moment ago.',
+    next: 'Press <b>Next</b> and press <b>Learn again</b> three times. What happens to the arrows when the same ten walks are used again?',
     sync() { room(free.uses ? free : blank); free.uses ? count(free) : chips('', ''); },
   }, reuse(1, () => free, 0, {
     title: 'Use the same walks again',
-    task: 'Press the button three times. Each press learns once more from the same ten walks. Nothing new is walked.',
+    task: 'Press Learn again three times. Each press learns once more from the same ten walks. Nothing new is walked.',
     live: () => P.countLine(free),
     tale: () => P.againTale(free),
     means: 'The same ten walks kept pushing the same way, long after the arrows stopped looking like the arrows that made them. This can pay off, and it can also go wrong.',
+    next: 'Press <b>Next</b> and press <b>Learn again</b> three times with the band on. Does the band keep the arrows from going too far?',
   }), reuse(2, () => held, P.BAND, {
     title: 'The same walks, with a band',
-    task: 'Start again from the first use, with the same ten walks. This time the band is on. Press the button three times.',
+    task: 'Start again from the first use, with the same ten walks. This time the band is on. Press Learn again three times.',
     live: () => P.heldLive(held),
     tale: () => P.heldTale(held, free),
     means: 'The band lets the explorer use its walks again without believing them more than ten walks deserve.',
+    next: 'Press <b>Next</b>, then <b>Show the result</b>. Does the band help at every step size?',
   }), {
     title: '200 explorers, four step sizes',
-    task: `Does the band pay? Nobody knows the right step size in advance, so here are four. For each one, ${P.EXPLORERS} explorers walked ${P.ROUNDS * P.WALKS} times, using every ten walks ${P.USES} times, once without the band and once with it. Press the button to see the recorded result.`,
+    task: `Does the band pay? A step size is how far one learning step may move an arrow, and nobody knows the right one in advance, so here are four. For each one, ${P.EXPLORERS} explorers walked ${P.ROUNDS * P.WALKS} times, using every ten walks ${P.USES} times, once without the band and once with it. Press Show the result to see the recorded result.`,
     controls: () => btn('Show the result', 'show', { off: seen }),
     act: () => { seen = true; STEPS[3].sync(); },
     live: () => '<p class="st-line">An explorer is stuck when its walks end with almost no gold.</p>',
