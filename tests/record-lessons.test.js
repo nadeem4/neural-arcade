@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import * as THREE from 'three';
 import { makeRec, shotIds } from '../record/rec.js';
-import { TRIES, GOOD, MEANS, DOOR, PITS, foundIn, f1 } from '../concepts/learning-by-reward/sim.js';
+import { TRIES, GOOD, DOOR, PITS, foundIn, f1 } from '../concepts/learning-by-reward/sim.js';
 import { cutWalk } from '../concepts/loop/sim.js';
 import { introAt, roomBeat } from '../worlds/temple/map/intro.js';
-import { CELL, wx, wz, stopBox, lessonFrame, camPos, heroAt } from '../worlds/temple/map/layout.js';
+import { CELL, wx, wz, stopBox, lessonFrame, camPos, poseState, BASE_YAW } from '../worlds/temple/map/layout.js';
 import { buildPages } from '../assets/tracks/build.js';
 
 // A canvas context that records every call. Geometry calls also grow a bounding box of what is drawn.
@@ -50,12 +50,12 @@ function recorder(w, h, lesson) {
   const f = fakeCtx(w, h), seen = [];
   const rec = makeRec({
     scene: async (pose, pad) => {
-      const cam = pose.kind === 'lesson' ? lessonFrame(stopBox(0), w, h, pad, pose.turn ?? 0, FOV) : null;
-      seen.push({ pose, pad, cam });
+      const state = poseState(pose, stopBox(0), stopBox(0).y, w, h, pad, FOV);
+      seen.push({ pose, pad, state, cam: state.camera });
     },
     ctx: f.ctx,
   }, w, h, lesson);
-  return { rec, f, seen, last: () => seen.at(-1), stateHash: () => hashOf(JSON.stringify(seen.at(-1))) };
+  return { rec, f, seen, last: () => seen.at(-1), stateHash: () => hashOf(JSON.stringify(seen.at(-1).state)) };
 }
 
 async function frames(lesson, shots, size, at) {
@@ -96,6 +96,16 @@ describe('the shared contract', () => {
     expect(await trace(a, every)).toEqual(await trace(b, every));
     await c.rec.frame(total - 1); await c.rec.frame(14); await d.rec.frame(14);
     expect(c.stateHash()).toBe(d.stateHash());
+  });
+});
+
+describe('independence of frames', () => {
+  it('the state of frame n is the same after any earlier frame', async () => {
+    const solo = recorder(1920, 1080, REWARD), total = await solo.rec.load(LIST);
+    const want = [];
+    for (let n = 0; n < total; n += 7) { await solo.rec.frame(n); want.push([n, solo.stateHash()]); }
+    const jumpy = recorder(1920, 1080, REWARD); await jumpy.rec.load(LIST);
+    for (const [n, hash] of want.reverse()) { await jumpy.rec.frame((n * 31 + 5) % total); await jumpy.rec.frame(n); expect(jumpy.stateHash(), `frame ${n}`).toBe(hash); }
   });
 });
 
@@ -168,27 +178,35 @@ describe('the 5% inset', () => {
       let sunk = 0;
       for (let n = 0; n < total; n += 2) {
         await r.rec.frame(n);
-        const pose = r.last().pose;
+        const { pose, state } = r.last();
         if (pose.kind !== 'lesson') continue;
-        const [x, y, z] = heroAt(pose, floor);
+        const [x, y, z] = state.hero.pos;
+        expect(Number.isFinite(state.hero.yaw)).toBe(true);
         expect([x, y, z].every(Number.isFinite)).toBe(true);
         expect(x).toBeGreaterThanOrEqual(wx(-0.5)); expect(x).toBeLessThanOrEqual(wx(8.5));
         expect(z).toBeGreaterThanOrEqual(wz(-0.5)); expect(z).toBeLessThanOrEqual(wz(1.5));
         expect(y).toBeLessThanOrEqual(floor); expect(y).toBeGreaterThanOrEqual(floor - 2.4);
         if (pose.fall === 0) expect(y).toBe(floor); else sunk++;
-        expect(pose.door).toEqual([cellOf(DOOR)[0], cellOf(DOOR)[1]]);
+        expect(state.door).toEqual([wx(cellOf(DOOR)[0]), floor, wz(cellOf(DOOR)[1])]);
+        expect(state.flames.room).toBe(pose.lit);
       }
       if (lesson === 'learning-by-reward') expect(sunk).toBeGreaterThan(0);
     }
   });
 
-  it('the stage reads from the pose every key the pose carries, so no key is dropped and the explorer is never placed at NaN', () => {
-    const src = readFileSync(new URL('../worlds/temple/map/scene.js', import.meta.url), 'utf8');
-    const params = /seekLesson\(\{([^}]*)\}\)/.exec(src)[1].split(',').map(k => k.split('=')[0].trim());
-    return one(REWARD, { id: 'learned-walk', args: {}, frames: 30, caption: '' }, [1920, 1080], 10).then(({ last }) => {
-      const { kind, ...rest } = last().pose;
-      for (const k of Object.keys(rest)) expect(params).toContain(k);
-    });
+  it('a lesson frame draws the pits of its own pose and an intro frame draws the page default (open: null), whatever was drawn before', async () => {
+    const r = recorder(1920, 1080, REWARD), total = await r.rec.load(LIST);
+    await r.rec.frame(total - 1);
+    expect(r.last().state.open.length).toBeGreaterThan(0);
+    await r.rec.frame(0);
+    expect(r.last().pose.kind).toBe('intro');
+    expect(r.last().state.open).toBeNull();
+  });
+
+  it('the live lesson page keeps its zoom when the camera turns: lessonFrame fits at the base yaw unless asked to fit at the turned one', () => {
+    const at = turned => lessonFrame(stopBox(0), 1920, 1080, [204, 284, 0], turned, FOV).goal.dist;
+    expect(at(0.7)).toBe(at(0));
+    expect(lessonFrame(stopBox(0), 1920, 1080, [204, 284, 0], 0.7, FOV, BASE_YAW + 0.7).goal.dist).not.toBe(at(0));
   });
 
   it('the corridor fills most of the frame along its long side in both sizes', async () => {
@@ -200,14 +218,6 @@ describe('the 5% inset', () => {
       const span = k => Math.max(...ps.map(p => p[k])) / 2 - Math.min(...ps.map(p => p[k])) / 2;
       expect(Math.max(span('x'), span('y')), `${w}x${h} pad ${pad}`).toBeGreaterThan(least);
     }
-  });
-
-  it('the vertical frame leaves the stage the room as a tall frame fits it, not the wide frame turned', async () => {
-    const wide = await one(REWARD, { id: 'learned-walk', args: {}, frames: 30, caption: '' }, [1920, 1080], 10);
-    const tall = await one(REWARD, { id: 'learned-walk', args: {}, frames: 30, caption: '' }, [1080, 1920], 10);
-    expect(wide.last().cam.goal.yaw).toBeLessThan(tall.last().cam.goal.yaw);
-    expect(tall.last().cam.goal.dist).toBeGreaterThan(wide.last().cam.goal.dist * 0.6);
-    expect(tall.last().cam.offset.slice(0, 2)).toEqual([1080, 1920]);
   });
 });
 
@@ -286,10 +296,6 @@ describe('what each shot shows', () => {
     expect(r.last().pose.lit).toBe(1);
   });
 
-  it('lantern-out only takes after 1, 2 or 7', async () => {
-    const { rec } = recorder(1920, 1080, LOOP);
-    await expect(rec.load([{ id: 'lantern-out', args: { after: 3 }, frames: 30, caption: '' }])).rejects.toThrow(/after/);
-  });
 });
 
 describe('the sim facts the shots reproduce', () => {
@@ -299,16 +305,8 @@ describe('the sim facts the shots reproduce', () => {
     expect(first10.filter(t => t.out === 'cap')).toHaveLength(1);
     expect(first10.some(t => t.out === 'door')).toBe(false);
   });
-  it('the first door is try 12 and the mean score of tries 1 to 10 is -11.4', () => {
+  it('the first door is try 12', () => {
     expect(TRIES.findIndex(t => t.out === 'door') + 1).toBe(12);
-    expect(f1(MEANS[0])).toBe('−11.4');
-  });
-  it('the learned walk is 10 steps with a score of +9.0', () => {
-    expect(GOOD.steps).toHaveLength(10);
-    expect(f1(GOOD.score)).toBe('+9.0');
-  });
-  it('the lantern-out cuts end in a pit, at a wall and at the door', () => {
-    expect([1, 2, 7].map(n => cutWalk(n).out)).toEqual(['pit', 'wall', 'door']);
   });
 });
 

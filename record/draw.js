@@ -12,7 +12,7 @@ export function layout(w, h, ring = false) {
   return { w, h, wide, u, S, chipY: S.y + 28 * u, outY: S.y + 124 * u, pad: [top, bottom, wide ? 0.07 * w : 0], turn: wide ? -MAX_TURN : MAX_TURN };
 }
 
-export function text(ctx, t, x, y, { px, align = 'left', color = C.ink, weight = 700, max = Infinity }) {
+function text(ctx, t, x, y, { px, align = 'left', color = C.ink, weight = 700, max = Infinity }) {
   let size = px;
   ctx.font = `${weight} ${size}px ${FONT}`;
   while (size > 8 && ctx.measureText(t).width > max) { size -= 1; ctx.font = `${weight} ${size}px ${FONT}`; }
@@ -21,7 +21,7 @@ export function text(ctx, t, x, y, { px, align = 'left', color = C.ink, weight =
 }
 
 // Left chip (try or turn), the score on the right and an optional outcome line under them.
-export function drawChips(ctx, L, { chip, score, outcome }) {
+function drawChips(ctx, L, { chip, score, outcome }) {
   const px = 40 * L.u, y = L.chipY + px;
   text(ctx, chip, L.S.x, y, { px, color: C.door, max: L.S.w * 0.6 });
   if (score) {
@@ -31,7 +31,6 @@ export function drawChips(ctx, L, { chip, score, outcome }) {
   if (outcome) text(ctx, outcome, L.S.x, L.outY, { px: 44 * L.u, color: C.ink, max: L.S.w });
 }
 
-export const clear = (ctx, w, h) => ctx.clearRect(0, 0, w, h);
 
 export function drawHud(ctx, L, hud) {
   if (!hud) return;
@@ -52,7 +51,7 @@ export function drawCaption(ctx, L, caption) {
 }
 
 // The loop diagram: two boxes and two arrows, side by side on a wide frame and stacked on a phone one. `hot` is 'pick' or 'answer'.
-export function drawRing(ctx, L, { hot, pickText, answerText }) {
+function drawRing(ctx, L, { hot, pickText, answerText }) {
   const bw = L.S.w * (L.wide ? 0.3 : 0.34), bh = 130 * L.u, y0 = L.S.y + 110 * L.u, gap = 150 * L.u;
   const a = { x: L.wide ? L.S.x + L.S.w * 0.08 : L.S.x, y: y0 };
   const b = L.wide ? { x: L.S.x + L.S.w * 0.92 - bw, y: y0 } : { x: L.S.x, y: y0 + bh + gap };

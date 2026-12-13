@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, CELL, STEP, BASE_YAW, MAP_TILT, wx, wz, clampTurn, stopBox, heroAt, lessonFrame, camPos } from './layout.js';
+import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, CELL, STEP, BASE_YAW, MAP_TILT, wx, wz, clampTurn, stopBox, poseState, lessonFrame, camPos } from './layout.js';
 import { makeHero } from './hero.js';
 import { propSpots } from './props.js';
 import { introAt } from './intro.js';
@@ -511,20 +511,24 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     },
     seek: drawIntro,
     // Draws a lesson room from a pose alone: no clock and no easing, so a frame never depends on the one before it. `lit` is the room's torch and the explorer's own light (0 is out).
-    seekLesson({ at, door, face, fall = 0, lit = 1, open, turn = 0, moving = false, clock = 0 }) {
-      turned = clampTurn(turn); frame();
+    seekLesson(pose) {
+      const floor = level.get(key(Math.round(pose.at[0]), Math.round(pose.at[1]))) ?? stops[active].y;
+      const st = poseState(pose, stops[active], floor, canvas.clientWidth, canvas.clientHeight, pad, camera.fov);
+      turned = st.turned;
+      Object.assign(goal, st.camera.goal);
+      camera.setViewOffset(...st.camera.offset);
       Object.assign(cam, goal);
-      heroBase = level.get(key(Math.round(at[0]), Math.round(at[1]))) ?? stops[active].y;
-      hero.rotation.y = Math.atan2(face[0], face[1]);
-      hero.position.set(...heroAt({ at, fall }, heroBase));
-      setCovers(open);
-      doorMark.visible = !!door;
-      if (door) doorMark.position.set(wx(door[0]), heroBase, wz(door[1]));
-      flames.forEach((p, i) => { p.userData.lit = i === active ? lit : 0.08; });
-      if (warrior) { warrior.pose(moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.setTime(clock); }
+      heroBase = floor;
+      hero.rotation.y = st.hero.yaw;
+      hero.position.set(...st.hero.pos);
+      setCovers(st.open);
+      doorMark.visible = !!st.door;
+      if (st.door) doorMark.position.set(...st.door);
+      flames.forEach((p, i) => { p.userData.lit = i === active ? st.flames.room : st.flames.rest; });
+      if (warrior) { warrior.pose(st.moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.setTime(st.clock); }
       dust.position.y = 0;
       aim(); flicker(0);
-      if (warrior) warrior.light.intensity *= lit;
+      if (warrior) warrior.light.intensity *= st.lit;
       draw();
     },
     setMode(m) {
@@ -552,7 +556,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
       lastPut = performance.now(); fall = null; dirty = true;
     },
     fall(ms) { fall = { t0: performance.now(), ms }; },
-    cover(open) { setCovers(open); dirty = true; },
+    cover(open) { setCovers(open ?? covers.pits); dirty = true; },
     // Opens the lid of the chest on map cell [x, z] by `rad` about its back hinge; 0 is the shut chest every other page draws.
     lid(x, z, rad) {
       const i = chests.findIndex(c => c[0] === x && c[1] === z);
