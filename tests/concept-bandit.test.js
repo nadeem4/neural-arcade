@@ -49,4 +49,13 @@ describe('the three chests of lesson 3', () => {
     });
     expect(writeup).toContain(`(${four.join(' + ')}) / 4 = ${f1(avg(four))}`);
   });
+
+  it('the write-up ends on a one-row table of the three estimates after 12 opens and points at lessons 5, 15 and 16', () => {
+    const room = room3(SEED), row = [0, 1, 2].map(i => f1(avg(Array.from({ length: 12 }, (_, n) => room.open(i, n)))));
+    const hint = writeup.slice(writeup.indexOf('<h2>Where this idea goes</h2>'), writeup.indexOf('<details class="incode">'));
+    expect(row).toEqual(['5.0', '6.4', '2.8']);
+    expect(hint).toContain(`<th scope="row">This room</th>${row.map(v => `<td>${v}</td>`).join('')}`);
+    for (const n of [5, 15, 16]) expect(hint).toMatch(new RegExp(`lesson ${n}\\b`));
+    expect(hint).toContain('Q-table');
+  });
 });

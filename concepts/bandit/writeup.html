@@ -26,6 +26,17 @@
         <tr><th scope="row"><b>Estimate</b><span>Your best guess of an action value, worked out from the payouts you have seen.</span></th><td>The average of the payouts a chest has paid you so far.</td></tr>
       </tbody>
     </table>
+    <h2>Where this idea goes</h2>
+    <p>Your three estimates are a small table. It has one row, with one number for each action, because this room has only one place to stand. Here they are after 12 opens of each chest.</p>
+    <table class="ch-q">
+      <thead><tr><td></td><th scope="col">Left</th><th scope="col">Middle</th><th scope="col">Right</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">This room</th><td>5.0</td><td>6.4</td><td>2.8</td></tr>
+        <tr><th scope="row">A second place</th><td>?</td><td>?</td><td>?</td></tr>
+        <tr><th scope="row">A third place</th><td>?</td><td>?</td><td>?</td></tr>
+      </tbody>
+    </table>
+    <p>From lesson 5 on, the explorer stands on many tiles, and the same move can be good on one tile and bad on the next. So every tile needs a row of its own. In lesson 15 each number in that table gets a name, a Q-value, and the whole table is often called a Q-table. In lesson 16, Q-learning fills in every row with the same kind of update you used above: it moves the estimate a little toward what just happened.</p>
     <details class="incode">
       <summary><h3>In code: the same idea in Python</h3></summary>
       <pre class="code"><code>n = [0, 0, 0]
