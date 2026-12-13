@@ -2,17 +2,14 @@
     <p>In every earlier room the chests were already placed, so the reward was never your problem. Outside the temple it always is. Somebody has to turn "reach the chest and keep the floor clean" into numbers, and the learner only ever sees the numbers.</p>
     <p>The explorer on the painted floor broke no rule, because the gold named no rule. The explorer that never opened the chest was not lazy. Both found the best plan the rewards allowed. When a learner does something strange, read the rewards first.</p>
     <p>A designer pays for the result they want, watches what the learner does, and then corrects the rewards. The watching is part of the work.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Reward design</b><span>Choosing what the learner is paid for, and how much.</span></th><td>The fine on the painted floor and the gold for each tile walked.</td></tr>
-        <tr><th scope="row"><b>Loophole</b><span>A way to earn more reward than the behaviour you meant would earn.</span></th><td>Walking in circles for gold instead of opening the chest.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Reward design</th><td>Choosing what the learner is paid for, and how much.</td><td>The fine on the painted floor and the gold for each tile walked.</td></tr>
+        <tr><th>Loophole</th><td>A way to earn more reward than the behaviour you meant would earn.</td><td>Walking in circles for gold instead of opening the chest.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>def reward(step):
+    </div>
+    <div data-code>
+      <pre>def reward(step):
     r = -1                              # every step costs 1
     if step.on_painted_floor:
         r -= fine
@@ -20,7 +17,7 @@
         r += gold_per_tile              # the loophole
     if step.opened_chest:
         r += 20
-    return r</code></pre>
+    return r</pre>
       <p>Nothing in this function says "keep off the painted floor" or "open the chest". The explorer learns only what it adds up to.</p>
-    </details>
+    </div>
   </section>

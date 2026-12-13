@@ -1,20 +1,17 @@
   <section id="writeup">
     <p>A policy says what to do. A value says how good it is to be somewhere: the return the explorer can expect from a tile. Values are worked out backward from the chests, and each tile needs only the number on the tile beside it.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Value</b><span>The return expected from a state.</span></th><td>The number on a tile.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Value</th><td>The return expected from a state.</td><td>The number on a tile.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>def spread_once(value):
+    </div>
+    <div data-code>
+      <pre>def spread_once(value):
     new = dict(value)
     for tile in floor_tiles:
         new[tile] = max(reward(tile, move) + discount * value[landing(tile, move)]
                         for move in MOVES)
-    return new</code></pre>
+    return new</pre>
       <p>Each tile looks one move ahead and keeps the best result. Run <code>spread_once</code> until no number changes, and <code>value</code> holds the value of every tile.</p>
-    </details>
+    </div>
   </section>

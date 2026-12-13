@@ -7,6 +7,13 @@
       </div>
       <div class="rs-node"><b>Environment</b><span>The temple</span></div>
     </div>
+    <div data-words>
+    <table>
+        <tr><th>Agent</th><td>The one that decides. It controls only its next action.</td><td>The explorer.</td></tr>
+        <tr><th>Environment</th><td>Everything else. It decides what each action leads to.</td><td>The temple: its floor, pits and door.</td></tr>
+        <tr><th>Action</th><td>One move the agent sends to the environment.</td><td>Up, Down, Left or Right.</td></tr>
+    </table>
+    </div>
     <h2>In numbers</h2>
     <p>Turn 1: the agent sends Right. The environment moves the explorer one tile to the right, and gives this reward:</p>
     <table class="calc"><caption>Turn 1: Right</caption>
@@ -19,23 +26,13 @@
       <tfoot><tr><th scope="row">Reward</th><td>+9.9</td></tr></tfoot>
     </table>
     <p>After turn 5 the temple answers that the explorer stands on the top row, two tiles before a pit. The explorer uses that answer and picks Down on turn 6. A full walk to the door is 10 of these turns.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th><td>The explorer.</td></tr>
-        <tr><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th><td>The temple: its floor, pits and door.</td></tr>
-        <tr><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th><td>Up, Down, Left or Right.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>state, info = env.reset()
+    <div data-code>
+      <pre>state, info = env.reset()
 done = False
 while not done:
     action = agent.act(state)
     state, reward, terminated, truncated, info = env.step(action)
-    done = terminated or truncated</code></pre>
+    done = terminated or truncated</pre>
       <p><code>env</code> is the temple and <code>agent</code> is the explorer. Each pass through the loop is one turn, the same as one turn of the walk above.</p>
-    </details>
+    </div>
   </section>

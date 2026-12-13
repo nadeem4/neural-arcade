@@ -7,6 +7,12 @@
       </ol>
       <div class="rs-again"><span>Then it starts the next try</span></div>
     </div>
+    <div data-words>
+    <table>
+        <tr><th>Reward</th><td>The number that comes back after each move. Good things give plus points, bad things give minus points.</td><td>+10 points for reaching the door, &minus;10 for falling in a pit, and &minus;0.1 for each step.</td></tr>
+        <tr><th>Try (episode)</th><td>One walk, from the start until it ends.</td><td>From the first tile until the explorer reaches the door, falls in a pit or runs out of moves. The score of the try is all its rewards added up.</td></tr>
+    </table>
+    </div>
     <h2>In numbers</h2>
     <p>The score of a try is all the points it earned, added together. Here is how two real tries from the corridor add up.</p>
     <table class="calc"><caption>Try 1, before learning: fell in a pit</caption>
@@ -17,17 +23,8 @@
       <tbody><tr><td>10 steps</td><td>&minus;1.0</td></tr><tr><td>The door</td><td>+10</td></tr></tbody>
       <tfoot><tr><th scope="row">Score</th><td>+9.0</td></tr></tfoot>
     </table>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Reward</b><span>The number that comes back after each move. Good things give plus points, bad things give minus points.</span></th><td>+10 points for reaching the door, &minus;10 for falling in a pit, and &minus;0.1 for each step.</td></tr>
-        <tr><th scope="row"><b>Try (episode)</b><span>One walk, from the start until it ends.</span></th><td>From the first tile until the explorer reaches the door, falls in a pit or runs out of moves. The score of the try is all its rewards added up.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>scores = []
+    <div data-code>
+      <pre>scores = []
 for try_number in range(200):
     state, info = env.reset()
     score, done = 0, False
@@ -38,7 +35,7 @@ for try_number in range(200):
         state = next_state
         score += reward
         done = terminated or truncated
-    scores.append(score)</code></pre>
+    scores.append(score)</pre>
       <p>Each time round the outer loop is one try, and <code>score</code> keeps the running total of its points. <code>agent.learn</code> runs after every step. It is where the explorer makes a move more likely when the move was followed by more points than expected. Later lessons open it up and show how it works.</p>
-    </details>
+    </div>
   </section>

@@ -156,13 +156,21 @@ describe('the lesson shape of every live lesson with a question', () => {
       expect(html.indexOf('class="learn"')).toBeLessThan(html.indexOf('id="play"'));
       expect(html.indexOf('class="takeaway"')).toBeGreaterThan(html.indexOf('<details class="incode">'));
       const maze = existsSync(new URL(`../concepts/${x.id}/stage.html`, import.meta.url)) && !['learning-by-reward', 'loop', 'bandit', 'exploration'].includes(x.id);
-      const blocks = x.id === 'bandit' ? ['data-words', '<h2 id="w-numbers">In numbers</h2>', '<table class="calc">', 'data-code'] : maze ? ['Key terms', '<details class="incode">'] : ['<h2>In numbers</h2>', '<table class="calc">', 'Key terms', '<details class="incode">'];
+      const rl = x.trackId === 'reinforcement-learning';
+      const blocks = rl ? (maze ? ['data-words', 'data-code'] : ['data-words', '<h2>In numbers</h2>', '<table class="calc">', 'data-code']) : maze ? ['Key terms', '<details class="incode">'] : ['<h2>In numbers</h2>', '<table class="calc">', 'Key terms', '<details class="incode">'];
+      if (x.id === 'bandit') blocks.splice(1, 1, '<h2 id="w-numbers">In numbers</h2>');
       const at = blocks.map(s => w.indexOf(s));
       expect(at).not.toContain(-1);
       if (maze) expect(w).not.toContain('In numbers');
       expect(at).toEqual([...at].sort((a, b) => a - b));
-      const terms = x.id === 'bandit' ? w.match(/<div data-words>[\s\S]*?<\/div>/)[0] : w.match(/<table class="terms">[\s\S]*?(<tbody>[\s\S]*?<\/tbody>)/)[1];
-      expect(terms.match(/<tr>/g).length).toBeLessThanOrEqual(x.id === 'bandit' ? 4 : 3);
+      if (rl) {
+        expect(w).not.toContain('class="terms"');
+        expect(w).not.toContain('class="incode"');
+        expect(w.slice(0, w.indexOf('data-words'))).not.toContain('<h2');
+        expect(w.match(/<div data-words>[\s\S]*?<\/div>/)[0].match(/<tr>/g).length).toBeLessThanOrEqual(4);
+      } else {
+        expect(w.match(/<table class="terms">[\s\S]*?(<tbody>[\s\S]*?<\/tbody>)/)[1].match(/<tr>/g).length).toBeLessThanOrEqual(3);
+      }
     });
   }
 });

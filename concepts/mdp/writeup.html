@@ -1,17 +1,14 @@
   <section id="writeup">
     <p>Lessons 5 to 8 used three rules without naming them: the tiles, the moves and the rewards. On a wet floor a move can slide sideways, so a fourth rule is needed: the odds of where a move lands. The four rules together are a Markov decision process. The odds depend only on the tile and the move, never on the walk that came before.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>MDP</b><span>The states, the actions, the rewards and the odds of a task, together.</span></th><td>The four rules of the wet hall.</td></tr>
-        <tr><th scope="row"><b>Odds of a move</b><span>How often a move from a state lands on each next state.</span></th><td>8 in 10 as sent, 1 in 10 to each side.</td></tr>
-        <tr><th scope="row"><b>Markov</b><span>What happens next depends only on the state and the action, not on the past.</span></th><td>The odds on a tile are the same however the explorer got there.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>MDP</th><td>The states, the actions, the rewards and the odds of a task, together.</td><td>The four rules of the wet hall.</td></tr>
+        <tr><th>Odds of a move</th><td>How often a move from a state lands on each next state.</td><td>8 in 10 as sent, 1 in 10 to each side.</td></tr>
+        <tr><th>Markov</th><td>What happens next depends only on the state and the action, not on the past.</td><td>The odds on a tile are the same however the explorer got there.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>def odds(tile, move):
+    </div>
+    <div data-code>
+      <pre>def odds(tile, move):
     return [(0.8, land(tile, move)),
             (0.1, land(tile, SIDES[move][0])),
             (0.1, land(tile, SIDES[move][1]))]
@@ -21,7 +18,7 @@ hall = {
     "actions": [UP, DOWN, LEFT, RIGHT],
     "reward": reward,
     "odds": odds,
-}</code></pre>
+}</pre>
       <p>The whole task is four things. <code>odds</code> takes only the tile and the move, so the past cannot change what happens next. On a dry floor the first number would be 1 and the other two would be 0.</p>
-    </details>
+    </div>
   </section>

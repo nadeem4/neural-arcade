@@ -89,17 +89,8 @@
     <p>In every earlier room the chests were already placed, so the reward was never your problem. Outside the temple it always is. Somebody has to turn "reach the chest and keep the floor clean" into numbers, and the learner only ever sees the numbers.</p>
     <p>The explorer on the painted floor broke no rule, because the gold named no rule. The explorer that never opened the chest was not lazy. Both found the best plan the rewards allowed. When a learner does something strange, read the rewards first.</p>
     <p>A designer pays for the result they want, watches what the learner does, and then corrects the rewards. The watching is part of the work.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Reward design</b><span>Choosing what the learner is paid for, and how much.</span></th><td>The fine on the painted floor and the gold for each tile walked.</td></tr>
-        <tr><th scope="row"><b>Loophole</b><span>A way to earn more reward than the behaviour you meant would earn.</span></th><td>Walking in circles for gold instead of opening the chest.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">reward</span>(step):
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The fine on the painted floor and the gold for each tile walked.</td><th scope="row"><b>Reward design</b><span>Choosing what the learner is paid for, and how much.</span></th></tr><tr><td>Walking in circles for gold instead of opening the chest.</td><th scope="row"><b>Loophole</b><span>A way to earn more reward than the behaviour you meant would earn.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tk">def</span> <span class="tf">reward</span>(step):
     r = -<span class="tn">1</span>                              <span class="tc"># every step costs 1</span>
     <span class="tk">if</span> step.on_painted_floor:
         r -= fine
@@ -107,9 +98,7 @@
         r += gold_per_tile              <span class="tc"># the loophole</span>
     <span class="tk">if</span> step.opened_chest:
         r += <span class="tn">20</span>
-    <span class="tk">return</span> r</code></pre>
-      <p>Nothing in this function says "keep off the painted floor" or "open the chest". The explorer learns only what it adds up to.</p>
-    </details>
+    <span class="tk">return</span> r</code></pre><p>Nothing in this function says "keep off the painted floor" or "open the chest". The explorer learns only what it adds up to.</p></details>
   </section>
 </div>
 

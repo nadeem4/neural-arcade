@@ -87,26 +87,14 @@
 <div id="read">
   <section id="writeup">
     <div class="ch-pic" role="img" aria-label="Four bars of gold per key: Never 7.63, 1 in 10 8.18, 1 in 2 7.23, Always 5.65."><div class="ch-bar"><span>Never</span><i style="width:84.8%"></i><b>7.63</b></div><div class="ch-bar"><span>1 in 10</span><i style="width:90.8%"></i><b>8.18</b></div><div class="ch-bar"><span>1 in 2</span><i style="width:80.3%"></i><b>7.23</b></div><div class="ch-bar"><span>Always</span><i style="width:62.8%"></i><b>5.65</b></div><p>Gold per key, averaged over 100 explorers with 100 keys each, for four answers to how often to explore.</p></div>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>Open the chest with the highest estimate.</td><th scope="row"><b>Exploit</b><span>Take the action that looks best so far.</span></th></tr><tr><td>Open a chest that does not have the highest estimate.</td><th scope="row"><b>Explore</b><span>Take another action to learn more about it.</span></th></tr><tr><td>The explorer that always opens the chest with the highest estimate.</td><th scope="row"><b>Greedy</b><span>Always exploit and never explore.</span></th></tr></tbody></table>
     <h2>In numbers</h2>
     <p>Here are the two explorers from the room above, key by key. Each one had 100 keys.</p><table class="calc"><caption>Greedy explorer</caption><tbody><tr><td>3 keys exploring, to try each chest once</td><td>9</td></tr><tr><td>97 keys exploiting the chest that looks best</td><td>465</td></tr></tbody><tfoot><tr><th scope="row">Gold from 100 keys</th><td>474</td></tr><tr><th scope="row">Gold per key</th><td>4.74</td></tr></tfoot></table><table class="calc"><caption>Explorer with one random key in ten</caption><tbody><tr><td>3 keys exploring, to try each chest once</td><td>9</td></tr><tr><td>76 keys exploiting the chest that looks best</td><td>659</td></tr><tr><td>21 keys exploring a random chest</td><td>120</td></tr></tbody><tfoot><tr><th scope="row">Gold from 100 keys</th><td>788</td></tr><tr><th scope="row">Gold per key</th><td>7.88</td></tr></tfoot></table>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Exploit</b><span>Take the action that looks best so far.</span></th><td>Open the chest with the highest estimate.</td></tr>
-        <tr><th scope="row"><b>Explore</b><span>Take another action to learn more about it.</span></th><td>Open a chest that does not have the highest estimate.</td></tr>
-        <tr><th scope="row"><b>Greedy</b><span>Always exploit and never explore.</span></th><td>The explorer that always opens the chest with the highest estimate.</td></tr>
-      </tbody>
-    </table>
     <p>Taking a random action a small share of the time, and the best action the rest of the time, is called epsilon-greedy.</p>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">pick</span>(value, epsilon):
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tk">def</span> <span class="tf">pick</span>(value, epsilon):
     <span class="tk">if</span> random.<span class="tf">random</span>() &lt; epsilon:
         <span class="tk">return</span> random.<span class="tf">randrange</span>(<span class="tn">3</span>)
-    <span class="tk">return</span> value.<span class="tf">index</span>(<span class="tf">max</span>(value))</code></pre>
-      <p><code>value</code> holds the estimate of each chest. <code>epsilon</code> is the share of keys that go to a random chest. With <code>epsilon</code> at 0, this is the greedy explorer.</p>
-    </details>
+    <span class="tk">return</span> value.<span class="tf">index</span>(<span class="tf">max</span>(value))</code></pre><p><code>value</code> holds the estimate of each chest. <code>epsilon</code> is the share of keys that go to a random chest. With <code>epsilon</code> at 0, this is the greedy explorer.</p></details>
   </section>
 </div>
 

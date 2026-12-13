@@ -87,17 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p><a href="../value/">Lesson 8</a> scored the tiles by spreading numbers back from the chests. The rule behind that spreading has a name. The Bellman equation says a tile is worth one step plus the discounted value of the tile that step lands on. On a wet floor it takes the average over the landings.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Bellman equation</b><span>The value of a state, written as one step plus the discounted value of the next state.</span></th><td>The sum that scores a tile from the tile beside it.</td></tr>
-        <tr><th scope="row"><b>Model</b><span>The odds and the rewards of every move in every state.</span></th><td>The odds and rewards in the rulebook.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>discount = <span class="tn">0.9</span>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The sum that scores a tile from the tile beside it.</td><th scope="row"><b>Bellman equation</b><span>The value of a state, written as one step plus the discounted value of the next state.</span></th></tr><tr><td>The odds and rewards in the rulebook.</td><th scope="row"><b>Model</b><span>The odds and the rewards of every move in every state.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>discount = <span class="tn">0.9</span>
 value = {<span class="tn">1</span>: <span class="tn">0</span>, <span class="tn">2</span>: <span class="tn">0</span>, <span class="tn">3</span>: <span class="tn">0</span>}
 <span class="tc"># rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.</span>
 rulebook = {<span class="tn">2</span>: {<span class="ts">"right"</span>: [(<span class="tn">0.8</span>, <span class="tn">9.9</span>, <span class="tn">3</span>), (<span class="tn">0.2</span>, -<span class="tn">0.1</span>, <span class="tn">2</span>)]}}
@@ -108,9 +99,7 @@ rulebook = {<span class="tn">2</span>: {<span class="ts">"right"</span>: [(<span
         total += odds * (reward + discount * value[landing])
     <span class="tk">return</span> total
 
-<span class="tf">print</span>(<span class="tf">value_of</span>(<span class="tn">2</span>, <span class="ts">"right"</span>))</code></pre>
-      <p><code>rulebook</code> lists every landing of a move with its odds and its reward. On a dry floor there is one landing with odds of 1, and the sum is one step plus the discounted value of the next tile.</p>
-    </details>
+<span class="tf">print</span>(<span class="tf">value_of</span>(<span class="tn">2</span>, <span class="ts">"right"</span>))</code></pre><p><code>rulebook</code> lists every landing of a move with its odds and its reward. On a dry floor there is one landing with odds of 1, and the sum is one step plus the discounted value of the next tile.</p></details>
   </section>
 </div>
 

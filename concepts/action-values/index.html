@@ -87,27 +87,15 @@
 <div id="read">
   <section id="writeup">
     <p>With the rulebook, a tile value was enough to choose a move: look up where each move lands and how often, and take the best. Without the book the explorer cannot look one step ahead. It needs a number that already belongs to the move.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Q-value</b><span>The return expected after taking one action in one state, then following the policy.</span></th><td>One number for each of the four moves on a tile.</td></tr>
-        <tr><th scope="row"><b>Action value</b><span>Another name for a Q-value.</span></th><td>The average return of 1,000 tries of one move.</td></tr>
-        <tr><th scope="row"><b>Greedy</b><span>Taking the action with the biggest value.</span></th><td>Pointing the arrow at the biggest of the four numbers.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>q = {}
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>One number for each of the four moves on a tile.</td><th scope="row"><b>Q-value</b><span>The return expected after taking one action in one state, then following the policy.</span></th></tr><tr><td>The average return of 1,000 tries of one move.</td><th scope="row"><b>Action value</b><span>Another name for a Q-value.</span></th></tr><tr><td>Pointing the arrow at the biggest of the four numbers.</td><th scope="row"><b>Greedy</b><span>Taking the action with the biggest value.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>q = {}
 <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles:
     <span class="tk">for</span> move <span class="tk">in</span> MOVES:
         tries = [<span class="tf">play_from</span>(tile, move) <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>)]
         q[tile, move] = <span class="tf">mean</span>(tries)
 
 <span class="tk">def</span> <span class="tf">act</span>(tile):
-    <span class="tk">return</span> <span class="tf">max</span>(MOVES, key=<span class="tk">lambda</span> move: q[tile, move])</code></pre>
-      <p><code>play_from</code> makes one move, follows the arrows to the end and gives back the return. <code>act</code> needs no rulebook, only the four numbers of the tile.</p>
-    </details>
+    <span class="tk">return</span> <span class="tf">max</span>(MOVES, key=<span class="tk">lambda</span> move: q[tile, move])</code></pre><p><code>play_from</code> makes one move, follows the arrows to the end and gives back the return. <code>act</code> needs no rulebook, only the four numbers of the tile.</p></details>
   </section>
 </div>
 

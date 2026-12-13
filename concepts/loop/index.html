@@ -94,6 +94,7 @@
       </div>
       <div class="rs-node"><b>Environment</b><span>The temple</span></div>
     </div>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The explorer.</td><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th></tr><tr><td>The temple: its floor, pits and door.</td><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th></tr><tr><td>Up, Down, Left or Right.</td><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th></tr></tbody></table>
     <h2>In numbers</h2>
     <p>Turn 1: the agent sends Right. The environment moves the explorer one tile to the right, and gives this reward:</p>
     <table class="calc"><caption>Turn 1: Right</caption>
@@ -106,25 +107,12 @@
       <tfoot><tr><th scope="row">Reward</th><td>+9.9</td></tr></tfoot>
     </table>
     <p>After turn 5 the temple answers that the explorer stands on the top row, two tiles before a pit. The explorer uses that answer and picks Down on turn 6. A full walk to the door is 10 of these turns.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Agent</b><span>The one that decides. It controls only its next action.</span></th><td>The explorer.</td></tr>
-        <tr><th scope="row"><b>Environment</b><span>Everything else. It decides what each action leads to.</span></th><td>The temple: its floor, pits and door.</td></tr>
-        <tr><th scope="row"><b>Action</b><span>One move the agent sends to the environment.</span></th><td>Up, Down, Left or Right.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>state, info = env.<span class="tf">reset</span>()
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>state, info = env.<span class="tf">reset</span>()
 done = <span class="tk">False</span>
 <span class="tk">while</span> <span class="tk">not</span> done:
     action = agent.<span class="tf">act</span>(state)
     state, reward, terminated, truncated, info = env.<span class="tf">step</span>(action)
-    done = terminated <span class="tk">or</span> truncated</code></pre>
-      <p><code>env</code> is the temple and <code>agent</code> is the explorer. Each pass through the loop is one turn, the same as one turn of the walk above.</p>
-    </details>
+    done = terminated <span class="tk">or</span> truncated</code></pre><p><code>env</code> is the temple and <code>agent</code> is the explorer. Each pass through the loop is one turn, the same as one turn of the walk above.</p></details>
   </section>
 </div>
 

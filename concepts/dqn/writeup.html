@@ -1,17 +1,14 @@
   <section id="writeup">
     <p>Lesson 18 worked because somebody picked two good clues. In one corner of the cavern those clues fail. A network can find its own clues, but a network that learns from one step at a time keeps forgetting what it knew.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Deep Q-network</b><span>Q-learning where a network gives the Q-values.</span></th><td>The network that reads 10 numbers and gives four Q-values.</td></tr>
-        <tr><th scope="row"><b>Experience replay</b><span>Learning from stored steps picked at random.</span></th><td>The journal.</td></tr>
-        <tr><th scope="row"><b>Target network</b><span>An older copy of the network that sets the targets.</span></th><td>The older copy.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Deep Q-network</th><td>Q-learning where a network gives the Q-values.</td><td>The network that reads 10 numbers and gives four Q-values.</td></tr>
+        <tr><th>Experience replay</th><td>Learning from stored steps picked at random.</td><td>The journal.</td></tr>
+        <tr><th>Target network</th><td>An older copy of the network that sets the targets.</td><td>The older copy.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>journal, old, steps = deque(maxlen=5000), copy(net), 0
+    </div>
+    <div data-code>
+      <pre>journal, old, steps = deque(maxlen=5000), copy(net), 0
 for walk in range(1500):
     tile = random_tile()
     while tile not in ends:
@@ -24,7 +21,7 @@ for walk in range(1500):
         steps += 1
         if steps % 150 == 0:
             old = copy(net)
-        tile = nxt</code></pre>
+        tile = nxt</pre>
       <p>The journal keeps the last 5,000 steps, and <code>sample</code> picks 8 of them at random. <code>old</code> is the copy that sets the targets, and it is refreshed every 150 steps.</p>
-    </details>
+    </div>
   </section>

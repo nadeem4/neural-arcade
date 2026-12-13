@@ -87,18 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p>Value iteration polishes numbers and reads the arrows at the end. Policy iteration works on the arrows themselves. It scores the arrows it has, turns each one to a better move, and repeats. It stops as soon as no arrow turns.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Policy iteration</b><span>Score a policy, improve it, and repeat until it stops changing.</span></th><td>Pressing Score and Turn until no arrow turns.</td></tr>
-        <tr><th scope="row"><b>Policy evaluation</b><span>Working out the value of every state under one policy.</span></th><td>Score the arrows.</td></tr>
-        <tr><th scope="row"><b>Policy improvement</b><span>Turning each action to the one worth the most one step ahead.</span></th><td>Turn the arrows.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>discount = <span class="tn">0.9</span>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>Pressing Score and Turn until no arrow turns.</td><th scope="row"><b>Policy iteration</b><span>Score a policy, improve it, and repeat until it stops changing.</span></th></tr><tr><td>Score the arrows.</td><th scope="row"><b>Policy evaluation</b><span>Working out the value of every state under one policy.</span></th></tr><tr><td>Turn the arrows.</td><th scope="row"><b>Policy improvement</b><span>Turning each action to the one worth the most one step ahead.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>discount = <span class="tn">0.9</span>
 MOVES = [<span class="ts">"left"</span>, <span class="ts">"right"</span>]
 floor_tiles = [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">2</span>]
 <span class="tc"># rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.</span>
@@ -130,9 +120,7 @@ policy = {tile: <span class="ts">"left"</span> <span class="tk">for</span> tile 
     <span class="tk">if</span> better == policy:
         break
     policy = better
-<span class="tf">print</span>(policy)</code></pre>
-      <p><code>score</code> gives every tile its value under the current arrows. <code>better</code> turns each arrow to the move worth the most one step ahead. When nothing turns, the loop ends.</p>
-    </details>
+<span class="tf">print</span>(policy)</code></pre><p><code>score</code> gives every tile its value under the current arrows. <code>better</code> turns each arrow to the move worth the most one step ahead. When nothing turns, the loop ends.</p></details>
   </section>
 </div>
 

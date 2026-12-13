@@ -87,27 +87,15 @@
 <div id="read">
   <section id="writeup">
     <p>Monte Carlo needs a walk to end before it can score a single tile. A long walk teaches nothing until its last step. Temporal difference learning does not wait. After each step it looks at the reward it just got and the value of the tile it landed on, and corrects the tile it left.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Temporal difference learning</b><span>Correcting a value after every step, from the reward and the value of the next state.</span></th><td>The update after each step of the walk.</td></tr>
-        <tr><th scope="row"><b>Target</b><span>The number a value is moved toward.</span></th><td>The reward plus 0.9 times the next tile's value.</td></tr>
-        <tr><th scope="row"><b>Learning rate</b><span>How far a value moves toward its target in one update.</span></th><td>A tenth of the way.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>value = {tile: <span class="tn">0</span> <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The update after each step of the walk.</td><th scope="row"><b>Temporal difference learning</b><span>Correcting a value after every step, from the reward and the value of the next state.</span></th></tr><tr><td>The reward plus 0.9 times the next tile's value.</td><th scope="row"><b>Target</b><span>The number a value is moved toward.</span></th></tr><tr><td>A tenth of the way.</td><th scope="row"><b>Learning rate</b><span>How far a value moves toward its target in one update.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>value = {tile: <span class="tn">0</span> <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}
 <span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>):
     tile = start
     <span class="tk">while</span> tile <span class="tk">not</span> <span class="tk">in</span> ends:
         nxt, reward = <span class="tf">step</span>(tile, policy[tile])
         target = reward + <span class="tn">0.9</span> * value.<span class="tf">get</span>(nxt, <span class="tn">0</span>)
         value[tile] += <span class="tn">0.1</span> * (target - value[tile])
-        tile = nxt</code></pre>
-      <p><code>target</code> is built from one real step and the current guess for the next tile. The chest and the pits are not in <code>value</code>, so nothing is added after them.</p>
-    </details>
+        tile = nxt</code></pre><p><code>target</code> is built from one real step and the current guess for the next tile. The chest and the pits are not in <code>value</code>, so nothing is added after them.</p></details>
   </section>
 </div>
 

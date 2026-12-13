@@ -1,17 +1,14 @@
   <section id="writeup">
     <p>In the great hall the explorer kept one Q-value for every move on every tile, and it had to try each of them many times. The cavern is far bigger. The explorer needs a way to know something about a tile before it has ever stood there.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Feature</b><span>A number that describes a state or a move.</span></th><td>The glow of a tile, and whether it is a pit.</td></tr>
-        <tr><th scope="row"><b>Weight</b><span>A number that says how much a feature counts.</span></th><td>The three numbers the explorer learns.</td></tr>
-        <tr><th scope="row"><b>Function approximation</b><span>Working values out from features and weights in place of a table.</span></th><td>The sum that scores a move.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Feature</th><td>A number that describes a state or a move.</td><td>The glow of a tile, and whether it is a pit.</td></tr>
+        <tr><th>Weight</th><td>A number that says how much a feature counts.</td><td>The three numbers the explorer learns.</td></tr>
+        <tr><th>Function approximation</th><td>Working values out from features and weights in place of a table.</td><td>The sum that scores a move.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>w = [0, 0, 0]
+    </div>
+    <div data-code>
+      <pre>w = [0, 0, 0]
 for walk in range(40):
     tile = random_tile()
     while tile not in ends:
@@ -21,7 +18,7 @@ for walk in range(40):
         error = target - score(w, tile, move)
         for i, clue in enumerate(clues(tile, move)):
             w[i] += 0.05 * error * clue
-        tile = nxt</code></pre>
+        tile = nxt</pre>
       <p><code>score</code> adds up each clue times its weight. <code>clues</code> returns 1, the glow of the tile the move leads to, and 1 if that tile is a pit, else 0. One error corrects all three weights.</p>
-    </details>
+    </div>
   </section>

@@ -87,18 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p>Q-learning learned the shortest path, along the edge of the pits. That path is best for an explorer that never makes a random move. This explorer still makes 2 random moves in 10, and on that path a random move can be a fall. SARSA changes one thing in the update so that the random moves count.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>SARSA</b><span>Updating a Q-value toward the reward plus the discounted Q-value of the action really taken next.</span></th><td>The changed update.</td></tr>
-        <tr><th scope="row"><b>On-policy</b><span>Learning about the way of acting that is really used.</span></th><td>Learning the best path for an explorer with random moves.</td></tr>
-        <tr><th scope="row"><b>Off-policy</b><span>Learning about one way of acting while acting another way.</span></th><td>Q-learning in <a href="../q-learning/">lesson 16</a>.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>q = <span class="tf">defaultdict</span>(float)
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The changed update.</td><th scope="row"><b>SARSA</b><span>Updating a Q-value toward the reward plus the discounted Q-value of the action really taken next.</span></th></tr><tr><td>Learning the best path for an explorer with random moves.</td><th scope="row"><b>On-policy</b><span>Learning about the way of acting that is really used.</span></th></tr><tr><td>Q-learning in <a href="../q-learning/">lesson 16</a>.</td><th scope="row"><b>Off-policy</b><span>Learning about one way of acting while acting another way.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>q = <span class="tf">defaultdict</span>(float)
 <span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">2000</span>):
     tile, move = start, <span class="tf">choose</span>(q, start)
     <span class="tk">while</span> tile <span class="tk">not</span> <span class="tk">in</span> ends:
@@ -106,9 +96,7 @@
         nxt_move = <span class="tf">choose</span>(q, nxt)         <span class="tc"># may be random</span>
         target = reward + <span class="tn">0.9</span> * q[nxt, nxt_move]
         q[tile, move] += <span class="tn">0.1</span> * (target - q[tile, move])
-        tile, move = nxt, nxt_move</code></pre>
-      <p><code>choose</code> makes a random move 2 times in 10. The target uses <code>nxt_move</code>, the move really chosen, where Q-learning used the best one.</p>
-    </details>
+        tile, move = nxt, nxt_move</code></pre><p><code>choose</code> makes a random move 2 times in 10. The target uses <code>nxt_move</code>, the move really chosen, where Q-learning used the best one.</p></details>
   </section>
 </div>
 

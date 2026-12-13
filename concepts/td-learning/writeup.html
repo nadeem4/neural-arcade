@@ -1,24 +1,21 @@
   <section id="writeup">
     <p>Monte Carlo needs a walk to end before it can score a single tile. A long walk teaches nothing until its last step. Temporal difference learning does not wait. After each step it looks at the reward it just got and the value of the tile it landed on, and corrects the tile it left.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Temporal difference learning</b><span>Correcting a value after every step, from the reward and the value of the next state.</span></th><td>The update after each step of the walk.</td></tr>
-        <tr><th scope="row"><b>Target</b><span>The number a value is moved toward.</span></th><td>The reward plus 0.9 times the next tile's value.</td></tr>
-        <tr><th scope="row"><b>Learning rate</b><span>How far a value moves toward its target in one update.</span></th><td>A tenth of the way.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Temporal difference learning</th><td>Correcting a value after every step, from the reward and the value of the next state.</td><td>The update after each step of the walk.</td></tr>
+        <tr><th>Target</th><td>The number a value is moved toward.</td><td>The reward plus 0.9 times the next tile's value.</td></tr>
+        <tr><th>Learning rate</th><td>How far a value moves toward its target in one update.</td><td>A tenth of the way.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>value = {tile: 0 for tile in floor_tiles}
+    </div>
+    <div data-code>
+      <pre>value = {tile: 0 for tile in floor_tiles}
 for walk in range(1000):
     tile = start
     while tile not in ends:
         nxt, reward = step(tile, policy[tile])
         target = reward + 0.9 * value.get(nxt, 0)
         value[tile] += 0.1 * (target - value[tile])
-        tile = nxt</code></pre>
+        tile = nxt</pre>
       <p><code>target</code> is built from one real step and the current guess for the next tile. The chest and the pits are not in <code>value</code>, so nothing is added after them.</p>
-    </details>
+    </div>
   </section>

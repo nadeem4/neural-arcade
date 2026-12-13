@@ -89,17 +89,8 @@
     <p>The explorer of <a href="../model-based/">lesson 23</a> has a rulebook that says where each move lands. So it can try a move without making it. Before a real step it sends ghosts down every first move. A ghost stops where the rulebook has no line. The explorer adds up the gold each ghost found and takes the first move with the best average.</p>
     <p>A long look is slow, and a short look ends before the chest. The fix is the number the explorer already keeps on every tile. A ghost that stops early adds that number, and it stands in for the rest of the walk.</p>
     <p>When the numbers are already good, the stored arrows do as well as the ghosts in this hall. The look helps most while the numbers are still rough. The programs that beat the best Go players work this way: they know the rules, a network gives the numbers, and the look is very deep.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Search</b><span>Looking ahead from the state the learner is in, before the real step.</span></th><td>The ghosts the explorer sends ahead from the tile it stands on.</td></tr>
-        <tr><th scope="row"><b>Rollout</b><span>One imagined walk on a model.</span></th><td>The walk of one ghost on the rulebook.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">look</span>(s, first, depth):
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The ghosts the explorer sends ahead from the tile it stands on.</td><th scope="row"><b>Search</b><span>Looking ahead from the state the learner is in, before the real step.</span></th></tr><tr><td>The walk of one ghost on the rulebook.</td><th scope="row"><b>Rollout</b><span>One imagined walk on a model.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tk">def</span> <span class="tf">look</span>(s, first, depth):
     total, k, a = <span class="tn">0</span>, <span class="tn">1</span>, first
     <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(depth):
         s2 = <span class="tf">sample</span>(count[s][a])
@@ -111,9 +102,7 @@
     <span class="tk">return</span> total + k * <span class="tf">max</span>(q[s])        <span class="tc"># the number of the last tile</span>
 
 <span class="tk">def</span> <span class="tf">choose</span>(s):
-    <span class="tk">return</span> <span class="tf">max</span>(MOVES, key=<span class="tk">lambda</span> m: <span class="tf">mean</span>(<span class="tf">look</span>(s, m, <span class="tn">2</span>) <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">25</span>)))</code></pre>
-      <p>The look never touches the floor. It reads only the lines the explorer has already written, and the numbers it already keeps.</p>
-    </details>
+    <span class="tk">return</span> <span class="tf">max</span>(MOVES, key=<span class="tk">lambda</span> m: <span class="tf">mean</span>(<span class="tf">look</span>(s, m, <span class="tn">2</span>) <span class="tk">for</span> _ <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">25</span>)))</code></pre><p>The look never touches the floor. It reads only the lines the explorer has already written, and the numbers it already keeps.</p></details>
   </section>
 </div>
 

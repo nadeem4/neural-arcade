@@ -1,17 +1,14 @@
   <section id="writeup">
     <p>In Part 4 the rulebook gave the odds of every move, so the explorer could work out the value of a tile without taking a step. Now the book is gone. What is left is the floor itself. The explorer can walk it, see what each walk pays, and average.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Monte Carlo method</b><span>Scoring a state by the average return of many whole episodes.</span></th><td>Averaging the returns of 1,000 walks.</td></tr>
-        <tr><th scope="row"><b>Episode</b><span>One run from the start to an end.</span></th><td>One walk, from the start tile to the chest or a pit.</td></tr>
-        <tr><th scope="row"><b>Sample</b><span>One outcome that really happened, in place of the odds of all outcomes.</span></th><td>The return of one walk.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Monte Carlo method</th><td>Scoring a state by the average return of many whole episodes.</td><td>Averaging the returns of 1,000 walks.</td></tr>
+        <tr><th>Episode</th><td>One run from the start to an end.</td><td>One walk, from the start tile to the chest or a pit.</td></tr>
+        <tr><th>Sample</th><td>One outcome that really happened, in place of the odds of all outcomes.</td><td>The return of one walk.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>returns = {tile: [] for tile in floor_tiles}
+    </div>
+    <div data-code>
+      <pre>returns = {tile: [] for tile in floor_tiles}
 for walk in range(1000):
     steps = play(policy)              # one whole walk
     g = 0
@@ -21,7 +18,7 @@ for walk in range(1000):
         first[tile] = g               # the earliest visit wins
     for tile, g in first.items():
         returns[tile].append(g)
-value = {tile: mean(r) for tile, r in returns.items()}</code></pre>
+value = {tile: mean(r) for tile, r in returns.items()}</pre>
       <p><code>play</code> walks the arrows to the end. The loop then goes backward through the walk, so <code>g</code> is the return from each tile. <code>first</code> keeps one return per tile, the one from its first visit.</p>
-    </details>
+    </div>
   </section>

@@ -89,27 +89,15 @@
     <p>Every lesson since <a href="../td-learning/">lesson 14</a> kept a number for a state or a move and corrected it. Policy gradient keeps no such number. It goes back to the policy of <a href="../policy/">lesson 7</a>, gives each tile four arrows where there was one, and bends them toward whatever paid.</p>
     <p>If you have met gradients in machine learning, they were the slope of an error, and learning walked down it. Here nobody tells the explorer the right move, so there is no error. The policy gradient is the slope of the gold, and learning walks up it.</p>
     <div class="pg-trio" data-pg="trio"></div>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Stochastic policy</b><span>A policy that gives odds for each move, not one fixed move.</span></th><td>The four arrows on every tile.</td></tr>
-        <tr><th scope="row"><b>Policy gradient</b><span>The direction to turn the odds so that the average return goes up.</span></th><td>The sum of the pushes, one from each move of a walk.</td></tr>
-        <tr><th scope="row"><b>Variance</b><span>How much a result depends on luck.</span></th><td>Two explorers with one rule and different habits.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>theta = <span class="tf">defaultdict</span>(<span class="tk">lambda</span>: [<span class="tn">0.0</span>] * <span class="tn">4</span>)
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The four arrows on every tile.</td><th scope="row"><b>Stochastic policy</b><span>A policy that gives odds for each move, not one fixed move.</span></th></tr><tr><td>The sum of the pushes, one from each move of a walk.</td><th scope="row"><b>Policy gradient</b><span>The direction to turn the odds so that the average return goes up.</span></th></tr><tr><td>Two explorers with one rule and different habits.</td><th scope="row"><b>Variance</b><span>How much a result depends on luck.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>theta = <span class="tf">defaultdict</span>(<span class="tk">lambda</span>: [<span class="tn">0.0</span>] * <span class="tn">4</span>)
 <span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">20</span>):
     steps, gold = <span class="tf">walk_once</span>(theta)
     <span class="tk">for</span> t, (tile, move) <span class="tk">in</span> <span class="tf">enumerate</span>(steps):
         g = gold * <span class="tn">0.9</span> ** (<span class="tf">len</span>(steps) - <span class="tn">1</span> - t)
         odds = <span class="tf">softmax</span>(theta[tile])
         <span class="tk">for</span> m <span class="tk">in</span> MOVES:
-            theta[tile][m] += <span class="tn">0.3</span> * g * ((m == move) - odds[m])</code></pre>
-      <p><code>g</code> is the gold that followed the move. When it is 0, nothing changes. Nothing in the loop asks which move was best.</p>
-    </details>
+            theta[tile][m] += <span class="tn">0.3</span> * g * ((m == move) - odds[m])</code></pre><p><code>g</code> is the gold that followed the move. When it is 0, nothing changes. Nothing in the loop asks which move was best.</p></details>
   </section>
 </div>
 

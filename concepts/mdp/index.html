@@ -87,18 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p><a href="../state/">Lessons 5</a> to <a href="../value/">8</a> used three rules without naming them: the tiles, the moves and the rewards. On a wet floor a move can slide sideways, so a fourth rule is needed: the odds of where a move lands. The four rules together are a Markov decision process. The odds depend only on the tile and the move, never on the walk that came before.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>MDP</b><span>The states, the actions, the rewards and the odds of a task, together.</span></th><td>The four rules of the wet hall.</td></tr>
-        <tr><th scope="row"><b>Odds of a move</b><span>How often a move from a state lands on each next state.</span></th><td>8 in 10 as sent, 1 in 10 to each side.</td></tr>
-        <tr><th scope="row"><b>Markov</b><span>What happens next depends only on the state and the action, not on the past.</span></th><td>The odds on a tile are the same however the explorer got there.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">odds</span>(tile, move):
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The four rules of the wet hall.</td><th scope="row"><b>MDP</b><span>The states, the actions, the rewards and the odds of a task, together.</span></th></tr><tr><td>8 in 10 as sent, 1 in 10 to each side.</td><th scope="row"><b>Odds of a move</b><span>How often a move from a state lands on each next state.</span></th></tr><tr><td>The odds on a tile are the same however the explorer got there.</td><th scope="row"><b>Markov</b><span>What happens next depends only on the state and the action, not on the past.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tk">def</span> <span class="tf">odds</span>(tile, move):
     <span class="tk">return</span> [(<span class="tn">0.8</span>, <span class="tf">land</span>(tile, move)),
             (<span class="tn">0.1</span>, <span class="tf">land</span>(tile, SIDES[move][<span class="tn">0</span>])),
             (<span class="tn">0.1</span>, <span class="tf">land</span>(tile, SIDES[move][<span class="tn">1</span>]))]
@@ -108,9 +98,7 @@ hall = {
     <span class="ts">"actions"</span>: [UP, DOWN, LEFT, RIGHT],
     <span class="ts">"reward"</span>: reward,
     <span class="ts">"odds"</span>: odds,
-}</code></pre>
-      <p>The whole task is four things. <code>odds</code> takes only the tile and the move, so the past cannot change what happens next. On a dry floor the first number would be 1 and the other two would be 0.</p>
-    </details>
+}</code></pre><p>The whole task is four things. <code>odds</code> takes only the tile and the move, so the past cannot change what happens next. On a dry floor the first number would be 1 and the other two would be 0.</p></details>
   </section>
 </div>
 
