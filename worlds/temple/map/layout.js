@@ -3,6 +3,11 @@ import { ROOMS } from '../rooms.js';
 export const MAP_W = 20;
 export const MAP_D = 31;
 
+export const CELL = 2, STEP = 0.75;
+export const BASE_YAW = 0.678, MAP_TILT = 0.898;
+export const wx = x => (x - (MAP_W - 1) / 2) * CELL;
+export const wz = z => (z - (MAP_D - 1) / 2) * CELL;
+
 export const MAX_TURN = 0.7;
 export const clampTurn = t => Math.max(-MAX_TURN, Math.min(MAX_TURN, t));
 
@@ -59,3 +64,25 @@ export const LAYOUT = STOP_DATA.map(s => ({
   rows: rowsOf(s.room),
   at: PATH.findIndex(([x, z]) => x === s.stand[0] && z === s.stand[1]),
 }));
+
+// Where stop i stands in the world: its size in tiles, the height of its floor (`base` is the height before the stairs' rise), and the centre of its floor.
+export function stopBox(i) {
+  const s = LAYOUT[i], w = s.rows[0].length, d = s.rows.length;
+  const base = s.rise ? -(i - 1) * STEP + STEP : -i * STEP;
+  return { w, d, base, y: s.rise ? base + STEP * 2 : base, cx: wx(s.x + (w - 1) / 2), cz: wz(s.z + (d - 1) / 2) };
+}
+
+// The camera a lesson's room gets in a W by H canvas whose stage leaves the rectangle inside `pad` (top, bottom, right): where it looks, plus the view offset that centres the room in that rectangle.
+export function lessonFrame(box, W, H, pad, turned, fovDeg) {
+  const fov = 2 * Math.tan(fovDeg * Math.PI / 360), fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), half = fov / 2 / H;
+  return {
+    goal: { x: box.cx, y: box.y, z: box.cz, dist: lessonDist(box.w * CELL, box.d * CELL, BASE_YAW, MAP_TILT, half * fw, half * fh, 0.85), yaw: BASE_YAW + turned, tilt: MAP_TILT },
+    offset: [W, H, W / 2 - fw / 2, H / 2 - (pad[0] + fh / 2), W, H],
+  };
+}
+
+// Where the camera sits for a goal of the kind lessonFrame returns.
+export function camPos({ x, y, z, dist, yaw, tilt }) {
+  const ct = Math.cos(tilt);
+  return [x + Math.sin(yaw) * ct * dist, y + Math.sin(tilt) * dist, z + Math.cos(yaw) * ct * dist];
+}

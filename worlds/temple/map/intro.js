@@ -44,3 +44,9 @@ export function introAt(ms, calm = false, out = {}) {
   out.done = ms >= length;
   return out;
 }
+
+// The milliseconds of the intro that bring the explorer to room `stop` and hold on it; `to` is the last millisecond of the hold, since a beat ends where the next begins.
+export function roomBeat(stop) {
+  const { beats } = TIMELINES.false, at = beats.findIndex(b => b.stop === stop);
+  return { from: beats[at - 2].ms0, to: beats[at].ms1 - 1 };
+}

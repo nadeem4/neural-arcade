@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Record</title>
-<style>html, body { margin: 0; background: #07080d; overflow: hidden; } canvas { display: block; }</style>
+<style>html, body { margin: 0; background: #07060a; overflow: hidden; } canvas { position: absolute; left: 0; top: 0; display: block; }</style>
 </head>
 <body>
-<canvas id="rec"></canvas>
+<canvas id="stage"></canvas>
+<canvas id="hud"></canvas>
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
 <script type="module" src="./page.js"></script>
 </body>
 </html>

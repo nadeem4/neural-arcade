@@ -1,69 +1,84 @@
-// The named shots of the record page. Each draws one beat of a lesson from the lesson's own sim, as a pure function of t (0 to 1 across the shot).
-import { TRIES, GOOD, TRAIN, START, MOVES, WHAT, foundIn, f1 } from '../concepts/learning-by-reward/sim.js';
+// The named shots of the record page. Each is a pure function of t (0 to 1 across the shot): the pose of the real temple stage (explorer, lantern, open pits) and the overlay text over it. Poses come from the lesson's own sim.
+import { TRIES, GOOD, TRAIN, MOVES, PITS, WHAT, foundIn, f1, rc } from '../concepts/learning-by-reward/sim.js';
 import { LEN, cutWalk, ansOf } from '../concepts/loop/sim.js';
-import { STOPS } from '../worlds/temple/stops.js';
-import { drawBoard, drawChips, drawRing, walkAt } from './draw.js';
+import { LAYOUT } from '../worlds/temple/map/layout.js';
+import { roomBeat } from '../worlds/temple/map/intro.js';
 
-const sum = steps => steps.reduce((t, x) => t + x.r, 0);
 const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const need = (ok, msg) => { if (!ok) throw new Error(msg); };
+const sum = steps => steps.reduce((t, x) => t + x.r, 0);
+const clamp = x => Math.min(1, Math.max(0, x));
 
-const INTRO_WALK = [{ from: 9, s2: 10, a: 3 }, { from: 10, s2: 11, a: 3 }];
+const ROOM = LAYOUT[0];
+const cell = s => { const [r, c] = rc(s); return [ROOM.x + c, ROOM.z + r]; };
+const SETTLE = 0.6;
 
-// One board and its chips for a list of steps walked from the start tile.
-function walked(ctx, L, steps, t, { chip, lit = false, found = new Set(), night = false, arrows = false, outcome = '' }) {
-  const w = walkAt(steps, t), done = steps.slice(0, w.done);
-  drawBoard(ctx, L, { lit, found, night, path: done, hero: w, arrows: new Map(arrows ? done.map(s => [s.from, s.a]) : []) });
-  drawChips(ctx, L, chip, f1(sum(done)), t >= 1 ? outcome : '');
-  return w;
+// A walk of sim steps ({ from, s2, a, out, r }) seen on the stage at t. A step into a pit lands in the first 60% of its time and falls in the rest. `lit` is the lantern, 0 to 1, as a function of how many steps have been walked.
+function walk(steps, t, { found = new Set(), all = false, lit = () => 1 }) {
+  const at = clamp(t) * steps.length, i = Math.min(Math.floor(at), steps.length - 1), f = at - i, st = steps[i];
+  const [r0, c0] = rc(st.from), [r1, c1] = rc(st.s2), [, dr, dc] = MOVES[st.a], pit = st.out === 'pit' && i === steps.length - 1;
+  const k = pit ? clamp(f / SETTLE) : f, fall = pit ? clamp((f - SETTLE) / (1 - SETTLE)) ** 2 : 0;
+  const bump = st.s2 === st.from ? Math.sin(f * Math.PI) * 0.18 : 0;
+  const r = r0 + (r1 - r0) * k + dr * bump, c = c0 + (c1 - c0) * k + dc * bump;
+  const open = all ? PITS : [...new Set([...found, ...(pit && f >= SETTLE ? [st.s2] : [])])];
+  return {
+    done: Math.floor(at),
+    scene: {
+      kind: 'lesson', at: [ROOM.x + c, ROOM.z + r], face: [dc, dr], fall, lit: lit(at), open: open.map(cell),
+      moving: t < 1 && !(pit && f >= SETTLE), clock: at * 0.45,
+    },
+  };
 }
-const withPit = (found, steps, t) => (t >= 1 && steps.at(-1).out === 'pit' ? new Set([...found, steps.at(-1).s2]) : found);
+const withScore = (steps, w) => f1(sum(steps.slice(0, w.done)));
 
 export const SHOTS = {
   'room-intro': {
     check() {},
-    draw(ctx, L, t) {
-      const w = walkAt(INTRO_WALK, t);
-      drawBoard(ctx, L, { lit: false, found: new Set(), night: t < 0.5, path: [], hero: w, arrows: new Map() });
-      drawChips(ctx, L, STOPS[0], null, '');
+    pose(t) {
+      const { from, to } = roomBeat(0);
+      return { scene: { kind: 'intro', ms: from + (to - from) * t }, hud: null };
     },
   },
   'blind-try': {
     check: ({ try: n }) => need(whole(n, 1, TRAIN), `blind-try needs args.try, a whole number from 1 to ${TRAIN}`),
-    draw(ctx, L, t, { try: n }) {
-      const steps = TRIES[n - 1].steps;
-      walked(ctx, L, steps, t, { chip: `Try ${n}`, found: withPit(foundIn(n - 1), steps, t), outcome: WHAT[TRIES[n - 1].out] });
+    pose(t, { try: n }) {
+      const run = TRIES[n - 1], w = walk(run.steps, t, { found: foundIn(n - 1) });
+      return { scene: w.scene, hud: { chip: `Try ${n}`, score: withScore(run.steps, w), outcome: t >= 1 ? WHAT[run.out] : '' } };
     },
   },
   'tries-run': {
     check: ({ from, to }) => need(whole(from, 1, TRAIN) && whole(to, from, TRAIN), `tries-run needs args.from and args.to, whole numbers from 1 to ${TRAIN} with from not above to`),
-    draw(ctx, L, t, { from, to }) {
-      const at = t * (to - from + 1), k = Math.min(Math.floor(at), to - from), n = from + k, steps = TRIES[n - 1].steps, local = at - k;
-      walked(ctx, L, steps, local, { chip: `Try ${n}`, found: withPit(foundIn(n - 1), steps, local), outcome: WHAT[TRIES[n - 1].out] });
+    pose(t, { from, to }) {
+      const at = t * (to - from + 1), k = Math.min(Math.floor(at), to - from), n = from + k, run = TRIES[n - 1], local = at - k;
+      const w = walk(run.steps, local, { found: foundIn(n - 1) });
+      return { scene: w.scene, hud: { chip: `Try ${n}`, score: withScore(run.steps, w), outcome: local >= 1 || t >= 1 ? WHAT[run.out] : '' } };
     },
   },
   'learned-walk': {
     check() {},
-    draw(ctx, L, t) {
-      walked(ctx, L, GOOD.steps, t, { chip: `After ${TRAIN} tries`, lit: true, arrows: true, outcome: WHAT[GOOD.out] });
+    pose(t) {
+      const w = walk(GOOD.steps, t, { all: true });
+      return { scene: w.scene, hud: { chip: `After ${TRAIN} tries`, score: withScore(GOOD.steps, w), outcome: t >= 1 ? WHAT[GOOD.out] : '' } };
     },
   },
   'loop-turn': {
     ring: true,
     check: ({ turn }) => need(whole(turn, 1, LEN), `loop-turn needs args.turn, a whole number from 1 to ${LEN}`),
-    draw(ctx, L, t, { turn }) {
-      const st = GOOD.steps[turn - 1], before = GOOD.steps.slice(0, turn - 1), answered = Math.max(0, (t - 0.5) * 2);
-      const hero = walkAt([st], answered), path = answered >= 1 ? [...before, st] : before;
-      drawBoard(ctx, L, { lit: true, found: new Set(), night: false, path, hero, arrows: new Map() });
-      drawChips(ctx, L, `Turn ${turn}`, f1(sum(path)), '');
-      drawRing(ctx, L, { hot: t < 0.5 ? 'pick' : 'answer', pickText: `chooses ${MOVES[st.a][0]}`, answerText: answered > 0 ? ansOf(st) : 'a reward and a new situation' });
+    pose(t, { turn }) {
+      const st = GOOD.steps[turn - 1], before = GOOD.steps.slice(0, turn - 1), answered = clamp((t - 0.5) * 2);
+      const w = walk([st], answered, { all: true }), done = answered >= 1 ? [...before, st] : before;
+      return {
+        scene: { ...w.scene, moving: answered > 0 && answered < 1 },
+        hud: { chip: `Turn ${turn}`, score: f1(sum(done)), outcome: '', ring: { hot: t < 0.5 ? 'pick' : 'answer', pickText: `chooses ${MOVES[st.a][0]}`, answerText: answered > 0 ? ansOf(st) : 'a reward and a new situation' } },
+      };
     },
   },
   'lantern-out': {
     check: ({ after }) => need([1, 2, 7].includes(after), 'lantern-out needs args.after, one of 1, 2 or 7'),
-    draw(ctx, L, t, { after }) {
-      const cut = cutWalk(after), w = walkAt(cut.steps, t), out = { pit: 'fell in a pit', wall: 'stuck at a wall', door: 'reached the door' }[cut.out];
-      walked(ctx, L, cut.steps, t, { chip: `Lantern out after turn ${after}`, lit: true, night: w.done >= after, outcome: out });
+    pose(t, { after }) {
+      const cut = cutWalk(after), says = { pit: 'fell in a pit', wall: 'stuck at a wall', door: 'reached the door' };
+      const w = walk(cut.steps, t, { all: true, lit: at => 1 - 0.97 * clamp((at - after) / 0.5) });
+      return { scene: w.scene, hud: { chip: `Lantern out after turn ${after}`, score: withScore(cut.steps, w), outcome: t >= 1 ? says[cut.out] : '' } };
     },
   },
 };
