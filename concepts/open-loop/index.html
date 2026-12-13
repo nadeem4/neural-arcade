@@ -83,18 +83,8 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Open loop</b><span>Sending commands without reading anything back to see what they did.</span></th><td>Playing the recorded script.</td></tr>
-        <tr><th scope="row"><b>Feedback</b><span>Reading what happened and correcting the next command.</span></th><td>The controller reading the lean and the distance.</td></tr>
-        <tr><th scope="row"><b>Error</b><span>The gap between where the robot is and where it should be.</span></th><td>The distance short of the flag.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tc"># open loop: the same commands, whatever happens</span>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">At this station</th><th scope="col">In Physical AI</th></tr></thead><tbody><tr><td>Playing the recorded script.</td><th scope="row"><b>Open loop</b><span>Sending commands without reading anything back to see what they did.</span></th></tr><tr><td>The controller reading the lean and the distance.</td><th scope="row"><b>Feedback</b><span>Reading what happened and correcting the next command.</span></th></tr><tr><td>The distance short of the flag.</td><th scope="row"><b>Error</b><span>The gap between where the robot is and where it should be.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tc"># open loop: the same commands, whatever happens</span>
 <span class="tk">for</span> command <span class="tk">in</span> script:
     robot.<span class="tf">drive</span>(command)
     time.<span class="tf">sleep</span>(<span class="tn">0.02</span>)
@@ -103,9 +93,7 @@
 <span class="tk">while</span> <span class="tk">not</span> robot.<span class="tf">at</span>(flag):
     lean, spin = robot.<span class="tf">read_imu</span>()
     robot.<span class="tf">drive</span>(<span class="tn">60</span> * lean + <span class="tn">14</span> * spin + <span class="tn">6</span> * (robot.x - flag.x))
-    time.<span class="tf">sleep</span>(<span class="tn">0.02</span>)</code></pre>
-      <p>The first loop never reads the robot, so one dusty patch of floor throws off every command after it. The second reads the robot every time and fixes the error while it is still small. A warehouse robot that drives a fixed route by counting wheel turns is open loop, and it drifts until something corrects it.</p>
-    </details>
+    time.<span class="tf">sleep</span>(<span class="tn">0.02</span>)</code></pre><p>The first loop never reads the robot, so one dusty patch of floor throws off every command after it. The second reads the robot every time and fixes the error while it is still small. A warehouse robot that drives a fixed route by counting wheel turns is open loop, and it drifts until something corrects it.</p></details>
   </section>
 </div>
 

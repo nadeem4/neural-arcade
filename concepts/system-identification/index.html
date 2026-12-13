@@ -83,28 +83,16 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>System identification</b><span>Measuring a real machine and setting the simulator's numbers so that it behaves the same way.</span></th><td>You pushed the yard, then turned the lab's two dials until its leans matched the yard's.</td></tr>
-        <tr><th scope="row"><b>Push test</b><span>A set of pushes of different sizes, with the biggest lean after each one written down.</span></th><td>Six pushes from 10 to 60 newtons, on two controllers, each read at an early and a late moment, gave twenty-four lean numbers.</td></tr>
-        <tr><th scope="row"><b>Gap</b><span>The average number of degrees by which the lab's leans differ from the yard's.</span></th><td>The lab as it was built was more than a degree from the yard. The matched lab was under a fifth of a degree.</td></tr>
-      </tbody>
-    </table>
     <p>The last two lessons gave two answers to a lab that is wrong about the yard: guess what the yard is like, or practise in many labs. This lesson measures instead. The yard is pushed with six sizes of push, on two controllers, and the biggest lean is written down soon after each push and again later. The lab robot gets the same pushes, and two dials change the lab: how late the motor answers a command, and how much extra weight the robot carries. The gap is the average number of degrees between the two sets of leans. Turning the dials until the gap is small makes the lab behave like the yard in these tests.</p>
     <p>Two moments are measured because they show different things. Soon after a push, a motor that answers late has not yet caught the robot, so the early lean shows the delay. Later, the extra weight decides how far the robot has gone over, so the late lean shows the weight. With the late look alone, three different labs fitted the yard about as well; with both, one lab fits clearly better than the rest: the one with the yard's own delay and weight. A robot trained in that lab stayed up in all 20 yard pushes, and one trained in the lab as it was built stayed up in none. The last step adds a little variety around the numbers you measured, and that robot stayed up in all 20 as well.</p>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>yard = [<span class="tf">push_test</span>(yard_robot, f) <span class="tk">for</span> f <span class="tk">in</span> (<span class="tn">10</span>, <span class="tn">20</span>, <span class="tn">30</span>, <span class="tn">40</span>, <span class="tn">50</span>, <span class="tn">60</span>)]
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">At this station</th><th scope="col">In Physical AI</th></tr></thead><tbody><tr><td>You pushed the yard, then turned the lab's two dials until its leans matched the yard's.</td><th scope="row"><b>System identification</b><span>Measuring a real machine and setting the simulator's numbers so that it behaves the same way.</span></th></tr><tr><td>Six pushes from 10 to 60 newtons, on two controllers, each read at an early and a late moment, gave twenty-four lean numbers.</td><th scope="row"><b>Push test</b><span>A set of pushes of different sizes, with the biggest lean after each one written down.</span></th></tr><tr><td>The lab as it was built was more than a degree from the yard. The matched lab was under a fifth of a degree.</td><th scope="row"><b>Gap</b><span>The average number of degrees by which the lab's leans differ from the yard's.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>yard = [<span class="tf">push_test</span>(yard_robot, f) <span class="tk">for</span> f <span class="tk">in</span> (<span class="tn">10</span>, <span class="tn">20</span>, <span class="tn">30</span>, <span class="tn">40</span>, <span class="tn">50</span>, <span class="tn">60</span>)]
 
 <span class="tk">def</span> <span class="tf">gap</span>(delay, weight):
     lab = [<span class="tf">push_test</span>(<span class="tf">Lab</span>(delay, weight), f) <span class="tk">for</span> f <span class="tk">in</span> (<span class="tn">10</span>, <span class="tn">20</span>, <span class="tn">30</span>, <span class="tn">40</span>, <span class="tn">50</span>, <span class="tn">60</span>)]
     <span class="tk">return</span> <span class="tf">mean</span>(<span class="tf">abs</span>(a - b) <span class="tk">for</span> a, b <span class="tk">in</span> <span class="tf">zip</span>(lab, yard))
 
-best = <span class="tf">min</span>(<span class="tf">product</span>(<span class="tf">range</span>(<span class="tn">7</span>), <span class="tf">range</span>(<span class="tn">7</span>)), key=<span class="tk">lambda</span> dw: <span class="tf">gap</span>(*dw))</code></pre>
-      <p>Measure the yard once, then search the lab's settings for the one whose leans are closest to it.</p>
-    </details>
+best = <span class="tf">min</span>(<span class="tf">product</span>(<span class="tf">range</span>(<span class="tn">7</span>), <span class="tf">range</span>(<span class="tn">7</span>)), key=<span class="tk">lambda</span> dw: <span class="tf">gap</span>(*dw))</code></pre><p>Measure the yard once, then search the lab's settings for the one whose leans are closest to it.</p></details>
   </section>
 </div>
 

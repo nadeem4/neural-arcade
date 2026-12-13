@@ -1,22 +1,19 @@
   <section id="writeup">
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>P</b><span>A push that grows with how big the error is now.</span></th><td>The push toward the flag, in proportion to the distance.</td></tr>
-        <tr><th scope="row"><b>D</b><span>A push against how fast the error is changing.</span></th><td>The braking that stopped the robot at the mark.</td></tr>
-        <tr><th scope="row"><b>I</b><span>A push that grows for as long as the error has lasted.</span></th><td>The part that removed the gap the slope left.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>P</th><td>A push that grows with how big the error is now.</td><td>The push toward the flag, in proportion to the distance.</td></tr>
+        <tr><th>D</th><td>A push against how fast the error is changing.</td><td>The braking that stopped the robot at the mark.</td></tr>
+        <tr><th>I</th><td>A push that grows for as long as the error has lasted.</td><td>The part that removed the gap the slope left.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>total = 0
+    </div>
+    <div data-code>
+      <pre>total = 0
 while True:
     error = robot.x - flag.x
     total += error * 0.02
     speed = robot.speed
     robot.drive(P * error + D * speed + I * total)
-    time.sleep(0.02)</code></pre>
+    time.sleep(0.02)</pre>
       <p>P reads the error now, D reads how fast it is changing and I adds it up over time. A robot vacuum holding a line along a wall does the same, and the wall is the mark it keeps pulling itself back to.</p>
-    </details>
+    </div>
   </section>

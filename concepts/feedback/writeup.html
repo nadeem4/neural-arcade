@@ -1,20 +1,17 @@
   <section id="writeup">
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Feedback</b><span>Reading what happened and using it to set the next command.</span></th><td>The controller reading the lean 50 times a second.</td></tr>
-        <tr><th scope="row"><b>Proportional</b><span>A push that grows in step with the error.</span></th><td>The motors push back with the dial's number times the lean.</td></tr>
-        <tr><th scope="row"><b>Gain</b><span>The number that says how strong the push is for each bit of error.</span></th><td>The push back strength dial.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Feedback</th><td>Reading what happened and using it to set the next command.</td><td>The controller reading the lean 50 times a second.</td></tr>
+        <tr><th>Proportional</th><td>A push that grows in step with the error.</td><td>The motors push back with the dial's number times the lean.</td></tr>
+        <tr><th>Gain</th><td>The number that says how strong the push is for each bit of error.</td><td>The push back strength dial.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>kp = 8
+    </div>
+    <div data-code>
+      <pre>kp = 8
 while True:
     lean = robot.read_imu()
     robot.drive(kp * lean)
-    time.sleep(0.02)</code></pre>
+    time.sleep(0.02)</pre>
       <p>Each pass reads the lean and pushes back by kp times that lean. A small kp lets the lean grow, and a large kp throws the robot past upright. A warehouse robot holding a tall shelf upright on two wheels does the same, and it needs more than this one dial to keep still.</p>
-    </details>
+    </div>
   </section>
