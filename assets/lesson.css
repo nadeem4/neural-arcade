@@ -105,7 +105,6 @@
 
 /* write-up: folded Python */
 
-
 .incode { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .incode summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 18px; cursor: pointer; list-style: none; }
 .incode summary::-webkit-details-marker { display: none; }
