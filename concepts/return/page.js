@@ -1,16 +1,16 @@
-// Lesson 6 on the temple stage: four scenes in the tiled chamber. The walks and every printed line live in ./sim.js.
+// Lesson 6 on the temple stage: five scenes in the tiled chamber. The walks and every printed line live in ./sim.js.
 import { mount } from '../../worlds/temple/index.js';
 import { sheetTable, seg } from '../../assets/stage/stage.js';
 import { ICON } from '../../assets/stage/icons.js';
 import { f1 } from '../../games/maze/lesson-room.js';
 import { CHAMBER, ALT, START } from '../state/sim.js';
-import { WALKS, CHEST_TILE, RATES, LOW, total, other, sumHtml, firstTale, secondTale, returnsRows, discRows, lowTale, rateRows, flipTale, flipMeans } from './sim.js';
+import { WALKS, CHEST_TILE, RATES, LOW, total, other, sumHtml, firstTale, secondTale, returnsRows, discRows, darkRows, darkTale, darkMeans, lowTale, rateRows, flipTale, flipMeans } from './sim.js';
 
 const gold = n => `${ICON.coin}Gold ${f1(n)}`;
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
-  let first, second, lowSet, tried, rate;
-  const reset = () => { first = second = null; lowSet = false; tried = []; rate = 1; };
+  let first, second, sent, lowSet, tried, rate;
+  const reset = () => { first = second = null; sent = false; lowSet = false; tried = []; rate = 1; };
   const openSync = () => { view.set({ at: START }); chips('', ''); };
   const endView = id => { view.set({ at: CHEST_TILE[id], outcome: id, e: .4 }); chips(`Step ${WALKS[id].length}`, gold(total(id))); };
   const pick = done => ['small', 'big'].map(id => btn(`Walk to the ${id} chest`, id, { off: done.includes(id) })).join('');
@@ -53,11 +53,22 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => secondTale(first),
     extra: () => cells(returnsRows(1), ['', 'Steps', 'Return']),
     means: 'So far every reward counts the same, however late it arrives.',
-    next: `Press <b>Next</b>, then press <b>${LOW}</b> under Discount. Does the big chest still win when later gold counts for less?`,
+    next: 'Press <b>Next</b>, then send 1,000 explorers to each chest. What is the far chest worth when the lantern can go out on the way?',
     sync: () => { const id = second || first; if (id) endView(id); else openSync(); },
   }, {
+    title: 'The lantern can go out',
+    task: 'A draught blows through the chamber. After every step there is 1 chance in 10 that the lantern goes out. In the dark the walk ends, and the explorer keeps only the gold it has so far. Send 1,000 explorers to each chest.',
+    controls: () => btn('Send 1,000 explorers to each chest', 'send', { off: sent }),
+    act: async () => { sent = true; chips('1,000 explorers', ''); },
+    done: () => sent,
+    tale: darkTale,
+    extra: () => cells(darkRows(), ['', 'Small chest', 'Big chest']),
+    means: darkMeans,
+    next: `Press <b>Next</b>, then press <b>${LOW}</b> under Discount. Does the big chest still win when the lantern goes out half the time?`,
+    sync: () => { view.set({ at: START }); chips(sent ? '1,000 explorers' : '', ''); },
+  }, {
     title: 'Gold later counts less',
-    task: `Set the discount to ${LOW}. A discount of ${LOW} means each step later counts ${LOW} times as much as the step before.`,
+    task: `Set the discount to ${LOW}. A discount of ${LOW} means each step later counts ${LOW} times as much as the step before. That is a lantern that goes out half the time.`,
     controls: () => seg('Discount', btn('1', 'rate1', { on: !lowSet, off: true }) + btn(String(LOW), 'low', { on: lowSet, off: lowSet })),
     act: async () => { lowSet = true; chips(`Discount ${LOW}`, ''); },
     done: () => lowSet,
@@ -85,7 +96,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     map: CHAMBER,
     STEPS,
     reset,
-    auto: { 4: async () => { for (const g of RATES) { await STEPS[3].act('g' + g); paint(); await view.wait(520); } } },
+    auto: { 5: async () => { for (const g of RATES) { await STEPS[4].act('g' + g); paint(); await view.wait(520); } } },
     OPEN: {
       story: 'The lantern burns oil',
       title: 'Two chests in one room',

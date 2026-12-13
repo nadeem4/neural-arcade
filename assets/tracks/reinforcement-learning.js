@@ -65,8 +65,8 @@ export default {
           ] },
         { id: 'return', title: 'Return', game: 'maze', video: null, status: 'live',
           question: 'Would you take a small chest 2 steps away, or a big one 6 steps away?',
-          learn: "You'll learn what the return is, and how the discount changes what the explorer chooses.",
-          takeaway: 'The return of a walk adds up its rewards, and the discount says how much later rewards count. What is best depends on how much the explorer cares about later gold.',
+          learn: "You'll learn what the return is, why gold that comes later counts for less, and how the discount changes what the explorer chooses.",
+          takeaway: 'The return of a walk adds up its rewards, and the discount says how much later rewards count. Later gold counts for less because it is less sure, and what is best depends on how much the explorer cares about it.',
           says: 'The return is every reward of a walk added up. A discount makes gold that arrives later count for less, so a far-off big prize can lose to a near one.',
           wild: [
             w('maze', 'The return of a walk is the sum of the rewards on its steps.'),

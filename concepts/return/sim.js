@@ -1,4 +1,5 @@
 // Lesson 6: the walks to the two chests of the tiled chamber, how a discount shrinks their gold, and the lines the scenes print. Pure, no DOM.
+import { mulberry32 } from '../../engine/rng.js';
 import { mathHtml } from '../../assets/tracks/math.js';
 import { run, f1, f2, GAMMA } from '../../games/maze/lesson-room.js';
 import { CHAMBER, SMALL, BIG, toward } from '../state/sim.js';
@@ -48,3 +49,38 @@ export const rateRows = tried => RATES.map(g => {
 
 export const flipTale = () => `The winner changes with the discount: ${RATES.map(g => `at ${g} the ${bigger(g)} chest`).join(', ')}. The return of a walk is not a fact about the room alone. It also depends on how much the explorer cares about later gold.`;
 export const flipMeans = `From here on the temple uses ${GAMMA}. Next the explorer stops choosing walk by walk and carves a set of arrows for the whole chamber.`;
+
+const OUT = 1 - GAMMA;
+const DARK_SEED = 1;
+const SENT = 1000;
+const DARK = (() => {
+  const rng = mulberry32(DARK_SEED);
+  return Object.fromEntries(['small', 'big'].map(id => {
+    let reached = 0, gold = 0;
+    const rs = WALKS[id].map(c => c.r);
+    for (let i = 0; i < SENT; i++) {
+      for (let k = 0; k < rs.length; k++) {
+        gold += rs[k];
+        if (k === rs.length - 1) reached++;
+        else if (rng() < OUT) break;
+      }
+    }
+    return [id, { reached, mean: gold / SENT }];
+  }));
+})();
+
+export const dark = id => DARK[id];
+const of1000 = n => `${n} of 1,000`;
+
+const both = f => ['small', 'big'].map(f);
+const darkTable = [
+  ['Steps away', ...both(id => WALKS[id].length)],
+  ['Return if the lantern never goes out', ...both(id => f2(total(id)))],
+  ['Explorers that reached the chest', ...both(id => of1000(dark(id).reached))],
+  ['Gold each explorer collected, on average', ...both(id => f2(dark(id).mean))],
+  [`Return with each later step counted ${GAMMA} times as much`, ...both(id => f2(total(id, GAMMA)))],
+];
+export const darkRows = () => ({ rows: darkTable, win: darkTable.length - 1 });
+
+export const darkTale = () => `Only ${of1000(dark('big').reached)} explorers reached the big chest, so its walk paid ${f2(dark('big').mean)} gold on average, not ${f2(total('big'))}. The small chest is close, so ${dark('small').reached} reached it and its walk paid ${f2(dark('small').mean)}.`;
+export const darkMeans = `Gold that is far away is less sure, so it is worth less today. Counting each step later ${GAMMA} times as much gives the same answer without sending anyone. That multiplier is the discount.`;

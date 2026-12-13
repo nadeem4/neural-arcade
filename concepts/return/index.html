@@ -46,7 +46,7 @@
   <div class="crumb"><a href="../../reinforcement-learning/">Reinforcement learning</a> / Part 3: A chain of decisions</div>
   <h1>Lesson 6: Return</h1>
   <p class="question">Would you take a small chest 2 steps away, or a big one 6 steps away?</p>
-  <p class="learn">You'll learn what the return is, and how the discount changes what the explorer chooses.</p>
+  <p class="learn">You'll learn what the return is, why gold that comes later counts for less, and how the discount changes what the explorer chooses.</p>
   <p class="way"><span>2 of 5 in this part</span><span class="segs" aria-hidden="true"><i data-id="state"></i><i data-id="return" class="cur"></i><i data-id="policy"></i><i data-id="value"></i><i data-id="mdp"></i></span></p>
 </section>
 
@@ -75,7 +75,7 @@
     <div class="st-irow"><button class="st-b st-go" data-st="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Step inside</button></div>
   </div><div class="st-ld" role="status" aria-live="polite"><p class="st-ld-k">Lesson 6</p><h2>The tiled chamber</h2><p class="st-ld-sub">Return</p><div class="st-ld-track" aria-hidden="true"><i></i></div><p class="st-ld-say">Lighting the torches.</p></div>
 </div></div>
-  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The return of a walk adds up its rewards, and the discount says how much later rewards count. What is best depends on how much the explorer cares about later gold.</p><p class="fin-go"><a class="btn primary" href="../../concepts/policy/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 7: Policy</span></a><a class="btn" href="../../reinforcement-learning/#room-3">Back to the temple</a></p></div>
+  <div class="finish" id="finish" hidden><p class="fin-label">Lesson complete</p><p class="fin-take">The return of a walk adds up its rewards, and the discount says how much later rewards count. Later gold counts for less because it is less sure, and what is best depends on how much the explorer cares about it.</p><p class="fin-go"><a class="btn primary" href="../../concepts/policy/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 7: Policy</span></a><a class="btn" href="../../reinforcement-learning/#room-3">Back to the temple</a></p></div>
 </section>
 <p class="own">In this lesson: The return of a walk is the sum of the rewards on its steps.</p>
 <section class="idea"><h2>The idea</h2><p>The return is every reward of a walk added up. A discount makes gold that arrives later count for less, so a far-off big prize can lose to a near one.</p></section>
@@ -86,8 +86,97 @@
 </div>
 <div id="read">
   <section id="writeup">
-    <p>A walk earns a reward on every step: a little oil burned on the way, and the gold of a chest at the end. Add them up and you have the return of the walk. The discount decides how much the later rewards count, and that can change which chest is the better choice.</p>
-    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The gold a walk collects, less the oil it burns.</td><th scope="row"><b>Return</b><span>Every reward of a walk, added up.</span></th></tr><tr><td>At 0.5, each step later counts half as much.</td><th scope="row"><b>Discount</b><span>How much a reward counts for each step it arrives later.</span></th></tr></tbody></table>
+    <h2 id="w-words">The words for what you just did</h2><p>A <b>reward</b> belongs to one step. A <b>return</b> belongs to a whole walk. Two walks from the same tile have two different returns, and the explorer wants the walk with the bigger one.</p><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The gold a walk collects, less the oil it burns.</td><th scope="row"><b>Return</b><span>Every reward of a walk, added up.</span></th></tr><tr><td>At 0.9, each step later counts 0.9 times as much.</td><th scope="row"><b>Discount</b><span>How much a reward counts for each step it arrives later.</span></th></tr></tbody></table>
+
+    <h2>In a picture</h2>
+    <p>Here are both walks with the discount at 0.9. Under each step is what it counts for, and the bar shrinks as the step gets later.</p>
+    <div class="rt-walks" role="img" aria-label="The walk to the small chest counts for 2.51 gold and the walk to the big chest for 5.44, with each later step counted 0.9 times as much.">
+      <div class="rt-walk"><h3>Walk to the small chest</h3><ol><li><b>&minus;0.1</b><i style="--f:1.0"></i><span>&times; 1.00</span><em>&minus;0.10</em></li><li><b>2.9</b><i style="--f:0.9"></i><span>&times; 0.90</span><em>2.61</em></li></ol><p>Return: <b>2.51</b></p></div>
+      <div class="rt-walk"><h3>Walk to the big chest</h3><ol><li><b>&minus;0.1</b><i style="--f:1.0"></i><span>&times; 1.00</span><em>&minus;0.10</em></li><li><b>&minus;0.1</b><i style="--f:0.9"></i><span>&times; 0.90</span><em>&minus;0.09</em></li><li><b>&minus;0.1</b><i style="--f:0.81"></i><span>&times; 0.81</span><em>&minus;0.08</em></li><li><b>&minus;0.1</b><i style="--f:0.73"></i><span>&times; 0.73</span><em>&minus;0.07</em></li><li><b>&minus;0.1</b><i style="--f:0.66"></i><span>&times; 0.66</span><em>&minus;0.07</em></li><li><b>9.9</b><i style="--f:0.59"></i><span>&times; 0.59</span><em>5.85</em></li></ol><p>Return: <b>5.44</b></p></div>
+    </div>
+    <p>The big chest still wins at 0.9, but its 9.9 gold on step 6 counts for only 5.85.</p>
+
+    <h2>Why count later gold for less?</h2>
+    <p>Nothing in the room forces a discount. The person who sets the task chooses it, for two reasons.</p>
+    <ol class="grow">
+      <li>
+        <div>
+          <span class="grow-when">Reason 1</span>
+          <h3>Later gold is less sure</h3>
+          <dl>
+            <dt>The situation</dt><dd>A long walk has more chances to go wrong. Say the lantern goes out 1 time in 10 after every step.</dd>
+            <dt>So</dt><dd>Of 100 explorers, 90 reach the small chest and about 59 reach the big one. The big chest's 10 gold is worth about 5.9 on average.</dd>
+            <dt>The discount</dt><dd>A discount of 0.9 does the same sum: 0.9 multiplied by itself 5 times is 0.59.</dd>
+          </dl>
+        </div>
+        <div class="rt-pair"><figure><div class="rt-dots" role="img" aria-label="90 of 100 marks filled: 90 of 100 explorers reach the small chest."><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>90 of 100</b> reach the small chest</figcaption></figure><figure><div class="rt-dots" role="img" aria-label="59 of 100 marks filled: 59 of 100 explorers reach the big chest."><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i class="rt-fill"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption><b>59 of 100</b> reach the big chest</figcaption></figure></div>
+      </li>
+      <li>
+        <div>
+          <span class="grow-when">Reason 2</span>
+          <h3>A sum that never ends</h3>
+          <dl>
+            <dt>The situation</dt><dd>Picture a tile that pays 1 gold every step, and a walk that never leaves it.</dd>
+            <dt>Without a discount</dt><dd>The return grows for ever. Every endless walk is worth "infinitely much", so no two of them can be compared.</dd>
+            <dt>With a discount of 0.9</dt><dd>The return settles at 10, a number the explorer can compare with any other walk.</dd>
+          </dl>
+        </div>
+        <div class="grow-pic" role="img" aria-label="After 1, 5, 20 and 50 steps the plain sum is 1, 5, 20 and 50, and the discounted sum is 1.00, 4.10, 8.78 and 9.95.">
+          <div class="grow-row grow-4 grow-head"><span>Steps</span><span>1</span><span>5</span><span>20</span><span>50</span></div>
+          <div class="grow-row grow-4"><span>Discount 1</span><i>1</i><i>5</i><i>20</i><i>50</i></div>
+          <div class="grow-row grow-4 grow-full"><span>Discount 0.9</span><i>1.00</i><i>4.10</i><i>8.78</i><i>9.95</i></div>
+        </div>
+      </li>
+    </ol>
+    <p>A discount also makes a short walk beat a long walk to the same chest. In this room the lantern oil already does that job, because every step costs 0.1 gold.</p>
+    <p>A discount near 1 makes a patient explorer that walks far for a big chest. A discount near 0 makes an impatient one that takes whatever is close. The temple uses 0.9 from here on.</p>
+
+    <h2>What comes next</h2>
+    <p>You compared two walks. A real room has far too many walks to try each one, and the next lessons deal with that.</p>
+    <ol class="grow">
+      <li class="grow-now">
+        <div>
+          <span class="grow-when">Now: this lesson</span>
+          <h3>A return for each walk</h3>
+          <dl>
+            <dt>The situation</dt><dd>There are two walks, one to each chest.</dd>
+            <dt>So</dt><dd>Work out both returns and take the bigger one.</dd>
+          </dl>
+        </div>
+        <div class="grow-pic" role="img" aria-label="At discount 0.9 the small chest walk returns 2.51 and the big chest walk 5.44.">
+          <div class="grow-row grow-head"><span></span><span>Small</span><span>Big</span></div>
+          <div class="grow-row grow-full"><span>Return</span><i>2.51</i><i class="grow-hot">5.44</i></div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <span class="grow-when">Next: <a href="../policy/">lessons 7</a> and <a href="../value/">8</a></span>
+          <h3>Arrows, then a number on every tile</h3>
+          <dl>
+            <dt>What changes</dt><dd>The explorer can start on any tile, and from each tile there are thousands of walks.</dd>
+            <dt>So</dt><dd><a href="../policy/">Lesson 7</a> carves one arrow on every tile, so each tile has one walk and one return. <a href="../value/">Lesson 8</a> writes that return on the tile. That number is the tile's <b>value</b>.</dd>
+          </dl>
+        </div>
+        <div class="grow-go">
+          <a class="btn" href="../policy/">Lesson 7: Policy <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn" href="../value/">Lesson 8: Value <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </li>
+      <li>
+        <div>
+          <span class="grow-when">Then: <a href="../bellman-equation/">lesson 10</a></span>
+          <h3>One step ahead is enough</h3>
+          <dl>
+            <dt>What changes</dt><dd>The explorer stops adding up whole walks.</dd>
+            <dt>So</dt><dd>A tile's number is the gold of the next step plus 0.9 times the next tile's number. That 0.9 is the discount from this lesson.</dd>
+          </dl>
+        </div>
+        <div class="grow-go">
+          <a class="btn" href="../bellman-equation/">Lesson 10: One step ahead: the Bellman equation <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </li>
+    </ol>
+
     <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tk">def</span> <span class="tf">walk_return</span>(rewards, discount):
     total = <span class="tn">0</span>
     <span class="tk">for</span> step, reward <span class="tk">in</span> <span class="tf">enumerate</span>(rewards):
@@ -96,7 +185,7 @@
   </section>
 </div>
 
-<section class="take"><h2>The lesson</h2><p class="takeaway">The return of a walk adds up its rewards, and the discount says how much later rewards count. What is best depends on how much the explorer cares about later gold.</p></section>
+<section class="take"><h2>The lesson</h2><p class="takeaway">The return of a walk adds up its rewards, and the discount says how much later rewards count. Later gold counts for less because it is less sure, and what is best depends on how much the explorer cares about it.</p></section>
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/state/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/state/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/policy/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 7: Policy</span></a></div>
 </main>

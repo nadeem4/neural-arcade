@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { mathHtml } from '../assets/tracks/math.js';
 import { lessonById } from '../assets/tracks/model.js';
-import { WALKS, RATES, QUESTION, total, bigger, sumHtml, discRows, returnsRows, rateRows, firstTale, secondTale, lowTale, flipTale } from '../concepts/return/sim.js';
+import { GAMMA } from '../games/maze/lesson-room.js';
+import { WALKS, RATES, QUESTION, total, bigger, sumHtml, discRows, returnsRows, rateRows, firstTale, secondTale, lowTale, flipTale, dark, darkRows, darkTale } from '../concepts/return/sim.js';
 
 describe('lesson 6: the two chests of the tiled chamber', () => {
   it('the small chest is 2 steps away and the big chest 6, and the config question says so', () => {
@@ -38,5 +40,52 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
     expect(rateRows([1, 0.5])[1]).toEqual(['Discount 0.9', 'not tried', 'not tried', '']);
     expect(rateRows([1, 0.5])[3]).toEqual(['Discount 0.5', '1.35', '0.12', 'Small chest']);
     expect(flipTale()).toContain('at 1 the big chest, at 0.9 the big chest, at 0.7 the small chest, at 0.5 the small chest');
+  });
+
+  it('the lantern goes out 1 time in 10, and 1,000 seeded explorers per chest land near the discounted return', () => {
+    expect(Math.abs(dark('big').mean - total('big', 0.9))).toBeLessThan(0.15);
+    expect(Math.abs(dark('small').mean - total('small', 0.9))).toBeLessThan(0.1);
+    expect(dark('big').mean).toBeGreaterThan(dark('small').mean);
+  });
+
+  it('the dark table lists steps, the plain return, who arrived, the gold they collected and the discounted return', () => {
+    const t = darkRows();
+    expect(t.rows).toEqual([
+      ['Steps away', 2, 6],
+      ['Return if the lantern never goes out', '2.80', '9.40'],
+      ['Explorers that reached the chest', '887 of 1,000', '596 of 1,000'],
+      ['Gold each explorer collected, on average', '2.47', '5.49'],
+      ['Return with each later step counted 0.9 times as much', '2.51', '5.44'],
+    ]);
+    expect(t.win).toBe(4);
+  });
+
+  it('the dark tale quotes the seeded counts', () => {
+    expect(darkTale()).toBe('Only 596 of 1,000 explorers reached the big chest, so its walk paid 5.49 gold on average, not 9.40. The small chest is close, so 887 reached it and its walk paid 2.47.');
+  });
+
+  it('In a picture, Why count later gold for less? and What comes next sit between the words table and the code', () => {
+    const w = readFileSync(new URL('../concepts/return/writeup.html', import.meta.url), 'utf8');
+    const at = ['data-words', '<h2>In a picture</h2>', '<h2>Why count later gold for less?</h2>', '<h2>What comes next</h2>', 'data-code'].map(s => w.indexOf(s));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+
+  it('every number the write-up prints is worked out from the walks and the discount', () => {
+    const w = readFileSync(new URL('../concepts/return/writeup.html', import.meta.url), 'utf8').replace(/&minus;/g, '-');
+    const g = GAMMA, neg = v => (v < 0 ? `-${(-v).toFixed(2)}` : v.toFixed(2));
+    for (const id of ['small', 'big']) {
+      WALKS[id].forEach((c, k) => {
+        expect(w).toContain(`<em>${neg(c.r * g ** k)}</em>`);
+        expect(w).toContain(`&times; ${(g ** k).toFixed(2)}`);
+      });
+      expect(w).toContain(`Return: <b>${total(id, g).toFixed(2)}</b>`);
+    }
+    expect(w).toContain(`counts for only ${(WALKS.big.at(-1).r * g ** 5).toFixed(2)}`);
+    expect(w).toContain(`<b>${Math.round(100 * g)} of 100</b>`);
+    expect(w).toContain(`<b>${Math.round(100 * g ** 5)} of 100</b>`);
+    expect(w).toContain(`is ${(g ** 5).toFixed(2)}`);
+    for (const n of [1, 5, 20, 50]) expect(w).toContain(`<i>${((1 - g ** n) / (1 - g)).toFixed(2)}</i>`);
+    expect(w).toContain(`settles at ${Math.round(1 / (1 - g))}`);
   });
 });
