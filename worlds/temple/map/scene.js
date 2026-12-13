@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, CELL, STEP, BASE_YAW, MAP_TILT, wx, wz, clampTurn, stopBox, lessonFrame, camPos } from './layout.js';
+import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, CELL, STEP, BASE_YAW, MAP_TILT, wx, wz, clampTurn, stopBox, heroAt, lessonFrame, camPos } from './layout.js';
 import { makeHero } from './hero.js';
 import { propSpots } from './props.js';
 import { introAt } from './intro.js';
@@ -296,6 +296,15 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     sp.scale.setScalar(size);
     return sp;
   };
+  const doorMark = new THREE.Group();
+  {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.95, 32), new THREE.MeshBasicMaterial({ color: 0xffcf5a, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, fog: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06;
+    const glow = halo(3); glow.position.y = 1;
+    doorMark.add(ring, glow);
+    doorMark.visible = false;
+    scene.add(doorMark);
+  }
   scene.add(new THREE.HemisphereLight(0x4a5a8c, 0x120c08, 0.5));
   const moon = new THREE.DirectionalLight(0x8ea4d8, 0.35);
   moon.position.set(6, 12, 8);
@@ -502,13 +511,15 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     },
     seek: drawIntro,
     // Draws a lesson room from a pose alone: no clock and no easing, so a frame never depends on the one before it. `lit` is the room's torch and the explorer's own light (0 is out).
-    seekLesson({ x, z, face, fall = 0, lit = 1, open, turn = 0, moving = false, clock = 0 }) {
+    seekLesson({ at, door, face, fall = 0, lit = 1, open, turn = 0, moving = false, clock = 0 }) {
       turned = clampTurn(turn); frame();
       Object.assign(cam, goal);
-      heroBase = level.get(key(Math.round(x), Math.round(z))) ?? stops[active].y;
+      heroBase = level.get(key(Math.round(at[0]), Math.round(at[1]))) ?? stops[active].y;
       hero.rotation.y = Math.atan2(face[0], face[1]);
-      hero.position.set(wx(x), heroBase - 2.4 * fall, wz(z));
+      hero.position.set(...heroAt({ at, fall }, heroBase));
       setCovers(open);
+      doorMark.visible = !!door;
+      if (door) doorMark.position.set(wx(door[0]), heroBase, wz(door[1]));
       flames.forEach((p, i) => { p.userData.lit = i === active ? lit : 0.08; });
       if (warrior) { warrior.pose(moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.setTime(clock); }
       dust.position.y = 0;
@@ -523,6 +534,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
       }
       mode = m;
       if (m !== 'map' && m !== 'lesson') { active = -1; camera.clearViewOffset(); }
+      doorMark.visible = false;
       trail.visible = m !== 'lesson';
       props.forEach(o => { o.visible = m !== 'lesson'; });
       if (m === 'map') frame();

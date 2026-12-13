@@ -1,4 +1,6 @@
 // The 2D overlay of the record page, drawn over the stage: score chips, the outcome line, the loop diagram and the caption, in the site's type. Pure functions of a 2D context and numbers; no transforms.
+import { MAX_TURN } from '../worlds/temple/map/layout.js';
+
 const FONT = '"Schibsted Grotesk", "Segoe UI", sans-serif';
 const C = { door: '#ffcf5a', ink: '#ecedf3', dim: '#a0a9b4', chip: '#161b23' };
 
@@ -7,7 +9,7 @@ export function layout(w, h, ring = false) {
   const wide = w >= h, u = Math.min(w, h) / 1080;
   const S = { x: w * 0.05, y: h * 0.05, w: w * 0.9, h: h * 0.9 };
   const top = S.y + (ring ? S.h * 0.4 : 150 * u), bottom = h - (S.y + S.h) + 230 * u;
-  return { w, h, wide, u, S, chipY: S.y + 28 * u, outY: S.y + 124 * u, pad: [top, bottom, 0] };
+  return { w, h, wide, u, S, chipY: S.y + 28 * u, outY: S.y + 124 * u, pad: [top, bottom, wide ? 0.07 * w : 0], turn: wide ? -MAX_TURN : MAX_TURN };
 }
 
 export function text(ctx, t, x, y, { px, align = 'left', color = C.ink, weight = 700, max = Infinity }) {

@@ -5,7 +5,7 @@ import { makeRec, shotIds } from '../record/rec.js';
 import { TRIES, GOOD, MEANS, DOOR, PITS, foundIn, f1 } from '../concepts/learning-by-reward/sim.js';
 import { cutWalk } from '../concepts/loop/sim.js';
 import { introAt, roomBeat } from '../worlds/temple/map/intro.js';
-import { CELL, wx, wz, stopBox, lessonFrame, camPos } from '../worlds/temple/map/layout.js';
+import { CELL, wx, wz, stopBox, lessonFrame, camPos, heroAt } from '../worlds/temple/map/layout.js';
 import { buildPages } from '../assets/tracks/build.js';
 
 // A canvas context that records every call. Geometry calls also grow a bounding box of what is drawn.
@@ -161,10 +161,51 @@ describe('the 5% inset', () => {
     expect(without.f.texts.join(' ')).not.toContain('It walks');
   });
 
+  it('the explorer is placed on the corridor floor, or sunk into a pit by the fall, on every lesson frame', async () => {
+    const floor = stopBox(0).y;
+    for (const [lesson, list] of Object.entries(SHOTS)) {
+      const r = recorder(1920, 1080, lesson), total = await r.rec.load(list);
+      let sunk = 0;
+      for (let n = 0; n < total; n += 2) {
+        await r.rec.frame(n);
+        const pose = r.last().pose;
+        if (pose.kind !== 'lesson') continue;
+        const [x, y, z] = heroAt(pose, floor);
+        expect([x, y, z].every(Number.isFinite)).toBe(true);
+        expect(x).toBeGreaterThanOrEqual(wx(-0.5)); expect(x).toBeLessThanOrEqual(wx(8.5));
+        expect(z).toBeGreaterThanOrEqual(wz(-0.5)); expect(z).toBeLessThanOrEqual(wz(1.5));
+        expect(y).toBeLessThanOrEqual(floor); expect(y).toBeGreaterThanOrEqual(floor - 2.4);
+        if (pose.fall === 0) expect(y).toBe(floor); else sunk++;
+        expect(pose.door).toEqual([cellOf(DOOR)[0], cellOf(DOOR)[1]]);
+      }
+      if (lesson === 'learning-by-reward') expect(sunk).toBeGreaterThan(0);
+    }
+  });
+
+  it('the stage reads from the pose every key the pose carries, so no key is dropped and the explorer is never placed at NaN', () => {
+    const src = readFileSync(new URL('../worlds/temple/map/scene.js', import.meta.url), 'utf8');
+    const params = /seekLesson\(\{([^}]*)\}\)/.exec(src)[1].split(',').map(k => k.split('=')[0].trim());
+    return one(REWARD, { id: 'learned-walk', args: {}, frames: 30, caption: '' }, [1920, 1080], 10).then(({ last }) => {
+      const { kind, ...rest } = last().pose;
+      for (const k of Object.keys(rest)) expect(params).toContain(k);
+    });
+  });
+
+  it('the corridor fills most of the frame along its long side in both sizes', async () => {
+    for (const [w, h, least] of [[1920, 1080, 0.7], [1080, 1920, 0.5]]) {
+      const r = await one(REWARD, { id: 'learned-walk', args: {}, frames: 30, caption: '' }, [w, h], 10), { pad } = r.last();
+      const cm = new THREE.PerspectiveCamera(FOV, w / h, 0.5, 600), { goal, offset } = r.last().cam;
+      cm.position.set(...camPos(goal)); cm.lookAt(goal.x, goal.y, goal.z); cm.setViewOffset(...offset); cm.updateMatrixWorld(true);
+      const ps = [wx(-0.5), wx(8.5)].flatMap(x => [wz(-0.5), wz(1.5)].map(z => new THREE.Vector3(x, 0, z).project(cm)));
+      const span = k => Math.max(...ps.map(p => p[k])) / 2 - Math.min(...ps.map(p => p[k])) / 2;
+      expect(Math.max(span('x'), span('y')), `${w}x${h} pad ${pad}`).toBeGreaterThan(least);
+    }
+  });
+
   it('the vertical frame leaves the stage the room as a tall frame fits it, not the wide frame turned', async () => {
     const wide = await one(REWARD, { id: 'learned-walk', args: {}, frames: 30, caption: '' }, [1920, 1080], 10);
     const tall = await one(REWARD, { id: 'learned-walk', args: {}, frames: 30, caption: '' }, [1080, 1920], 10);
-    expect(tall.last().cam.goal.yaw).toBe(wide.last().cam.goal.yaw);
+    expect(wide.last().cam.goal.yaw).toBeLessThan(tall.last().cam.goal.yaw);
     expect(tall.last().cam.goal.dist).toBeGreaterThan(wide.last().cam.goal.dist * 0.6);
     expect(tall.last().cam.offset.slice(0, 2)).toEqual([1080, 1920]);
   });

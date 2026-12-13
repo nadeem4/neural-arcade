@@ -32,7 +32,7 @@ export function makeRec(out, w, h, lesson) {
       if (!Number.isInteger(n) || n < 0 || n >= total) throw new Error(`frame ${n} is outside 0 to ${total - 1}`);
       const shot = list.findLast(s => s.start <= n), def = SHOTS[shot.id], t = Math.min(1, (n - shot.start) / shot.frames / HOLD);
       const L = layout(w, h, def.ring), { scene, hud } = def.pose(t, shot.args);
-      await out.scene(scene, L.pad);
+      await out.scene(scene.kind === 'lesson' ? { ...scene, turn: L.turn } : scene, L.pad);
       out.ctx.clearRect(0, 0, w, h);
       drawHud(out.ctx, L, hud);
       drawCaption(out.ctx, L, shot.caption);

@@ -72,11 +72,14 @@ export function stopBox(i) {
   return { w, d, base, y: s.rise ? base + STEP * 2 : base, cx: wx(s.x + (w - 1) / 2), cz: wz(s.z + (d - 1) / 2) };
 }
 
+// Where the explorer stands in the world for a pose { at: [map x, map z], fall: 0 to 1 } on a floor at height `floor`; a fall sinks him 2.4 into the pit.
+export const heroAt = ({ at, fall = 0 }, floor) => [wx(at[0]), floor - 2.4 * fall, wz(at[1])];
+
 // The camera a lesson's room gets in a W by H canvas whose stage leaves the rectangle inside `pad` (top, bottom, right): where it looks, plus the view offset that centres the room in that rectangle.
 export function lessonFrame(box, W, H, pad, turned, fovDeg) {
-  const fov = 2 * Math.tan(fovDeg * Math.PI / 360), fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), half = fov / 2 / H;
+  const yaw = BASE_YAW + turned, fov = 2 * Math.tan(fovDeg * Math.PI / 360), fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), half = fov / 2 / H;
   return {
-    goal: { x: box.cx, y: box.y, z: box.cz, dist: lessonDist(box.w * CELL, box.d * CELL, BASE_YAW, MAP_TILT, half * fw, half * fh, 0.85), yaw: BASE_YAW + turned, tilt: MAP_TILT },
+    goal: { x: box.cx, y: box.y, z: box.cz, dist: lessonDist(box.w * CELL, box.d * CELL, yaw, MAP_TILT, half * fw, half * fh, 0.85), yaw, tilt: MAP_TILT },
     offset: [W, H, W / 2 - fw / 2, H / 2 - (pad[0] + fh / 2), W, H],
   };
 }

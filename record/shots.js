@@ -1,5 +1,5 @@
 // The named shots of the record page. Each is a pure function of t (0 to 1 across the shot): the pose of the real temple stage (explorer, lantern, open pits) and the overlay text over it. Poses come from the lesson's own sim.
-import { TRIES, GOOD, TRAIN, MOVES, PITS, WHAT, foundIn, f1, rc } from '../concepts/learning-by-reward/sim.js';
+import { TRIES, GOOD, TRAIN, MOVES, PITS, DOOR, WHAT, foundIn, f1, rc } from '../concepts/learning-by-reward/sim.js';
 import { LEN, cutWalk, ansOf } from '../concepts/loop/sim.js';
 import { LAYOUT } from '../worlds/temple/map/layout.js';
 import { roomBeat } from '../worlds/temple/map/intro.js';
@@ -24,7 +24,7 @@ function walk(steps, t, { found = new Set(), all = false, lit = () => 1 }) {
   return {
     done: Math.floor(at),
     scene: {
-      kind: 'lesson', at: [ROOM.x + c, ROOM.z + r], face: [dc, dr], fall, lit: lit(at), open: open.map(cell),
+      kind: 'lesson', at: [ROOM.x + c, ROOM.z + r], door: cell(DOOR), face: [dc, dr], fall, lit: lit(at), open: open.map(cell),
       moving: t < 1 && !(pit && f >= SETTLE), clock: at * 0.45,
     },
   };
