@@ -153,6 +153,11 @@ describe('temple map room card', () => {
     expect(html).not.toMatch(/<a [^>]*>(?:(?!<\/a>).)*data-video/);
   });
 
+  it('carries the chapter start on Play video when the lesson video has one', () => {
+    const started = { ...rl, parts: rl.parts.map(p => ({ ...p, lessons: p.lessons.map(l => (l.id === ids[4] ? { ...l, video: { id: 'abcdefghijk', start: 95 } } : l)) })) };
+    expect(card(started, 2)).toContain('data-video="abcdefghijk" data-start="95"');
+  });
+
   it('names the rooms either side on its arrows, and disables them at room 1 and room 10', () => {
     const mid = card(rl, 6);
     expect(mid).toContain('aria-label="Previous room: The cavern" data-tip="The cavern" data-room="5"');

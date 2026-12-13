@@ -49,4 +49,11 @@ describe('video facade', () => {
     dlg.close();
     expect(body.children).toHaveLength(0);
   });
+
+  it('openVideo starts the player at the given second', () => {
+    const body = fakeEl('body');
+    vi.stubGlobal('document', { body, createElement: fakeEl, activeElement: null });
+    openVideo('K1I7QxfrgIk', 't', 95);
+    expect(body.children[0].find('iframe').attrs.src).toMatch(/&start=95$/);
+  });
 });

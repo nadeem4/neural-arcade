@@ -43,7 +43,7 @@ export function openVideo(id, title, start) {
 
 export function initVideos(root = document) {
   for (const box of root.querySelectorAll('.video[data-youtube]')) {
-    box.querySelector('.video-play')?.addEventListener('click', () => openVideo(box.dataset.youtube, box.dataset.title || 'Video', Number(box.dataset.start) || 0));
+    box.querySelector('.video-play')?.addEventListener('click', () => openVideo(box.dataset.youtube, box.dataset.title || 'Video', Number(box.dataset.start)));
   }
 }
 
