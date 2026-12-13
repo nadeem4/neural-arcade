@@ -91,6 +91,6 @@ Release targets:
 - When a lesson goes live, grep docs/internals.md, DESIGN.md, CLAUDE.md and docs/layout.md in the same commit for every range ending at the old last lesson number (`1 to N`, `5 to N`), the old live count (`N live`) and the old last lesson's folder id in each folder list (`tests/docs-ranges.test.js` fails on a `1 to N` or `5 to N` range one short of the last live lesson)
 - A lesson's seed is chosen so the seeded run shows every event its scene text and mockup rely on, and a test checks each event on that seed; when a seed, reward or gold changes, re-check every scene's text and the docs that quote its numbers in the same commit
 - One test per behaviour across all of tests/: before adding or moving a test of a function, grep tests/ for its name and drop the copy in the other file
-- A test builds its expected cases itself, never from the module under test, so a lost entry fails
+- A test builds its expected cases itself, never from the module under test, so a lost entry fails; a test that checks printed numbers takes its inputs (a discount, rewards, a seed) from the module that holds them and types only the expected outputs, so a changed input fails it
 - A test that calls `vi.stubGlobal` undoes it with `afterEach(() => vi.unstubAllGlobals())`, and every line in a test can fail
 - Plans live in `.plan/` (local, not in git); Notion is the dashboard only. docs/ is git-ignored except docs/layout.md and docs/internals.md
