@@ -11,9 +11,9 @@ describe('expandBlocks', () => {
       + '<tr><td>The average so far.</td><th scope="row"><b>Estimate</b><span>A guess.</span></th></tr></tbody></table>');
   });
 
-  it('turns a code block into the folded Python block and keeps its id and note', () => {
-    const out = expandBlocks('<div data-code id="w-code"><pre>x = 1</pre><p>Note.</p></div>', WORDS);
-    expect(out).toBe('<details class="incode" id="w-code"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>x = 1</code></pre><p>Note.</p></details>');
+  it('turns a code block into the folded Python block and keeps its note', () => {
+    const out = expandBlocks('<div data-code><pre>x = 1</pre><p>Note.</p></div>', WORDS);
+    expect(out).toBe('<details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>x = 1</code></pre><p>Note.</p></details>');
   });
 
   it('a code block may name what its Python shows', () => {

@@ -178,9 +178,6 @@
 #writeup .pg-trio svg { display: block; width: 100%; height: auto; background: var(--stage); border-radius: 12px; }
 #writeup .pg-trio figcaption { font: 500 12px var(--mono); color: var(--ink-2); }
 
-#writeup .onpage { display: flex; flex-wrap: wrap; gap: 8px; }
-#writeup .onpage a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
-#writeup [id^="w-"] { scroll-margin-top: 80px; }
 #writeup .dict { width: 100%; border-collapse: separate; border-spacing: 0; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--surface); table-layout: fixed; }
 #writeup .dict thead th { padding: 12px 16px; text-align: left; font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 #writeup .dict thead th + th { color: var(--signal-text); }
