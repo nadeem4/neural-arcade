@@ -1,17 +1,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, clampTurn, lessonDist } from './layout.js';
+import { LAYOUT, PATH, DOORS_N, DOORS_W, MAP_W, MAP_D, CELL, STEP, BASE_YAW, MAP_TILT, wx, wz, clampTurn, stopBox, poseState, lessonFrame, camPos } from './layout.js';
 import { makeHero } from './hero.js';
 import { propSpots } from './props.js';
 import { introAt } from './intro.js';
 
-const CELL = 2, DEEP = 3, WALL = 3.2, STEP = 0.75;
-const BASE_YAW = 0.678, MAP_TILT = 0.898;
+const DEEP = 3, WALL = 3.2;
 const WIDE = 861;
 const key = (x, z) => `${x},${z}`;
 const doorN = new Set(DOORS_N.map(d => key(...d))), doorW = new Set(DOORS_W.map(d => key(...d)));
-const wx = x => (x - (MAP_W - 1) / 2) * CELL, wz = z => (z - (MAP_D - 1) / 2) * CELL;
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
 const P = new THREE.Vector3(), V = new THREE.Vector3(), GONE = new THREE.Matrix4().makeScale(0, 0, 0), LID = new THREE.Matrix4();
@@ -70,9 +68,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
   // Each room sits one step lower than the room before it; passage tiles between two rooms are the stairs. The last room climbs back up.
   const level = new Map(), cells = [], walls = [], chests = [], pillars = [];
   const stops = LAYOUT.map((s, i) => {
-    const w = s.rows[0].length, d = s.rows.length;
-    const base = s.rise ? -(i - 1) * STEP + STEP : -i * STEP;
-    const y = s.rise ? base + STEP * 2 : base;
+    const box = stopBox(i), { w, base, y } = box;
     s.rows.forEach((row, r) => [...row].forEach((ch, c) => {
       const x = s.x + c, z = s.z + r;
       level.set(key(x, z), s.rise ? base + c * STEP : base);
@@ -83,7 +79,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
       if (r === 0 && !doorN.has(key(x, z))) walls.push([wx(x), y, wz(z) - CELL / 2 - 0.2, 0]);
       if (c === 0 && !doorW.has(key(x, z))) walls.push([wx(x) - CELL / 2 - 0.2, y, wz(z), Math.PI / 2]);
     }));
-    return { ...s, w, d, y, cx: wx(s.x + (w - 1) / 2), cz: wz(s.z + (d - 1) / 2) };
+    return { ...s, ...box };
   });
   const yAt = ([x, z]) => level.get(key(x, z));
   let run = [];
@@ -300,6 +296,15 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
     sp.scale.setScalar(size);
     return sp;
   };
+  const doorMark = new THREE.Group();
+  {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.95, 32), new THREE.MeshBasicMaterial({ color: 0xffcf5a, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, fog: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06;
+    const glow = halo(3); glow.position.y = 1;
+    doorMark.add(ring, glow);
+    doorMark.visible = false;
+    scene.add(doorMark);
+  }
   scene.add(new THREE.HemisphereLight(0x4a5a8c, 0x120c08, 0.5));
   const moon = new THREE.DirectionalLight(0x8ea4d8, 0.35);
   moon.position.set(6, 12, 8);
@@ -356,9 +361,9 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
   const fitLesson = () => {
     const s = stops[active], W = canvas.clientWidth, H = canvas.clientHeight;
     if (!W || !H) return;
-    const fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), half = fov() / 2 / H;
-    Object.assign(goal, { x: s.cx, y: s.y, z: s.cz, dist: lessonDist(s.w * CELL, s.d * CELL, BASE_YAW, MAP_TILT, half * fw, half * fh, 0.85), yaw: BASE_YAW + turned, tilt: MAP_TILT });
-    camera.setViewOffset(W, H, W / 2 - fw / 2, H / 2 - (pad[0] + fh / 2), W, H);
+    const fit = lessonFrame(s, W, H, pad, turned, camera.fov);
+    Object.assign(goal, fit.goal);
+    camera.setViewOffset(...fit.offset);
     dirty = true;
   };
   const fov = () => 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -397,8 +402,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
   };
 
   const aim = () => {
-    const ct = Math.cos(cam.tilt);
-    camera.position.set(cam.x + Math.sin(cam.yaw) * ct * cam.dist, cam.y + Math.sin(cam.tilt) * cam.dist, cam.z + Math.cos(cam.yaw) * ct * cam.dist);
+    camera.position.set(...camPos(cam));
     camera.lookAt(cam.x, cam.y, cam.z);
     scene.fog.density = 0.42 / cam.dist;
   };
@@ -506,6 +510,27 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
       mode = 'intro'; active = -1; introMs = 0; sim.n = -1; introOn = on;
     },
     seek: drawIntro,
+    // Draws a lesson room from a pose alone: no clock and no easing, so a frame never depends on the one before it. `lit` is the room's torch and the explorer's own light (0 is out).
+    seekLesson(pose) {
+      const floor = level.get(key(Math.round(pose.at[0]), Math.round(pose.at[1]))) ?? stops[active].y;
+      const st = poseState(pose, stops[active], floor, canvas.clientWidth, canvas.clientHeight, pad, camera.fov);
+      turned = st.turned;
+      Object.assign(goal, st.camera.goal);
+      camera.setViewOffset(...st.camera.offset);
+      Object.assign(cam, goal);
+      heroBase = floor;
+      hero.rotation.y = st.hero.yaw;
+      hero.position.set(...st.hero.pos);
+      setCovers(st.open);
+      doorMark.visible = !!st.door;
+      if (st.door) doorMark.position.set(...st.door);
+      flames.forEach((p, i) => { p.userData.lit = i === active ? st.flames.room : st.flames.rest; });
+      if (warrior) { warrior.pose(st.moving ? 'Walk_Loop' : 'Idle_Loop'); warrior.mixer.setTime(st.clock); }
+      dust.position.y = 0;
+      aim(); flicker(0);
+      if (warrior) warrior.light.intensity *= st.lit;
+      draw();
+    },
     setMode(m) {
       if (mode === 'intro' && m !== 'intro') {
         setTrail(stops[state.here].at);
@@ -513,6 +538,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
       }
       mode = m;
       if (m !== 'map' && m !== 'lesson') { active = -1; camera.clearViewOffset(); }
+      doorMark.visible = false;
       trail.visible = m !== 'lesson';
       props.forEach(o => { o.visible = m !== 'lesson'; });
       if (m === 'map') frame();
@@ -530,7 +556,7 @@ export async function createScene(canvas, { calm, onFrame, onFps, onLoad = () =>
       lastPut = performance.now(); fall = null; dirty = true;
     },
     fall(ms) { fall = { t0: performance.now(), ms }; },
-    cover(open) { setCovers(open); dirty = true; },
+    cover(open) { setCovers(open ?? covers.pits); dirty = true; },
     // Opens the lid of the chest on map cell [x, z] by `rad` about its back hinge; 0 is the shut chest every other page draws.
     lid(x, z, rad) {
       const i = chests.findIndex(c => c[0] === x && c[1] === z);

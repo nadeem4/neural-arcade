@@ -3,6 +3,11 @@ import { ROOMS } from '../rooms.js';
 export const MAP_W = 20;
 export const MAP_D = 31;
 
+export const CELL = 2, STEP = 0.75;
+export const BASE_YAW = 0.678, MAP_TILT = 0.898;
+export const wx = x => (x - (MAP_W - 1) / 2) * CELL;
+export const wz = z => (z - (MAP_D - 1) / 2) * CELL;
+
 export const MAX_TURN = 0.7;
 export const clampTurn = t => Math.max(-MAX_TURN, Math.min(MAX_TURN, t));
 
@@ -59,3 +64,39 @@ export const LAYOUT = STOP_DATA.map(s => ({
   rows: rowsOf(s.room),
   at: PATH.findIndex(([x, z]) => x === s.stand[0] && z === s.stand[1]),
 }));
+
+// Where stop i stands in the world: its size in tiles, the height of its floor (`base` is the height before the stairs' rise), and the centre of its floor.
+export function stopBox(i) {
+  const s = LAYOUT[i], w = s.rows[0].length, d = s.rows.length;
+  const base = s.rise ? -(i - 1) * STEP + STEP : -i * STEP;
+  return { w, d, base, y: s.rise ? base + STEP * 2 : base, cx: wx(s.x + (w - 1) / 2), cz: wz(s.z + (d - 1) / 2) };
+}
+
+// A lesson's camera: `fitYaw` is the yaw the distance is fitted at, the base yaw unless the caller says otherwise, so a turn of the live camera never changes the zoom.
+export function lessonFrame(box, W, H, pad, turned, fovDeg, fitYaw = BASE_YAW) {
+  const yaw = BASE_YAW + turned, fov = 2 * Math.tan(fovDeg * Math.PI / 360), fw = Math.max(120, W - pad[2]), fh = Math.max(120, H - pad[0] - pad[1]), half = fov / 2 / H;
+  return {
+    goal: { x: box.cx, y: box.y, z: box.cz, dist: lessonDist(box.w * CELL, box.d * CELL, fitYaw, MAP_TILT, half * fw, half * fh, 0.85), yaw, tilt: MAP_TILT },
+    offset: [W, H, W / 2 - fw / 2, H / 2 - (pad[0] + fh / 2), W, H],
+  };
+}
+
+export function camPos({ x, y, z, dist, yaw, tilt }) {
+  const ct = Math.cos(tilt);
+  return [x + Math.sin(yaw) * ct * dist, y + Math.sin(tilt) * dist, z + Math.cos(yaw) * ct * dist];
+}
+
+// Everything the stage shows for a pose, from the pose alone. A lesson pose is { at: [map x, map z], door, face, fall (0 to 1, sinks the explorer 2.4 into a pit), lit, open, turn, moving, clock } in a room `box` whose floor is at `floor`; an intro pose is { ms }, drawn with every pit as the temple page opens them (open: null).
+export function poseState(pose, box, floor, W, H, pad, fovDeg) {
+  if (pose.kind === 'intro') return { kind: 'intro', ms: pose.ms, open: null };
+  const { at, door, face, fall = 0, lit = 1, open = [], turn = 0, moving = false, clock = 0 } = pose, turned = clampTurn(turn);
+  return {
+    kind: 'lesson',
+    turned,
+    camera: lessonFrame(box, W, H, pad, turned, fovDeg, BASE_YAW + turned),
+    hero: { pos: [wx(at[0]), floor - 2.4 * fall, wz(at[1])], yaw: Math.atan2(face[0], face[1]) },
+    door: door ? [wx(door[0]), floor, wz(door[1])] : null,
+    flames: { room: lit, rest: 0.08 },
+    open, moving, clock, lit,
+  };
+}
