@@ -77,7 +77,7 @@ export function mountMap(el, track, { storage, calm, module, hooks }) {
     const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-drawer],[data-video]');
     if (!b) return;
     if ('drawer' in b.dataset) { e.preventDefault(); select(-1); openDrawer(el, drawerHtml(s, done, base), b); }
-    else if (b.dataset.video) openVideo(b.dataset.video, b.dataset.title);
+    else if (b.dataset.video) openVideo(b.dataset.video, b.dataset.title, Number(b.dataset.start));
     else if (b.dataset.go) setMode(b.dataset.go);
     else if (b.dataset.room) select(+b.dataset.room);
     else if (b.dataset.step) { const n = s.world.stops.length; cur = (cur + +b.dataset.step + n) % n; showStrip(); }

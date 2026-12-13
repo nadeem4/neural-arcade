@@ -107,6 +107,13 @@ describe('validateTracks', () => {
     expect(bad(t => { rl(t)[0].video = 'short'; }).join()).toMatch(/video/);
     expect(bad(t => { rl(t)[0].video = 'abcdefghijk'; })).toEqual([]);
   });
+  it('accepts a video with a whole-second start and refuses any other start', () => {
+    expect(bad(t => { rl(t)[0].video = { id: 'abcdefghijk', start: 95 }; })).toEqual([]);
+    expect(bad(t => { rl(t)[0].video = { id: 'abcdefghijk', start: 0 }; })).toEqual([]);
+    expect(bad(t => { rl(t)[0].video = { id: 'abcdefghijk', start: 1.5 }; }).join()).toMatch(/video/);
+    expect(bad(t => { rl(t)[0].video = { id: 'abcdefghijk', start: -1 }; }).join()).toMatch(/video/);
+    expect(bad(t => { rl(t)[0].video = { id: 'short', start: 5 }; }).join()).toMatch(/video/);
+  });
 });
 
 describe('moreGames', () => {
