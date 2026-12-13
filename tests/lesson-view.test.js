@@ -157,7 +157,6 @@ describe('the lesson shape of every live lesson with a question', () => {
       expect(html.indexOf('class="takeaway"')).toBeGreaterThan(html.indexOf('<details class="incode">'));
       const maze = existsSync(new URL(`../concepts/${x.id}/stage.html`, import.meta.url)) && !['learning-by-reward', 'loop', 'bandit', 'exploration'].includes(x.id);
       const blocks = maze ? ['data-words', 'data-code'] : ['data-words', '<h2>In numbers</h2>', '<table class="calc">', 'data-code'];
-      if (x.id === 'bandit') blocks.splice(1, 1, '<h2 id="w-numbers">In numbers</h2>');
       const at = blocks.map(s => w.indexOf(s));
       expect(at).not.toContain(-1);
       if (maze) expect(w).not.toContain('In numbers');
