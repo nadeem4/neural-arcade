@@ -103,14 +103,8 @@
 .banner-play { margin: 0; }
 .banner-play .btn { min-height: 44px; height: auto; }
 
-/* write-up: three lines, key terms, folded Python */
+/* write-up: folded Python */
 
-.terms { width: 100%; border-collapse: collapse; }
-.terms th, .terms td { padding: 14px 20px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
-.terms thead th { border-top: 0; font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--signal-text); }
-.terms tbody th { width: 55%; font-weight: 400; }
-.terms th b { display: block; font-size: 17px; font-weight: 800; }
-.terms th span { display: block; font-size: 14px; color: var(--ink-2); }
 
 .incode { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .incode summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 18px; cursor: pointer; list-style: none; }
@@ -127,16 +121,6 @@
 .lesson-page pre.code .tn { color: var(--code-num); }
 .lesson-page pre.code .tf { color: var(--code-fn); }
 .lesson-page pre.code .tc { color: var(--code-cm); font-style: italic; }
-
-
-@media (max-width: 860px) {
-  .terms thead { display: none; }
-  .terms, .terms tbody, .terms tr, .terms th, .terms td { display: block; width: 100%; box-sizing: border-box; }
-  .terms tbody th { width: 100%; padding-bottom: 4px; border-top: 1px solid var(--line); }
-  .terms tr:first-child th { border-top: 0; }
-  .terms td { padding-top: 0; border-top: 0; }
-  .terms td::before { content: "In this lesson: "; font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--signal-text); }
-}
 
 
 .lesson-page > section.own-stage { grid-template-columns: minmax(0, 1fr); }

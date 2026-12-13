@@ -20,4 +20,9 @@ describe('expandBlocks', () => {
     const out = expandBlocks('<div data-code data-title="the three questions"><pre>x = 1</pre></div>', WORDS);
     expect(out).toContain('<summary><h3>In code: the three questions in Python</h3></summary>');
   });
+
+  it('a code block may open with a note before the Python', () => {
+    const out = expandBlocks('<div data-code><p>Lead.</p><pre>x = 1</pre></div>', WORDS);
+    expect(out).toContain('</summary><p>Lead.</p><pre class="code"><code>x = 1</code></pre></details>');
+  });
 });
