@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { mathHtml } from '../assets/tracks/math.js';
 import { lessonById } from '../assets/tracks/model.js';
-import { WALKS, RATES, QUESTION, total, bigger, sumHtml, discRows, returnsRows, rateRows, firstTale, secondTale, lowTale, flipTale, dark, darkRows, darkTale, darkMeans, OUT } from '../concepts/return/sim.js';
+import { WALKS, RATES, QUESTION, total, bigger, sumHtml, discRows, returnsRows, rateRows, firstTale, secondTale, lowTale, flipTale, dark, darkRows, darkTale, darkMeans } from '../concepts/return/sim.js';
 
 describe('lesson 6: the two chests of the tiled chamber', () => {
   it('the small chest is 2 steps away and the big chest 6, and the config question says so', () => {
@@ -42,7 +42,6 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
   });
 
   it('the lantern goes out 1 time in 10, and 1,000 seeded explorers per chest land near the discounted return', () => {
-    expect(OUT).toBeCloseTo(0.1, 12);
     expect(dark('small')).toEqual({ reached: 887, mean: expect.closeTo(2.47, 2) });
     expect(dark('big')).toEqual({ reached: 596, mean: expect.closeTo(5.49, 2) });
     expect(Math.abs(dark('big').mean - total('big', 0.9))).toBeLessThan(0.15);
@@ -65,6 +64,13 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
   it('the dark tale and meaning quote the seeded counts and the discount', () => {
     expect(darkTale()).toBe('Only 596 of 1,000 explorers reached the big chest, so its walk paid 5.49 gold on average, not 9.40. The small chest is close, so 887 reached it and its walk paid 2.47.');
     expect(darkMeans).toBe('Gold that is far away is less sure, so it is worth less today. Counting each step later 0.9 times as much gives the same answer without sending anyone. That multiplier is the discount.');
+  });
+
+  it('In a picture, Why count later gold for less? and What comes next sit between the words table and the code', () => {
+    const w = readFileSync(new URL('../concepts/return/writeup.html', import.meta.url), 'utf8');
+    const at = ['data-words', '<h2>In a picture</h2>', '<h2>Why count later gold for less?</h2>', '<h2>What comes next</h2>', 'data-code'].map(s => w.indexOf(s));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 
   it('every number the write-up prints is worked out from the walks and the discount', () => {

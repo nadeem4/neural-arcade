@@ -167,13 +167,6 @@ describe('the lesson shape of every live lesson with a question', () => {
       expect(w.match(/<div data-words>[\s\S]*?<\/div>/)[0].match(/<tr>/g).length).toBeLessThanOrEqual(4);
     });
   }
-
-  it('return: In a picture, Why count later gold for less? and What comes next sit between the words table and the code', () => {
-    const w = readFileSync(new URL('../concepts/return/writeup.html', import.meta.url), 'utf8');
-    const at = ['data-words', '<h2>In a picture</h2>', '<h2>Why count later gold for less?</h2>', '<h2>What comes next</h2>', 'data-code'].map(s => w.indexOf(s));
-    expect(at).not.toContain(-1);
-    expect(at).toEqual([...at].sort((a, b) => a - b));
-  });
 });
 
 describe('whole-game lessons', () => {
