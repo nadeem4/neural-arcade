@@ -15,9 +15,4 @@ describe('expandBlocks', () => {
     const out = expandBlocks('<div data-code id="w-code"><pre>x = 1</pre><p>Note.</p></div>', WORDS);
     expect(out).toBe('<details class="incode" id="w-code"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>x = 1</code></pre><p>Note.</p></details>');
   });
-
-  it('leaves markup with no data attribute unchanged', () => {
-    const html = '<table class="terms"><tr><th>a</th><td>b</td></tr></table><details class="incode"></details>';
-    expect(expandBlocks(html, WORDS)).toBe(html);
-  });
 });

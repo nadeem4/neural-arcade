@@ -1,4 +1,3 @@
-// Shared write-up blocks, written once. A write-up marks one with a data attribute on plain HTML and the page builder writes the markup.
 // shortcut: regexes over the write-up's own simple markup, no nesting of blocks inside blocks; move to a parser if a block ever holds another.
 const row = (_, term, meaning, here) => `<tr><td>${here}</td><th scope="row"><b>${term}</b><span>${meaning}</span></th></tr>`;
 

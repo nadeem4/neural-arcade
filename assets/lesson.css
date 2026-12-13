@@ -195,7 +195,6 @@
 #writeup .pg-trio svg { display: block; width: 100%; height: auto; background: var(--stage); border-radius: 12px; }
 #writeup .pg-trio figcaption { font: 500 12px var(--mono); color: var(--ink-2); }
 
-/* Write-up blocks: page links, the words table, the legend, the rule strip and the step cards of lesson 3 */
 #writeup .onpage { display: flex; flex-wrap: wrap; gap: 8px; }
 #writeup .onpage a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
 #writeup [id^="w-"] { scroll-margin-top: 80px; }
@@ -223,8 +222,8 @@
 #writeup .grow dt { font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin-top: 8px; }
 #writeup .grow dd { margin: 0; }
 #writeup .grow-pic { display: grid; gap: 4px; justify-content: start; }
-#writeup .grow-row { display: grid; grid-template-columns: 64px repeat(3, 48px); gap: 4px; align-items: center; font: 500 12px var(--mono); color: var(--ink-2); }
-#writeup .grow-row.grow-4 { grid-template-columns: 64px repeat(4, 52px); }
+#writeup .grow-row { display: grid; grid-template-columns: 72px repeat(3, 48px); gap: 4px; align-items: center; font: 500 12px var(--mono); color: var(--ink-2); }
+#writeup .grow-row.grow-4 { grid-template-columns: 72px repeat(4, 52px); }
 #writeup .grow-row.grow-head { text-align: center; }
 #writeup .grow-row i { font-style: normal; text-align: center; padding: 8px 0; border: 1px solid var(--line); border-radius: 6px; }
 #writeup .grow-row.grow-full i { border-color: var(--ink); color: var(--ink); font-weight: 700; }
