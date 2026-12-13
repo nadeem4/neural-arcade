@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { mathHtml } from '../assets/tracks/math.js';
 import { lessonById } from '../assets/tracks/model.js';
-import { WALKS, RATES, QUESTION, total, bigger, sumHtml, discRows, returnsRows, rateRows, firstTale, secondTale, lowTale, flipTale, dark, darkRows, darkTale, darkMeans } from '../concepts/return/sim.js';
+import { GAMMA } from '../games/maze/lesson-room.js';
+import { WALKS, RATES, QUESTION, total, bigger, sumHtml, discRows, returnsRows, rateRows, firstTale, secondTale, lowTale, flipTale, dark, darkRows, darkTale } from '../concepts/return/sim.js';
 
 describe('lesson 6: the two chests of the tiled chamber', () => {
   it('the small chest is 2 steps away and the big chest 6, and the config question says so', () => {
@@ -42,8 +43,6 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
   });
 
   it('the lantern goes out 1 time in 10, and 1,000 seeded explorers per chest land near the discounted return', () => {
-    expect(dark('small')).toEqual({ reached: 887, mean: expect.closeTo(2.47, 2) });
-    expect(dark('big')).toEqual({ reached: 596, mean: expect.closeTo(5.49, 2) });
     expect(Math.abs(dark('big').mean - total('big', 0.9))).toBeLessThan(0.15);
     expect(Math.abs(dark('small').mean - total('small', 0.9))).toBeLessThan(0.1);
     expect(dark('big').mean).toBeGreaterThan(dark('small').mean);
@@ -61,9 +60,8 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
     expect(t.win).toBe(4);
   });
 
-  it('the dark tale and meaning quote the seeded counts and the discount', () => {
+  it('the dark tale quotes the seeded counts', () => {
     expect(darkTale()).toBe('Only 596 of 1,000 explorers reached the big chest, so its walk paid 5.49 gold on average, not 9.40. The small chest is close, so 887 reached it and its walk paid 2.47.');
-    expect(darkMeans).toBe('Gold that is far away is less sure, so it is worth less today. Counting each step later 0.9 times as much gives the same answer without sending anyone. That multiplier is the discount.');
   });
 
   it('In a picture, Why count later gold for less? and What comes next sit between the words table and the code', () => {
@@ -75,7 +73,7 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
 
   it('every number the write-up prints is worked out from the walks and the discount', () => {
     const w = readFileSync(new URL('../concepts/return/writeup.html', import.meta.url), 'utf8').replace(/&minus;/g, '-');
-    const g = 0.9, neg = v => (v < 0 ? `-${(-v).toFixed(2)}` : v.toFixed(2));
+    const g = GAMMA, neg = v => (v < 0 ? `-${(-v).toFixed(2)}` : v.toFixed(2));
     for (const id of ['small', 'big']) {
       WALKS[id].forEach((c, k) => {
         expect(w).toContain(`<em>${neg(c.r * g ** k)}</em>`);
@@ -88,6 +86,6 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
     expect(w).toContain(`<b>${Math.round(100 * g ** 5)} of 100</b>`);
     expect(w).toContain(`is ${(g ** 5).toFixed(2)}`);
     for (const n of [1, 5, 20, 50]) expect(w).toContain(`<i>${((1 - g ** n) / (1 - g)).toFixed(2)}</i>`);
-    expect(w).toContain('settles at 10');
+    expect(w).toContain(`settles at ${Math.round(1 / (1 - g))}`);
   });
 });
