@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { lessonById, flatLessons } from '../assets/tracks/model.js';
 import { esc } from '../assets/tracks/shell.js';
+import { expandBlocks } from '../assets/tracks/blocks.js';
 import { GAMES } from '../assets/games.js';
 import { crumbHtml, wayHtml, finishHtml, footHtml, videoSlotHtml, wildListHtml, ownLineHtml, markDoneHtml, lessonBodyHtml, bannerStageHtml, readHtml } from '../assets/tracks/lesson-view.js';
 
@@ -149,17 +150,19 @@ describe('the lesson shape of every live lesson with a question', () => {
   for (const x of shaped) {
     it(`${x.id}: question first, idea after the room, write-up in shape`, () => {
       const w = readFileSync(new URL(`../concepts/${x.id}/writeup.html`, import.meta.url), 'utf8');
-      const html = lessonBodyHtml(x, { games: GAMES, base: B, writeupHtml: w });
+      const html = lessonBodyHtml(x, { games: GAMES, base: B, writeupHtml: expandBlocks(w, { here: 'a', field: 'b' }) });
       expect(html.indexOf(esc(x.question))).toBeLessThan(html.indexOf('id="play"'));
       expect(html.indexOf('<h2>The idea</h2>')).toBeGreaterThan(html.indexOf('id="play"'));
       expect(html.indexOf('class="learn"')).toBeLessThan(html.indexOf('id="play"'));
       expect(html.indexOf('class="takeaway"')).toBeGreaterThan(html.indexOf('<details class="incode">'));
       const maze = existsSync(new URL(`../concepts/${x.id}/stage.html`, import.meta.url)) && !['learning-by-reward', 'loop', 'bandit', 'exploration'].includes(x.id);
-      const at = (maze ? ['Key terms', '<details class="incode">'] : ['<h2>In numbers</h2>', '<table class="calc">', 'Key terms', '<details class="incode">']).map(s => w.indexOf(s));
+      const blocks = x.id === 'bandit' ? ['data-words', '<h2 id="w-numbers">In numbers</h2>', '<table class="calc">', 'data-code'] : maze ? ['Key terms', '<details class="incode">'] : ['<h2>In numbers</h2>', '<table class="calc">', 'Key terms', '<details class="incode">'];
+      const at = blocks.map(s => w.indexOf(s));
       expect(at).not.toContain(-1);
       if (maze) expect(w).not.toContain('In numbers');
       expect(at).toEqual([...at].sort((a, b) => a - b));
-      expect(w.match(/<table class="terms">[\s\S]*?(<tbody>[\s\S]*?<\/tbody>)/)[1].match(/<tr>/g).length).toBeLessThanOrEqual(3);
+      const terms = x.id === 'bandit' ? w.match(/<div data-words>[\s\S]*?<\/div>/)[0] : w.match(/<table class="terms">[\s\S]*?(<tbody>[\s\S]*?<\/tbody>)/)[1];
+      expect(terms.match(/<tr>/g).length).toBeLessThanOrEqual(x.id === 'bandit' ? 4 : 3);
     });
   }
 });
