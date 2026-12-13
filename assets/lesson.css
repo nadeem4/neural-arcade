@@ -194,3 +194,44 @@
 #writeup .pg-trio figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
 #writeup .pg-trio svg { display: block; width: 100%; height: auto; background: var(--stage); border-radius: 12px; }
 #writeup .pg-trio figcaption { font: 500 12px var(--mono); color: var(--ink-2); }
+
+#writeup .onpage { display: flex; flex-wrap: wrap; gap: 8px; }
+#writeup .onpage a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+#writeup [id^="w-"] { scroll-margin-top: 80px; }
+#writeup .dict { width: 100%; border-collapse: separate; border-spacing: 0; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--surface); table-layout: fixed; }
+#writeup .dict thead th { padding: 12px 16px; text-align: left; font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+#writeup .dict thead th + th { color: var(--signal-text); }
+#writeup .dict td, #writeup .dict tbody th { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; text-align: left; font-weight: 400; }
+#writeup .dict td { font-size: 14px; color: var(--ink-2); background: var(--bg); }
+#writeup .dict tbody th b { display: block; font-size: 17px; font-weight: 800; }
+#writeup .dict tbody th span { display: block; font-size: 14px; color: var(--ink-2); }
+#writeup .rule { display: grid; gap: 4px; padding: 16px; border-left: 4px solid var(--signal-text); border-radius: 6px; background: var(--surface); }
+#writeup .rule span { font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--signal-text); }
+#writeup .rule code { font: 500 12px var(--mono); line-height: 1.7; }
+#writeup .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 420px; }
+#writeup .legend li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
+#writeup .legend b { color: var(--ink); }
+#writeup .legend svg { width: 14px; height: 14px; margin-top: 4px; }
+#writeup .lg-dot { fill: var(--signal-fill); } #writeup .lg-avg { fill: var(--ink); } #writeup .lg-true { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+#writeup .grow { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+#writeup .grow li { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+#writeup .grow li.grow-now { border: 2px solid var(--ink); }
+#writeup .grow-when { font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--signal-text); }
+#writeup .grow h3 { margin: 4px 0 8px; font-size: 22px; }
+#writeup .grow dl { margin: 0; display: grid; gap: 2px; }
+#writeup .grow dt { font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin-top: 8px; }
+#writeup .grow dd { margin: 0; }
+#writeup .grow-pic { display: grid; gap: 4px; justify-content: start; }
+#writeup .grow-row { display: grid; grid-template-columns: 72px repeat(3, 48px); gap: 4px; align-items: center; font: 500 12px var(--mono); color: var(--ink-2); }
+#writeup .grow-row.grow-4 { grid-template-columns: 72px repeat(4, 52px); }
+#writeup .grow-row.grow-head { text-align: center; }
+#writeup .grow-row i { font-style: normal; text-align: center; padding: 8px 0; border: 1px solid var(--line); border-radius: 6px; }
+#writeup .grow-row.grow-full i { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+#writeup .grow-row i.grow-hot { border: 2px solid var(--signal-text); color: var(--ink); font-weight: 700; }
+#writeup .grow-code { font: 500 12px var(--mono); color: var(--ink-2); margin-top: 4px; }
+#writeup .grow-code b { color: var(--ink); }
+#writeup .grow-go { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 861px) {
+  #writeup .grow li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 32px; }
+  #writeup .grow-go { grid-column: 1 / -1; }
+}

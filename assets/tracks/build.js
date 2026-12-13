@@ -8,6 +8,7 @@ import { flatLessons, lessonLabel } from './model.js';
 import { highlightPython } from './python.js';
 import { typesetMath } from './math.js';
 import { linkLessons } from './links.js';
+import { expandBlocks } from './blocks.js';
 import { headerHtml } from '../site.js';
 import { loaderHtml } from '../stage/loader.js';
 import { stageHtml as stageSkeleton } from '../stage/skeleton.js';
@@ -30,8 +31,8 @@ const MAPS = {
 };
 // The last temple stop is the stairs, drawn as map cards in a taller box (`.st-tall`).
 const WORLDS = {
-  temple: { where: 'the temple', stops: STOPS, place: l => stopOf(l.n), tall: place => place === STOPS.length - 1, preload: true },
-  outpost: { where: 'the outpost', stops: OUTPOST_STOPS, place: l => l.partIndex, says: OUTPOST_SAYS, css: ['worlds/outpost/outpost.css'] },
+  temple: { where: 'the temple', here: 'In this room', field: 'In reinforcement learning', stops: STOPS, place: l => stopOf(l.n), tall: place => place === STOPS.length - 1, preload: true },
+  outpost: { where: 'the outpost', here: 'At this station', field: 'In Physical AI', stops: OUTPOST_STOPS, place: l => l.partIndex, says: OUTPOST_SAYS, css: ['worlds/outpost/outpost.css'] },
 };
 const SITE_ALT = 'Neural Arcade: small browser games where tiny neural networks learn in front of you';
 
@@ -61,12 +62,12 @@ export function trackPageHtml(track, games) {
 export function lessonPageHtml(lesson, games, files) {
   const writeup = files.read(`concepts/${lesson.id}/writeup.html`);
   const inTrack = flatLessons().filter(l => l.trackId === lesson.trackId);
-  const writeupHtml = linkLessons(typesetMath((writeup ?? '').replace(/\s+$/, '')
+  const stageFile = files.read(`concepts/${lesson.id}/stage.html`)?.replace(/\s+$/, '');
+  const w = WORLDS[stageFile?.match(/data-stage="([a-z]+)"/)?.[1]];
+  const writeupHtml = linkLessons(typesetMath(expandBlocks((writeup ?? '').replace(/\s+$/, ''), w ?? {})
     .replace(/(<pre class="code"><code>)([\s\S]*?)(<\/code><\/pre>)/g, (_, a, code, b) => a + highlightPython(code) + b)), inTrack, lesson.id, '../');
   const own = files.exists(`concepts/${lesson.id}/share.png`);
   const image = own ? `concepts/${lesson.id}/share.png` : `games/${lesson.game}/share.png`;
-  const stageFile = files.read(`concepts/${lesson.id}/stage.html`)?.replace(/\s+$/, '');
-  const w = WORLDS[stageFile?.match(/data-stage="([a-z]+)"/)?.[1]];
   let stageHtml = stageFile;
   if (w) {
     const place = w.place(lesson);

@@ -85,15 +85,28 @@
   
 </div>
 <div id="read">
-  <section id="writeup">
+<section id="writeup">
+
+    <nav class="onpage" aria-label="On this page">
+      <a href="#w-words">The words</a><a href="#w-picture">In a picture</a><a href="#w-numbers">In numbers</a><a href="#w-next">What comes next</a><a href="#w-code">In code</a>
+    </nav>
+
+    <h2 id="w-words">The words for what you just did</h2><p>Opening a chest was your <b>action</b>, and its gold was your <b>reward</b>. Four new names go with this room.</p><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>What one chest pays on average over many opens.</td><th scope="row"><b>Action value</b><span>What an action pays on average over many tries.</span></th></tr><tr><td>The average of the payouts a chest has paid you so far.</td><th scope="row"><b>Estimate</b><span>Your best guess of an action value, from what you have seen.</span></th></tr><tr><td>Moving your estimate a little after every open.</td><th scope="row"><b>Running average</b><span>An average you update one result at a time, without keeping the results.</span></th></tr><tr><td>The whole room: three chests, payouts that change, one place to stand.</td><th scope="row"><b>Multi-armed bandit</b><span>A problem with a few actions, uncertain payouts and nothing else that changes.</span></th></tr></tbody></table>
+
+    <h2 id="w-picture">In a picture</h2>
     <div class="ch-pic" role="img" aria-label="A strip from 0 to 18 with one dot for each of 12 payouts of the Middle chest, a filled marker at their average, and a hollow marker at the true average.">
       <svg class="ch-strip" viewBox="0 0 100 40" aria-hidden="true"><line x1="4" x2="96" y1="32" y2="32"/><circle cx="4" cy="29" r="2.6"/><circle cx="96" cy="29" r="2.6"/><circle cx="75.6" cy="29" r="2.6"/><circle cx="29.6" cy="29" r="2.6"/><circle cx="29.6" cy="23.5" r="2.6"/><circle cx="4" cy="23.5" r="2.6"/><circle cx="29.6" cy="18" r="2.6"/><circle cx="60.2" cy="29" r="2.6"/><circle cx="9.1" cy="29" r="2.6"/><circle cx="14.2" cy="29" r="2.6"/><circle cx="19.3" cy="29" r="2.6"/><circle cx="70.4" cy="29" r="2.6"/><polygon class="ch-avg" points="33.8,39.5 39.8,39.5 36.8,34.5"/><polygon class="ch-true" points="47,39.5 53,39.5 50,34.5"/></svg>
       <div class="ch-axis"><span>0</span><span>6</span><span>12</span><span>18</span></div>
-      <p>The dots are the first 12 payouts of the Middle chest. The filled marker is their average, 6.4. The hollow marker is what the chest really pays on average, 9. Nobody shows you that one.</p>
     </div>
-    <h2>In numbers</h2>
-    <p>You do not have to keep every payout. After each open, move the estimate a little toward the payout:</p>
-    <p><code>new estimate = old estimate + (payout &minus; old estimate) / opens</code></p>
+    <ul class="legend">
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" class="lg-dot"/></svg><span><b>Each dot</b> is one payout of the Middle chest. There are 12.</span></li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="1,11 11,11 6,2" class="lg-avg"/></svg><span><b>Filled marker:</b> their average, 6.4. This is your estimate.</span></li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="1.5,10.5 10.5,10.5 6,2.5" class="lg-true"/></svg><span><b>Hollow marker:</b> what the chest really pays on average, 9. Nobody shows you this one.</span></li>
+    </ul>
+
+    <h2 id="w-numbers">In numbers</h2>
+    <p>You do not have to keep every payout. After each open, move the estimate a little toward the payout. This is the <b>running average</b>.</p>
+    <p class="rule"><span>The rule</span><code>new estimate = old estimate<br>+ (payout &minus; old estimate) / opens</code></p>
     <p>Here are the first four opens of the Middle chest.</p>
     <table class="calc"><caption>Middle chest, estimate after each open</caption>
       <tbody>
@@ -105,23 +118,71 @@
       <tfoot><tr><th scope="row">Average of the same 4 payouts</th><td data-math><math><mrow><mo>(</mo><mn>0</mn><mo>+</mo><mn>18</mn><mo>+</mo><mn>14</mn><mo>+</mo><mn>5</mn><mo>)</mo><mo>/</mo><mn>4</mn><mo>=</mo><mn>9.3</mn></mrow></math></td></tr></tfoot>
     </table>
     <p>The update and the plain average give the same number.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Action value</b><span>What an action pays on average over many tries.</span></th><td>What one chest pays on average over many opens.</td></tr>
-        <tr><th scope="row"><b>Estimate</b><span>Your best guess of an action value, worked out from the payouts you have seen.</span></th><td>The average of the payouts a chest has paid you so far.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>n = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn">0</span>]
+
+    <h2 id="w-next">What comes next</h2>
+    <p>In this room you kept one average for each action. Here is why that was enough, and why it stops being enough.</p>
+    <ol class="grow">
+      <li class="grow-now">
+        <div>
+          <span class="grow-when">Now: this lesson</span>
+          <h3>Action values</h3>
+          <dl>
+            <dt>The situation</dt><dd>There is only one place to stand.</dd>
+            <dt>So</dt><dd>What a chest is worth depends only on which chest you open. One average for each chest is enough.</dd>
+          </dl>
+        </div>
+        <div class="grow-pic" role="img" aria-label="One row of three averages, one for each chest: 5.0, 6.4 and 2.8.">
+          <div class="grow-row grow-head"><span></span><span>Left</span><span>Middle</span><span>Right</span></div>
+          <div class="grow-row grow-full"><span>This room</span><i>5.0</i><i>6.4</i><i>2.8</i></div>
+          <span class="grow-code">In code: <b>value[chest]</b></span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <span class="grow-when">Next: <a href="../state/">lessons 5</a> and <a href="../action-values/">15</a></span>
+          <h3>State, then a Q-table</h3>
+          <dl>
+            <dt>What changes</dt><dd>The explorer can stand on many tiles. The tile it stands on is its <b>state</b>.</dd>
+            <dt>Why it matters</dt><dd>The same move can be good on one tile and bad on the next. Stepping down is worth 8.8 on tile 23 and &minus;10.1 on tile 27, where it ends in a pit.</dd>
+            <dt>So</dt><dd>One average for each action is no longer enough. The explorer keeps one for each tile and move together. That table is a <b>Q-table</b>.</dd>
+          </dl>
+        </div>
+        <div class="grow-pic" role="img" aria-label="Two tiles. Stepping down is worth 8.8 on tile 23 and minus 10.1 on tile 27.">
+          <div class="grow-row grow-4 grow-head"><span></span><span>Up</span><span>Down</span><span>Left</span><span>Right</span></div>
+          <div class="grow-row grow-4"><span>Tile 23</span><i>?</i><i class="grow-hot">8.8</i><i>?</i><i>?</i></div>
+          <div class="grow-row grow-4"><span>Tile 27</span><i>?</i><i class="grow-hot">&minus;10.1</i><i>?</i><i>?</i></div>
+          <span class="grow-code">In code: <b>value[tile][move]</b></span>
+        </div>
+        <div class="grow-go">
+          <a class="btn" href="../state/">Lesson 5: State <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn" href="../action-values/">Lesson 15: The value of a move <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </li>
+      <li>
+        <div>
+          <span class="grow-when">Then: <a href="../q-learning/">lesson 16</a></span>
+          <h3>Q-learning</h3>
+          <dl>
+            <dt>What changes</dt><dd>Nobody fills that table in for the explorer.</dd>
+            <dt>So</dt><dd><b>Q-learning</b> is the rule that fills it in. After every step it moves one number a little toward what just happened, the same running average you used in this lesson.</dd>
+          </dl>
+        </div>
+        <div class="grow-pic" role="img" aria-label="The same two tiles with a number for every move.">
+          <div class="grow-row grow-4 grow-head"><span></span><span>Up</span><span>Down</span><span>Left</span><span>Right</span></div>
+          <div class="grow-row grow-4 grow-full"><span>Tile 23</span><i>4.1</i><i>8.8</i><i>4.3</i><i>1.8</i></div>
+          <div class="grow-row grow-4 grow-full"><span>Tile 27</span><i>6.1</i><i>&minus;10.1</i><i>6.2</i><i>7.8</i></div>
+        </div>
+        <div class="grow-go">
+          <a class="btn" href="../q-learning/">Lesson 16: Q-learning <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </li>
+    </ol>
+
+    <details class="incode" id="w-code"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>n = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn">0</span>]
 value = [<span class="tn">0.0</span>, <span class="tn">0.0</span>, <span class="tn">0.0</span>]
 <span class="tk">def</span> <span class="tf">update</span>(chest, payout):
     n[chest] += <span class="tn">1</span>
-    value[chest] += (payout - value[chest]) / n[chest]</code></pre>
-      <p><code>n</code> counts the opens of each chest and <code>value</code> holds its estimate. Each call moves the estimate a little toward the new payout, which gives the same number as averaging every payout.</p>
-    </details>
+    value[chest] += (payout - value[chest]) / n[chest]</code></pre><p><code>n</code> counts the opens of each chest and <code>value</code> holds its estimate. Each call moves the estimate a little toward the new payout, which gives the same number as averaging every payout.</p></details>
   </section>
 </div>
 

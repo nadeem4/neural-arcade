@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { KIND, MEAN, SEED, room3, makeRoom, avg, f1, strip, gap } from '../concepts/bandit/sim.js';
+import { QL } from '../concepts/q-learning/sim.js';
+import { tile, NAMES, f1 as qf1 } from '../games/maze/lesson-room.js';
 
 const writeup = readFileSync(new URL('../concepts/bandit/writeup.html', import.meta.url), 'utf8').replaceAll('&minus;', '−');
 
@@ -48,5 +50,16 @@ describe('the three chests of lesson 3', () => {
       est = next;
     });
     expect(writeup).toContain(`(${four.join(' + ')}) / 4 = ${f1(avg(four))}`);
+  });
+
+  it('the What comes next cards quote each chest average and the learned table of lesson 16', () => {
+    const room = room3(SEED);
+    const row = cells => cells.map(c => `<i>${c}</i>`).join('');
+    expect(writeup).toContain(row([0, 1, 2].map(i => f1(avg(Array.from({ length: 12 }, (_, n) => room.open(i, n)))))));
+    const [a, b] = [22, 26], down = NAMES.indexOf('Down');
+    expect(writeup).toContain(`Stepping down is worth ${qf1(QL.q[a][down])} on ${tile(a)} and ${qf1(QL.q[b][down])} on ${tile(b)}`);
+    expect(writeup).toContain(`<span></span>${NAMES.map(n => `<span>${n}</span>`).join('')}`);
+    expect(writeup).toContain(row(QL.q[a].map(qf1)));
+    expect(writeup).toContain(row(QL.q[b].map(qf1)));
   });
 });
