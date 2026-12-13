@@ -1,4 +1,4 @@
-import { lessonLabel } from '../tracks/model.js';
+import { lessonLabel, lessonVideo } from '../tracks/model.js';
 import { esc } from '../tracks/shell.js';
 import { cap } from './shell.js';
 import { ICON, goHtml, lessonsOf, rowHtml } from './drawer.js';
@@ -29,7 +29,7 @@ const arrow = (dir, i, name, icon, unit) => {
 export function cardHtml(s, i, done, base, enter) {
   const { world } = s, { stops, words } = world;
   const ls = lessonsOf(s.track, i);
-  const row = l => `<li>${rowHtml(l, done, s.next, base)}${l.learn ? `<p class="tm-learn">${esc(l.learn)}</p>` : ''}${l.video ? `<button class="tm-vid" type="button" data-video="${esc(l.video)}" data-title="${esc(lessonLabel(l))}" aria-label="Play the video for lesson ${l.n}">${PLAY}Play video</button>` : ''}</li>`;
+  const row = l => `<li>${rowHtml(l, done, s.next, base)}${l.learn ? `<p class="tm-learn">${esc(l.learn)}</p>` : ''}${lessonVideo(l) ? `<button class="tm-vid" type="button" data-video="${esc(lessonVideo(l).id)}"${lessonVideo(l).start > 0 ? ` data-start="${lessonVideo(l).start}"` : ''} data-title="${esc(lessonLabel(l))}" aria-label="Play the video for lesson ${l.n}">${PLAY}Play video</button>` : ''}</li>`;
   return `<p class="tm-part">${esc(partLine(s.track, i))}</p><h2>${esc(stops[i])}</h2><p class="tm-sub">${i === s.here ? `${words.here} ` : ''}<span class="tm-dim">You have done ${s.done[i]} of ${s.totals[i]} lessons.</span></p><p class="tm-beat">${esc(s.world.beat(i))}</p>${world.gain ? `<p class="tm-gain">${words.gains} <b>${esc(world.gain(i))}</b></p><p class="tm-job">${esc(world.job(i))}</p>` : ''}
 ${enter ? goHtml(full(s, i) && words.replay ? words.replay : 'Enter', enter, base) : ''}
 <div class="tm-nav">${arrow(-1, i, stops[i - 1], ICON.left, words.unit)}<button class="tm-mapb" type="button" data-room="-1">${MAP}Back to the map</button>${arrow(1, i, stops[i + 1], ICON.right, words.unit)}</div>

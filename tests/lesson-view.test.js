@@ -104,6 +104,11 @@ describe('lesson view builders', () => {
     expect(videoSlotHtml(onMaze, GAMES, B)).not.toContain('data-youtube=');
     expect(videoSlotHtml({ ...l, video: 'drtqgVse4jo' }, GAMES, B)).toContain('data-youtube="drtqgVse4jo"');
   });
+  it('video slot carries the chapter start only when above 0', () => {
+    expect(videoSlotHtml({ ...l, video: { id: 'drtqgVse4jo', start: 95 } }, GAMES, B)).toContain('data-youtube="drtqgVse4jo" data-start="95"');
+    expect(videoSlotHtml({ ...l, video: { id: 'drtqgVse4jo', start: 0 } }, GAMES, B)).not.toContain('data-start');
+    expect(videoSlotHtml({ ...l, video: 'drtqgVse4jo' }, GAMES, B)).not.toContain('data-start');
+  });
   it('wild list leaves out the own game and is empty without other entries', () => {
     const w = wildListHtml(l, GAMES, B);
     expect(w).toContain('<h2>Same idea in other games</h2><p class="wild-lead">');

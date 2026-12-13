@@ -2,7 +2,7 @@
 // `lesson` is a flat lesson from model.js (flatLessons / lessonById).
 import { GAMES } from '../games.js';
 import { videoHtml } from '../concept-page.js';
-import { flatLessons, lessonLabel, lessonHref, neighbours, trackHref } from './model.js';
+import { flatLessons, lessonLabel, lessonVideo, lessonHref, neighbours, trackHref } from './model.js';
 import { esc } from './shell.js';
 import { trackById } from './index.js';
 import { worldOf } from '../world-map/worlds.js';
@@ -18,8 +18,9 @@ export function wayHtml(lesson) {
 }
 
 export function videoSlotHtml(lesson) {
-  return lesson.video
-    ? videoHtml({ youtube: lesson.video, title: lessonLabel(lesson) })
+  const v = lessonVideo(lesson);
+  return v
+    ? videoHtml({ youtube: v.id, start: v.start, title: lessonLabel(lesson) })
     : '<p class="video-soon">Video coming soon.</p>';
 }
 
