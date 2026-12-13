@@ -81,6 +81,7 @@ describe('lesson 6: the two chests of the tiled chamber', () => {
       });
       expect(w).toContain(`Return: <b>${total(id, g).toFixed(2)}</b>`);
     }
+    expect(w).toContain(`worth about ${(WALKS.big.at(-1).r * g ** 5).toFixed(2)} on average`);
     expect(w).toContain(`counts for only ${(WALKS.big.at(-1).r * g ** 5).toFixed(2)}`);
     expect(w).toContain(`<b>${Math.round(100 * g)} of 100</b>`);
     expect(w).toContain(`<b>${Math.round(100 * g ** 5)} of 100</b>`);
