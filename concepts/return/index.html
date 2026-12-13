@@ -87,23 +87,12 @@
 <div id="read">
   <section id="writeup">
     <p>A walk earns a reward on every step: a little oil burned on the way, and the gold of a chest at the end. Add them up and you have the return of the walk. The discount decides how much the later rewards count, and that can change which chest is the better choice.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Return</b><span>Every reward of a walk, added up.</span></th><td>The gold a walk collects, less the oil it burns.</td></tr>
-        <tr><th scope="row"><b>Discount</b><span>How much a reward counts for each step it arrives later.</span></th><td>At 0.5, each step later counts half as much.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">walk_return</span>(rewards, discount):
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The gold a walk collects, less the oil it burns.</td><th scope="row"><b>Return</b><span>Every reward of a walk, added up.</span></th></tr><tr><td>At 0.5, each step later counts half as much.</td><th scope="row"><b>Discount</b><span>How much a reward counts for each step it arrives later.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tk">def</span> <span class="tf">walk_return</span>(rewards, discount):
     total = <span class="tn">0</span>
     <span class="tk">for</span> step, reward <span class="tk">in</span> <span class="tf">enumerate</span>(rewards):
         total += reward * discount ** step
-    <span class="tk">return</span> total</code></pre>
-      <p><code>rewards</code> holds the reward of each step in order. With <code>discount</code> at 1 every reward counts in full. Below 1, each step later counts for less.</p>
-    </details>
+    <span class="tk">return</span> total</code></pre><p><code>rewards</code> holds the reward of each step in order. With <code>discount</code> at 1 every reward counts in full. Below 1, each step later counts for less.</p></details>
   </section>
 </div>
 

@@ -1,17 +1,14 @@
   <section id="writeup">
     <p>A move has no worth on its own. Right from the start tile costs one step of oil, and Right from tile 15 is a fall into the pit. Before it can choose, the explorer has to know its state, and in this chamber the state is the tile it stands on.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>State</b><span>What the explorer needs to know to choose a move.</span></th><td>The state is the tile the explorer stands on.</td></tr>
-        <tr><th scope="row"><b>Action</b><span>A move the explorer can make.</span></th><td>The explorer can move Up, Down, Left or Right.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>State</th><td>What the explorer needs to know to choose a move.</td><td>The state is the tile the explorer stands on.</td></tr>
+        <tr><th>Action</th><td>A move the explorer can make.</td><td>The explorer can move Up, Down, Left or Right.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>def best_action(state):
-    return arrow[state]</code></pre>
+    </div>
+    <div data-code>
+      <pre>def best_action(state):
+    return arrow[state]</pre>
       <p><code>state</code> is the number of the tile. The answer is looked up by state, so the same function can say Right on one tile and Up on the next.</p>
-    </details>
+    </div>
   </section>

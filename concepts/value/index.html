@@ -87,23 +87,13 @@
 <div id="read">
   <section id="writeup">
     <p>A policy says what to do. A value says how good it is to be somewhere: the return the explorer can expect from a tile. Values are worked out backward from the chests, and each tile needs only the number on the tile beside it.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Value</b><span>The return expected from a state.</span></th><td>The number on a tile.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">spread_once</span>(value):
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The number on a tile.</td><th scope="row"><b>Value</b><span>The return expected from a state.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tk">def</span> <span class="tf">spread_once</span>(value):
     new = <span class="tf">dict</span>(value)
     <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles:
         new[tile] = <span class="tf">max</span>(<span class="tf">reward</span>(tile, move) + discount * value[<span class="tf">landing</span>(tile, move)]
                         <span class="tk">for</span> move <span class="tk">in</span> MOVES)
-    <span class="tk">return</span> new</code></pre>
-      <p>Each tile looks one move ahead and keeps the best result. Run <code>spread_once</code> until no number changes, and <code>value</code> holds the value of every tile.</p>
-    </details>
+    <span class="tk">return</span> new</code></pre><p>Each tile looks one move ahead and keeps the best result. Run <code>spread_once</code> until no number changes, and <code>value</code> holds the value of every tile.</p></details>
   </section>
 </div>
 

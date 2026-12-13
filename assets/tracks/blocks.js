@@ -7,8 +7,8 @@ const words = ({ here, field }) => (_, body) => {
   return `<h2 id="w-words">The words for what you just did</h2>${intro}<table class="dict"><thead><tr><th scope="col">${here}</th><th scope="col">${field}</th></tr></thead><tbody>${rows}</tbody></table>`;
 };
 
-const code = (_, id, pre, note = '') => `<details class="incode"${id ? ` id="${id}"` : ''}><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>${pre}</code></pre>${note}</details>`;
+const code = (_, id, title = 'the same idea', pre, note = '') => `<details class="incode"${id ? ` id="${id}"` : ''}><summary><h3>In code: ${title} in Python</h3></summary><pre class="code"><code>${pre}</code></pre>${note}</details>`;
 
 export const expandBlocks = (html, labels) => html
   .replace(/<div data-words>([\s\S]*?)<\/div>/g, words(labels))
-  .replace(/<div data-code(?: id="([^"]*)")?>\s*<pre>([\s\S]*?)<\/pre>\s*(<p>[\s\S]*?<\/p>)?\s*<\/div>/g, code);
+  .replace(/<div data-code(?: id="([^"]*)")?(?: data-title="([^"]*)")?>\s*<pre>([\s\S]*?)<\/pre>\s*(<p>[\s\S]*?<\/p>)?\s*<\/div>/g, code);

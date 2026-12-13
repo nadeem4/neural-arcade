@@ -87,17 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p>The Bellman equation needs the value of the next tile, and that tile needs the one after it. Value iteration breaks the circle. It starts every tile at zero and applies the equation to all of them, again and again. The gold of the chest moves back one tile with each sweep until the numbers settle.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Value iteration</b><span>Sweep every state with the Bellman equation, keeping the best action, until the values settle.</span></th><td>Pressing Sweep until the numbers stop moving.</td></tr>
-        <tr><th scope="row"><b>Sweep</b><span>One pass that updates every state once.</span></th><td>One press of Sweep.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>discount = <span class="tn">0.9</span>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>Pressing Sweep until the numbers stop moving.</td><th scope="row"><b>Value iteration</b><span>Sweep every state with the Bellman equation, keeping the best action, until the values settle.</span></th></tr><tr><td>One press of Sweep.</td><th scope="row"><b>Sweep</b><span>One pass that updates every state once.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>discount = <span class="tn">0.9</span>
 MOVES = [<span class="ts">"left"</span>, <span class="ts">"right"</span>]
 floor_tiles = [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">2</span>]
 <span class="tc"># rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.</span>
@@ -127,9 +118,7 @@ rulebook = {
 value = {tile: <span class="tn">0</span> <span class="tk">for</span> tile <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">4</span>)}
 <span class="tk">while</span> <span class="tf">biggest_change</span>(value, <span class="tf">sweep</span>(value)) &gt;= <span class="tn">0.001</span>:
     value = <span class="tf">sweep</span>(value)
-<span class="tf">print</span>(value)</code></pre>
-      <p><code>value_of</code> is the Bellman equation of <a href="../bellman-equation/">lesson 10</a>. One sweep applies it to every tile and keeps the best move. The loop stops when no number moves by as much as 0.001.</p>
-    </details>
+<span class="tf">print</span>(value)</code></pre><p><code>value_of</code> is the Bellman equation of <a href="../bellman-equation/">lesson 10</a>. One sweep applies it to every tile and keeps the best move. The loop stops when no number moves by as much as 0.001.</p></details>
   </section>
 </div>
 

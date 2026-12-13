@@ -87,18 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p>In Part 4 the rulebook gave the odds of every move, so the explorer could work out the value of a tile without taking a step. Now the book is gone. What is left is the floor itself. The explorer can walk it, see what each walk pays, and average.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Monte Carlo method</b><span>Scoring a state by the average return of many whole episodes.</span></th><td>Averaging the returns of 1,000 walks.</td></tr>
-        <tr><th scope="row"><b>Episode</b><span>One run from the start to an end.</span></th><td>One walk, from the start tile to the chest or a pit.</td></tr>
-        <tr><th scope="row"><b>Sample</b><span>One outcome that really happened, in place of the odds of all outcomes.</span></th><td>The return of one walk.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>returns = {tile: [] <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>Averaging the returns of 1,000 walks.</td><th scope="row"><b>Monte Carlo method</b><span>Scoring a state by the average return of many whole episodes.</span></th></tr><tr><td>One walk, from the start tile to the chest or a pit.</td><th scope="row"><b>Episode</b><span>One run from the start to an end.</span></th></tr><tr><td>The return of one walk.</td><th scope="row"><b>Sample</b><span>One outcome that really happened, in place of the odds of all outcomes.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>returns = {tile: [] <span class="tk">for</span> tile <span class="tk">in</span> floor_tiles}
 <span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1000</span>):
     steps = <span class="tf">play</span>(policy)              <span class="tc"># one whole walk</span>
     g = <span class="tn">0</span>
@@ -108,9 +98,7 @@
         first[tile] = g               <span class="tc"># the earliest visit wins</span>
     <span class="tk">for</span> tile, g <span class="tk">in</span> first.<span class="tf">items</span>():
         returns[tile].<span class="tf">append</span>(g)
-value = {tile: <span class="tf">mean</span>(r) <span class="tk">for</span> tile, r <span class="tk">in</span> returns.<span class="tf">items</span>()}</code></pre>
-      <p><code>play</code> walks the arrows to the end. The loop then goes backward through the walk, so <code>g</code> is the return from each tile. <code>first</code> keeps one return per tile, the one from its first visit.</p>
-    </details>
+value = {tile: <span class="tf">mean</span>(r) <span class="tk">for</span> tile, r <span class="tk">in</span> returns.<span class="tf">items</span>()}</code></pre><p><code>play</code> walks the arrows to the end. The loop then goes backward through the walk, so <code>g</code> is the return from each tile. <code>first</code> keeps one return per tile, the one from its first visit.</p></details>
   </section>
 </div>
 

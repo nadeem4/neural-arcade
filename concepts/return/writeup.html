@@ -1,20 +1,17 @@
   <section id="writeup">
     <p>A walk earns a reward on every step: a little oil burned on the way, and the gold of a chest at the end. Add them up and you have the return of the walk. The discount decides how much the later rewards count, and that can change which chest is the better choice.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Return</b><span>Every reward of a walk, added up.</span></th><td>The gold a walk collects, less the oil it burns.</td></tr>
-        <tr><th scope="row"><b>Discount</b><span>How much a reward counts for each step it arrives later.</span></th><td>At 0.5, each step later counts half as much.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Return</th><td>Every reward of a walk, added up.</td><td>The gold a walk collects, less the oil it burns.</td></tr>
+        <tr><th>Discount</th><td>How much a reward counts for each step it arrives later.</td><td>At 0.5, each step later counts half as much.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>def walk_return(rewards, discount):
+    </div>
+    <div data-code>
+      <pre>def walk_return(rewards, discount):
     total = 0
     for step, reward in enumerate(rewards):
         total += reward * discount ** step
-    return total</code></pre>
+    return total</pre>
       <p><code>rewards</code> holds the reward of each step in order. With <code>discount</code> at 1 every reward counts in full. Below 1, each step later counts for less.</p>
-    </details>
+    </div>
   </section>

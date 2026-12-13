@@ -1,16 +1,13 @@
   <section id="writeup">
     <p>The Bellman equation needs the value of the next tile, and that tile needs the one after it. Value iteration breaks the circle. It starts every tile at zero and applies the equation to all of them, again and again. The gold of the chest moves back one tile with each sweep until the numbers settle.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Value iteration</b><span>Sweep every state with the Bellman equation, keeping the best action, until the values settle.</span></th><td>Pressing Sweep until the numbers stop moving.</td></tr>
-        <tr><th scope="row"><b>Sweep</b><span>One pass that updates every state once.</span></th><td>One press of Sweep.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Value iteration</th><td>Sweep every state with the Bellman equation, keeping the best action, until the values settle.</td><td>Pressing Sweep until the numbers stop moving.</td></tr>
+        <tr><th>Sweep</th><td>One pass that updates every state once.</td><td>One press of Sweep.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>discount = 0.9
+    </div>
+    <div data-code>
+      <pre>discount = 0.9
 MOVES = ["left", "right"]
 floor_tiles = [0, 1, 2]
 # rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.
@@ -40,7 +37,7 @@ def biggest_change(old, new):
 value = {tile: 0 for tile in range(4)}
 while biggest_change(value, sweep(value)) &gt;= 0.001:
     value = sweep(value)
-print(value)</code></pre>
+print(value)</pre>
       <p><code>value_of</code> is the Bellman equation of lesson 10. One sweep applies it to every tile and keeps the best move. The loop stops when no number moves by as much as 0.001.</p>
-    </details>
+    </div>
   </section>

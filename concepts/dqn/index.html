@@ -87,18 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p><a href="../function-approximation/">Lesson 18</a> worked because somebody picked two good clues. In one corner of the cavern those clues fail. A network can find its own clues, but a network that learns from one step at a time keeps forgetting what it knew.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Deep Q-network</b><span>Q-learning where a network gives the Q-values.</span></th><td>The network that reads 10 numbers and gives four Q-values.</td></tr>
-        <tr><th scope="row"><b>Experience replay</b><span>Learning from stored steps picked at random.</span></th><td>The journal.</td></tr>
-        <tr><th scope="row"><b>Target network</b><span>An older copy of the network that sets the targets.</span></th><td>The older copy.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>journal, old, steps = <span class="tf">deque</span>(maxlen=<span class="tn">5000</span>), <span class="tf">copy</span>(net), <span class="tn">0</span>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The network that reads 10 numbers and gives four Q-values.</td><th scope="row"><b>Deep Q-network</b><span>Q-learning where a network gives the Q-values.</span></th></tr><tr><td>The journal.</td><th scope="row"><b>Experience replay</b><span>Learning from stored steps picked at random.</span></th></tr><tr><td>The older copy.</td><th scope="row"><b>Target network</b><span>An older copy of the network that sets the targets.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>journal, old, steps = <span class="tf">deque</span>(maxlen=<span class="tn">5000</span>), <span class="tf">copy</span>(net), <span class="tn">0</span>
 <span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">1500</span>):
     tile = <span class="tf">random_tile</span>()
     <span class="tk">while</span> tile <span class="tk">not</span> <span class="tk">in</span> ends:
@@ -111,9 +101,7 @@
         steps += <span class="tn">1</span>
         <span class="tk">if</span> steps % <span class="tn">150</span> == <span class="tn">0</span>:
             old = <span class="tf">copy</span>(net)
-        tile = nxt</code></pre>
-      <p>The journal keeps the last 5,000 steps, and <code>sample</code> picks 8 of them at random. <code>old</code> is the copy that sets the targets, and it is refreshed every 150 steps.</p>
-    </details>
+        tile = nxt</code></pre><p>The journal keeps the last 5,000 steps, and <code>sample</code> picks 8 of them at random. <code>old</code> is the copy that sets the targets, and it is refreshed every 150 steps.</p></details>
   </section>
 </div>
 

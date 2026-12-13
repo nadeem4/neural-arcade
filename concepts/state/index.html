@@ -87,20 +87,9 @@
 <div id="read">
   <section id="writeup">
     <p>A move has no worth on its own. Right from the start tile costs one step of oil, and Right from tile 15 is a fall into the pit. Before it can choose, the explorer has to know its state, and in this chamber the state is the tile it stands on.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>State</b><span>What the explorer needs to know to choose a move.</span></th><td>The state is the tile the explorer stands on.</td></tr>
-        <tr><th scope="row"><b>Action</b><span>A move the explorer can make.</span></th><td>The explorer can move Up, Down, Left or Right.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code><span class="tk">def</span> <span class="tf">best_action</span>(state):
-    <span class="tk">return</span> arrow[state]</code></pre>
-      <p><code>state</code> is the number of the tile. The answer is looked up by state, so the same function can say Right on one tile and Up on the next.</p>
-    </details>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The state is the tile the explorer stands on.</td><th scope="row"><b>State</b><span>What the explorer needs to know to choose a move.</span></th></tr><tr><td>The explorer can move Up, Down, Left or Right.</td><th scope="row"><b>Action</b><span>A move the explorer can make.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code><span class="tk">def</span> <span class="tf">best_action</span>(state):
+    <span class="tk">return</span> arrow[state]</code></pre><p><code>state</code> is the number of the tile. The answer is looked up by state, so the same function can say Right on one tile and Up on the next.</p></details>
   </section>
 </div>
 

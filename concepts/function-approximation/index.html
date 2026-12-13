@@ -87,18 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p>In the great hall the explorer kept one Q-value for every move on every tile, and it had to try each of them many times. The cavern is far bigger. The explorer needs a way to know something about a tile before it has ever stood there.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Feature</b><span>A number that describes a state or a move.</span></th><td>The glow of a tile, and whether it is a pit.</td></tr>
-        <tr><th scope="row"><b>Weight</b><span>A number that says how much a feature counts.</span></th><td>The three numbers the explorer learns.</td></tr>
-        <tr><th scope="row"><b>Function approximation</b><span>Working values out from features and weights in place of a table.</span></th><td>The sum that scores a move.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>w = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn">0</span>]
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The glow of a tile, and whether it is a pit.</td><th scope="row"><b>Feature</b><span>A number that describes a state or a move.</span></th></tr><tr><td>The three numbers the explorer learns.</td><th scope="row"><b>Weight</b><span>A number that says how much a feature counts.</span></th></tr><tr><td>The sum that scores a move.</td><th scope="row"><b>Function approximation</b><span>Working values out from features and weights in place of a table.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>w = [<span class="tn">0</span>, <span class="tn">0</span>, <span class="tn">0</span>]
 <span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">40</span>):
     tile = <span class="tf">random_tile</span>()
     <span class="tk">while</span> tile <span class="tk">not</span> <span class="tk">in</span> ends:
@@ -108,9 +98,7 @@
         error = target - <span class="tf">score</span>(w, tile, move)
         <span class="tk">for</span> i, clue <span class="tk">in</span> <span class="tf">enumerate</span>(<span class="tf">clues</span>(tile, move)):
             w[i] += <span class="tn">0.05</span> * error * clue
-        tile = nxt</code></pre>
-      <p><code>score</code> adds up each clue times its weight. <code>clues</code> returns 1, the glow of the tile the move leads to, and 1 if that tile is a pit, else 0. One error corrects all three weights.</p>
-    </details>
+        tile = nxt</code></pre><p><code>score</code> adds up each clue times its weight. <code>clues</code> returns 1, the glow of the tile the move leads to, and 1 if that tile is a pit, else 0. One error corrects all three weights.</p></details>
   </section>
 </div>
 

@@ -1,18 +1,15 @@
   <section id="writeup">
     <p>A walk is one line through the chamber. A policy is more than that: it is one arrow for every tile, so it still has an answer after a wrong step. Two policies are compared by the return they earn.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Policy</b><span>One action for every state.</span></th><td>One arrow on every tile.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Policy</th><td>One action for every state.</td><td>One arrow on every tile.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>policy = {1: "Right", 2: "Right", 3: "Right"}  # and so on, for every floor tile
+    </div>
+    <div data-code>
+      <pre>policy = {1: "Right", 2: "Right", 3: "Right"}  # and so on, for every floor tile
 
 def act(state):
-    return policy[state]</code></pre>
+    return policy[state]</pre>
       <p><code>policy</code> has one entry for every floor tile. <code>act</code> never plans ahead. It reads the arrow for the tile the explorer stands on.</p>
-    </details>
+    </div>
   </section>

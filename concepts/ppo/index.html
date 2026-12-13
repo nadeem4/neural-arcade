@@ -87,18 +87,8 @@
 <div id="read">
   <section id="writeup">
     <p>In <a href="../policy-gradient/">lessons 20</a> and <a href="../actor-critic/">21</a> the explorer learned from a walk once and then forgot it. <a href="../dqn/">Lesson 19</a>'s journal kept old steps and used them again, but it was scoring moves. Arrows are harder to reuse, because a walk only describes the arrows that made it. PPO, short for proximal policy optimisation, reuses the walks anyway and stops them from pushing the arrows far from the old ones.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Epoch</b><span>One pass of learning over the same collected data.</span></th><td>One use of the ten walks.</td></tr>
-        <tr><th scope="row"><b>Probability ratio</b><span>How likely a move is now, divided by how likely it was when the data was collected.</span></th><td>How much an arrow has grown or shrunk since the ten walks were made.</td></tr>
-        <tr><th scope="row"><b>Clipping</b><span>Ignoring a step once its ratio has left a fixed range in the direction the step pushes.</span></th><td>The band of one fifth above and below.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>steps = <span class="tf">ten_walks</span>(theta)          <span class="tc"># each step keeps: tile, move, better, was</span>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>One use of the ten walks.</td><th scope="row"><b>Epoch</b><span>One pass of learning over the same collected data.</span></th></tr><tr><td>How much an arrow has grown or shrunk since the ten walks were made.</td><th scope="row"><b>Probability ratio</b><span>How likely a move is now, divided by how likely it was when the data was collected.</span></th></tr><tr><td>The band of one fifth above and below.</td><th scope="row"><b>Clipping</b><span>Ignoring a step once its ratio has left a fixed range in the direction the step pushes.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>steps = <span class="tf">ten_walks</span>(theta)          <span class="tc"># each step keeps: tile, move, better, was</span>
 <span class="tk">for</span> use <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">4</span>):
     push = <span class="tf">defaultdict</span>(<span class="tk">lambda</span>: [<span class="tn">0.0</span>] * <span class="tn">4</span>)
     <span class="tk">for</span> tile, move, better, was <span class="tk">in</span> steps:
@@ -112,9 +102,7 @@
             push[tile][m] += better * ratio * ((m == move) - odds[m])
     <span class="tk">for</span> tile <span class="tk">in</span> push:
         <span class="tk">for</span> m <span class="tk">in</span> MOVES:
-            theta[tile][m] += rate * push[tile][m] / <span class="tn">10</span></code></pre>
-      <p>The two <code>continue</code> lines are the band. Without them, a lucky early walk can push an arrow so far that the explorer stops trying other moves. Most of the time that still works. Now and then it ends with no gold at all.</p>
-    </details>
+            theta[tile][m] += rate * push[tile][m] / <span class="tn">10</span></code></pre><p>The two <code>continue</code> lines are the band. Without them, a lucky early walk can push an arrow so far that the explorer stops trying other moves. Most of the time that still works. Now and then it ends with no gold at all.</p></details>
   </section>
 </div>
 

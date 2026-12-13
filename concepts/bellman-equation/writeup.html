@@ -1,16 +1,13 @@
   <section id="writeup">
     <p>Lesson 8 scored the tiles by spreading numbers back from the chests. The rule behind that spreading has a name. The Bellman equation says a tile is worth one step plus the discounted value of the tile that step lands on. On a wet floor it takes the average over the landings.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Bellman equation</b><span>The value of a state, written as one step plus the discounted value of the next state.</span></th><td>The sum that scores a tile from the tile beside it.</td></tr>
-        <tr><th scope="row"><b>Model</b><span>The odds and the rewards of every move in every state.</span></th><td>The odds and rewards in the rulebook.</td></tr>
-      </tbody>
+    <div data-words>
+    <table>
+        <tr><th>Bellman equation</th><td>The value of a state, written as one step plus the discounted value of the next state.</td><td>The sum that scores a tile from the tile beside it.</td></tr>
+        <tr><th>Model</th><td>The odds and the rewards of every move in every state.</td><td>The odds and rewards in the rulebook.</td></tr>
     </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>discount = 0.9
+    </div>
+    <div data-code>
+      <pre>discount = 0.9
 value = {1: 0, 2: 0, 3: 0}
 # rulebook[tile][move] lists (odds, reward, landing). Tile 3 is the chest.
 rulebook = {2: {"right": [(0.8, 9.9, 3), (0.2, -0.1, 2)]}}
@@ -21,7 +18,7 @@ def value_of(tile, move):
         total += odds * (reward + discount * value[landing])
     return total
 
-print(value_of(2, "right"))</code></pre>
+print(value_of(2, "right"))</pre>
       <p><code>rulebook</code> lists every landing of a move with its odds and its reward. On a dry floor there is one landing with odds of 1, and the sum is one step plus the discounted value of the next tile.</p>
-    </details>
+    </div>
   </section>

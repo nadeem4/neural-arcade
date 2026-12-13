@@ -87,21 +87,11 @@
 <div id="read">
   <section id="writeup">
     <p>A walk is one line through the chamber. A policy is more than that: it is one arrow for every tile, so it still has an answer after a wrong step. Two policies are compared by the return they earn.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Policy</b><span>One action for every state.</span></th><td>One arrow on every tile.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>policy = {<span class="tn">1</span>: <span class="ts">"Right"</span>, <span class="tn">2</span>: <span class="ts">"Right"</span>, <span class="tn">3</span>: <span class="ts">"Right"</span>}  <span class="tc"># and so on, for every floor tile</span>
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>One arrow on every tile.</td><th scope="row"><b>Policy</b><span>One action for every state.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>policy = {<span class="tn">1</span>: <span class="ts">"Right"</span>, <span class="tn">2</span>: <span class="ts">"Right"</span>, <span class="tn">3</span>: <span class="ts">"Right"</span>}  <span class="tc"># and so on, for every floor tile</span>
 
 <span class="tk">def</span> <span class="tf">act</span>(state):
-    <span class="tk">return</span> policy[state]</code></pre>
-      <p><code>policy</code> has one entry for every floor tile. <code>act</code> never plans ahead. It reads the arrow for the tile the explorer stands on.</p>
-    </details>
+    <span class="tk">return</span> policy[state]</code></pre><p><code>policy</code> has one entry for every floor tile. <code>act</code> never plans ahead. It reads the arrow for the tile the explorer stands on.</p></details>
   </section>
 </div>
 

@@ -88,18 +88,8 @@
   <section id="writeup">
     <p><a href="../policy-gradient/">Lesson 20</a> judged a whole walk by the gold at its end, so one lucky walk could set a habit. <a href="../td-learning/">Lesson 14</a> already had the cure: correct a number after every step. Actor-critic joins the two. It keeps the arrows of <a href="../policy-gradient/">lesson 20</a> and the tile numbers of <a href="../td-learning/">lesson 14</a>, and lets one surprise correct both.</p>
     <p>The surprise asks one thing: did this step go better than this tile usually goes? <a href="../policy-gradient/">Lesson 20</a> had nothing to compare a walk with, so every walk that found gold looked good. Less luck is not more gold, though. This explorer can still settle on the nearer chest, as many of <a href="../policy-gradient/">lesson 20</a>'s explorers did.</p>
-    <h2>Key terms</h2>
-    <table class="terms">
-      <thead><tr><th scope="col">Term</th><th scope="col">In this lesson</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Actor</b><span>The part that chooses moves: the policy.</span></th><td>The four arrows on every tile.</td></tr>
-        <tr><th scope="row"><b>Critic</b><span>The part that says what to expect from a state.</span></th><td>The number on every tile.</td></tr>
-        <tr><th scope="row"><b>TD error</b><span>The reward plus the discounted value of the next state, less the value of this state.</span></th><td>The surprise after each step.</td></tr>
-      </tbody>
-    </table>
-    <details class="incode">
-      <summary><h3>In code: the same idea in Python</h3></summary>
-      <pre class="code"><code>theta = <span class="tf">defaultdict</span>(<span class="tk">lambda</span>: [<span class="tn">0.0</span>] * <span class="tn">4</span>)
+    <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">In this room</th><th scope="col">In reinforcement learning</th></tr></thead><tbody><tr><td>The four arrows on every tile.</td><th scope="row"><b>Actor</b><span>The part that chooses moves: the policy.</span></th></tr><tr><td>The number on every tile.</td><th scope="row"><b>Critic</b><span>The part that says what to expect from a state.</span></th></tr><tr><td>The surprise after each step.</td><th scope="row"><b>TD error</b><span>The reward plus the discounted value of the next state, less the value of this state.</span></th></tr></tbody></table>
+    <details class="incode"><summary><h3>In code: the same idea in Python</h3></summary><pre class="code"><code>theta = <span class="tf">defaultdict</span>(<span class="tk">lambda</span>: [<span class="tn">0.0</span>] * <span class="tn">4</span>)
 value = <span class="tf">defaultdict</span>(float)
 <span class="tk">for</span> walk <span class="tk">in</span> <span class="tf">range</span>(<span class="tn">50</span>):
     tile = start
@@ -112,9 +102,7 @@ value = <span class="tf">defaultdict</span>(float)
         value[tile] += <span class="tn">0.3</span> * surprise
         <span class="tk">for</span> m <span class="tk">in</span> MOVES:
             theta[tile][m] += <span class="tn">0.3</span> * surprise * ((m == move) - odds[m])
-        tile = nxt</code></pre>
-      <p><code>surprise</code> appears twice: once for the critic's number and once for the actor's arrows.</p>
-    </details>
+        tile = nxt</code></pre><p><code>surprise</code> appears twice: once for the critic's number and once for the actor's arrows.</p></details>
   </section>
 </div>
 
