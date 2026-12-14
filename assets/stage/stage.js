@@ -36,7 +36,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
 
   const btn = (label, value, { off = false, on = null, aria = '' } = {}) => `<button class="st-b st-act" type="button" data-act="${value}"${aria ? ` aria-label="${aria}"` : ''}${on === null ? '' : ` aria-pressed="${on}"`}${busy || off ? ' disabled' : ''}>${on !== null || /^<svg/.test(label) ? '' : ICON.play}${label}</button>`;
   const chips = (l, r) => { $('chipL').innerHTML = l; $('chipR').innerHTML = r; };
-  const tape = html => { $('tape').innerHTML = html; };
+  const tape = html => { const el = $('tape'); el.innerHTML = html; el.scrollLeft = el.scrollWidth; };
   const addLine = html => $('res').querySelector('[data-st="extra"]').insertAdjacentHTML('beforeend', html);
   const resync = () => S().sync();
   const said = text => { $('said').textContent = text; };
@@ -211,8 +211,9 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     }
     else if (how === 'watch') watch();
     else { view.reset(); L.reset(); rang = false; go(0, false); }
+    if (!ph) box.scrollIntoView?.({ block: 'center' });
   };
-  $('start').onclick = () => { audio.unlock(); audio.play('stone'); go(1, true); };
+  $('start').onclick = () => { audio.unlock(); audio.play('stone'); go(1, true); box.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); };
   root.addEventListener('keydown', e => { if (e.key === 'Escape') e.target.closest('[data-tip]')?.classList.add('st-notip'); });
   root.addEventListener('focusout', e => e.target.classList.remove('st-notip'));
   if (sound) root.addEventListener('pointerdown', () => audio.unlock(), { once: true });
