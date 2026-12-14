@@ -118,7 +118,7 @@
 .st-sheet.st-folded .st-res > :not(.st-sum, .st-next) { display: none; }
 .st-sheet.st-folded .st-sum { border-top: 0; padding-top: 0; }
 
-.st-tape { display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+.st-tape { display: flex; gap: 4px; align-items: center; width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
 .st-tape::-webkit-scrollbar { display: none; }
 .st-tape:empty { display: none; }
 .st-tape em { position: sticky; left: 0; flex: none; padding-right: 4px; white-space: nowrap; font: 500 12px/1 var(--mono); font-style: normal; color: var(--parch-2); background: var(--night); }

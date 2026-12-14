@@ -213,7 +213,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     else { view.reset(); L.reset(); rang = false; go(0, false); }
     if (!ph) box.scrollIntoView?.({ block: 'center' });
   };
-  $('start').onclick = () => { audio.unlock(); audio.play('stone'); go(1, true); box.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); };
+  $('start').onclick = () => { audio.unlock(); audio.play('stone'); go(1, true); box.scrollIntoView?.({ block: 'center' }); };
   root.addEventListener('keydown', e => { if (e.key === 'Escape') e.target.closest('[data-tip]')?.classList.add('st-notip'); });
   root.addEventListener('focusout', e => e.target.classList.remove('st-notip'));
   if (sound) root.addEventListener('pointerdown', () => audio.unlock(), { once: true });
