@@ -14,7 +14,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
   const ret = id => (ran[id] ? `Return ${f2(ran[id].ret)}` : '');
   async function play(id, pol, from = START) {
     view.set({ at: from, arrows: arrowsOf(pol) });
-    chips(`Policy: ${nameOf(id)}`, '');
+    chips(nameOf(id), '');
     const r = runPolicy(pol, from);
     await view.walk(r.steps);
     return r;
@@ -31,7 +31,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => `The explorer walked Right ${ran.right.steps.length} times and ${endText(ran.right)}. Its return was ${f2(ran.right.ret)}.`,
     means: 'A policy is one arrow for every tile, telling the explorer which move to make there. This one is a poor policy, because it walks the explorer into the pit.',
     next: 'Does the longer walk to the big chest earn more return?',
-    sync() { view.set({ at: ran.right ? PIT : START, arrows: arrowsOf(polById('right').pol), outcome: ran.right ? 'pit' : null, e: ran.right ? .4 : 0 }); chips('Policy: Always Right', ret('right')); },
+    sync() { view.set({ at: ran.right ? PIT : START, arrows: arrowsOf(polById('right').pol), outcome: ran.right ? 'pit' : null, e: ran.right ? .4 : 0 }); chips('Always Right', ret('right')); },
   }, {
     title: 'Two more sets of arrows',
     task: 'Run both ready-made sets of arrows. One walks to the small chest. The other walks past it to the big chest.',
@@ -43,7 +43,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     extra: table,
     means: 'A better policy earns more return.',
     next: 'Does the policy still know what to do on tiles the walk never touched?',
-    sync() { const id = ran.big ? 'big' : ran.small ? 'small' : 'right'; view.set({ at: START, arrows: arrowsOf(polById(id).pol) }); chips(`Policy: ${nameOf(id)}`, ret(id)); },
+    sync() { const id = ran.big ? 'big' : ran.small ? 'small' : 'right'; view.set({ at: START, arrows: arrowsOf(polById(id).pol) }); chips(nameOf(id), ret(id)); },
   }, {
     title: 'A policy answers every tile',
     task: () => `Tap three floor tiles that the walk to the big chest never touched, such as ${tilesWord(off.slice(0, 3))}. Each tap puts the explorer there, and it follows the arrows from that tile.`,
@@ -57,7 +57,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => `From ${tilesWord(hits.map(h => h.from))} the explorer still reached the big chest, with returns of ${words(hits.map(h => f2(h.r.ret)))}.`,
     means: 'A path is one walk. A policy has an answer wherever the explorer stands, even after a wrong step.',
     next: 'Can you carve arrows that reach the big chest?',
-    sync() { note = ''; view.set({ at: hits.length ? hits.at(-1).r.steps.at(-1).s2 : START, arrows: arrowsOf(big), outcome: hits.length ? 'big' : null, e: hits.length ? .4 : 0, lit: hits.map(h => h.from) }); chips(`Policy: ${nameOf('big')}`, ''); },
+    sync() { note = ''; view.set({ at: hits.length ? hits.at(-1).r.steps.at(-1).s2 : START, arrows: arrowsOf(big), outcome: hits.length ? 'big' : null, e: hits.length ? .4 : 0, lit: hits.map(h => h.from) }); chips(nameOf('big'), ''); },
   }, {
     title: 'Carve your own arrows',
     task: 'Tap a tile to turn its arrow. Press Run when you are ready, and keep going until your arrows reach the big chest.',
@@ -79,7 +79,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => `Your arrows reached the big chest with a return of ${f2(ran.mine.ret)}. ${ran.mine.ret >= ran.big.ret - 1e-9 ? 'That matches' : 'That is below'} the ready-made set that scored ${f2(ran.big.ret)}.`,
     extra: table,
     means: 'Comparing sets of arrows took a whole walk each time. The next lesson stores the answer on the tiles themselves.',
-    sync() { note = ''; view.set({ at: mine.won ? BIG : START, arrows: arrowsOf(mine.pol), outcome: mine.won ? 'big' : null, e: mine.won ? .4 : 0 }); chips('Policy: Your arrows', mine.won ? ret('mine') : ''); },
+    sync() { note = ''; view.set({ at: mine.won ? BIG : START, arrows: arrowsOf(mine.pol), outcome: mine.won ? 'big' : null, e: mine.won ? .4 : 0 }); chips('Your arrows', mine.won ? ret('mine') : ''); },
   }];
   reset();
 

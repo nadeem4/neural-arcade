@@ -61,7 +61,7 @@ mount(document.querySelector('.st-root'), kit => {
       fr++; place();
       if (auto && catching()) { const k = strayStep(cur); if (k >= 0 && fr >= k) takeOver(); }
     },
-    chips: () => [cur ? WORDS.chipFar(Math.abs(off(cur.path[fr]))) : '', training ? WORDS.chipTrain : catching() ? WORDS.chipTake : sc >= 3 ? WORDS.chipFixes(fixes.length) : ''],
+    chips: () => [cur && !catching() ? WORDS.chipFar(Math.abs(off(cur.path[fr]))) : '', training ? WORDS.chipTrain : catching() ? WORDS.chipTake : sc >= 3 ? WORDS.chipFixes(fixes.length) : ''],
     trails() {
       const bad = cur && cur.crash >= 0 && !moving();
       return {

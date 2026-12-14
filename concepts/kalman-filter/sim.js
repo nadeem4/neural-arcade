@@ -70,8 +70,8 @@ export const WORDS = {
     rules: [['play', 'Predict: move the guess by what the wheels counted.'], ['flag', 'Measure: take a reading from the range sensor, the dish on its head.'], ['percent', 'Blend: move the guess toward the reading, by how sure you are of each.']],
   },
   chips: {
-    at: x => `Really at ${x.toFixed(2)} m`,
-    says: (est, P) => `Filter says ${est.toFixed(2)} m, give or take ${Math.round(Math.sqrt(P) * 100)} cm`,
+    at: x => `Robot ${x.toFixed(2)} m`,
+    says: (est, P) => `Filter ${est.toFixed(2)} ±${Math.round(Math.sqrt(P) * 100)} cm`,
   },
   floatSensor: z => `Sensor says ${z.toFixed(2)} m`,
   roundsTitle: 'Predict, measure, blend',

@@ -75,13 +75,14 @@ export const rate = (m, i, n, from = TABLE_FROM) => {
 };
 export const mean = (m, k) => { const l = pairs(k); return Math.round(l.reduce((a, i) => a + rate(m, i, 40, MEAN_FROM), 0) / l.length); };
 
+const SHORT = { seen: 'Trained pair', held: 'Never seen whole', new: 'New word' };
 const KIND = { seen: 'a pair it trained on', held: 'a pair it never saw whole', new: 'a word it never saw' };
 const tables = `${count(RUNS, 'table')}`;
 const lo = ms => Math.min(...ms.map(r => r.new)), hi = ms => Math.max(...ms.map(r => r.new));
 
 export const WORDS = {
   alt: 'Four coloured objects on a table seen from above, with a line from the robot to the one it chose after an instruction',
-  chipKind: i => `This is ${KIND[cat(i)]}`,
+  chipKind: i => SHORT[cat(i)],
   open: {
     story: 'Station 9: the lookout',
     title: 'Vision, language, action',

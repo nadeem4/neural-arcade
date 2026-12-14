@@ -58,7 +58,7 @@ export const WORDS = {
   },
   chips: {
     lean: d => `Lean ${count(d, 'degree')}`,
-    motor: lim => lim < FULL ? `Motor limited to ${WEAK} newton metres` : 'Motor at full force',
+    motor: lim => lim < FULL ? `Motor limit ${WEAK} N m` : 'Motor at full force',
     late: late => `Motor ${late ? `${late * READ * MS_PER_TICK} ms late` : 'on time'}`,
     loop: every => `Loop every ${every * MS_PER_TICK} ms`,
   },

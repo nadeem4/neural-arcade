@@ -37,7 +37,7 @@ mount(document.querySelector('.st-root'), kit => {
       if (job.fell) kit.float(WORDS.floatFell);
       if (job.done) job = null;
     },
-    chips: () => [WORDS.chipLean(deg(sim.s.th)), watching ? WORDS.chipTrain : sim === yard ? WORDS.chipYard : WORDS.chipLab],
+    chips: () => watching ? ['', WORDS.chipTrain] : [WORDS.chipLean(deg(sim.s.th)), sim === yard ? WORDS.chipYard : WORDS.chipLab],
     build({ view: v, btn }) {
       view = v;
       return {

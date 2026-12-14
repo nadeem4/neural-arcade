@@ -53,7 +53,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     extra: () => sheetTable(['Training', 'Tiles that reach the chest, on average', 'Worst of the 15 checks'], [runRow('One step at a time', RUN.plain), runRow('Journal', RUN.mem), runRow('Older copy', RUN.frz), runRow('Journal and older copy', RUN.both)]),
     means: 'In this small cavern the older copy changes nothing you can measure, and the journal does all the steadying. The copy is kept because on harder problems a target that moves with every correction can send the learning off course.',
     next: 'Can the network walk out of the corner where the two clues failed?',
-    sync() { const r = n >= 3 ? RUN.both : RUN.mem; cave({ arrows: arrowsOf(r) }); chips(n >= 3 ? 'Journal and older copy' : 'Journal', `Worst check: ${r.worst}`); },
+    sync() { const r = n >= 3 ? RUN.both : RUN.mem; cave({ arrows: arrowsOf(r) }); chips(n >= 3 ? 'Both fixes' : 'Journal', `Worst check: ${r.worst}`); },
   }, {
     title: 'Walk out of the corner',
     flat: true,

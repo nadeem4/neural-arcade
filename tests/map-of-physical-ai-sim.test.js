@@ -55,11 +55,11 @@ describe('lesson 29, matching layers to a task', () => {
     expect(WORDS.twoChip([])).toBe('');
   });
 
-  it('a different guess returns exactly the layers that differ and names them without calling anything wrong', () => {
+  it('a different guess returns exactly the layers that differ and counts them without calling anything wrong', () => {
     const d = differ(legs, guessOf([0, 1, 2, 3]));
     expect(d).toEqual([2, 4]);
     const chip = WORDS.twoChip(d);
-    expect(chip).toBe('Not matching yet: Planning, Simulator');
+    expect(chip).toBe('Not matching yet: 2 layers');
     expect(chip.toLowerCase()).not.toContain('wrong');
     expect(WORDS.twoFloat(false)).toBe('Not matching yet');
   });

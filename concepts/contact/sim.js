@@ -73,7 +73,7 @@ export const WORDS = {
   },
   chipTorque: u => `Motor torque ${f(u)} N m`,
   chipFriction: sim => sim.look === 'lab' ? `Friction ${f(sim.drag)}` : 'Friction hidden',
-  chipSink: z => `Wheel sinks ${f(Math.max(0, -z) * 1000, 1)} mm`,
+  chipSink: z => `Sinks ${f(Math.max(0, -z) * 1000, 1)} mm`,
   chipStiff: k => `Stiffness ${kN(k)} kN/m`,
   note: z => `Height ${f(z * 1000, 0)} mm, drawn 5 times taller`,
   noteBlown: 'The numbers blew up',

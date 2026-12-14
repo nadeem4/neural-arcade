@@ -63,7 +63,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
       hall({ arrows: arrowsFor(steps) });
       await view.walk(steps, { beat: 420 });
       atX(true);
-      came[id] = true; chips(`Arrived ${ROUTES[id].name}`, `${STRAIGHT} in 10 go Right`);
+      came[id] = true; chips(cap(ROUTES[id].name), `${STRAIGHT} in 10 go Right`);
       await view.wait(900);
     },
     done: allCame,

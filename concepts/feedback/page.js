@@ -32,7 +32,7 @@ mount(document.querySelector('.st-root'), kit => {
       tries.push(r); tr = null;
       kit.float(r.fell ? WORDS.floatFell(r.t) : r.off ? WORDS.floatOff : WORDS.floatUp);
     },
-    chips: () => [tr ? WORDS.chips.up(tr.k * DT) : WORDS.chips.lean(deg(sim.s.th)), WORDS.dial(kp)],
+    chips: () => [tr ? WORDS.chips.up(tr.k * DT) : WORDS.chips.lean(deg(sim.s.th)), WORDS.chipDial(kp)],
     build({ view: v, btn }) {
       view = v;
       const step = (n, key, extra) => ({

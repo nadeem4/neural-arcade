@@ -58,7 +58,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
   }, {
     title: 'The lantern can go out',
     task: 'A draught blows through the chamber. After every step there is 1 chance in 10 that the lantern goes out. In the dark the walk ends, and the explorer keeps only the gold it has so far. Send 1,000 explorers to each chest.',
-    controls: () => btn('Send 1,000 explorers to each chest', 'send', { off: sent }),
+    controls: () => btn('Send 1,000 explorers', 'send', { off: sent }),
     act: async () => { sent = true; chips('1,000 explorers', ''); },
     done: () => sent,
     tale: darkTale,

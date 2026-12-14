@@ -45,6 +45,7 @@ export const WORDS = {
     rules: [['percent', 'The dial sets how hard the motors push back for each bit of lean.'], ['play', `Let go, and the robot runs on your setting for ${TRY} seconds.`], ['flag', 'Find out what a low number does, and what a high one does.']],
   },
   dial: kp => `Push back strength: ${kp}`,
+  chipDial: kp => `Strength: ${kp}`,
   chips: { up: t => `Upright <span class="st-pos">${sec(t)} s</span>`, lean: d => `Lean ${count(d, 'degree')}` },
   floatFell: t => `Fell after ${sec(t)} s`,
   floatOff: 'Rolled off the strip',

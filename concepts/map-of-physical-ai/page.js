@@ -23,7 +23,7 @@ mount(document.querySelector('.st-root'), kit => {
     alt: WORDS.alt,
     ready() { kit.top(); },
     tick() {},
-    chips: () => [scene === 0 ? '' : headline(), scene === 2 ? (mis ? WORDS.twoChip(mis) : `Matched: ${won.length} of 2`) : ''],
+    chips: () => [scene === 1 || scene === 3 ? headline() : '', scene === 2 ? (mis ? WORDS.twoChip(mis) : `Matched: ${won.length} of 2`) : ''],
     bars: () => ({
       title: headline(),
       bars: LAYERS.map((l, i) => ({ name: l.short, lessons: span(l.ls), on: lit(i), tag: scene === 2 && mis ? tagOf(target(), guess, i) : '' })),
