@@ -103,7 +103,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     if (!ok) return asks() ? `${back}<span class="st-sp"></span><button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>` : `${back}<span class="st-sp"></span>`;
     const left = read(ctl.innerHTML);
     let replay = '';
-    if (ph === n) ctl.innerHTML = '';
+    if (left && ph === n) ctl.innerHTML = '';
     else if (left && !left.off) { replay = sq(`data-act="${left.act}"`, text(left.label), ICON.again, off); ctl.innerHTML = ''; }
     if (ph < n) {
       const nx = lone(ph + 1), s = L.STEPS[ph], needs = s.task && !s.done();

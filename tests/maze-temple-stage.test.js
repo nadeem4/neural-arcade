@@ -260,6 +260,14 @@ describe('mountStage', () => {
       expect(t.els.nav.innerHTML).not.toContain('data-act="again"');
       expect(t.els.ctl.innerHTML).toBe('');
     });
+
+    it('a last scene that still offers a choice keeps its controls once done', () => {
+      const t = setup(() => [{ title: 'A', tale: 't', means: 'm', controls: actBtn('Low', 'lo') + actBtn('High', 'hi'), sync() {} }]);
+      t.els.ctl.querySelector = () => ({ dataset: { act: 'lo' } });
+      t.start();
+      expect(t.els.ctl.innerHTML).toContain('data-act="lo"');
+      expect(t.els.ctl.innerHTML).toContain('data-act="hi"');
+    });
   });
 
   it('the opening card offers only Step inside', async () => {
