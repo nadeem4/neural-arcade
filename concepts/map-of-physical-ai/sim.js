@@ -61,6 +61,7 @@ export const WORDS = {
   oneNext: 'Can you work out which layers a task needs?',
   twoTitle: 'Switch on the layers',
   twoTask: c => `Switch on the layers you think "${CARDS[c].name.toLowerCase()}" needs, then press Check. The stage shows which layers do not match yet. Match two tasks to finish.`,
+  twoSaid: differ => `Not matching yet: ${differ.map(i => LAYERS[i].short).join(', ')}.`,
   twoChip: differ => differ.length ? `Not matching yet: ${plural(differ.length, 'layer')}` : '',
   twoFloat: ok => ok ? 'Matches' : 'Not matching yet',
   twoTale: won => `Your layers match for ${won.slice(0, 2).map(c => CARDS[c].name.toLowerCase()).join(' and for ')}. The last one needs ${list(need(won.at(-1)).map(i => LAYERS[i].name.toLowerCase()))}.`,

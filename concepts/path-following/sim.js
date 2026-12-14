@@ -65,7 +65,7 @@ export const WORDS = {
   alt: 'A path with two corners seen from above, and a robot driving along it, aiming at a point ahead of it',
   label: L => `Aim ${metres(L)} ahead`,
   chipAim: L => `Aim ${L.toFixed(1)} m ahead`,
-  chipRun: r => `Off ${r.cm} cm, ${r.ch} flips`,
+  chipRun: r => `Strayed ${r.cm} cm, ${r.ch} changes`,
   goal: 'goal',
   open: {
     story: 'Station 4: the cargo maze',

@@ -53,7 +53,7 @@ export const WORDS = {
     rules: [['alert', 'The accelerometer feels which way is down. It is right on average but shakes from reading to reading.'], ['loop', 'The gyro feels how fast the robot is turning. It is smooth, but it reads a little off, and the error adds up.'], ['percent', 'You choose how much to trust each one.']],
   },
   chips: {
-    lean: d => `Lean ${count(d, 'degree')}`,
+    lean: d => `True lean ${count(d, 'degree')}`,
     says: d => `Sensed ${count(d, 'degree')}`,
   },
   floatUp: 'Stayed up',

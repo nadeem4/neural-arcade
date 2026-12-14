@@ -5,7 +5,7 @@ import { LAYERS, CARDS, ORDER, need, span, differ, tagOf, WORDS } from './sim.js
 const BOARD = [4, 4];
 
 mount(document.querySelector('.st-root'), kit => {
-  let scene = 0, sel = -1, seen = new Set(), guess = [], q = 0, won = [], mis = null;
+  let say, scene = 0, sel = -1, seen = new Set(), guess = [], q = 0, won = [], mis = null;
   const target = () => ORDER[q];
   const lit = i => scene === 1 ? sel >= 0 && need(sel).includes(i) : scene === 2 ? !!guess[i] : scene === 3;
   const headline = () => scene === 1 ? (sel >= 0 ? CARDS[sel].name : 'Press a task card') : scene === 2 ? CARDS[target()].name : 'The whole stack';
@@ -13,7 +13,7 @@ mount(document.querySelector('.st-root'), kit => {
   const check = () => {
     mis = differ(target(), guess);
     kit.float(WORDS.twoFloat(!mis.length));
-    if (mis.length) return;
+    if (mis.length) return say(WORDS.twoSaid(mis));
     won.push(target()); q = (q + 1) % ORDER.length; guess = []; mis = null;
   };
   const open = n => { scene = n; seen = new Set(); sel = -1; guess = []; mis = null; q = 0; won = []; };
@@ -28,7 +28,8 @@ mount(document.querySelector('.st-root'), kit => {
       title: headline(),
       bars: LAYERS.map((l, i) => ({ name: l.short, lessons: span(l.ls), on: lit(i), tag: scene === 2 && mis ? tagOf(target(), guess, i) : '' })),
     }),
-    build({ btn }) {
+    build({ btn, said }) {
+      say = said;
       return {
         place: 8,
         OPEN: { ...WORDS.open, sync() { open(0); } },
