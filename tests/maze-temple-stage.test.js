@@ -1,13 +1,12 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { mountStage, float } from '../assets/stage/stage.js';
-import { flatLessons } from '../assets/tracks/model.js';
 
 const CREAK_BANK = { base: 'http://x/', cues: { creak: 'creak.mp3' } };
 
 const unmarked = [];
 let clock = 1e6;
-const one = (label, act) => `<button class="st-b st-act" type="button" data-act="${act}">${label}</button>`;
+const actBtn = (label, act) => `<button class="st-b st-act" type="button" data-act="${act}">${label}</button>`;
 const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, attrs: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove(c) { unmarked.push(c); } }, append(n) { this.appended = n; }, setAttribute(k, v) { this.attrs[k] = v; }, focus() {}, on: {}, addEventListener(type, fn) { (this.on[type] ??= []).push(fn); }, removeEventListener(type, fn) { this.on[type] = (this.on[type] ?? []).filter(f => f !== fn); }, setPointerCapture() {}, querySelector: () => null });
 function setup(buildSteps, extra = {}, link, world = {}) {
   const els = {}, events = [], doc = { on: {}, addEventListener(type, fn) { this.on[type] = fn; } };
@@ -174,7 +173,7 @@ describe('mountStage', () => {
   });
 
   describe('the main button', () => {
-    const lone = (label, act, g, extra = {}) => ({ title: label, task: 'Do it.', done: () => g.ok, controls: one(label, act), act: async () => { g.ok = true; }, tale: 't', means: 'm', sync() {}, ...extra });
+    const lone = (label, act, g, extra = {}) => ({ title: label, task: 'Do it.', done: () => g.ok, controls: actBtn(label, act), act: async () => { g.ok = true; }, tale: 't', means: 'm', sync() {}, ...extra });
 
     it('a scene with one action has it as the main button, once, and Step inside presses nothing', () => {
       const g = { ok: false }, pressed = [];
@@ -189,7 +188,7 @@ describe('mountStage', () => {
 
     it('a scene that asks for a choice keeps its controls and has no main button', () => {
       const g = { ok: false };
-      const t = setup(() => [lone('Left', 'l', g, { controls: one('Left', 'l') + one('Right', 'r') })]);
+      const t = setup(() => [lone('Left', 'l', g, { controls: actBtn('Left', 'l') + actBtn('Right', 'r') })]);
       t.start();
       expect(t.els.nav.innerHTML).not.toContain('st-go');
       expect(t.els.ctl.innerHTML).toContain('data-act="r"');
@@ -221,7 +220,7 @@ describe('mountStage', () => {
 
     it('a next scene that asks for a choice gives Next and presses nothing', () => {
       const a = { ok: true }, pressed = [];
-      const t = setup(() => [lone('Go', 'a', a), lone('Left', 'l', { ok: false }, { controls: one('Left', 'l') + one('Right', 'r'), act: async v => { pressed.push(v); } })]);
+      const t = setup(() => [lone('Go', 'a', a), lone('Left', 'l', { ok: false }, { controls: actBtn('Left', 'l') + actBtn('Right', 'r'), act: async v => { pressed.push(v); } })]);
       t.start();
       expect(t.els.nav.innerHTML).toMatch(/data-go="next"[^>]*>Next/);
       t.next();
@@ -239,7 +238,7 @@ describe('mountStage', () => {
     });
 
     it('the one control left on a done scene moves into the bar as a square replay button', () => {
-      const t = setup(() => [{ title: 'A', tale: 't', means: 'm', controls: one('Let go', 'again'), sync() {} }, { title: 'B', tale: 't', means: 'm', sync() {} }]);
+      const t = setup(() => [{ title: 'A', tale: 't', means: 'm', controls: actBtn('Let go', 'again'), sync() {} }, { title: 'B', tale: 't', means: 'm', sync() {} }]);
       t.start();
       expect(t.els.nav.innerHTML).toMatch(/class="st-b st-sq"[^>]*data-act="again"[^>]*aria-label="Let go"/);
       expect(t.els.nav.innerHTML.match(/data-act="again"[^>]*>[^<]*<svg/)).not.toBeNull();
@@ -372,11 +371,11 @@ describe('float', () => {
 describe('lesson text', () => {
   it('no live lesson tells the learner to press Next, since the main button already says what to press', () => {
     const told = [];
-    for (const l of flatLessons().filter(x => x.status === 'live')) {
+    const dir = new URL('../concepts/', import.meta.url);
+    for (const id of readdirSync(dir)) {
       for (const file of ['sim.js', 'page.js']) {
-        let src = '';
-        try { src = readFileSync(new URL(`../concepts/${l.id}/${file}`, import.meta.url), 'utf8'); } catch { continue; }
-        if (/Press (<b>Next<\/b>|Next\b)/.test(src)) told.push(`${l.id}/${file}`);
+        const at = new URL(`${id}/${file}`, dir);
+        if (existsSync(at) && /Press (<b>Next<\/b>|Next\b)/.test(readFileSync(at, 'utf8'))) told.push(`${id}/${file}`);
       }
     }
     expect(told).toEqual([]);

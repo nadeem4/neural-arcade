@@ -7,6 +7,7 @@
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
 // title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, next (the line after means: what to press next and the question it answers, button names in <b>), sync, during and play.
 import { finish } from '../finish.js';
+import { esc } from '../tracks/shell.js';
 import { ICON } from './icons.js';
 import { makeSound } from './sound.js';
 import { makeLoader } from './loader.js';
@@ -91,22 +92,21 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     const m = html.split('data-act=').length === 2 && !html.includes('<input') && /<button([^>]*?)data-act="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/.exec(html);
     return m ? { act: m[2], off: /\bdisabled\b/.test(m[1] + m[3]), label: m[4] } : null;
   };
-  const lone = (s, i) => (!s || s.tap || s.keys || s.play || L.auto?.[i] ? null : read(val(s.controls) + val(s.live)));
+  const lone = i => { const s = L.STEPS[i - 1]; return !s || s.tap || s.keys || s.play || L.auto?.[i] ? null : read(val(s.controls) + val(s.live)); };
   const text = html => html.replace(/<[^>]*>/g, '').trim();
-  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const sq = (attr, label, icon, off) => `<button class="st-b st-sq" type="button" ${attr} aria-label="${label}" data-tip="${label}"${off}>${icon}</button>`;
   const navHtml = ok => {
     const n = L.STEPS.length, off = busy ? ' disabled' : '';
     const back = `<button class="st-b st-sq" type="button" data-go="back" aria-label="Back"${off}>${ICON.back}<span class="st-lb">Back</span></button>`;
-    const act = ok ? null : lone(S(), ph);
+    const act = ok ? null : lone(ph);
     if (act) { ctl.innerHTML = ''; return `${back}<button class="st-b st-go" type="button" data-act="${act.act}"${busy || act.off ? ' disabled' : ''}>${act.label}</button>`; }
     if (!ok) return asks() ? `${back}<span class="st-sp"></span><button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>` : `${back}<span class="st-sp"></span>`;
     const left = read(ctl.innerHTML);
     let replay = '';
     if (left && !left.off) { replay = sq(`data-act="${left.act}"`, text(left.label), ICON.again, off); ctl.innerHTML = ''; }
     if (ph < n) {
-      const nx = lone(L.STEPS[ph], ph + 1), s = L.STEPS[ph];
-      const label = nx && !nx.off && !(!s.task || s.done()) ? nx.label : `Next${ICON.next}`;
+      const nx = lone(ph + 1), s = L.STEPS[ph], needs = s.task && !s.done();
+      const label = nx && !nx.off && needs ? nx.label : `Next${ICON.next}`;
       return `${back}${replay}<button class="st-b st-go" type="button" data-go="next"${off}>${label}</button>`;
     }
     const foot = root.ownerDocument?.querySelector?.('.fnext');
@@ -205,7 +205,7 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     else if (how === 'next') {
       hold = Date.now() + 400;
       go(ph + 1, true);
-      const run = lone(S(), ph);
+      const run = lone(ph);
       if (run && !run.off && !ready()) press(run.act);
     }
     else if (how === 'watch') watch();
