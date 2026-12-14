@@ -5,7 +5,7 @@
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right), turn(rad) when it has one (a sideways drag of more than 8 px on the canvas sends the angle, 300 px a radian; the view returns the angle it kept; a new scene sends 0) and the hooks onTap(tile),
 // onLand(move, { x, y, gain }) and onOpen() (a chest's lid starts to open) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint, audio })` (`audio` is the player: `play(cue)`, `follow(level)`, `muted`; `said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
-// title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, next (the line after means: what to press next and the question it answers, button names in <b>), sync, during and play.
+// title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, next (the line after means: the question the scene leaves open), sync, during and play.
 import { finish } from '../finish.js';
 import { esc } from '../tracks/shell.js';
 import { ICON } from './icons.js';
@@ -103,7 +103,8 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     if (!ok) return asks() ? `${back}<span class="st-sp"></span><button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>` : `${back}<span class="st-sp"></span>`;
     const left = read(ctl.innerHTML);
     let replay = '';
-    if (left && !left.off) { replay = sq(`data-act="${left.act}"`, text(left.label), ICON.again, off); ctl.innerHTML = ''; }
+    if (ph === n) ctl.innerHTML = '';
+    else if (left && !left.off) { replay = sq(`data-act="${left.act}"`, text(left.label), ICON.again, off); ctl.innerHTML = ''; }
     if (ph < n) {
       const nx = lone(ph + 1), s = L.STEPS[ph], needs = s.task && !s.done();
       const label = nx && !nx.off && needs ? nx.label : `Next${ICON.next}`;

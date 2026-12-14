@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+afterEach(() => vi.restoreAllMocks());
 
 vi.mock('../worlds/temple/room-view.js', () => ({
   arrowSvg: () => '', makeRoomView: () => () => ({ set() {}, reset() {}, resize() {}, setFlat() {}, setPad() {}, wait: async () => {}, walk: async () => {} }),

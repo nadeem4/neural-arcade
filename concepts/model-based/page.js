@@ -41,7 +41,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     done: () => t >= M.TRIES,
     tale: () => M.triesTale(tried),
     means: 'A line with one visit is a guess, and practice on a wrong line teaches a wrong number. The counts come close to the real floor, 8 in 10 straight and 1 in 10 to each side, only after many tries.',
-    next: 'Can it keep learning without taking a single real step?',
+    next: 'Can the explorer keep learning without taking a single real step?',
     sync() { const so = tried.slice(0, t); map({ at: X, labels: tiles(s => M.countAt(so, s) || null), tint: tiles(s => (s === X + 1 ? 1 : 0)) }); chips(t ? `${t} ${t === 1 ? 'try' : 'tries'}` : '', ''); },
   }, {
     title: 'Practise on the rulebook',

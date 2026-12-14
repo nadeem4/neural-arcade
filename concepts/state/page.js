@@ -28,7 +28,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, addL
     done: () => one.steps.length >= 3,
     tale: () => sameMoveTale(one.steps),
     means: 'Where the explorer stands decides what a move does. What the explorer needs to know to choose a move is called its state. In this chamber, the state is the tile it stands on, and the chip at the top shows it.',
-    next: 'Can you reach one without falling into the pit?',
+    next: 'Can you reach a chest without falling into the pit?',
     sync() {
       const n = one.steps.length;
       view.set({ at: n ? one.steps.at(-1).s2 : START, face: RIGHT, outcome: n >= 3 ? 'pit' : null, e: n >= 3 ? .4 : 0 });

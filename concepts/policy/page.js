@@ -42,7 +42,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => `Three sets of arrows, three returns at a discount of ${GAMMA}. ${nameOf('big')} wins with ${f2(ran.big.ret)}, even though its walk is longer.`,
     extra: table,
     means: 'A better policy earns more return.',
-    next: 'Does the policy still know what to do there?',
+    next: 'Does the policy still know what to do on tiles the walk never touched?',
     sync() { const id = ran.big ? 'big' : ran.small ? 'small' : 'right'; view.set({ at: START, arrows: arrowsOf(polById(id).pol) }); chips(`Policy: ${nameOf(id)}`, ret(id)); },
   }, {
     title: 'A policy answers every tile',

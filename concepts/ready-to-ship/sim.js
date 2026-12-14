@@ -98,7 +98,7 @@ export const WORDS = {
   threeHead: ['Test', 'Stayed up'],
   threeRows: (m, g) => [['No guard', `${m.ok} of ${TESTS}`], [`Guard at ${deg(g.at)}`, `${g.ok} of ${TESTS}`]],
   threeMeans: 'A guard that steps in too late leaves some tests it cannot save. One that steps in too early means the old controller does the work and the learning was for nothing.',
-  threeNext: `Does the guard still keep the robot up?`,
+  threeNext: `Does the guard still keep the robot up on floors it never saw?`,
   fourTitle: 'Floors it never saw',
   fourTask: `These floors are worse than anything in the ${TESTS} tests: more delay, more weight, steeper slopes. Run ${TESTS} tests and bring the result to at least ${PASS} stayed up. You may move the Hand over at dial.`,
   fourTale: h => `On the unseen floors, with the guard at ${deg(h.at)}, the robot stayed up in ${h.ok} of ${TESTS} tests, and on average the learned controller drove ${pct(h.share)} of the time.`,

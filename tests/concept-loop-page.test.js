@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+afterEach(() => vi.restoreAllMocks());
 
 const h = vi.hoisted(() => ({ scene: {}, gate: null }));
 vi.mock('../worlds/temple/corridor-view.js', () => ({

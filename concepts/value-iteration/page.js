@@ -35,7 +35,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     task: 'The same rule runs on every tile, with the new numbers.',
     tale: () => `${cap(tilesWord(front(2)))} rose above zero this time. A tile can only learn what the tile beside it already knew.`,
     means: 'Each sweep carries the gold one tile further from the chest.',
-    next: 'How many sweeps does that take?',
+    next: 'How many sweeps does it take for the start tile to show a number above zero?',
   }, {
     ...sweepStep(2),
     title: 'Sweep until the gold reaches the start',

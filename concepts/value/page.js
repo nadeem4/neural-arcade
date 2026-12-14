@@ -37,14 +37,14 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: tales.second,
     extra: () => sumsAt(2),
     means: 'A tile never looks past its neighbour. The neighbour has already done that work.',
-    next: 'How many presses does it take?',
+    next: 'How many presses of Spread does it take until no number changes?',
   }, {
     ...spreadStep(2),
     title: 'Keep spreading the numbers',
     task: 'Press Spread until no number changes.',
     tale: tales.third,
     means: 'These settled numbers are called the values of the tiles.',
-    next: 'Does it step on the small chest on the way?',
+    next: 'When the explorer walks toward the biggest numbers, does it step on the small chest?',
   }, {
     title: 'Walk past the small chest',
     during: 'The explorer walks from the start tile, each time taking the move toward the biggest number.',

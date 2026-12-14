@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+afterEach(() => vi.restoreAllMocks());
 import { flatLessons } from '../assets/tracks/model.js';
 import * as M from '../concepts/map-of-rl/sim.js';
 

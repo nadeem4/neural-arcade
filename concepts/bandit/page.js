@@ -61,7 +61,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
     live: () => padNow(),
     extra: () => `${padNow()}<p>${firstTale(seen)}</p>`,
     means: 'Each chest has paid only once so far. Is one payout enough to tell how good a chest is?',
-    next: 'Will it pay nothing a second time?',
+    next: 'Will the Middle chest pay nothing a second time?',
   }), step(1, {
     title: 'Open the Middle chest again',
     task: 'The Middle chest paid nothing. Open it one more time, or press Watch instead.',

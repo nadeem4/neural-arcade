@@ -146,6 +146,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     },
     extra: () => stripHtml(cutN - 1, cutN, 'Turn after which the lantern goes out', true, cutRead(cutN)),
     means: () => (cutRun?.out === 'door' ? 'Here the same move happened to be right. Press Again and choose an earlier turn.' : "Without the temple's answer, the loop breaks. The agent needs the environment's answer to choose its next move."),
+    next: 'What are the parts of the loop called?',
     sync() {
       base(); const s0 = GOOD.steps[0]; chip(1);
       tape(tapeHtml(cuts));

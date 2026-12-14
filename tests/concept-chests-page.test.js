@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+afterEach(() => vi.restoreAllMocks());
 
 const h = vi.hoisted(() => ({ gate: null, opens: 0, lab: [], stats: [] }));
 vi.mock('../worlds/temple/chest-view.js', () => ({

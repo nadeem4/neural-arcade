@@ -253,10 +253,12 @@ describe('mountStage', () => {
       expect(t.els.nav.innerHTML).toContain('aria-label="Start again"');
     });
 
-    it('the last scene has only Back and Start again when the page has no foot link', () => {
-      const t = setup(() => [{ title: 'A', tale: 't', means: 'm', sync() {} }]);
+    it('the last scene shows Start again as its only replay, never a second look-alike icon', () => {
+      const t = setup(() => [{ title: 'A', tale: 't', means: 'm', controls: actBtn('Again', 'again'), sync() {} }]);
       t.start();
-      expect(t.els.nav.innerHTML).not.toContain('st-go');
+      expect(t.els.nav.innerHTML).toContain('Start again');
+      expect(t.els.nav.innerHTML).not.toContain('data-act="again"');
+      expect(t.els.ctl.innerHTML).toBe('');
     });
   });
 
