@@ -87,12 +87,33 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
 
   // A scene whose only control is one button gets no Watch instead: watching would press that same button.
   const asks = () => !!(L.auto?.[ph] || S().tap || S().keys || (ctl.innerHTML + $('res').innerHTML).split('data-act=').length > 2);
+  const read = html => {
+    const m = html.split('data-act=').length === 2 && !html.includes('<input') && /<button([^>]*?)data-act="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/.exec(html);
+    return m ? { act: m[2], off: /\bdisabled\b/.test(m[1] + m[3]), label: m[4] } : null;
+  };
+  const lone = (s, i) => (!s || s.tap || s.keys || s.play || L.auto?.[i] ? null : read(val(s.controls) + val(s.live)));
+  const text = html => html.replace(/<[^>]*>/g, '').trim();
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const sq = (attr, label, icon, off) => `<button class="st-b st-sq" type="button" ${attr} aria-label="${label}" data-tip="${label}"${off}>${icon}</button>`;
   const navHtml = ok => {
     const n = L.STEPS.length, off = busy ? ' disabled' : '';
-    const back = `<button class="st-b st-sq" type="button" data-go="back" aria-label="Back"${off}>${ICON.back}<span class="st-lb">Back</span></button><span class="st-sp"></span>`;
-    if (!ok) return asks() ? `${back}<button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>` : back;
-    if (ph < n) return `${back}<button class="st-b st-go" type="button" data-go="next"${off}>Next${ICON.next}</button>`;
-    return `${back}<button class="st-b st-sq" type="button" data-go="again" aria-label="Start again"${off}>${ICON.again}<span class="st-lb">Start again</span></button>`;
+    const back = `<button class="st-b st-sq" type="button" data-go="back" aria-label="Back"${off}>${ICON.back}<span class="st-lb">Back</span></button>`;
+    const act = ok ? null : lone(S(), ph);
+    if (act) { ctl.innerHTML = ''; return `${back}<button class="st-b st-go" type="button" data-act="${act.act}"${busy || act.off ? ' disabled' : ''}>${act.label}</button>`; }
+    if (!ok) return asks() ? `${back}<span class="st-sp"></span><button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>` : `${back}<span class="st-sp"></span>`;
+    const left = read(ctl.innerHTML);
+    let replay = '';
+    if (left && !left.off) { replay = sq(`data-act="${left.act}"`, text(left.label), ICON.again, off); ctl.innerHTML = ''; }
+    if (ph < n) {
+      const nx = lone(L.STEPS[ph], ph + 1), s = L.STEPS[ph];
+      const label = nx && !nx.off && !(!s.task || s.done()) ? nx.label : `Next${ICON.next}`;
+      return `${back}${replay}<button class="st-b st-go" type="button" data-go="next"${off}>${label}</button>`;
+    }
+    const foot = root.ownerDocument?.querySelector?.('.fnext');
+    const again = sq('data-go="again"', 'Start again', ICON.again, off);
+    if (!foot) return `${back}<span class="st-sp"></span>${replay}${again}`;
+    const words = foot.querySelector('.n-l')?.textContent.replace(/^Next: /, '') ?? foot.textContent.trim();
+    return `${back}${replay}${again}<a class="st-b st-go" href="${foot.getAttribute('href')}">${esc(words)}${ICON.next}</a>`;
   };
 
   function paint() {
@@ -109,9 +130,9 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     fold.hidden = !ok; sheet.classList.toggle('st-folded', folded && ok);
     fold.setAttribute('aria-expanded', String(!(folded && ok))); fold.textContent = folded ? 'Show the working' : 'Hide the working';
     ctl.innerHTML = val(s.controls);
+    nav.innerHTML = navHtml(ok);
     if (!busy && ok && !ctl.querySelector(':enabled')) ctl.innerHTML = '';
     if (was) root.querySelector(`[data-act="${was}"]:not(:disabled)`)?.focus({ preventScroll: true });
-    nav.innerHTML = navHtml(ok);
     if (ph === n && ok && !busy && !rang) { rang = true; audio.play('chime'); finish(root); }
     fit();
   }
@@ -172,13 +193,21 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     if (!v || e.target.closest?.('input, textarea, select') || (!root.contains(e.target) && e.target !== root.ownerDocument.body) || !ctl.querySelector(`[data-act="${v}"]:enabled`)) return;
     e.preventDefault(); press(v);
   });
+  let hold = 0;
   nav.onclick = e => {
-    const b = e.target.closest('[data-go]');
+    const b = e.target.closest('[data-go],[data-act]');
     if (!b || b.disabled) return;
-    audio.play('tick');
     const how = b.dataset.go;
+    if ((how === 'next' || !how) && Date.now() < hold) return;
+    if (!how) return press(b.dataset.act);
+    audio.play('tick');
     if (how === 'back') go(ph - 1, false);
-    else if (how === 'next') go(ph + 1, true);
+    else if (how === 'next') {
+      hold = Date.now() + 400;
+      go(ph + 1, true);
+      const run = lone(S(), ph);
+      if (run && !run.off && !ready()) press(run.act);
+    }
     else if (how === 'watch') watch();
     else { view.reset(); L.reset(); rang = false; go(0, false); }
   };
