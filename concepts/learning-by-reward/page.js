@@ -76,7 +76,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
       : 'You reached the door on your first try. That was luck: two pits lie in the dark, and you never fell into one, so you still do not know where they are.'),
     means: () => (you.auto || falls() ? 'That is learning from points alone: nobody explained the corridor, and the points were enough.'
       : 'Luck is not learning. To learn the corridor, you have to find out where the pits are.'),
-    next: 'Press <b>Next</b>, then <b>Play 4 tries</b>. Can the explorer find the door when nobody shows it the way?',
+    next: 'Can the explorer find the door when nobody shows it the way?',
     sync() {
       base(); sc.found = you.found; you.s = START; you.score = you.moves = 0;
       view.place(d1 ? DOOR : START); sc.you = d1 || you.auto ? null : START;
@@ -85,7 +85,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     },
   }, {
     title: 'The explorer plays without you',
-    task: 'From now on, the explorer chooses every move itself, and you only watch. It did not see your walk, so it knows nothing about the corridor yet. Press Play 4 tries to watch its first four tries.',
+    task: 'From now on, the explorer chooses every move itself, and you only watch. It did not see your walk, so it knows nothing about the corridor yet. Watch its first four tries.',
     controls: () => (d2 ? again() : btn('Play 4 tries', 'play')),
     act: async v => {
       if (v === 'again') { d2 = false; return resync(); } for (let i = 0; i < 4; i++) await playTry(i, i ? 100 : 280); d2 = true; resync(); },
@@ -93,7 +93,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: 'The explorer made four tries and got a score for each one. The temple never explains what went right or wrong. It only gives or takes away points, and these are its prices.',
     extra: () => `<ul class="st-pay">${PAYS.map(([icon, text, n, tone]) => `<li>${icon}<span>${text}</span><b class="${tone}">${n}</b></li>`).join('')}</ul>`,
     means: 'These points are called rewards. The explorer wants the biggest total, so it tries to reach the door in as few steps as it can.',
-    next: `Press <b>Next</b>, then <b>Play ${TRAIN} tries</b>. Will the explorer stop falling into the pits?`,
+    next: `Will the explorer stop falling into the pits?`,
     sync() {
       base(); const n = d2 ? 4 : 0;
       sc.found = foundIn(n); sc.badges = d2; view.place(START);
@@ -101,7 +101,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     },
   }, {
     title: `The explorer tries ${TRAIN} times`,
-    task: `Press Play ${TRAIN} tries. After each step, the explorer does a little more of the moves that earned points and a little less of the moves that cost points.`,
+    task: `After each step, the explorer does a little more of the moves that earned points and a little less of the moves that cost points.`,
     controls: () => (d3 ? again() : btn(`Play ${TRAIN} tries`, 'play')),
     act: async v => {
       if (v === 'again') { d3 = false; cursor = TRAIN - 1; return resync(); }
@@ -116,14 +116,14 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     tale: '',
     extra: () => timeline(TRAIN, cursor, true),
     means: () => `The average score of every 10 tries climbs from ${f1(MEANS[0])} to ${f1(MEANS.at(-1))}, and nobody explained anything to the explorer. Drag along the chart to see any try.`,
-    next: "Press <b>Next</b>, then <b>Walk</b>. Will the explorer's walk score better than the first walk in scene 1?",
+    next: "Will the explorer's walk score better than the first walk in scene 1?",
     sync() {
       base(); sc.badges = true;
       if (!d3) { sc.found = foundIn(4); view.place(START); tape(tapeHtml('Its tries', TRIES.slice(0, 4))); chip(4, TRIES[3].score); } else showTry(cursor);
     },
   }, {
     title: 'The walk the explorer learned',
-    task: 'Press Walk. Now the explorer uses only what it learned: on each tile, it takes the move that paid best.',
+    task: 'Now the explorer uses only what it learned: on each tile, it takes the move that paid best.',
     controls: () => (d4 ? again() : btn('Walk', 'walk')),
     act: async v => {
       if (v === 'again') { d4 = false; return resync(); }

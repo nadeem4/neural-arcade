@@ -19,16 +19,25 @@ async function open() {
   return { els, tap };
 }
 
+let clock = 0;
 beforeEach(() => {
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.ResizeObserver = class { observe() {} };
   globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
   h.gate = null; h.scene = {};
+  vi.spyOn(Date, 'now').mockImplementation(() => (clock += 500));
 });
 
 const reach = async (t, scene) => {
   t.els.start.onclick();
-  for (let i = 1; i < scene; i++) { t.tap('nav', 'go', 'watch'); await flush(); t.tap('nav', 'go', 'next'); await flush(); }
+  for (let i = 1; i < scene; i++) {
+    for (let k = 0; k < 40 && !/data-go="next"/.test(t.els.nav.innerHTML); k++) {
+      const main = /st-go"[^>]*data-act="([^"]+)"/.exec(t.els.nav.innerHTML);
+      if (main) t.tap('nav', 'act', main[1]); else t.tap('nav', 'go', 'watch');
+      await flush();
+    }
+    t.tap('nav', 'go', 'next'); await flush();
+  }
 };
 
 describe('the loop lesson page', () => {
@@ -55,8 +64,8 @@ describe('the loop lesson page', () => {
     await flush();
     expect(t.els.res.innerHTML).toMatch(/<input type="range"[^>]*disabled/);
     release(); await flush();
-    expect(t.els.ctl.innerHTML).toContain('Again');
-    t.tap('ctl', 'act', 'again');
+    expect(t.els.nav.innerHTML).toMatch(/data-act="again"[^>]*aria-label="Again"/);
+    t.tap('nav', 'act', 'again');
     await flush();
     expect(t.els.res.innerHTML).toMatch(/<input type="range"(?![^>]*disabled)/);
   });

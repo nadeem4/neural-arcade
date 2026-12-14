@@ -52,8 +52,8 @@ export function spendTale(seen, order, byMe) {
 
 export const spendMeans = 'Opening the chest that looks best so far is exploiting. Opening a chest that looks worse, to learn more about it, is exploring.';
 
-export const greedyTask = `This explorer opens each chest once. After that it always opens the chest with the highest estimate. Press Watch ${KEYS} keys to see how it spends them.`;
-export const tenthTask = `This is the same room, and each chest pays the same amounts in the same order as before. Before each key, this explorer has a one in ten chance of opening a random chest instead of the one that looks best. Press Watch ${KEYS} keys to see how it spends them.`;
+export const greedyTask = `This explorer opens each chest once. After that it always opens the chest with the highest estimate. See how it spends its ${KEYS} keys.`;
+export const tenthTask = `This is the same room, and each chest pays the same amounts in the same order as before. Before each key, this explorer has a one in ten chance of opening a random chest instead of the one that looks best. See how it spends its ${KEYS} keys.`;
 export const labTask = `One explorer can be lucky or unlucky. So ${ROOMS} explorers now try the same thing, each with ${KEYS} keys and three chests like these. Choose how often they explore, and try every answer.`;
 
 export const keyLine = (k, pick) => `Key ${k}, ${HOW[pick.how]}: the ${NAMES[pick.i]} chest paid ${pick.p}.`;

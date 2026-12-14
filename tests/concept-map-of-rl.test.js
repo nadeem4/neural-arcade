@@ -72,6 +72,7 @@ describe('scene 3, the whole walk', () => {
 });
 
 describe('the page', () => {
+  let clock = 0;
   const flush = () => new Promise(r => setTimeout(r, 0));
   const makeEl = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, offsetHeight: 0, offsetWidth: 0, scrollTop: 0, style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, focus() {}, addEventListener() {}, querySelector: () => null });
 
@@ -79,6 +80,7 @@ describe('the page', () => {
     globalThis.matchMedia = () => ({ matches: false });
     globalThis.ResizeObserver = class { observe() {} };
     globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
+    vi.spyOn(Date, 'now').mockImplementation(() => (clock += 500));
   });
 
   it('finishes only when the three doors have been opened', async () => {

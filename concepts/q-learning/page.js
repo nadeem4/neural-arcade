@@ -18,7 +18,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
 
   const STEPS = [{
     title: 'Walk once with no arrows',
-    task: 'Press Walk. With every Q-value at 0 the explorer has nothing to go on.',
+    task: 'With every Q-value at 0 the explorer has nothing to go on.',
     controls: () => btn('Walk', 'w', { off: n >= 1 }),
     act: async () => {
       hall({});
@@ -30,7 +30,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     tale: () => `The explorer wandered for ${QL.w1.steps.length} moves and then landed on the chest. The last move was ${NAMES[u1.a]} from ${tile(u1.s)}. Its reward was ${f2(u1.r)}, and nothing comes after the chest.`,
     extra: () => `<p class="st-line">${f2(u1.old)} + ${ALPHA} \u00d7 (${f2(u1.r)} + ${GAMMA} \u00d7 0 \u2212 ${par(u1.old)}) = ${f2(u1.now)}</p>`,
     means: () => `One move, ${NAMES[u1.a]} on ${tile(u1.s)}, now has a value above 0. It is all the explorer knows about the chest.`,
-    next: 'Press <b>Next</b>, then <b>Walk 200 times</b>. Will the values spread back to the start tile?',
+    next: 'Will the values spread back to the start tile?',
     sync() {
       const arrows = [];
       if (n >= 1) arrows[u1.s] = u1.a;
@@ -39,29 +39,29 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     },
   }, {
     title: 'Walk 200 times',
-    task: 'Press Walk 200 times. Each walk carries the values one move further back from the chest.',
+    task: 'Each walk carries the values one move further back from the chest.',
     controls: () => btn('Walk 200 times', 'w', { off: n >= 2 }),
     act: async () => { n = 2; STEPS[1].sync(); await view.wait(300); },
     done: () => n >= 2,
     tale: 'The values have reached the start tile. Here are its four moves after 200 walks. Right leads toward the chest. Left bumps the wall and leaves the explorer where it was, so its number follows Right from below. Up and Down have been tried less often, and their numbers have not caught up yet.',
     extra: () => startTable(QL.q200),
     means: 'Every tile the explorer has visited now has a biggest move, drawn as its arrow.',
-    next: 'Press <b>Next</b>, then <b>Show the step</b>. When the explorer makes a random move, does that move pull a value down?',
+    next: 'When the explorer makes a random move, does that move pull a value down?',
     sync() { hall({ arrows: n >= 2 ? arrowsOf(QL.q200) : [] }); chips(n >= 2 ? '200 walks' : '1 walk', ''); },
   }, {
     title: 'Watch one random move',
-    task: 'The explorer still makes 2 random moves in 10. Press Show the step to stop on one step where the next move was random.',
+    task: 'The explorer still makes 2 random moves in 10. Stop on one step where the next move was random.',
     controls: () => btn('Show the step', 's', { off: shown }),
     act: async () => { shown = true; STEPS[2].sync(); await view.wait(300); },
     done: () => shown,
     tale: () => oddStep(odd),
     extra: () => `<p>The target uses the best next move, not the random one.</p>${bell([['Target', f2(target)], '=', ['Reward', f2(odd.r)], '+', ['Discount', String(GAMMA)], '\u00d7', ['Best next move', f2(odd.best)]])}<p>The move already held ${f2(odd.old)}, so there is nothing to correct.</p>`,
     means: () => `The value stayed at ${f2(odd.now)}. The random move did not drag it down. The explorer learns as if it will always make the best move next.`,
-    next: `Press <b>Next</b>, then <b>Walk ${TIMES} times</b>. Can the explorer find the best path while 2 of its moves in 10 are random?`,
+    next: `Can the explorer find the best path while 2 of its moves in 10 are random?`,
     sync() { hall({ at: shown ? odd.s2 : S, lit: shown ? [odd.s, odd.s2] : [], arrows: arrowsOf(QL.q200) }); chips('200 walks', shown ? 'One random move' : ''); },
   }, {
     title: `Walk ${TIMES} times and check`,
-    task: `Press Walk ${TIMES} times to finish all ${TIMES} walks. Then the explorer follows the arrows from the start.`,
+    task: `The explorer finishes all ${TIMES} walks. Then it follows the arrows from the start.`,
     controls: () => btn(`Walk ${TIMES} times`, 'w', { off: n >= 4 }),
     act: async () => {
       hall({ arrows: arrowsOf(QL.q) });
