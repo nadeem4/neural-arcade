@@ -206,6 +206,7 @@
 
 @media (max-width: 860px) {
   .st-bot:has(.st-pad) { grid-template: "cap cap" "nav ctl" / minmax(0, 1fr) auto; align-items: end; }
+  .st-top { grid-template-columns: minmax(0, 1fr); }
   .st-row { flex-wrap: nowrap; gap: 6px; }
   .st-rt { gap: 6px; min-width: 0; }
   .st-chip { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
