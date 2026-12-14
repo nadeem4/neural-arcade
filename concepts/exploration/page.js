@@ -39,7 +39,7 @@ mount(root, ({ view, chips, btn, said, resync }) => {
   const can = () => [0, 1, 2].map(() => !working && cur === 0 && !d[0]);
   const pad = () => cardsHtml([0, 1, 2].map(i => tape().filter(p => p.i === i).map(p => p.p)), { avg, f1, opens, can: can(), hit, swatch: true, means: cur > 0 || d[0] ? REAL : null });
   const chip = () => {
-    if (cur === 3) return chips(`${ICON.people}${ROOMS} explorers`, `${ICON.key}${KEYS} keys each`);
+    if (cur === 3) return chips(`${ICON.people}${ROOMS} explorers`, `${KEYS} keys each`);
     const t = tape();
     chips(cur === 0 ? `${ICON.key}Keys left ${len() - t.length}` : `${ICON.key}Key ${t.length} of ${len()}`, `${ICON.coin}Gold ${gold(t)}`);
   };

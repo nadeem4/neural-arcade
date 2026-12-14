@@ -33,7 +33,7 @@ mount(document.querySelector('.st-root'), kit => {
       kit.float(Math.abs(yard.s.th) > FELL ? WORDS.floatFell : WORDS.floatUp);
       job = tr = null;
     },
-    chips: () => [job === 'train' ? WORDS.chipTrain : job === 'test' ? WORDS.chipTest(tr.k) : WORDS.chipRuns(tried.length), WORDS.chipPays(rw)],
+    chips: () => job === 'train' ? [WORDS.chipTrain, ''] : job === 'test' ? [WORDS.chipTest(tr.k), ''] : [WORDS.chipRuns(tried.length), WORDS.chipPays(rw)],
     build({ view: v, btn }) {
       view = v;
       const sw = ([name, off, on], key, value) => kit.seg(name, btn(off, `${key}0`, { on: !value }) + btn(on, `${key}1`, { on: !!value }));

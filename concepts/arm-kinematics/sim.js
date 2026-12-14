@@ -17,8 +17,8 @@ const reach = count(cm(REACH), 'centimetre');
 
 export const WORDS = {
   alt: 'The robot arm seen from the side, with two joints, a hand and a bolt it has to reach',
-  chipHand: h => `Hand ${cm(h.x)} cm across, ${cm(h.y)} cm up`,
-  chipFrom: d => `${(d * 100).toFixed(1)} cm from the bolt`,
+  chipHand: h => `Hand ${cm(h.x)} across, ${cm(h.y)} up`,
+  chipFrom: d => `Bolt ${(d * 100).toFixed(1)} cm away`,
   label: (id, a, b) => (id === 'a' ? `Shoulder angle: ${dg(a)} degrees` : `Elbow bend: ${dg(b)} degrees`),
   noAnswer: 'No answer',
   outOf: 'Out of reach',

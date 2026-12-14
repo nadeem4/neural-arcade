@@ -78,7 +78,8 @@
 .st-b svg.st-arw { width: 28px; height: 18px; }
 .st-b.st-act { background: var(--parch); color: #14110b; border-color: transparent; }
 .st-b.st-go { background: var(--gold); color: #14110b; border-color: transparent; }
-.st-nav .st-go { flex: 1; min-width: 0; white-space: normal; line-height: 1.15; padding-block: 6px; }
+.st-nav .st-go { flex: 1; min-width: 0; white-space: normal; line-height: 1.15; padding-block: 3px; }
+@media (max-width: 860px) { .st-nav a.st-go { font-size: 14px; } }
 @media (min-width: 861px) { .st-nav .st-go { min-width: 280px; } }
 .st-b:disabled { opacity: .45; cursor: default; }
 .st-b:not(:disabled):active { transform: translateY(1px); }
@@ -214,7 +215,7 @@
   .st-snd { width: 44px; height: 44px; flex: none; }
   .st-vs { padding: 0; flex: none; }
   .st-vs button[aria-pressed="true"] { display: none; }
-  .st-sheet { max-height: max(38%, calc(100% - var(--ht, 70px) - var(--hb, 120px) - 150px)); }
+  .st-sheet { max-height: max(120px, calc(100% - var(--ht, 70px) - var(--hb, 120px) - 158px)); }
   .st-keys { display: none; }
   .st-bell div { padding-inline: 3px; } .st-bell small { letter-spacing: -.04em; }
 }
@@ -279,7 +280,7 @@
 .st-gp b { text-align: right; font-variant-numeric: tabular-nums; }
 .st-gp.st-sel { color: var(--gold); } .st-gp.st-sel .st-trk i { background: var(--gold); }
 .st-foot { font: 500 12px/1.4 var(--mono); color: var(--parch-2); }
-@media (max-width: 860px) { .st-sheet:has(.st-cards), .st-sheet:has(.st-lab) { max-height: 64%; } }
+@media (max-width: 860px) { .st-sheet:has(.st-cards), .st-sheet:has(.st-lab) { max-height: max(120px, min(64%, calc(100% - var(--ht, 70px) - var(--hb, 120px) - 158px))); } }
 .st-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .st-box:has(.st-map), .st-box.st-tall { height: 1040px; }
 .st-box:has(.st-map) .st-bot, .st-box:has(.st-map) .st-top { background: var(--night); }
@@ -309,7 +310,7 @@ button.st-lc[aria-pressed="true"] { outline: 2px solid var(--parch); outline-off
   .st-box:has(.st-map), .st-box.st-tall { height: 780px; }
   .st-ctl:has(.st-qs) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 860px) { .st-sheet:has(.st-probs) { max-height: 50%; } }
+@media (max-width: 860px) { .st-sheet:has(.st-probs) { max-height: max(120px, min(50%, calc(100% - var(--ht, 70px) - var(--hb, 120px) - 158px))); } }
 @media (max-width: 860px) {
   html:has(.st-box.st-play) { overflow: hidden; }
   .st-box.st-play { position: fixed; inset: 0; z-index: 50; height: 100dvh; border-radius: 0; }

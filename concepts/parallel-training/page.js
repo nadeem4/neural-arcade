@@ -36,7 +36,7 @@ mount(document.querySelector('.st-root'), kit => {
       lab.tick(u); kit.F = u;
       if (Math.abs(lab.s.th) > FELL || ++k > 500) k = 0;
     },
-    chips: () => [job === 'measure' ? WORDS.chipRunning(done, robots) : typeof job === 'number' ? WORDS.chipTraining(job) : '', sc === 2 ? WORDS.chipRun(fresh().size, SIZES.length) : ''],
+    chips: () => job === 'measure' ? [WORDS.chipRunning(done, robots), ''] : typeof job === 'number' ? [WORDS.chipTraining(job), ''] : ['', sc === 2 ? WORDS.chipRun(fresh().size, SIZES.length) : ''],
     build({ view: v, btn }) {
       view = v;
       const label = () => WORDS.speedLabel(robots);

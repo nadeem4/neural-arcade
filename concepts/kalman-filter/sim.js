@@ -71,7 +71,7 @@ export const WORDS = {
   },
   chips: {
     at: x => `Really at ${x.toFixed(2)} m`,
-    says: (est, P) => `Filter says ${est.toFixed(2)} m, give or take ${Math.round(Math.sqrt(P) * 100)} cm`,
+    says: (est, P) => `Filter ${est.toFixed(2)} m ±${Math.round(Math.sqrt(P) * 100)} cm`,
   },
   floatSensor: z => `Sensor says ${z.toFixed(2)} m`,
   roundsTitle: 'Predict, measure, blend',

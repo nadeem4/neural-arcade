@@ -89,7 +89,7 @@ export const WORDS = {
     body: `The yard is seen from above. The robot drives a set route, and its wheels slip a little on every turn. The dots are ${GUESSES} guesses of where it is. Every guess moves as the wheels say, but each with its own small random slip, because nobody knows how the real wheels slipped.`,
     rules: [['play', 'Each dot is one guess of where the robot is.'], ['alert', 'Driving spreads the guesses out.'], ['flag', 'A beacon at a known place gives each guess a test.']],
   },
-  chips: st => [`Cloud width ${mm(st.width)}`, `Robot is ${mm(st.error)} from the cloud's middle`],
+  chips: st => [`Cloud ${st.width.toFixed(1)} m wide`, `Guess off by ${st.error.toFixed(1)} m`],
   btn: 'Drive the route',
   wheelsTitle: 'Wheels alone',
   wheelsTask: 'Drive the route using only the wheels. Watch the dots spread.',

@@ -37,7 +37,7 @@ mount(document.querySelector('.st-root'), kit => {
       if (job.fell) kit.float(WORDS.floatFell);
       if (job.done) job = null;
     },
-    chips: () => [WORDS.chipLean(deg(sim.s.th)), chip ?? WORDS.chipYard],
+    chips: () => chip ? ['', chip] : [WORDS.chipLean(deg(sim.s.th)), WORDS.chipYard],
     build({ view: v, btn }) {
       view = v;
       const open = () => { from = trained.length; sim = yard; kit.show(yard); };

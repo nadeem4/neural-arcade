@@ -54,7 +54,7 @@ export const WORDS = {
   },
   chips: {
     lean: d => `True lean ${count(d, 'degree')}`,
-    says: d => `Sensors say ${count(d, 'degree')}`,
+    says: d => `Sensed ${count(d, 'degree')}`,
   },
   floatUp: 'Stayed up',
   floatFell: 'Fell',

@@ -51,7 +51,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, tape, btn
     extra: () => `${G.hillSvg(hill)}<p>Nobody told the explorer which move was right, so there was no error to shrink. There was only gold, and the habit climbed toward it.</p>`,
     means: 'The explorer cannot see the line. Each walk is one rough hint about which way is up, and the hints added together are the policy gradient.',
     next: 'Does the same idea work in a whole room?',
-    sync() { room({}); chips(`Goes right: ${G.pct(G.chance(hill))}`, `${f1(G.avgGold(G.chance(hill)))} gold a walk`); },
+    sync() { room({}); chips(`Right: ${G.pct(G.chance(hill))}`, `${f1(G.avgGold(G.chance(hill)))} gold a walk`); },
   }, {
     title: 'Walk the arrow chamber',
     task: 'Now a whole room, with a big chest far away, a small chest nearby and a pit. Every tile has four arrows, and a thicker arrow is a move the explorer makes more often. Press Walk, then Turn the odds. Do it three times.',

@@ -6,7 +6,7 @@ import { CHAMBER, ALT, START, BIG } from '../state/sim.js';
 import { SP, LAST, CAPS, V, GREEDY, labelsAt, changed, sumsAt, walkSum, checkWalk, checkRows, FLOORS, tales } from './sim.js';
 
 const CHECK_HEAD = ['Tile', 'Number on the tile', 'Gold the walk collected'];
-const startNum = k => (SP[k][START] === null ? 'no number yet' : f2(SP[k][START]));
+const startNum = k => (SP[k][START] === null ? 'no number' : f2(SP[k][START]));
 
 mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, paint }) => {
   let idx, checks;

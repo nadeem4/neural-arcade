@@ -37,7 +37,7 @@ mount(document.querySelector('.st-root'), kit => {
       kit.F = demo.u;
       if (done) demo = null;
     },
-    chips: () => [job === 'train' ? WORDS.chipTrain : job === 'test' ? WORDS.chipTest : job === 'demo' ? WORDS.chipDemo(yard.s.x) : '', sc === 1 || sc === 2 ? WORDS.chipPolicy(mode) : ''],
+    chips: () => job === 'train' ? [WORDS.chipTrain, ''] : job === 'test' ? [WORDS.chipTest, ''] : job === 'demo' ? [WORDS.chipDemo(yard.s.x), ''] : ['', sc === 1 || sc === 2 ? WORDS.chipPolicy(mode) : ''],
     build({ view: v, btn }) {
       view = v;
       const choose = () => kit.seg(WORDS.seeLabel, POLICIES.map(id => btn(NAMES[id], id, { on: mode === id })).join(''));

@@ -55,7 +55,7 @@ export const WORDS = {
     rules: [['flag', `The flag is the mark. The robot starts ${-FROM} metres away.`], ['percent', 'Each scene gives you one more dial: P, then D, then I.'], ['alert', 'The last test is on a slope.']],
   },
   dial: (n, v) => `${n} is set to ${v}`,
-  chips: { off: x => `${cm(x)} from the mark`, set: (P, I, D) => `P ${P}, I ${I}, D ${D}` },
+  chips: { off: x => `${Math.round(Math.abs(x) * 100)} cm from the mark`, set: (P, I, D) => `P ${P}, I ${I}, D ${D}` },
   floatFell: 'Fell',
   floatOff: 'Off the strip',
   floatNear: x => `${cm(x)} from the mark`,

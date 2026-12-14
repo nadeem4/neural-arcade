@@ -101,7 +101,7 @@ export const WORDS = {
       ['alert', 'The shelf is somewhere new every time.'],
     ],
   },
-  chipCamera: `Camera: ${G} by ${G} brightness values`,
+  chipCamera: `Camera: ${G} by ${G}`,
   camera: 'Camera',
   reached: 'Reached the shelf', missed: 'Missed the shelf',
   oneTitle: 'What the robot sees',
