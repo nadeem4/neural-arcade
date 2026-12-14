@@ -77,7 +77,9 @@
 .st-b svg { width: 18px; height: 18px; flex: none; }
 .st-b svg.st-arw { width: 28px; height: 18px; }
 .st-b.st-act { background: var(--parch); color: #14110b; border-color: transparent; }
-.st-b.st-go { background: var(--signal-fill); color: #fff; border-color: transparent; }
+.st-b.st-go { background: var(--gold); color: #14110b; border-color: transparent; }
+.st-nav .st-go { flex: 1; min-width: 0; white-space: normal; line-height: 1.15; padding-block: 6px; }
+@media (min-width: 861px) { .st-nav .st-go { min-width: 280px; } }
 .st-b:disabled { opacity: .45; cursor: default; }
 .st-b:not(:disabled):active { transform: translateY(1px); }
 .st-b[aria-pressed="true"] { opacity: 1; }
@@ -88,8 +90,7 @@
 .st-res { display: grid; gap: 8px; }
 .st-res:empty { display: none; }
 .st-sum { font-weight: 700; font-size: 14px; line-height: 1.4; padding-top: 8px; border-top: 1px solid var(--hair); }
-.st-next { font-size: 14px; line-height: 1.4; margin-top: 8px; }
-.st-next b { color: var(--gold); }
+.st-next { font-size: 14px; line-height: 1.4; margin-top: 8px; color: var(--gold); }
 .st-sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .st-sheet th, .st-sheet td { padding: 5px 10px 5px 0; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--hair); }
 .st-sheet th:last-child, .st-sheet td:last-child { padding-right: 0; }

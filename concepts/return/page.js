@@ -40,7 +40,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     done: () => first,
     tale: () => firstTale(first),
     means: () => `That total, ${f1(total(first))} gold, is the return of the walk: every reward of the walk, added up.`,
-    next: 'Press <b>Next</b> and walk the explorer to the other chest. Is the chest you did not choose worth more gold?',
+    next: 'Is the chest you did not choose worth more gold?',
     sync: () => (first ? endView(first) : openSync()),
   }, {
     title: 'Walk to the other chest',
@@ -53,7 +53,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => secondTale(first),
     extra: () => cells(returnsRows(1), ['', 'Steps', 'Return']),
     means: 'So far every reward counts the same, however late it arrives.',
-    next: 'Press <b>Next</b>, then send 1,000 explorers to each chest. What is the far chest worth when the lantern can go out on the way?',
+    next: 'What is the far chest worth when the lantern can go out on the way?',
     sync: () => { const id = second || first; if (id) endView(id); else openSync(); },
   }, {
     title: 'The lantern can go out',
@@ -64,7 +64,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: darkTale,
     extra: () => cells(darkRows(), ['', 'Small chest', 'Big chest']),
     means: darkMeans,
-    next: `Press <b>Next</b>, then press <b>${LOW}</b> under Discount. Does the big chest still win when the lantern goes out half the time?`,
+    next: `Does the big chest still win when the lantern goes out half the time?`,
     sync: () => { view.set({ at: START }); chips(sent ? '1,000 explorers' : '', ''); },
   }, {
     title: 'Gold later counts less',
@@ -75,7 +75,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: lowTale,
     extra: () => cells(discRows(LOW), ['', 'Discount', 'Small chest', 'Big chest']),
     means: 'Each number in the table is the gold of that step multiplied by the discount for that step, and the Return row adds them up.',
-    next: `Press <b>Next</b>, then try each Discount button: ${RATES.slice(0, -1).join(', ')} and ${LOW}. Is the big chest the better one at every discount?`,
+    next: `Is the big chest the better one at every discount?`,
     sync: () => { endView(second || 'big'); chips(lowSet ? `Discount ${LOW}` : 'Discount 1', ''); },
   }, {
     title: 'Find where the better chest changes',

@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+afterEach(() => vi.restoreAllMocks());
 
 const h = vi.hoisted(() => ({ gate: null, opens: 0, lab: [], stats: [] }));
 vi.mock('../worlds/temple/chest-view.js', () => ({
@@ -23,11 +25,13 @@ async function open(lesson) {
   return { els, tap };
 }
 
+let clock = 0;
 beforeEach(() => {
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.ResizeObserver = class { observe() {} };
   globalThis.requestAnimationFrame = fn => setTimeout(fn, 0);
   Object.assign(h, { gate: null, opens: 0, lab: [], stats: [] });
+  vi.spyOn(Date, 'now').mockImplementation(() => (clock += 500));
 });
 
 describe('the chest lessons', () => {
@@ -48,7 +52,14 @@ describe('the chest lessons', () => {
   it('Watch instead on the last scene of lesson 4 shows every way of choosing random keys in the lab', async () => {
     const t = await open('exploration');
     t.els.start.onclick();
-    for (let k = 0; k < 3; k++) { t.tap('nav', 'go', 'watch'); await flush(); t.tap('nav', 'go', 'next'); await flush(); }
+    const settle = async () => {
+      for (let i = 0; i < 40 && !/data-go="(next|again)"/.test(t.els.nav.innerHTML); i++) {
+        const main = /st-go"[^>]*data-act="([^"]+)"/.exec(t.els.nav.innerHTML);
+        if (main) t.tap('nav', 'act', main[1]); else t.tap('nav', 'go', 'watch');
+        await flush();
+      }
+    };
+    for (let k = 0; k < 3; k++) { await settle(); t.tap('nav', 'go', 'next'); await flush(); }
     t.tap('nav', 'go', 'watch'); await flush();
     const pressed = new Set(h.lab.map(html => [...html.matchAll(/data-act="m(\d)" aria-pressed="true"/g)][0]?.[1]));
     expect([...pressed].sort()).toEqual(['0', '1', '2', '3']);

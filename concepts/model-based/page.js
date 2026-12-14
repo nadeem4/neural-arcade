@@ -29,7 +29,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     tale: () => M.oneTale(x.L, x.walks),
     extra: () => (x.walks.length ? sheetTable(['Tile and move', 'Where it landed and what it got'], M.oneRows(x.L, x.walks)) : ''),
     means: 'These lines are the explorer\u2019s own rulebook, and it holds only what the explorer has seen. Books call such a rulebook a model, and a method that learns one is model-based.',
-    next: 'Press <b>Next</b>, then <b>Try Right once</b>. Is one visit enough for the rulebook to know the odds of a move?',
+    next: 'Is one visit enough for the rulebook to know the odds of a move?',
     sync() { map(seen()); chips(x.walks.length ? `Walk ${x.walks.length}` : '', x.walks.length ? `${x.L.keys.length} lines` : ''); },
   }, {
     title: 'One visit is not a rule',
@@ -41,7 +41,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     done: () => t >= M.TRIES,
     tale: () => M.triesTale(tried),
     means: 'A line with one visit is a guess, and practice on a wrong line teaches a wrong number. The counts come close to the real floor, 8 in 10 straight and 1 in 10 to each side, only after many tries.',
-    next: 'Press <b>Next</b>, then <b>Walk once more</b> until the explorer finds the chest. Can it keep learning without taking a single real step?',
+    next: 'Can the explorer keep learning without taking a single real step?',
     sync() { const so = tried.slice(0, t); map({ at: X, labels: tiles(s => M.countAt(so, s) || null), tint: tiles(s => (s === X + 1 ? 1 : 0)) }); chips(t ? `${t} ${t === 1 ? 'try' : 'tries'}` : '', ''); },
   }, {
     title: 'Practise on the rulebook',
@@ -57,12 +57,12 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     done: () => prac >= M.PRACTICE * M.PRACTICES,
     tale: () => M.practiceTale(before, x.L),
     means: 'A practice step picks a line from the rulebook, imagines the landing and applies the update of lesson 16, Q-learning, as if the step were real. It costs no falls. A gold number is the gold the explorer expects from that tile.',
-    next: 'Press <b>Next</b>, then <b>Show the race</b>. Do explorers that practise earn more gold than explorers that do not?',
+    next: 'Do explorers that practise earn more gold than explorers that do not?',
     sync() { map({ labels: tiles(s => (number(s) == null ? null : f1(number(s)))), tint: tiles(s => Math.min(1, (number(s) ?? 0) / 10)) }); chips(`${x.walks.length} walks`, prac ? `${prac} practice steps` : ''); },
   }, {
     title: 'The race between practice and no practice',
     flat: true,
-    task: `${runs.explorers} explorers learn the hall twice, for ${runs.walks} walks each: once with no practice, once with ${runs.plan} practice steps after every real step. Press Show the race to see the recorded result.`,
+    task: `${runs.explorers} explorers learn the hall twice, for ${runs.walks} walks each: once with no practice, once with ${runs.plan} practice steps after every real step.`,
     controls: () => btn('Show the race', 'race', { off: raced }),
     act: async () => { raced = true; STEPS[3].sync(); await view.wait(300); },
     live: () => '<p class="st-line">Both sets of explorers start with an empty rulebook.</p>',

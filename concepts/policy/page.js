@@ -24,13 +24,13 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
 
   const STEPS = [{
     title: 'Follow arrows that all say Right',
-    task: 'Press Run. The explorer follows the arrows, and every arrow says Right.',
+    task: 'The explorer follows the arrows, and every arrow says Right.',
     controls: () => btn('Run', 'run', { off: ran.right }),
     act: async () => { ran.right = await play('right', polById('right').pol); },
     done: () => ran.right,
     tale: () => `The explorer walked Right ${ran.right.steps.length} times and ${endText(ran.right)}. Its return was ${f2(ran.right.ret)}.`,
     means: 'A policy is one arrow for every tile, telling the explorer which move to make there. This one is a poor policy, because it walks the explorer into the pit.',
-    next: 'Press <b>Next</b>, then <b>Run: To the small chest</b> and <b>Run: To the big chest</b>. Does the longer walk to the big chest earn more return?',
+    next: 'Does the longer walk to the big chest earn more return?',
     sync() { view.set({ at: ran.right ? PIT : START, arrows: arrowsOf(polById('right').pol), outcome: ran.right ? 'pit' : null, e: ran.right ? .4 : 0 }); chips('Policy: Always Right', ret('right')); },
   }, {
     title: 'Two more sets of arrows',
@@ -42,7 +42,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     tale: () => `Three sets of arrows, three returns at a discount of ${GAMMA}. ${nameOf('big')} wins with ${f2(ran.big.ret)}, even though its walk is longer.`,
     extra: table,
     means: 'A better policy earns more return.',
-    next: 'Press <b>Next</b> and tap three floor tiles that the walk to the big chest never touched. Does the policy still know what to do there?',
+    next: 'Does the policy still know what to do on tiles the walk never touched?',
     sync() { const id = ran.big ? 'big' : ran.small ? 'small' : 'right'; view.set({ at: START, arrows: arrowsOf(polById(id).pol) }); chips(`Policy: ${nameOf(id)}`, ret(id)); },
   }, {
     title: 'A policy answers every tile',
@@ -56,7 +56,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn, pain
     done: () => hits.length >= 3,
     tale: () => `From ${tilesWord(hits.map(h => h.from))} the explorer still reached the big chest, with returns of ${words(hits.map(h => f2(h.r.ret)))}.`,
     means: 'A path is one walk. A policy has an answer wherever the explorer stands, even after a wrong step.',
-    next: 'Press <b>Next</b>, tap tiles to turn their arrows, then press <b>Run your arrows</b>. Can you carve arrows that reach the big chest?',
+    next: 'Can you carve arrows that reach the big chest?',
     sync() { note = ''; view.set({ at: hits.length ? hits.at(-1).r.steps.at(-1).s2 : START, arrows: arrowsOf(big), outcome: hits.length ? 'big' : null, e: hits.length ? .4 : 0, lit: hits.map(h => h.from) }); chips(`Policy: ${nameOf('big')}`, ''); },
   }, {
     title: 'Carve your own arrows',

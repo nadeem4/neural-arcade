@@ -5,8 +5,9 @@
 // reset(), resize(), wait(ms), setFlat(on), setPad(top, bottom, right), turn(rad) when it has one (a sideways drag of more than 8 px on the canvas sends the angle, 300 px a radian; the view returns the angle it kept; a new scene sends 0) and the hooks onTap(tile),
 // onLand(move, { x, y, gain }) and onOpen() (a chest's lid starts to open) that it sets itself. `build({ view, chips, tape, btn, addLine, said, resync, paint, audio })` (`audio` is the player: `play(cue)`, `follow(level)`, `muted`; `said(text)` is a line only a screen reader hears; `tape(html)` fills the strip of tries under the chips; `btn(label, value, { off, on, aria })`: `on` true or false makes a pressed or unpressed switch for `seg`, `aria` names an icon-only button; resync re-reads the current scene's sync()) returns the lesson:
 // { place, OPEN: { story, rules, title, body, start, sync }, STEPS, reset, map, auto }. A step may carry
-// title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, next (the line after means: what to press next and the question it answers, button names in <b>), sync, during and play.
+// title, task, controls, act, tap, flat (opens the map view while the scene is on screen), keys (a key name to the `data-act` it presses), input (called with a range input in the sheet), live, done, tale, extra, means, next (the line after means: the question the scene leaves open), sync, during and play.
 import { finish } from '../finish.js';
+import { esc } from '../tracks/shell.js';
 import { ICON } from './icons.js';
 import { makeSound } from './sound.js';
 import { makeLoader } from './loader.js';
@@ -87,12 +88,33 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
 
   // A scene whose only control is one button gets no Watch instead: watching would press that same button.
   const asks = () => !!(L.auto?.[ph] || S().tap || S().keys || (ctl.innerHTML + $('res').innerHTML).split('data-act=').length > 2);
+  const read = html => {
+    const m = html.split('data-act=').length === 2 && !html.includes('<input') && /<button([^>]*?)data-act="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/.exec(html);
+    return m ? { act: m[2], off: /\bdisabled\b/.test(m[1] + m[3]), label: m[4] } : null;
+  };
+  const lone = i => { const s = L.STEPS[i - 1]; return !s || s.tap || s.keys || s.play || L.auto?.[i] ? null : read(val(s.controls) + val(s.live)); };
+  const text = html => html.replace(/<[^>]*>/g, '').trim();
+  const sq = (attr, label, icon, off) => `<button class="st-b st-sq" type="button" ${attr} aria-label="${label}" data-tip="${label}"${off}>${icon}</button>`;
   const navHtml = ok => {
     const n = L.STEPS.length, off = busy ? ' disabled' : '';
-    const back = `<button class="st-b st-sq" type="button" data-go="back" aria-label="Back"${off}>${ICON.back}<span class="st-lb">Back</span></button><span class="st-sp"></span>`;
-    if (!ok) return asks() ? `${back}<button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>` : back;
-    if (ph < n) return `${back}<button class="st-b st-go" type="button" data-go="next"${off}>Next${ICON.next}</button>`;
-    return `${back}<button class="st-b st-sq" type="button" data-go="again" aria-label="Start again"${off}>${ICON.again}<span class="st-lb">Start again</span></button>`;
+    const back = `<button class="st-b st-sq" type="button" data-go="back" aria-label="Back"${off}>${ICON.back}<span class="st-lb">Back</span></button>`;
+    const act = ok ? null : lone(ph);
+    if (act) { ctl.innerHTML = ''; return `${back}<button class="st-b st-go" type="button" data-act="${act.act}"${busy || act.off ? ' disabled' : ''}>${act.label}</button>`; }
+    if (!ok) return asks() ? `${back}<span class="st-sp"></span><button class="st-b" type="button" data-go="watch"${off}>${ICON.eye}Watch instead</button>` : `${back}<span class="st-sp"></span>`;
+    const left = read(ctl.innerHTML);
+    let replay = '';
+    if (left && ph === n) ctl.innerHTML = '';
+    else if (left && !left.off) { replay = sq(`data-act="${left.act}"`, text(left.label), ICON.again, off); ctl.innerHTML = ''; }
+    if (ph < n) {
+      const nx = lone(ph + 1), s = L.STEPS[ph], needs = s.task && !s.done();
+      const label = nx && !nx.off && needs ? nx.label : `Next${ICON.next}`;
+      return `${back}${replay}<button class="st-b st-go" type="button" data-go="next"${off}>${label}</button>`;
+    }
+    const foot = root.ownerDocument?.querySelector?.('.fnext');
+    const again = sq('data-go="again"', 'Start again', ICON.again, off);
+    if (!foot) return `${back}<span class="st-sp"></span>${replay}${again}`;
+    const words = foot.querySelector('.n-l')?.textContent.replace(/^Next: /, '') ?? foot.textContent.trim();
+    return `${back}${replay}${again}<a class="st-b st-go" href="${foot.getAttribute('href')}">${esc(words)}${ICON.next}</a>`;
   };
 
   function paint() {
@@ -109,9 +131,9 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     fold.hidden = !ok; sheet.classList.toggle('st-folded', folded && ok);
     fold.setAttribute('aria-expanded', String(!(folded && ok))); fold.textContent = folded ? 'Show the working' : 'Hide the working';
     ctl.innerHTML = val(s.controls);
+    nav.innerHTML = navHtml(ok);
     if (!busy && ok && !ctl.querySelector(':enabled')) ctl.innerHTML = '';
     if (was) root.querySelector(`[data-act="${was}"]:not(:disabled)`)?.focus({ preventScroll: true });
-    nav.innerHTML = navHtml(ok);
     if (ph === n && ok && !busy && !rang) { rang = true; audio.play('chime'); finish(root); }
     fit();
   }
@@ -172,13 +194,21 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
     if (!v || e.target.closest?.('input, textarea, select') || (!root.contains(e.target) && e.target !== root.ownerDocument.body) || !ctl.querySelector(`[data-act="${v}"]:enabled`)) return;
     e.preventDefault(); press(v);
   });
+  let hold = 0;
   nav.onclick = e => {
-    const b = e.target.closest('[data-go]');
+    const b = e.target.closest('[data-go],[data-act]');
     if (!b || b.disabled) return;
-    audio.play('tick');
     const how = b.dataset.go;
+    if ((how === 'next' || !how) && Date.now() < hold) return;
+    if (!how) return press(b.dataset.act);
+    audio.play('tick');
     if (how === 'back') go(ph - 1, false);
-    else if (how === 'next') go(ph + 1, true);
+    else if (how === 'next') {
+      hold = Date.now() + 400;
+      go(ph + 1, true);
+      const run = lone(ph);
+      if (run && !run.off && !ready()) press(run.act);
+    }
     else if (how === 'watch') watch();
     else { view.reset(); L.reset(); rang = false; go(0, false); }
   };

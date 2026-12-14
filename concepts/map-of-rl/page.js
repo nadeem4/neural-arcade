@@ -30,7 +30,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     tale: () => M.lights(sw),
     extra: () => STEPS[0].live(),
     means: 'The rooms are not a ladder where the last one is the best. Each one answers the three questions differently.',
-    next: 'Press <b>Next</b>, pick one of five problems, then set the three switches to match it. Does every problem fit a room of the temple?',
+    next: 'Does every problem fit a room of the temple?',
     sync() { view.set(M.mapCards({ sw })); chips('The three questions', `${lit()} lit`); },
   }, {
     title: 'Place five problems in rooms',
@@ -42,7 +42,7 @@ mount(document.querySelector('[data-stage="temple"]'), ({ view, chips, btn }) =>
     tale: () => 'Four problems landed in a room. The taxi that must never crash landed past the edge of the map.',
     extra: () => STEPS[1].live(),
     means: 'The three questions pick the room. Inside a room, more than one method can work.',
-    next: 'Press <b>Next</b>, then tap any lesson and open the three doors out of the temple. What lies past the edge of the map?',
+    next: 'What lies past the edge of the map?',
     sync() { view.set(M.mapCards({ sw, dark: cur < 0 || M.isDark(M.PROBLEMS[cur], sw) })); chips('Five problems', `${seen.size} of ${M.PROBLEMS.length} placed`); },
   }, {
     title: 'Look back over the whole temple',
