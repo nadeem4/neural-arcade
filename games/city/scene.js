@@ -76,7 +76,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit,
   const aniso = Math.min(tier.anisotropy, renderer.capabilities.getMaxAnisotropy());
   const ground = { asphalt: groundTexture(art.asphalt, aniso), paving: groundTexture(art.paving, aniso), grass: groundTexture(art.grass, aniso) };
   const shade = shadeMap(city);
-  mats.road.color.set('#7d8086'); mats.walk.color.set('#bdbcb6'); mats.park.color.set('#6fae55'); mats.ground.color.set('#aeafaa'); mats.farGround.color.set('#7c8a68');
+  mats.road.color.set('#7d8086'); mats.walk.color.set('#bdbcb6'); mats.park.color.set('#587f4c'); mats.ground.color.set('#aeafaa'); mats.farGround.color.set('#7c8a68');
   paintGround(mats.road, ground.asphalt, 14, shade); paintGround(mats.walk, ground.paving, 6.5, shade); paintGround(mats.ground, ground.paving, 6.5, shade);
   paintGround(mats.park, ground.grass, 16, shade); paintGround(mats.farGround, ground.grass, 60, shade);
   mats.road.roughness = 0.62; for (const k of ['road', 'walk', 'ground', 'park']) mats[k].envMapIntensity = 0.55;
