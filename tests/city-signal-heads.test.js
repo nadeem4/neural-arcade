@@ -100,6 +100,16 @@ describe('hiding the heads between the chase camera and the taxi', () => {
     expect(hideHeads(g, [])).toBe(true);
     expect([...g.body.indices]).toEqual(before);
   });
+  it('reports only the index ranges that changed, so the GPU is sent those and not the whole buffer', () => {
+    const seen = [];
+    const touch = (part, a, b) => seen.push([part, a, b]);
+    hideHeads(g, [1], touch);
+    expect(seen).toEqual([['body', ...g.heads[1].body], ['lamps', ...g.heads[1].lamps]]);
+    seen.length = 0;
+    hideHeads(g, [0, 1], touch);
+    expect(seen).toEqual([['body', ...g.heads[0].body], ['lamps', ...g.heads[0].lamps]]);
+    hideHeads(g, [], () => {});
+  });
 });
 
 describe('the real map', () => {

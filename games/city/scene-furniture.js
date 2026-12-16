@@ -39,16 +39,23 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
   const mesh = (x) => { meshes.push(x); return x; };
   const nothing = (obj, i) => place(obj, i, 0, 0, 0, 0, 0, 0, 0);
   // Hides (scales to nothing) the items near the camera or on its line to the taxi; restores them when it moves. flat holds x, 0, z per item.
+  // Only the items whose state changed are shown or hidden and passed to touch(i), so only their matrices are sent to the GPU. Returns true if any changed.
   const hider = (flat, show, hide, near, lineR) => {
-    let hidden = [];
-    return (cam, taxiAt) => {
-      const next = cam ? treesToHide(flat, cam, taxiAt, near, lineR) : [];
-      if (next.length === hidden.length && next.every((v, k) => v === hidden[k])) return false;
-      for (const i of hidden) show(i);
-      for (const i of next) hide(i);
-      hidden = next; return true;
+    let hidden = [], next = [];
+    return (cam, taxiAt, touch) => {
+      if (cam) treesToHide(flat, cam, taxiAt, near, lineR, next); else next.length = 0;
+      let a = 0, b = 0, changed = false;
+      while (a < hidden.length || b < next.length) {
+        const was = hidden[a] ?? Infinity, now = next[b] ?? Infinity;
+        if (was === now) { a++; b++; continue; }
+        if (was < now) { show(was); touch(was); a++; } else { hide(now); touch(now); b++; }
+        changed = true;
+      }
+      [hidden, next] = [next, hidden];
+      return changed;
     };
   };
+  const touchRange = (...atts) => (i) => { for (const att of atts) att.addUpdateRange(i * 16, 16); }; // an instance's matrix is 16 floats
 
   // Lamps: a pole and a head at each OSM point. The head glows on desktop (untoned emissive, like the signal lamps).
   const poles = (city.signalHeads ?? []).map((h) => { const p = headPlacement(h, city.roads ?? []); return { x: p.x, z: -p.y }; });
@@ -73,7 +80,8 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
     const flatLamps = new Float32Array(lamps.length * 3);
     lamps.forEach((l, i) => { flatLamps[i * 3] = l.x; flatLamps[i * 3 + 2] = l.z; });
     const run = hider(flatLamps, lampAt, (i) => { nothing(poles, i); nothing(heads, i); lampGlow?.setColour(i, 0, 0, 0); }, LAMP_HIDE.near, LAMP_HIDE.lineR);
-    clearLamps = (cam, taxiAt) => { if (run(cam, taxiAt)) { poles.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true; } };
+    const touch = touchRange(poles.instanceMatrix, heads.instanceMatrix);
+    clearLamps = (cam, taxiAt) => { if (run(cam, taxiAt, touch)) { poles.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true; } };
   }
 
   // Trees: a trunk and a crown of blobs, sized, turned and tinted by a seeded hash of the tree's index.
@@ -96,7 +104,8 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
     });
     scene.add(trunks, crowns);
     const run = hider(flat, (i) => { trunkAt(i); crownAt(i); }, (i) => { nothing(trunks, i); nothing(crowns, i); }, 15, 6);
-    clearTrees = (cam, taxiAt) => { if (run(cam, taxiAt)) { trunks.instanceMatrix.needsUpdate = true; crowns.instanceMatrix.needsUpdate = true; } };
+    const touch = touchRange(trunks.instanceMatrix, crowns.instanceMatrix);
+    clearTrees = (cam, taxiAt) => { if (run(cam, taxiAt, touch)) { trunks.instanceMatrix.needsUpdate = true; crowns.instanceMatrix.needsUpdate = true; } };
   }
 
   // The L: every box of every rail entry (two-track lines paired into one) in one InstancedMesh, coloured per instance.
@@ -115,19 +124,21 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
     const flatHigh = new Float32Array(high.length * 3);
     high.forEach((i, k) => { flatHigh[k * 3] = parts[i].x; flatHigh[k * 3 + 2] = parts[i].z; });
     const run = hider(flatHigh, (k) => partAt(high[k]), (k) => nothing(rail, high[k]), 12, 4);
-    clearRail = (cam, taxiAt) => { if (run(cam, taxiAt)) { rail.instanceMatrix.needsUpdate = true; } };
+    const touchPart = touchRange(rail.instanceMatrix), touch = (k) => touchPart(high[k]);
+    clearRail = (cam, taxiAt) => { if (run(cam, taxiAt, touch)) { rail.instanceMatrix.needsUpdate = true; } };
   }
 
   // Trains: two boxes shuttling on one two-track line (trains.js); where they are is a function of the trip's ms. After a trip they stay where it ended.
   // Like the raised L, a train between the chase camera and the taxi is hidden.
   const line = pickLine(pairRails(city.rail ?? [])), path = line ? trainPath(line.pts) : null;
   const trainFlat = new Float32Array(6);
-  let trains = null, lastMs = 0, trainHidden = [], camState = null;
+  let trains = null, lastMs = 0, camState = null;
+  const trainHidden = [];
   const placeTrains = () => {
     if (!trains) return;
     const at = trainsAt(line, path, lastMs);
     trainFlat[0] = at[0].x; trainFlat[2] = at[0].z; trainFlat[3] = at[1].x; trainFlat[5] = at[1].z;
-    trainHidden = camState ? treesToHide(trainFlat, camState[0], camState[1], 12, 4) : [];
+    if (camState) treesToHide(trainFlat, camState[0], camState[1], 12, 4, trainHidden); else trainHidden.length = 0;
     for (let i = 0; i < 2; i++) { if (trainHidden.includes(i)) nothing(trains, i); else place(trains, i, at[i].x, at[i].y, at[i].z, at[i].yaw, 1, 1, 1); }
     trains.instanceMatrix.needsUpdate = true;
   };

@@ -87,18 +87,26 @@ export function buildSignalHeads(heads, roads) {
   };
 }
 
-// Hides the heads whose indices are in `hidden` (collapses their triangles to nothing) and restores the rest, in place on the two index arrays.
-// Returns false when the hidden set is what it already was. The caller marks the geometry's index as needing an update after a true.
-export function hideHeads(sig, hidden) {
-  const key = hidden.join(',');
-  if (key === (sig.hiddenKey ?? '')) return false;
+// Hides the heads whose indices are in `hidden` (ascending; collapses their triangles to nothing) and restores the rest, in place on the two index arrays.
+// Returns false when the hidden set is what it already was. touch(part, start, end) is called for each index range that changed, so the caller can send only those to the GPU.
+export function hideHeads(sig, hidden, touch = () => {}) {
+  const was = sig.hidden ?? [];
+  let a = 0, b = 0, changed = false;
   sig.keep ??= { body: sig.body.indices.slice(), lamps: sig.lamps.indices.slice() };
-  for (const part of ['body', 'lamps']) {
-    sig[part].indices.set(sig.keep[part]);
-    for (const i of hidden) sig[part].indices.fill(0, sig.heads[i][part][0], sig.heads[i][part][1]);
+  while (a < was.length || b < hidden.length) {
+    const w = was[a] ?? Infinity, h = hidden[b] ?? Infinity;
+    if (w === h) { a++; b++; continue; }
+    const i = Math.min(w, h), gone = h < w;
+    for (const part of ['body', 'lamps']) {
+      const [from, to] = sig.heads[i][part];
+      if (gone) sig[part].indices.fill(0, from, to); else sig[part].indices.set(sig.keep[part].subarray(from, to), from);
+      touch(part, from, to);
+    }
+    changed = true;
+    if (gone) b++; else a++;
   }
-  sig.hiddenKey = key;
-  return true;
+  if (changed) sig.hidden = hidden.slice();
+  return changed;
 }
 
 // Colour every lamp for the states { 0: 'stop' | 'go', 1: ... } by axis: red lit on stop, green lit on go, amber always dim.

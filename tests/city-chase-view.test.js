@@ -5,6 +5,12 @@ import { foldTag } from '../games/city/events.js';
 import { meterText } from '../games/city/meter.js';
 
 describe('treesToHide', () => {
+  it('fills the array it is given and returns it, so a frame allocates nothing', () => {
+    const out = [99, 98, 97];
+    const got = treesToHide(new Float32Array([0, 0, 0, 100, 0, 100]), [0, 5], [200, -200], 15, 6, out);
+    expect(got).toBe(out);
+    expect(out).toEqual([0]);
+  });
   // xyz triples; only x and z matter
   const pos = new Float32Array([0, 0, 0, 100, 0, 100, 50, 0, 3, 10, 0, 10]);
   it('hides trees within 15 m of the camera', () => {
@@ -68,7 +74,7 @@ describe('meterText', () => {
 });
 
 describe('sunPlacement', () => {
-  const base = { radius: 1000, cx: 500, cz: 500 };
+  const base = { radius: 1000, cx: 500, cz: 500, mapSize: 2048 };
   const map = sunPlacement({ ...base, chase: false }), chase = sunPlacement({ ...base, chase: true, x: 800, z: 300 });
   const dir = (p) => { const v = p.position.map((a, i) => a - p.target[i]); const l = Math.hypot(...v); return v.map((a) => a / l); };
   it('lights map and chase from the same direction', () => {
@@ -77,8 +83,23 @@ describe('sunPlacement', () => {
   it('covers the city on the map and a patch around the taxi in the chase', () => {
     expect(map.half).toBe(1000);
     expect(chase.half).toBeLessThan(map.half);
-    expect(chase.target).toEqual([800, 0, 300]);
-    expect(map.target).toEqual([500, 0, 500]);
+    expect(Math.hypot(chase.target[0] - 800, chase.target[2] - 300)).toBeLessThan(2 * chase.half / 2048);
+    expect(map.target[0]).toBeCloseTo(500, 0);
+  });
+  it('moves the light target in whole shadow texels along the light\'s own axes, so shadow edges do not crawl as the taxi moves', () => {
+    const texel = (2 * chase.half) / 2048, d = [Math.cos(0.38), Math.sin(0.38), 0];
+    const right = [0, 0, -1]; // the sun is due south-north, so the light's right is -z and its up is d x right
+    const upAxis = [d[1] * right[2] - d[2] * right[1], d[2] * right[0] - d[0] * right[2], d[0] * right[1] - d[1] * right[0]];
+    const along = (p, a) => p.target[0] * a[0] + p.target[1] * a[1] + p.target[2] * a[2];
+    for (const [x, z] of [[800, 300], [800.07, 300.03], [803.3, 291.9]]) {
+      const p = sunPlacement({ ...base, chase: true, x, z });
+      for (const a of [right, upAxis]) { const n = along(p, a) / texel; expect(Math.abs(n - Math.round(n))).toBeLessThan(1e-4); }
+    }
+  });
+  it('eases the box between the map and the chase, so a fraction is a box in between', () => {
+    const mid = sunPlacement({ ...base, chase: 0.5, x: 800, z: 300 });
+    expect(mid.half).toBeCloseTo((map.half + chase.half) / 2, 6);
+    expect(mid.far).toBeCloseTo((map.far + chase.far) / 2, 6);
   });
 });
 
