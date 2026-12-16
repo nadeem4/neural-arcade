@@ -21,14 +21,27 @@ const STRAIGHT = 0.6;           // chance to keep walking straight when a person
 // One population on every device, so the city score never depends on the screen. A phone only DRAWS the first few (quality.js peopleDrawn).
 export const POPULATION = 60;
 
-// Clothing and skin colours (sRGB hex), picked by a seeded hash of the person's number.
-const CLOTHES = [0xc0392b, 0x2e6da4, 0x3a7d44, 0xd9a21b, 0x6c4a8f, 0x222831, 0xe8e4da, 0x8a5a3c, 0xd5679a, 0x4a9ba8];
-const SKINS = [0xf1c9a5, 0xd9a273, 0xb67c52, 0x8d5a3b, 0x5a3825, 0xe8b894];
-const hash = (seed, i, k) => mulberry32((seed * 7919 + i * 104729 + k * 1299709 + 1) >>> 0)();
-export const outfitOf = (seed, i) => ({
-  cloth: CLOTHES[Math.floor(hash(seed, i, 1) * CLOTHES.length)],
-  skin: SKINS[Math.floor(hash(seed, i, 2) * SKINS.length)],
-});
+// The walk frame (0 to frames - 1) a character type shows at trip time t. Everyone of one type shares the frame, so each frame of a type is one instanced mesh; types are offset so two of them are not in step.
+const WALK_CYCLES_PER_TICK = 1.5;
+export const walkFrame = (t, type, frames) => Math.floor(((((t * WALK_CYCLES_PER_TICK + type * 0.37) % 1) + 1) % 1) * frames);
+
+// Writes into yaw (radians about y, 0 faces +z) the way each person faces: along the move at t, else the last move up to 16 ticks before it, else the first one up to 16 ticks after it (the map shot at t = 0).
+// Reading the poses, not remembering the last heading, keeps a frame a pure function of t. a and b are scratch newPoses.
+const HEAD_DT = 0.05, STILL_M = 0.01, LOOKS = [0, -1, -2, -4, -8, -16, 1, 2, 4, 8, 16];
+export function fillHeadings(baked, t, yaw, a, b) {
+  yaw.fill(NaN);
+  for (const look of LOOKS) {
+    baked.fillPoses(t + look, a); baked.fillPoses(t + look - HEAD_DT, b);
+    let open = 0;
+    for (let i = 0; i < baked.count; i++) {
+      if (!Number.isNaN(yaw[i])) continue;
+      const dx = a.x[i] - b.x[i], dz = a.z[i] - b.z[i];
+      if (Math.hypot(dx, dz) > STILL_M) yaw[i] = Math.atan2(dx, dz); else open++;
+    }
+    if (!open) return;
+  }
+  for (let i = 0; i < baked.count; i++) if (Number.isNaN(yaw[i])) yaw[i] = 0;
+}
 
 // One Float32Array per field, so the per-frame pose fill allocates nothing. y is the hop height of a scared person.
 // surface is what they stand on: SURF_WALK, SURF_PARK or SURF_CROSS (scene-people.js turns it into a height).

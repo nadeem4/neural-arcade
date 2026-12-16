@@ -12,6 +12,7 @@ import { GOAL_SECONDS, SEED } from '../games/city/presets.js';
 import { bakePeople, SURF_WALK, SURF_PARK, SURF_CROSS } from '../games/city/people.js';
 import { createPeopleLayer, surfaceY, Y_PARK } from '../games/city/scene-people.js';
 import { createFallbackStage } from '../games/city/stage.js';
+import { fakePeopleKit } from './city-kit-fixture.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL('../games/city/' + f, import.meta.url), 'utf8'));
 const city = read('chicago.json'), story = read('story.json');
@@ -51,30 +52,37 @@ describe('the info text', () => {
 describe('scene-people', () => {
   const scene = () => ({ children: [], add(...o) { this.children.push(...o); }, remove(...o) { this.children = this.children.filter((c) => !o.includes(c)); } });
   const baked = () => bakePeople(world, city, events, { seed: SEED });
-  it('two InstancedMesh with one instance per person: 60 on desktop, fewer on a phone', () => {
-    const s = scene(), b = baked(false);
-    const layer = createPeopleLayer(s, b, { drawn: tierFor({ phone: false }).peopleDrawn, shadows: true });
-    expect(s.children.length).toBe(2);
-    expect(s.children.every((m) => m.isInstancedMesh && m.count === 60)).toBe(true);
+  const layerFor = (s, phone, o = {}) => createPeopleLayer(s, baked(), { kit: fakePeopleKit(), drawn: tierFor({ phone }).peopleDrawn, types: tierFor({ phone }).peopleTypes, shadows: !phone, ...o });
+  const shown = (s) => s.children.filter((m) => m.visible);
+  const instances = (s) => s.children.reduce((n, m) => n + m.count, 0);
+  it('draws one instance per person, 60 on desktop and fewer on a phone, and only the poses someone is in', () => {
+    const s = scene(), layer = layerFor(s, false);
+    layer.update(5);
     expect(layer.count).toBe(60);
-    expect(layer.drawCalls).toBe(4); // two meshes, drawn again in the shadow pass
-    layer.dispose();
-    const sp = scene(), lp = createPeopleLayer(sp, baked(), { drawn: tierFor({ phone: true }).peopleDrawn, shadows: false });
-    expect(lp.count).toBe(tierFor({ phone: true }).peopleDrawn);
-    expect(lp.drawCalls).toBe(2);
+    expect(instances(s)).toBe(60);
+    expect(shown(s).every((m) => m.count > 0)).toBe(true);
+    expect(layer.drawCalls).toBe(shown(s).length * 2); // drawn again in the shadow pass
+    expect(shown(s).length).toBeLessThanOrEqual(4 * 3); // four types, each at most a walk frame, standing and jumping
+    const sp = scene(), lp = layerFor(sp, true);
+    lp.update(5);
+    expect(instances(sp)).toBe(tierFor({ phone: true }).peopleDrawn);
+    expect(lp.drawCalls).toBe(shown(sp).length);
     expect(sp.children.some((m) => m.castShadow)).toBe(false);
   });
   it('update places every person from the trip clock, and dispose removes the meshes', () => {
-    const s = scene(), b = baked(false);
-    const layer = createPeopleLayer(s, b);
-    layer.update(5);
-    const a = Array.from(s.children[0].instanceMatrix.array);
-    layer.update(5);
-    expect(Array.from(s.children[0].instanceMatrix.array)).toEqual(a); // the same clock gives the same frame
-    layer.update(20);
-    expect(Array.from(s.children[0].instanceMatrix.array)).not.toEqual(a);
+    const s = scene(), layer = layerFor(s, false);
+    const frame = (t) => { layer.update(t); return s.children.map((m) => [m.count, Array.from(m.instanceMatrix.array.slice(0, m.count * 16))]); };
+    const a = frame(5);
+    expect(frame(5)).toEqual(a); // the same clock gives the same frame
+    expect(frame(20)).not.toEqual(a);
     layer.dispose();
     expect(s.children.length).toBe(0);
+  });
+  it('a person jumping aside is drawn in the jump pose', () => {
+    const b = baked(), sc = b.scares[0], s = scene(), layer = createPeopleLayer(s, b, { kit: fakePeopleKit(), types: 4 });
+    layer.update(sc.tick + 0.5);
+    const jumps = s.children.filter((m, k) => k % 8 === 7 && m.visible);
+    expect(jumps.length).toBeGreaterThan(0);
   });
 });
 
@@ -86,7 +94,7 @@ describe('the no-WebGL fallback', () => {
   });
   it('the city score comes from people.js alone, so it is the same with or without a stage', () => {
     const a = bakePeople(world, city, events, { seed: SEED }).scares.length;
-    createPeopleLayer({ add() {}, remove() {} }, bakePeople(world, city, events, { seed: SEED }), { drawn: 24 }).update(10);
+    createPeopleLayer({ add() {}, remove() {} }, bakePeople(world, city, events, { seed: SEED }), { kit: fakePeopleKit(), drawn: 24 }).update(10);
     expect(bakePeople(world, city, events, { seed: SEED }).scares.length).toBe(a);
   });
 });
@@ -113,11 +121,10 @@ describe('feet on the surface', () => {
   });
   it('nobody is drawn below the ground: every body starts at or above the lowest surface', () => {
     const s = { children: [], add(...o) { this.children.push(...o); }, remove() {} };
-    const layer = createPeopleLayer(s, bakePeople(world, city, events, { seed: SEED }));
+    const layer = createPeopleLayer(s, bakePeople(world, city, events, { seed: SEED }), { kit: fakePeopleKit() });
     for (const t of [0, 4, 9, 20, 33]) {
       layer.update(t);
-      const a = s.children[0].instanceMatrix.array;
-      for (let i = 0; i < layer.count; i++) expect(a[i * 16 + 13]).toBeGreaterThanOrEqual(Y_PARK);
+      for (const m of s.children) for (let i = 0; i < m.count; i++) expect(m.instanceMatrix.array[i * 16 + 13]).toBeGreaterThanOrEqual(Y_PARK);
     }
   });
 });

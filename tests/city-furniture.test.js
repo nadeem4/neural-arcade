@@ -1,12 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from '../assets/vendor/three/three.module.min.js';
+import { loadWorld } from '../games/city/sim.js';
+import { tripEvents } from '../games/city/events.js';
+import { raceTracks } from '../games/city/race.js';
 import { buildFurniture } from '../games/city/scene-furniture.js';
 import { furnitureTier } from '../games/city/quality.js';
 import { Y_ROAD, Y_WALK } from '../games/city/street-model.js';
 import { headPlacement } from '../games/city/signal-heads.js';
 import {
-  hash01, treeSpecs, crownBlobs, lampSpecs, railSegments, pairRails, railColumns, columnLegs, railParts, clearanceFromRoads, SURFACE,
+  hash01, treeSpecs, crownBlobs, lampSpecs, propSpecs, propsClearOfRoute, routeCells, railSegments, pairRails, railColumns, columnLegs, railParts, clearanceFromRoads, SURFACE,
 } from '../games/city/street-furniture.js';
 
 const city = JSON.parse(readFileSync(new URL('../games/city/chicago.json', import.meta.url), 'utf8'));
@@ -282,5 +285,75 @@ describe('scene wiring', () => {
     expect(furn).toMatch(/toneMapped: false/);
     expect(furn).not.toMatch(/Math\.random|Date\.now|performance\.now/);
     expect(readFileSync(new URL('../games/city/street-furniture.js', import.meta.url), 'utf8')).not.toMatch(/Math\.random|Date\.now|performance\.now/);
+  });
+});
+
+describe('propSpecs', () => {
+  const trees = treeSpecs(city.trees), lamps = lampSpecs(city.lamps, city.roads), avoid = [...trees, ...lamps];
+  const props = propSpecs(city, avoid);
+  const cellOf = (p) => ({ c: Math.floor(p.x / city.cellM), r: city.rows - 1 - Math.floor(-p.z / city.cellM) });
+  it('is the same on every call and sparse', () => {
+    expect(propSpecs(city, avoid)).toEqual(props);
+    expect(props.length).toBeGreaterThan(10);
+    expect(props.length).toBeLessThan(city.cols * city.rows * 0.05);
+    expect(new Set(props.map((p) => p.kind))).toEqual(new Set([0, 1, 2]));
+  });
+  it('stands on footpath cells, clear of every lane, tree, lamp and crossing', () => {
+    for (const p of props) {
+      const { c, r } = cellOf(p);
+      expect(city.kind[r][c]).toBe('f');
+      expect(clearanceFromRoads(p.x, p.z, city.roads)).toBeGreaterThanOrEqual(1.5);
+      expect(Math.min(...avoid.map((a) => Math.hypot(a.x - p.x, a.z - p.z)))).toBeGreaterThanOrEqual(3);
+      expect(Math.min(...city.crossings.map((x) => Math.hypot(x.x - p.x, -x.y - p.z)))).toBeGreaterThanOrEqual(8);
+    }
+  });
+});
+
+describe('props in the scene', () => {
+  const propKit = () => ({ geometries: { a: new THREE.BoxGeometry(1, 1, 1), b: new THREE.BoxGeometry(1, 1, 1), c: new THREE.BoxGeometry(1, 1, 1) }, material: new THREE.MeshBasicMaterial() });
+  const propCount = (phone) => {
+    const scene = new THREE.Scene(), props = propKit();
+    buildFurniture({ scene, city, furnitureTier: furnitureTier({ phone }), props });
+    const geos = new Set(Object.values(props.geometries));
+    return scene.children.filter((o) => o.isInstancedMesh && geos.has(o.geometry)).reduce((n, o) => n + o.count, 0);
+  };
+  it('both tiers place the same props, whatever trees the tier keeps', () => {
+    expect(propCount(true)).toBe(propCount(false));
+    expect(propCount(false)).toBeGreaterThan(10);
+  });
+  it('a trip or a race hides the props on every cell its taxis drive and the end brings them back', () => {
+    const world = loadWorld(city), story = JSON.parse(readFileSync(new URL('../games/city/story.json', import.meta.url), 'utf8'));
+    const [a, b] = ['speed', 'legal'].map((id) => story.cards.find((c) => c.id === id));
+    const events = [a, b].map((c) => tripEvents(world, c.rewards, c.route));
+    const race = raceTracks(world, city.cellM, [a, b].map((c) => ({ rewards: c.rewards, route: c.route })));
+    const avoid = [...treeSpecs(city.trees), ...lampSpecs(city.lamps, city.roads)];
+    const cellOf = (p) => (city.rows - 1 - Math.floor(-p.z / city.cellM)) * city.cols + Math.floor(p.x / city.cellM);
+    const spots = propSpecs(city, avoid);
+    for (const cells of [routeCells(events[0]), routeCells(...race.cars.map((c) => c.events))]) {
+      const scene = new THREE.Scene(), props = propKit(), furn = buildFurniture({ scene, city, furnitureTier: furnitureTier({ phone: false }), props });
+      const geos = new Set(Object.values(props.geometries)), meshes = scene.children.filter((o) => o.isInstancedMesh && geos.has(o.geometry));
+      const all = meshes.map((m) => m.instanceMatrix.array.slice()), drive = new Set(cells);
+      expect(spots.some((p) => drive.has(cellOf(p)))).toBe(true);
+      furn.clearRoute(cells);
+      expect(meshes.some((m, k) => m.instanceMatrix.array.some((v, i) => v !== all[k][i]))).toBe(true);
+      furn.clearRoute(null);
+      expect(meshes.map((m) => m.instanceMatrix.array)).toEqual(all);
+    }
+  });
+});
+
+describe('propsClearOfRoute', () => {
+  const story = JSON.parse(readFileSync(new URL('../games/city/story.json', import.meta.url), 'utf8'));
+  const spots = propSpecs(city, [...treeSpecs(city.trees), ...lampSpecs(city.lamps, city.roads)]);
+  const cellOf = (p) => (city.rows - 1 - Math.floor(-p.z / city.cellM)) * city.cols + Math.floor(p.x / city.cellM);
+  it('leaves no prop on any cell a story route drives, and keeps the rest', () => {
+    let dropped = 0;
+    for (const card of story.cards) {
+      const cells = new Set(card.route.cells), kept = propsClearOfRoute(spots, card.route.cells, city);
+      expect(kept.some((p) => cells.has(cellOf(p)))).toBe(false);
+      expect(kept.length).toBeGreaterThan(spots.length - 10);
+      dropped += spots.length - kept.length;
+    }
+    expect(dropped).toBeGreaterThan(0);
   });
 });

@@ -18,8 +18,8 @@ describe('tierFor', () => {
     expect(phone.softShadows).toBe(false);
   });
   it('holds the plan values', () => {
-    expect(desk).toEqual({ shadowSize: 2048, pixelRatio: 2, anisotropy: 8, roofBoxes: true, softShadows: true, laneDashes: true, arrows: true, peopleDrawn: 60, bloom: true });
-    expect(phone).toEqual({ shadowSize: 1024, pixelRatio: 1.5, anisotropy: 2, roofBoxes: false, softShadows: false, laneDashes: false, arrows: false, peopleDrawn: 24, bloom: false });
+    expect(desk).toEqual({ shadowSize: 2048, pixelRatio: 2, anisotropy: 8, roofBoxes: true, softShadows: true, laneDashes: true, arrows: true, peopleDrawn: 60, peopleTypes: 4, bloom: true });
+    expect(phone).toEqual({ shadowSize: 1024, pixelRatio: 1.5, anisotropy: 2, roofBoxes: false, softShadows: false, laneDashes: false, arrows: false, peopleDrawn: 24, peopleTypes: 3, bloom: false });
   });
   it('reduced motion never makes a tier heavier', () => {
     expect(tierFor({ phone: false, reducedMotion: true }).shadowSize).toBeLessThanOrEqual(desk.shadowSize);

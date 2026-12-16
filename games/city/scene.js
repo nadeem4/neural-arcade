@@ -29,6 +29,7 @@ import { trafficTier } from './traffic.js';
 import { createPeopleLayer } from './scene-people.js';
 import { createHighlights } from './scene-highlights.js';
 import { highlightsAt } from './highlights.js';
+import { routeCells } from './street-furniture.js';
 
 export const isPhone = () => !!(globalThis.matchMedia && matchMedia('(pointer: coarse)').matches);
 
@@ -48,16 +49,16 @@ function geoOf({ positions, normals, indices }) {
   return g;
 }
 
-// opts.kit: the loaded car models (car-kit.js loadCarKit); opts.art: the loaded sky and ground photos (scene-look.js loadLookArt); the stage is only made once they are here, so a trip never starts without them.
+// opts.street: the loaded people and props (street-kit.js loadStreetKit); opts.kit: the loaded car models (car-kit.js loadCarKit); opts.art: the loaded sky and ground photos (scene-look.js loadLookArt); the stage is only made once they are here, so a trip never starts without them.
 export function createScene(el, city, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: !opts.phone, powerPreference: 'high-performance' });
-  try { return build(el, city, renderer, !!opts.phone, opts.labels ?? null, opts.onChaseOff, !!opts.manualClock, opts.kit, opts.art); } catch (e) {
+  try { return build(el, city, renderer, !!opts.phone, opts.labels ?? null, opts.onChaseOff, !!opts.manualClock, opts.kit, opts.art, opts.street); } catch (e) {
     renderer.dispose(); renderer.domElement.remove();
     throw e;
   }
 }
 
-function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit, art) {
+function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit, art, street) {
   const tier = tierFor({ phone, reducedMotion: !motionAllowed() });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, tier.pixelRatio));
   renderer.shadowMap.enabled = true; // both tiers have shadows; phones a smaller map with the cheaper filter
@@ -123,7 +124,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit,
   applyFacade(mats.building, { glow: WINDOW_GLOW });
 
   // Street lamps, OSM trees and the L (scene-furniture.js); in the chase it also clears trees off the camera's view.
-  const furniture = buildFurniture({ scene, city, furnitureTier: furnitureTier({ phone }), glow: tier.bloom, leaf: colors.leaf, envIntensity: ENV_INTENSITY });
+  const furniture = buildFurniture({ scene, city, furnitureTier: furnitureTier({ phone }), props: street.props, glow: tier.bloom, leaf: colors.leaf, envIntensity: ENV_INTENSITY });
   const clearTrees = furniture.clearTrees;
 
   // Pickup and drop-off: a pin over a coloured pad, centred on the grid cell.
@@ -523,6 +524,7 @@ void main() {
     if (taxiB) { scene.remove(taxiB); taxiB = null; }
     if (trailB) { scene.remove(trailB); trailB.geometry.dispose(); trailB = null; }
     if (peopleLayer) { peopleLayer.dispose(); peopleLayer = null; }
+    furniture.clearRoute(null);
   };
 
   // Idle: the lights follow a slow clock (not under reduced motion).
@@ -556,7 +558,8 @@ void main() {
       tg.setAttribute('position', new THREE.BufferAttribute(trailPts, 3));
       trail = new THREE.Line(tg, mats.trail); trail.frustumCulled = false;
       scene.add(taxi, trail);
-      if (people) peopleLayer = createPeopleLayer(scene, people, { drawn: tier.peopleDrawn, shadows: !phone, seed: people.seed });
+      if (events) furniture.clearRoute(routeCells(events));
+      if (people) peopleLayer = createPeopleLayer(scene, people, { kit: street.people, drawn: tier.peopleDrawn, types: tier.peopleTypes, shadows: !phone });
       const cutMs = Math.min(driveMs ?? track.total, track.total);
       play = { track, driveMs: cutMs, offences: offences && offencesWithin(offences, cutMs), onFrame, onDone, onHonk, state: stateAt(track, 0), phase: 'map', t: 0, swoop: !chase };
       if (!motionAllowed() && !manualClock) { // no animation: the end state with the whole trail and the final numbers (record mode steps frames itself)
@@ -589,6 +592,7 @@ void main() {
       };
       [taxi, trail, trailPts] = make(taxiMaker, mats.trail, race.cars[0].track.frames);
       [taxiB, trailB, trailPtsB] = make(taxiMakerB, mats.trailB, race.cars[1].track.frames);
+      furniture.clearRoute(routeCells(...race.cars.map((c) => c.events)));
       taxi.scale.setScalar(TAXI_SCALE * RACE_SCALE); taxiB.scale.setScalar(TAXI_SCALE * RACE_SCALE);
       raceTags = labelEl ? race.cars.map((c, i) => {
         const span = document.createElement('span');
@@ -631,7 +635,7 @@ void main() {
       for (const [type, fn] of [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['wheel', wheel], ['pointerleave', disengage]]) canvas.removeEventListener(type, fn);
       scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
       for (const m of Object.values(mats)) m.dispose();
-      furniture.dispose(); sigGlow?.dispose();
+      furniture.dispose(); street.people.dispose(); street.props.dispose(); sigGlow?.dispose();
       renderer.dispose(); canvas.remove();
     },
   };

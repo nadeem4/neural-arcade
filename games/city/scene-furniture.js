@@ -8,7 +8,8 @@ import { treesToHide, diffSorted } from './scene-math.js';
 import { headPlacement } from './signal-heads.js';
 import { createGlow, LAMP_GLOW } from './glow.js';
 import { pickLine, trainPath, trainsAt, TRAIN } from './trains.js';
-import { treeSpecs, crownBlobs, lampSpecs, pairRails, railParts, RAIL_COLOURS, SURFACE } from './street-furniture.js';
+import { treeSpecs, crownBlobs, lampSpecs, propSpecs, propsClearOfRoute, pairRails, railParts, RAIL_COLOURS, SURFACE } from './street-furniture.js';
+import { Y_WALK } from './street-model.js';
 
 const LAMP_H = 9, POLE_H = SURFACE.lampBase + LAMP_H - SURFACE.grass, TRUNK_Y = SURFACE.grass, GLOW = '#ffb866';
 const ARM = 1.5, HEAD_R = 0.45; // a slim arm reaching out from the top of the pole, and a small warm head at its end
@@ -29,7 +30,7 @@ function crownGeometry(n) {
   return joined(crownBlobs(n).map((b) => new THREE.IcosahedronGeometry(b.r, 0).translate(b.x, b.y, b.z)));
 }
 
-export function buildFurniture({ scene, city, furnitureTier: tier, glow = false, leaf = '#4E9A48', envIntensity = 1 }) {
+export function buildFurniture({ scene, city, furnitureTier: tier, props = null, glow = false, leaf = '#4E9A48', envIntensity = 1 }) {
   const mats = [], meshes = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
   const place = (mesh, i, x, y, z, yaw, sx, sy, sz) => {
@@ -101,6 +102,28 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
     clearTrees = (cam, taxiAt) => { if (run(cam, taxiAt)) { trunks.instanceMatrix.needsUpdate = true; crowns.instanceMatrix.needsUpdate = true; } };
   }
 
+  let clearRoute = () => {};
+  // Props: a dumpster, a cone or a barrier here and there on the pavement, one InstancedMesh per kind (street-kit.js has the models, propSpecs decides where).
+  if (props) {
+    const spots = propSpecs(city, [...treeSpecs(city.trees ?? []), ...lamps, ...poles]);
+    const kinds = [];
+    Object.values(props.geometries).forEach((geo, kind) => {
+      const mine = spots.filter((s) => s.kind === kind);
+      if (!mine.length) return;
+      const prop = mesh(new THREE.InstancedMesh(geo, props.material, mine.length));
+      mine.forEach((s, i) => place(prop, i, s.x, Y_WALK, s.z, s.rot, 1, 1, 1));
+      scene.add(prop);
+      kinds.push({ prop, mine });
+    });
+    clearRoute = (cells) => {
+      for (const { prop, mine } of kinds) {
+        const kept = cells ? new Set(propsClearOfRoute(mine, cells, city)) : null;
+        mine.forEach((s, i) => { if (kept && !kept.has(s)) nothing(prop, i); else place(prop, i, s.x, Y_WALK, s.z, s.rot, 1, 1, 1); });
+        prop.instanceMatrix.needsUpdate = true;
+      }
+    };
+  }
+
   // The L: every box of every rail entry (two-track lines paired into one) in one InstancedMesh, coloured per instance.
   const parts = pairRails(city.rail ?? []).flatMap((r) => railParts(r, city.roads ?? []));
   let clearRail = () => {}, railMesh = null;
@@ -143,6 +166,8 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
 
   return {
     setTrains,
+    // A trip hides the props on the cells it drives (cells: grid indices); null brings them back.
+    clearRoute(cells) { clearRoute(cells); },
     // The overhead shot looks straight down, so the L, its trains and the tree crowns would sit on top of the taxi: hide them while it is on.
     setOverhead(on) { for (const m of [railMesh, trains, trunks, crowns]) if (m) m.visible = !on; },
     // In the chase (cam is the camera's [x, z], taxiAt the taxi's), hide what would block the view; null cam brings everything back.
