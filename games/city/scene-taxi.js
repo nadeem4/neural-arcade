@@ -7,7 +7,7 @@ import { ROAD_Y, MARK_Y } from './scene-math.js';
 import { createGlow, brakeGlow } from './glow.js';
 
 const BRAKE_ON = '#FF4A3A', BRAKE_OFF = '#6A1818'; // a dim dark red at rest, a bright hot red when braking
-export const TAXI_SCALE = 1.5; // metres to scene units: the 3.6 m kit taxi becomes a car about half a 12 m tile long
+export const TAXI_SCALE = 1.5; // metres to scene units: the 3.5 m kit taxi becomes a car about 5.2 scene units long, under half a 12 m tile
 export const TAXI_Y = ROAD_Y;  // the tyres rest on the road surface
 export const SHADOW_Y = MARK_Y + 0.1; // the shadow's height in the scene: just above the lane marks, so neither hides it
 const LAMP_X = 0.415, LAMP_Y = 0.65, LAMP_Z = -1.36; // the kit taxi's painted tail lamps, in model units (just proud of the rear face)
@@ -50,8 +50,10 @@ export function createTaxiMaker(kit, tint = null, { glow = false } = {}) {
       car.add(hull, new THREE.Mesh(brakeGeo, brakeMat));
       wheels = wheelNodes.map((node) => {
         const steer = new THREE.Group(), spin = new THREE.Group();
-        steer.position.copy(node.position);
-        spin.add(new THREE.Mesh(node.geometry, mat)); steer.add(spin); car.add(steer);
+        node.geometry.computeBoundingBox(); // the kit's wheel mesh is not centred across the car, so the steer pivot goes to its centre
+        const cx = node.geometry.boundingBox.getCenter(new THREE.Vector3()).x, tyre = new THREE.Mesh(node.geometry, mat);
+        steer.position.set(node.position.x + cx, node.position.y, node.position.z); tyre.position.x = -cx;
+        spin.add(tyre); steer.add(spin); car.add(steer);
         return { steer: node.name.includes('front') ? steer : null, spin };
       });
       if (glow) {

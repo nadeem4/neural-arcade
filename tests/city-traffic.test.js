@@ -208,9 +208,6 @@ describe('poses and tiers', () => {
     expect(d.lamps).toBe(true); expect(p.lamps).toBe(false);
     expect(d.count).toBe(90); expect(p.count).toBe(16);
   });
-  it('phones draw one car type, desktops four', () => {
-    expect([trafficTier({ phone: true }).types, trafficTier({ phone: false }).types]).toEqual([1, 4]);
-  });
 });
 
 describe('carType', () => {

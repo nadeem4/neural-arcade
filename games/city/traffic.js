@@ -13,8 +13,8 @@ const EVAC_TICKS = 8;           // a car standing where the taxi will be within 
 const STUCK_TICKS = 8;          // a car that has not moved for this long picks a new way
 const SPAWN_RADIUS = 14;        // cars start within this many cells of the taxi's route, so the drive shows them
 
-// Cars per quality tier. Phones get fewer, no lamp meshes and one car type, so they draw one mesh as before.
-const TIERS = { desktop: { count: 90, lamps: true, types: 4 }, phone: { count: 16, lamps: false, types: 1 } };
+// Cars per quality tier. Phones get fewer, no lamp meshes, one car type (one mesh) and no shadows: a kit car has far more triangles than the old boxes.
+const TIERS = { desktop: { count: 90, lamps: true, types: 4, shadows: true }, phone: { count: 16, lamps: false, types: 1, shadows: false } };
 export const trafficTier = ({ phone = false } = {}) => ({ ...(phone ? TIERS.phone : TIERS.desktop) });
 
 // Which of the `types` car models car i is, picked by a seeded hash of the car's number.
@@ -215,8 +215,8 @@ export function createTraffic(world, { seed = 1, count = 40, cellM = 12, taxi = 
 
 export const nearMissCount = (traffic, upTo = Infinity) => traffic.nearMisses(upTo).length;
 
-// How a car's lamps look at tick-time tf (a float, from the clock). A honking car flashes at 4 Hz: head lamps full then nearly dark, a halo of
-// big lamp block across the front, so the flash reads from the chase camera whichever way the car faces.
+// How a car's lamps look at tick-time tf (a float, from the clock). A honking car flashes at 4 Hz: head lamps full then nearly dark, and a halo,
+// one big block across the front, so the flash reads from the chase camera whichever way the car faces.
 const FLASH_HZ = 4;
 const CALM = Object.freeze({ head: 0.55, halo: 0 }), FLASH_ON = Object.freeze({ head: 1, halo: 1 }), FLASH_OFF = Object.freeze({ head: 0.02, halo: 0 });
 export function honkLook(alarm, tf, reduced = false) { // shared constants: no allocation per car per frame; do not change the result

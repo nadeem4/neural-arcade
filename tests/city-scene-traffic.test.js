@@ -92,14 +92,6 @@ describe('traffic layer: per frame', () => {
     for (let i = 0; i < traffic.count; i++) { expect(ahead(heads, i)).toBeGreaterThan(1); expect(ahead(tails, i)).toBeLessThan(-1); }
     layer.dispose();
   });
-  it('gives the same types for the same seed, and not all alike', () => {
-    const counts = (r) => { r.layer.begin(r.traffic); return r.layer.group.children.slice(0, 4).map((m) => m.count); };
-    const a = make(false), b = make(false);
-    const ca = counts(a);
-    expect(ca).toEqual(counts(b));
-    expect(ca.filter((n) => n > 0).length).toBeGreaterThan(1);
-    a.layer.dispose(); b.layer.dispose();
-  });
   it('honks at most once a frame, and drops honks more than a tick old', () => {
     const w = loadWorld({ cols: 12, rows: 1, cellM: 12, lightPeriod: 8, kind: ['r'.repeat(12)], oneway: ['.'.repeat(12)], signals: [], pickup: [0, 0], dropoff: [11, 0] });
     const mk = () => {

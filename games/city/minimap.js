@@ -28,7 +28,7 @@ export function minimapModel(world, route, f, events, fitRoutes = [route]) {
   return { points, taxi, dots, flag: unit(world.goal) };
 }
 
-export const COLOURS_B = { route: '#FF7AB6', taxi: '#E8589C', fine: '#FF9A6B', flag: '#8FE3A1' };
+export const COLOURS_B = { route: '#FF3D44', taxi: '#FF3D44', fine: '#FF9A6B', flag: '#8FE3A1' };
 const COLOURS = { route: '#5BC0EB', taxi: '#F5B820', fine: '#FF9A6B', flag: '#8FE3A1' };
 
 // clear:false draws over what is there, for the second car of a race.

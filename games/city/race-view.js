@@ -1,5 +1,5 @@
 // The race on the page: the two meters (left and right), the race bar in the garage and the result banner. Thin DOM code;
-// the logic is in race.js. Car A is yellow, car B is pink (TINTS), in the meters and on the minimap.
+// the logic is in race.js. Car A is yellow, car B is red (TINTS), in the meters and on the minimap.
 import { minimapModel, drawMinimap, COLOURS_B } from './minimap.js';
 import { meterText } from './meter.js';
 import { raceBarLine, bannerLine, TINTS } from './race.js';

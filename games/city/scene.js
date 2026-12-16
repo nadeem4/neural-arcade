@@ -191,11 +191,11 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit)
   heatMesh.frustumCulled = false; heatMesh.renderOrder = 1;
   scene.add(heatMesh);
 
-  // Taxi and trail materials (their geometry is made per route and disposed in clearRoute).
+  // Taxi and trail materials (the trail's geometry is made per route and disposed in clearRoute).
   const taxiMaker = createTaxiMaker(kit, null, { glow: tier.bloom });
   mats.trail = new THREE.LineBasicMaterial({ color: TINTS[0].route, toneMapped: false });
   mats.trailB = new THREE.LineBasicMaterial({ color: TINTS[1].route, toneMapped: false });
-  const taxiMakerB = createTaxiMaker(kit, TINTS[1], { glow: tier.bloom }); // the second car of a race, its yellow paint tinted by the pink
+  const taxiMakerB = createTaxiMaker(kit, TINTS[1], { glow: tier.bloom }); // the second car of a race, its yellow paint tinted to red
 
   const camera = new THREE.PerspectiveCamera(38, 1.6, radius * 0.05, cameraFar(radius));
   const view = { yaw: 0.6, pitch: 0.95, dist: radius * 1.25 };

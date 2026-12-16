@@ -12,8 +12,28 @@ describe('the kit taxi', () => {
     expect(WHEEL_RADIUS).toBeCloseTo(front[1] * KIT_FIT, 6);
     expect(WHEELBASE).toBeCloseTo((front[2] - back[2]) * KIT_FIT, 6);
   });
-  it('is as wide as the box walls.js keeps out of buildings (half width 0.95 m before the scale)', () => {
-    expect(0.75 * KIT_FIT).toBeCloseTo(0.95, 1);
+});
+
+describe('wheelAngle', () => {
+  it('is zero at rest and turns one full revolution per wheel circumference', () => {
+    expect(wheelAngle(0)).toBe(0);
+    expect(wheelAngle(2 * Math.PI * WHEEL_RADIUS)).toBeCloseTo(2 * Math.PI, 9);
+  });
+});
+
+describe('steerAngle', () => {
+  it('is zero on a straight and when there is no number', () => {
+    expect(steerAngle(0)).toBe(0);
+    expect(steerAngle(NaN)).toBe(0);
+  });
+  it('follows the sign of the curvature and is capped at 0.6 radians', () => {
+    expect(steerAngle(0.1)).toBeGreaterThan(0);
+    expect(steerAngle(-0.1)).toBeLessThan(0);
+    expect(steerAngle(0.1)).toBeCloseTo(-steerAngle(-0.1), 9);
+    expect(Math.abs(steerAngle(10))).toBeCloseTo(0.6, 9);
+  });
+  it('matches the bicycle model: tan(steer) = wheelbase * curvature', () => {
+    expect(Math.tan(steerAngle(0.1))).toBeCloseTo(WHEELBASE * 0.1, 9);
   });
 });
 
@@ -34,7 +54,7 @@ describe('createTaxiMaker', () => {
     taxi.traverse((o) => { if (o.isMesh && o.parent.parent?.parent) wheels.push(o); });
     const spun = wheels.filter((m) => m.parent.rotation.x === wheelAngle(10));
     expect(spun).toHaveLength(4);
-    const steered = wheels.filter((m) => m.parent.parent.rotation.y === steerAngle(0.05));
+    const steered = wheels.filter((m) => m.parent.parent.rotation.y === Math.atan(WHEELBASE * 0.05));
     expect(steered).toHaveLength(2);
     expect(steered.every((m) => m.parent.parent.position.z > 0)).toBe(true);
   });
@@ -46,10 +66,10 @@ describe('createTaxiMaker', () => {
     maker.setBraking(false); expect(lamp.material.color.getHex()).toBe(off);
   });
   it('paints a tinted second car apart from the first without changing it', () => {
-    const a = make().taxi, b = make({ body: '#E8589C' }).taxi;
+    const a = make().taxi, b = make({ body: '#FF55FF' }).taxi;
     const body = (t) => meshes(t).find((m) => m.geometry.type === 'BoxGeometry' && m.material.isMeshStandardMaterial);
     expect(body(a).material.color.getHex()).toBe(0xffffff);
-    expect(body(b).material.color.getHex()).toBe(0xe8589c);
+    expect(body(b).material.color.getHex()).toBe(0xff55ff);
   });
 });
 

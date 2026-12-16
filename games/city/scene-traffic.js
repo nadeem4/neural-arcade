@@ -57,7 +57,7 @@ export function createTrafficLayer({ tier, kit }) {
     return m;
   };
   const geos = kit.cars.slice(0, tier.types).map(carGeometry);
-  const bodies = geos.map((geo) => { const m = make(geo, bodyMat); m.castShadow = true; return m; });
+  const bodies = geos.map((geo) => { const m = make(geo, bodyMat); m.castShadow = tier.shadows; return m; });
   let heads = null, tails = null, halos = null;
   if (tier.lamps) {
     geos.push(lampGeometry(false), lampGeometry(true), haloGeometry());

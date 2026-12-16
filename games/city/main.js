@@ -533,6 +533,7 @@ async function start() {
   try {
     const webgl = !noWebglFlag(location.search) && webglAvailable();
     const kitLoad = webgl ? import('./car-kit.js').then((k) => k.loadCarKit()) : null; // the car models, fetched while the map downloads
+    kitLoad?.catch(() => {}); // a failure is handled below; this stops it logging as unhandled while the map downloads
     const city = await (await fetch(new URL('./chicago.json', import.meta.url))).json();
     cityData = city; walls = solidRings(city); world = loadWorld(city); cellM = city.cellM; // the one map load: the worker gets it by message
     // scene.js (and three.js) and the car models load only when WebGL exists; if either fails, chooseStage shows the no-WebGL note. The stage is made only once both are here, so no trip starts without its cars.
