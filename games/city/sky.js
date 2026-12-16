@@ -1,4 +1,4 @@
-// Sky, fog, window pattern and heat fade for the 3D scene. Pure, no DOM, no three.js.
+// Sky, fog, sun and shadow placement and heat fade for the 3D scene. Pure, no DOM, no three.js.
 import { SWOOP_MS, PULLBACK_MS } from './director.js';
 
 // One time of day for map and chase, whatever the page theme: late afternoon. Colours are named here so they are easy to tune.
