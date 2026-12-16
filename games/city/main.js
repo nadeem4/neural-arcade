@@ -532,13 +532,13 @@ async function start() {
   enable(false);
   try {
     const webgl = !noWebglFlag(location.search) && webglAvailable();
-    const kitLoad = webgl ? Promise.all([import('./car-kit.js'), import('./scene-look.js')]).then(([k, l]) => Promise.all([k.loadCarKit(), l.loadLookArt()])) : null; // the car models and the sky and ground photos, fetched while the map downloads
+    const kitLoad = webgl ? Promise.all([import('./car-kit.js'), import('./scene-look.js'), import('./street-kit.js')]).then(([k, l, s]) => Promise.all([k.loadCarKit(), l.loadLookArt(), s.loadStreetKit()])) : null; // the car, people and prop models and the sky and ground photos, fetched while the map downloads
     kitLoad?.catch(() => {}); // a failure is handled below; this stops it logging as unhandled while the map downloads
     const city = await (await fetch(new URL('./chicago.json', import.meta.url))).json();
     cityData = city; walls = solidRings(city); world = loadWorld(city); cellM = city.cellM; // the one map load: the worker gets it by message
     // scene.js (and three.js), the car models and the photos load only when WebGL exists; if any fails, chooseStage shows the no-WebGL note. The stage is made only once all are here, so no trip starts without its cars.
-    const [scene, [kit, art] = []] = webgl ? await Promise.all([import('./scene.js'), kitLoad]).catch(() => []) : [];
-    const make3d = scene ? (el, c) => scene.createScene(el, c, { kit, art, phone: scene.isPhone(), labels: $('labels'), manualClock: !!recCfg, onChaseOff: () => { $('chase').setAttribute('aria-pressed', 'false'); if (!motionAllowed()) { $('chase').disabled = true; $('chase').title = 'Off because your device asks for reduced motion.'; } } }) : null;
+    const [scene, [kit, art, street] = []] = webgl ? await Promise.all([import('./scene.js'), kitLoad]).catch(() => []) : [];
+    const make3d = scene ? (el, c) => scene.createScene(el, c, { kit, art, street, phone: scene.isPhone(), labels: $('labels'), manualClock: !!recCfg, onChaseOff: () => { $('chase').setAttribute('aria-pressed', 'false'); if (!motionAllowed()) { $('chase').disabled = true; $('chase').title = 'Off because your device asks for reduced motion.'; } } }) : null;
     stage = chooseStage($('stage'), city, { webgl, make3d });
     if (recCfg) {
       const frameStage = { ready: stage.ready, renderAt(ms) { rec.now = ms; stage.renderAt(ms); const keep = pruneTags(rec.tags, ms); rec.tags.filter(t => !keep.includes(t)).forEach(t => t.span.remove()); rec.tags = keep; } };

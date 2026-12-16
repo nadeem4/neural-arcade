@@ -5,7 +5,7 @@ import { tripEvents } from '../games/city/events.js';
 import { trueGoal, goalAt } from '../games/city/goal.js';
 import { meterAt } from '../games/city/meter.js';
 import { GOAL_SECONDS, SEED } from '../games/city/presets.js';
-import { bakePeople, POPULATION, newPoses, crossingFlags, outfitOf, WALK_TICKS, SCARE_M } from '../games/city/people.js';
+import { bakePeople, POPULATION, newPoses, crossingFlags, walkFrame, fillHeadings, WALK_TICKS, SCARE_M } from '../games/city/people.js';
 import { tierFor } from '../games/city/quality.js';
 import { cellCentre } from '../games/city/geometry.js';
 
@@ -55,10 +55,28 @@ describe('bakePeople: determinism', () => {
     const scene = readFileSync(new URL('../games/city/scene-people.js', import.meta.url), 'utf8');
     expect(scene).not.toMatch(/Math\.random|Date\.now|performance\.now/);
   });
-  it('colours come from a seeded hash', () => {
-    expect(outfitOf(1, 5)).toEqual(outfitOf(1, 5));
-    const set = new Set(Array.from({ length: 40 }, (_, i) => outfitOf(1, i).cloth));
-    expect(set.size).toBeGreaterThan(3);
+  it('a walk frame is a pure function of the clock that visits every frame and differs between types', () => {
+    expect(walkFrame(3.3, 1, 6)).toBe(walkFrame(3.3, 1, 6));
+    expect(new Set(Array.from({ length: 24 }, (_, k) => walkFrame(k / 24, 0, 6)))).toEqual(new Set([0, 1, 2, 3, 4, 5]));
+    expect(Array.from({ length: 4 }, (_, k) => walkFrame(2, k, 6)).filter((f, i, a) => a.indexOf(f) === i).length).toBeGreaterThan(1);
+    expect(walkFrame(-0.2, 0, 6)).toBeGreaterThanOrEqual(0);
+  });
+  it('a person faces the way they move, and keeps facing it after they stop', () => {
+    const b = bake('speed'), n = b.count, [yaw, a, c, d, e] = [new Float32Array(n), ...[1, 2, 3, 4].map(() => newPoses(n))];
+    let moving = 0, stopped = 0;
+    for (let t = 1; t < 40; t += 0.25) {
+      fillHeadings(b, t, yaw, a, c);
+      b.fillPoses(t, d); b.fillPoses(t - 1, e); b.fillPoses(t - 1.05, c);
+      for (let i = 0; i < n; i++) {
+        const dx = e.x[i] - c.x[i], dz = e.z[i] - c.z[i]; // the move a second ago
+        if (Math.hypot(dx, dz) < 0.05 || d.x[i] !== e.x[i] && d.walking[i]) continue;
+        if (!d.walking[i] && d.x[i] === e.x[i] && d.z[i] === e.z[i]) { expect(yaw[i]).toBeCloseTo(Math.atan2(dx, dz), 4); stopped++; }
+      }
+      b.fillPoses(t - 0.05, c);
+      for (let i = 0; i < n; i++) if (d.walking[i] && Math.hypot(d.x[i] - c.x[i], d.z[i] - c.z[i]) > 0.05) { expect(yaw[i]).toBeCloseTo(Math.atan2(d.x[i] - c.x[i], d.z[i] - c.z[i]), 4); moving++; }
+    }
+    expect(moving).toBeGreaterThan(20);
+    expect(stopped).toBeGreaterThan(0);
   });
 });
 

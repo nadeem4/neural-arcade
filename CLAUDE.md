@@ -7,7 +7,7 @@ Small browser games where tiny neural networks learn in front of you; each game 
 - Browser only: no backend, no accounts, state in localStorage
 - One game teaches one ML idea; brief, (i) buttons, How it works, no tours or quizzes
 - Phone first: playable at 390 px wide; 3D keeps frame rate on a mid phone
-- Art, models, music and sound CC0 only, sound files fetched only once sound is on; vendored code keeps its licence beside it (three.js MIT, MuJoCo 4.1.0 Apache-2.0; Reward City's cars are the Kenney Car Kit, its sky is a Poly Haven photo and its ground textures are from ambientCG, all CC0, in games/city/art/)
+- Art, models, music and sound CC0 only, sound files fetched only once sound is on; vendored code keeps its licence beside it (three.js MIT, MuJoCo 4.1.0 Apache-2.0; Reward City's cars, people and street props are the Kenney Car Kit, Mini Characters and City Kit (Roads), its sky is a Poly Haven photo and its ground textures are from ambientCG, all CC0, in games/city/art/)
 - Generated files (track/lesson pages, story.json, cavern-runs.js, concepts/ppo/runs.js, concepts/model-based/runs.js, concepts/search/runs.js, concepts/reward-for-a-body/runs.js, concepts/observations/runs.js, concepts/parallel-training/runs.js, concepts/reality-gap/runs.js, concepts/domain-randomization/runs.js, concepts/system-identification/runs.js, concepts/teacher-student/runs.js, concepts/camera-to-action/runs.js, concepts/vision-language-action/runs.js, chicago.json) never hand-edited
 - Tests: Vitest only; full suite stays under ~3 minutes
 
@@ -52,7 +52,7 @@ Release targets:
 - `neural-networks/`: generated track page
 - `reinforcement-learning/`: generated track page
 - `physical-ai/`: generated track page
-- `games/`: one game per folder (index.html, sim.js, ai.js, main.js, words.js, story-data.js, how-it-works/); city/ is Reward City, a 3D taxi on an OSM Chicago grid (start at sim.js, presets.js, main.js; city/art/ holds the Kenney Car Kit glb files and the sky and ground jpgs, CC0)
+- `games/`: one game per folder (index.html, sim.js, ai.js, main.js, words.js, story-data.js, how-it-works/); city/ is Reward City, a 3D taxi on an OSM Chicago grid (start at sim.js, presets.js, main.js; city/art/ holds the Kenney glb files (cars, people/, props/) and the sky and ground jpgs, CC0)
 - `engine/`: shared learning code (tinynet, evolve, reinforce, qlearn, train, clone, brain-panel, curve)
 - `scripts/`: build-pages.mjs writes the generated pages; city/ makes chicago.json; check_pr.py, with .githooks/pre-push and .github/workflows/check.yml, is the PR check
 - `tests/`: Vitest tests, flat, named `<game>-*.test.js`

@@ -21,6 +21,12 @@ export function fakeKit() {
   return { taxi: car(0.76), cars: [0.66, 0.56, 0.76, 0.81].map(car) };
 }
 
+// A stand-in for loadStreetKit().people: four character types of box geometries, six walk frames each.
+export function fakePeopleKit() {
+  const box = () => new THREE.BoxGeometry(0.5, 1.7, 0.3);
+  return { types: Array.from({ length: 4 }, () => ({ walk: Array.from({ length: 6 }, box), idle: box(), jump: box() })), material: new THREE.MeshStandardMaterial() };
+}
+
 // scene-taxi.js draws its shadow texture on a canvas.
 export const fakeDocument = {
   createElement: () => ({ width: 0, height: 0, getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }) }),

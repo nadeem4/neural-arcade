@@ -1,4 +1,4 @@
-// Pure layout for the street furniture: tree looks, lamp spots and the elevated L (no DOM, no three.js).
+// Pure layout for the street furniture: tree looks, lamp spots, pavement props and the elevated L (no DOM, no three.js).
 // Data points are [x, y]; the world is x, z with z = -y. Every look comes from a seeded hash of an index (nothing unseeded or timed),
 // so two runs give the same trees (and `?record=1` footage does not change).
 // scene-furniture.js turns these specs into InstancedMeshes.
@@ -73,6 +73,26 @@ function nudgeOut(p, roads) {
   return { x: best.cx + best.ux * far, z: -(best.cy + best.uy * far) };
 }
 
+
+// ---- Props ----
+// A dumpster, cone or barrier on about one footpath cell in thirty-three, at a seeded spot in the cell. A spot is dropped within PROP_ROAD_GAP of a lane,
+// within PROP_GAP of a tree, lamp or signal pole (`avoid`, a list of {x, z}) or within PROP_CROSSING_GAP of a crossing, so none stands in a road or on something else.
+export const PROP_KINDS = 3, PROP_CHANCE = 0.03, PROP_ROAD_GAP = 1.5, PROP_GAP = 3, PROP_CROSSING_GAP = 8;
+export function propSpecs(city, avoid = []) {
+  const out = [], { cols, rows, cellM } = city, roads = city.roads ?? [], crossings = (city.crossings ?? []).map((c) => ({ x: c.x, z: -c.y }));
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (city.kind[r][c] !== 'f') continue;
+      const i = r * cols + c;
+      if (hash01(i, 11) >= PROP_CHANCE) continue;
+      const x = (c + 0.2 + 0.6 * hash01(i, 12)) * cellM, z = -(rows - 1 - r + 0.2 + 0.6 * hash01(i, 13)) * cellM;
+      if (avoid.some((a) => Math.hypot(a.x - x, a.z - z) < PROP_GAP) || crossings.some((a) => Math.hypot(a.x - x, a.z - z) < PROP_CROSSING_GAP)) continue;
+      if (clearanceFromRoads(x, z, roads) < PROP_ROAD_GAP) continue;
+      out.push({ x, z, kind: Math.floor(hash01(i, 14) * PROP_KINDS), rot: hash01(i, 15) * Math.PI * 2 });
+    }
+  }
+  return out;
+}
 
 // ---- The L ----
 const DECK_W = 4.8, DECK_T = 0.6, GIRDER_W = 0.4, GIRDER_H = 1.2, GAUGE = 0.75, RAIL_W = 0.18, RAIL_H = 0.25;

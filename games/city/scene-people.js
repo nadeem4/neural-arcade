@@ -1,56 +1,57 @@
-// The people as two InstancedMesh (a capsule body and a sphere head), one instance per person.
-// Draw calls: 2 on a phone; 2 on desktop plus the same 2 again in the shadow pass (phones do not cast shadows).
-// Instances: the first `drawn` of the baked people (quality.js peopleDrawn: 60 on desktop, 24 on a phone). The rest are baked, just not drawn.
-// Everything moves from the trip clock handed to update(t): a small walk bob and, for a scared person, the hop sideways.
+// The people as Kenney Mini Characters, drawn as instanced meshes: one InstancedMesh per character type and pose (walk frames, standing, jumping aside).
+// The poses are baked static geometry from street-kit.js; each frame every drawn person goes into the mesh of its type and current pose, and a pose nobody is in is hidden and costs no draw.
+// Draw calls: up to (types x (walk frames + 2)) meshes, in practice a few per type; the same again in the shadow pass on desktop.
+// Instances: the first `drawn` of the baked people (quality.js peopleDrawn). The rest are baked, just not drawn.
+// Everything moves from the trip clock handed to update(t).
 import * as THREE from '../../assets/vendor/three/three.module.min.js';
-import { newPoses, outfitOf, SURF_WALK, SURF_PARK, SURF_CROSS } from './people.js';
+import { newPoses, walkFrame, fillHeadings, SURF_PARK, SURF_CROSS } from './people.js';
 import { Y_CROSS, Y_WALK } from './street-model.js';
 import { TAXI_SCALE } from './scene-taxi.js';
 
-const BODY = { radius: 0.28, length: 0.9 };  // metres; a capsule 1.46 m tall
-const HEAD = { radius: 0.2, y: 1.6 };
-const BOB = 0.12;                            // metres of up and down while walking
 // Feet stand on the surface drawn under them: the raised sidewalk, the park, the zebra crossing. Y_PARK is the park height scene.js draws at.
 export const Y_PARK = 0.4;
 export const surfaceY = (code) => (code === SURF_CROSS ? Y_CROSS : code === SURF_PARK ? Y_PARK : Y_WALK);
-const BOB_RATE = Math.PI * 0.9;              // radians per tick: about two steps a second at 400 ms a tick
 
-// scene: the THREE scene. baked: people.js bakePeople. Returns { count, drawCalls, update(t), dispose() }.
-export function createPeopleLayer(scene, baked, { drawn = baked.count, shadows = true, seed = 1 } = {}) {
-  const n = Math.min(baked.count, drawn);
-  const bodyGeo = new THREE.CapsuleGeometry(BODY.radius, BODY.length, 2, 6);
-  bodyGeo.translate(0, BODY.radius + BODY.length / 2, 0);
-  const headGeo = new THREE.SphereGeometry(HEAD.radius, 8, 6);
-  const clothMat = new THREE.MeshLambertMaterial({ color: 0xffffff }), skinMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-  const bodies = new THREE.InstancedMesh(bodyGeo, clothMat, n);
-  const heads = new THREE.InstancedMesh(headGeo, skinMat, n);
-  const c = new THREE.Color();
-  for (let i = 0; i < n; i++) {
-    const o = outfitOf(seed, i);
-    bodies.setColorAt(i, c.setHex(o.cloth));
-    heads.setColorAt(i, c.setHex(o.skin));
+// scene: the THREE scene. baked: people.js bakePeople. kit: street-kit.js people. Returns { count, drawCalls, update(t), dispose() }.
+export function createPeopleLayer(scene, baked, { kit, drawn = baked.count, shadows = true, types = kit.types.length } = {}) {
+  const n = Math.min(baked.count, drawn), frames = kit.types[0].walk.length, slots = frames + 2, idle = frames, jump = frames + 1;
+  const perType = Math.ceil(n / types);
+  const meshes = [];
+  for (let k = 0; k < types; k++) {
+    const { walk, idle: still, jump: hop } = kit.types[k];
+    for (const geo of [...walk, still, hop]) {
+      const mesh = new THREE.InstancedMesh(geo, kit.material, perType);
+      mesh.castShadow = shadows; mesh.frustumCulled = false; mesh.visible = false; mesh.count = 0;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      meshes.push(mesh);
+    }
   }
-  for (const m of [bodies, heads]) { m.castShadow = shadows; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
-  scene.add(bodies, heads);
-  const poses = newPoses(baked.count), m = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(TAXI_SCALE, TAXI_SCALE, TAXI_SCALE);
+  scene.add(...meshes);
+  const poses = newPoses(baked.count), a = newPoses(baked.count), b = newPoses(baked.count), yaw = new Float32Array(baked.count);
+  const counts = new Uint16Array(meshes.length);
+  const m = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(TAXI_SCALE, TAXI_SCALE, TAXI_SCALE), up = new THREE.Vector3(0, 1, 0);
+  let shown = 0;
 
   return {
     count: n,
-    drawCalls: shadows ? 4 : 2,
+    get drawCalls() { return shown * (shadows ? 2 : 1); },
     update(t) {
       baked.fillPoses(t, poses);
+      fillHeadings(baked, t, yaw, a, b);
+      counts.fill(0);
       for (let i = 0; i < n; i++) {
-        const bob = poses.walking[i] ? Math.abs(Math.sin(t * BOB_RATE + i)) * BOB : 0;
-        const lift = surfaceY(poses.surface[i]) + (bob + poses.y[i]) * TAXI_SCALE;
-        bodies.setMatrixAt(i, m.compose(pos.set(poses.x[i], lift, poses.z[i]), q, s));
-        heads.setMatrixAt(i, m.compose(pos.set(poses.x[i], lift + HEAD.y * TAXI_SCALE, poses.z[i]), q, s));
+        const type = i % types, slot = poses.y[i] > 0 ? jump : poses.walking[i] ? walkFrame(t, type, frames) : idle, k = type * slots + slot;
+        meshes[k].setMatrixAt(counts[k]++, m.compose(pos.set(poses.x[i], surfaceY(poses.surface[i]) + poses.y[i] * TAXI_SCALE, poses.z[i]), q.setFromAxisAngle(up, yaw[i]), s));
       }
-      bodies.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true;
+      shown = 0;
+      meshes.forEach((mesh, k) => {
+        mesh.count = counts[k]; mesh.visible = counts[k] > 0;
+        if (mesh.visible) { mesh.instanceMatrix.needsUpdate = true; shown++; }
+      });
     },
     dispose() {
-      scene.remove(bodies, heads);
-      bodyGeo.dispose(); headGeo.dispose(); clothMat.dispose(); skinMat.dispose();
-      bodies.dispose(); heads.dispose();
+      scene.remove(...meshes);
+      for (const mesh of meshes) mesh.dispose();
     },
   };
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { CAR_FILES } from '../games/city/car-kit.js';
+import { PERSON_FILES, PROP_FILES } from '../games/city/street-kit.js';
 import { clampPitch, clampDistance, readColors } from '../games/city/scene-math.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -27,6 +28,18 @@ describe('the Kenney Car Kit art', () => {
     expect(read('../games/city/art/LICENSE-kenney.txt')).toMatch(/Creative Commons Zero/);
     expect(readdirSync(new URL('../games/city/art/', import.meta.url)).filter((f) => f.endsWith('.glb')).sort()).toEqual(CAR_FILES.map((n) => n + '.glb').sort());
     expect(existsSync(new URL('../games/city/art/Textures/colormap.png', import.meta.url))).toBe(true);
+  });
+});
+
+describe('the Kenney people and props art', () => {
+  const art = (p) => new URL('../games/city/art/' + p, import.meta.url);
+  it('ships each kit with its CC0 licence, the models the code loads and their texture, and no others', () => {
+    expect(read('../games/city/art/people/LICENSE-kenney-mini-characters.txt')).toMatch(/Creative Commons Zero/);
+    expect(read('../games/city/art/props/LICENSE-kenney-city-kit-roads.txt')).toMatch(/Creative Commons Zero/);
+    for (const [dir, files] of [['people', PERSON_FILES], ['props', PROP_FILES]]) {
+      expect(readdirSync(art(dir + '/')).filter((f) => f.endsWith('.glb')).sort()).toEqual(files.map((n) => n + '.glb').sort());
+      expect(existsSync(art(dir + '/Textures/colormap.png'))).toBe(true);
+    }
   });
 });
 

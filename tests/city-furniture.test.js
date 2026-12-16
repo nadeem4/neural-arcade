@@ -6,7 +6,7 @@ import { furnitureTier } from '../games/city/quality.js';
 import { Y_ROAD, Y_WALK } from '../games/city/street-model.js';
 import { headPlacement } from '../games/city/signal-heads.js';
 import {
-  hash01, treeSpecs, crownBlobs, lampSpecs, railSegments, pairRails, railColumns, columnLegs, railParts, clearanceFromRoads, SURFACE,
+  hash01, treeSpecs, crownBlobs, lampSpecs, propSpecs, railSegments, pairRails, railColumns, columnLegs, railParts, clearanceFromRoads, SURFACE,
 } from '../games/city/street-furniture.js';
 
 const city = JSON.parse(readFileSync(new URL('../games/city/chicago.json', import.meta.url), 'utf8'));
@@ -282,5 +282,26 @@ describe('scene wiring', () => {
     expect(furn).toMatch(/toneMapped: false/);
     expect(furn).not.toMatch(/Math\.random|Date\.now|performance\.now/);
     expect(readFileSync(new URL('../games/city/street-furniture.js', import.meta.url), 'utf8')).not.toMatch(/Math\.random|Date\.now|performance\.now/);
+  });
+});
+
+describe('propSpecs', () => {
+  const trees = treeSpecs(city.trees), lamps = lampSpecs(city.lamps, city.roads), avoid = [...trees, ...lamps];
+  const props = propSpecs(city, avoid);
+  const cellOf = (p) => ({ c: Math.floor(p.x / city.cellM), r: city.rows - 1 - Math.floor(-p.z / city.cellM) });
+  it('is the same on every call and sparse', () => {
+    expect(propSpecs(city, avoid)).toEqual(props);
+    expect(props.length).toBeGreaterThan(10);
+    expect(props.length).toBeLessThan(city.cols * city.rows * 0.05);
+    expect(new Set(props.map((p) => p.kind))).toEqual(new Set([0, 1, 2]));
+  });
+  it('stands on footpath cells, clear of every lane, tree, lamp and crossing', () => {
+    for (const p of props) {
+      const { c, r } = cellOf(p);
+      expect(city.kind[r][c]).toBe('f');
+      expect(clearanceFromRoads(p.x, p.z, city.roads)).toBeGreaterThanOrEqual(1.5);
+      expect(Math.min(...avoid.map((a) => Math.hypot(a.x - p.x, a.z - p.z)))).toBeGreaterThanOrEqual(3);
+      expect(Math.min(...city.crossings.map((x) => Math.hypot(x.x - p.x, -x.y - p.z)))).toBeGreaterThanOrEqual(8);
+    }
   });
 });
