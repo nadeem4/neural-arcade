@@ -13,13 +13,12 @@ const EVAC_TICKS = 8;           // a car standing where the taxi will be within 
 const STUCK_TICKS = 8;          // a car that has not moved for this long picks a new way
 const SPAWN_RADIUS = 14;        // cars start within this many cells of the taxi's route, so the drive shows them
 
-// Cars per quality tier. Phones get fewer and no lamp meshes.
-const TIERS = { desktop: { count: 90, lamps: true }, phone: { count: 16, lamps: false } };
+// Cars per quality tier. Phones get fewer, no lamp meshes, one car type (one mesh) and no shadows: a kit car has far more triangles than the old boxes.
+const TIERS = { desktop: { count: 90, lamps: true, types: 4, shadows: true }, phone: { count: 16, lamps: false, types: 1, shadows: false } };
 export const trafficTier = ({ phone = false } = {}) => ({ ...(phone ? TIERS.phone : TIERS.desktop) });
 
-// Body colours (sRGB hex), picked by a seeded hash of the car's number.
-const PALETTE = [0xb9bcc0, 0x2c3b57, 0x8e3030, 0xe6e0cf, 0x3e5a47, 0x1f1f23, 0xc7a13a, 0x5e6e80, 0x7a4f35, 0xe9e9e9];
-export const carColour = (seed, i) => PALETTE[Math.floor(mulberry32((seed * 7919 + i * 104729 + 1) >>> 0)() * PALETTE.length)];
+// Which of the `types` car models car i is, picked by a seeded hash of the car's number.
+export const carType = (seed, i, types) => Math.floor(mulberry32((seed * 7919 + i * 104729 + 1) >>> 0)() * types);
 
 // The taxi as traffic needs it: its cell at each tick and what rule it breaks on each tick ('red', 'wrong' or false).
 export function taxiOf(events) {
@@ -216,10 +215,10 @@ export function createTraffic(world, { seed = 1, count = 40, cellM = 12, taxi = 
 
 export const nearMissCount = (traffic, upTo = Infinity) => traffic.nearMisses(upTo).length;
 
-// How a car's lamps look at tick-time tf (a float, from the clock). A honking car flashes at 4 Hz: head lamps full then nearly dark, a halo of
-// big lamp blocks on the front and a glow on the whole body, so the flash reads from the chase camera whichever way the car faces.
+// How a car's lamps look at tick-time tf (a float, from the clock). A honking car flashes at 4 Hz: head lamps full then nearly dark, and a halo,
+// one big block across the front, so the flash reads from the chase camera whichever way the car faces.
 const FLASH_HZ = 4;
-const CALM = Object.freeze({ head: 0.55, halo: 0, bodyMix: 0 }), FLASH_ON = Object.freeze({ head: 1, halo: 1, bodyMix: 0.6 }), FLASH_OFF = Object.freeze({ head: 0.02, halo: 0, bodyMix: 0 });
+const CALM = Object.freeze({ head: 0.55, halo: 0 }), FLASH_ON = Object.freeze({ head: 1, halo: 1 }), FLASH_OFF = Object.freeze({ head: 0.02, halo: 0 });
 export function honkLook(alarm, tf, reduced = false) { // shared constants: no allocation per car per frame; do not change the result
   if (!alarm) return CALM;
   if (reduced) return FLASH_ON; // reduced motion: held on, never flashing

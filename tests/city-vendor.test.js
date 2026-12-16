@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { CAR_FILES } from '../games/city/car-kit.js';
 import { clampPitch, clampDistance, readColors } from '../games/city/scene-math.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -18,6 +19,14 @@ describe('vendored three.js', () => {
   it('no http imports in the page code', () => {
     for (const f of ['scene.js', 'main.js']) expect(read('../games/city/' + f)).not.toMatch(/from\s+['"]https?:|import\(\s*['"]https?:/);
     expect(read('../games/city/index.html')).not.toMatch(/<script[^>]+src="http/);
+  });
+});
+
+describe('the Kenney Car Kit art', () => {
+  it('ships its CC0 licence, and the folder holds only the models the code loads and their texture', () => {
+    expect(read('../games/city/art/LICENSE-kenney.txt')).toMatch(/Creative Commons Zero/);
+    expect(readdirSync(new URL('../games/city/art/', import.meta.url)).filter((f) => f.endsWith('.glb')).sort()).toEqual(CAR_FILES.map((n) => n + '.glb').sort());
+    expect(existsSync(new URL('../games/city/art/Textures/colormap.png', import.meta.url))).toBe(true);
   });
 });
 

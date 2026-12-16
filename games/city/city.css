@@ -336,7 +336,7 @@ progress::-moz-progress-bar { background: var(--hud-taxi); border-radius: 6px; }
 #startRace { background: var(--hud-route); }
 #startRace:hover { background: #8AD3F2; }
 #startRace:disabled { opacity: .5; cursor: not-allowed; }
-.meter-b .meter-total { color: #FF7AB6; }
+.meter-b .meter-total { color: #FF3D44; }
 .meter-b .meter-counts { color: #E8EDF4; }
 .meter.leading { box-shadow: 0 0 0 2px var(--hud-route); }
 .racebanner { top: auto; bottom: 90px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100% - 24px)); text-align: center; }

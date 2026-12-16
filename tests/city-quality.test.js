@@ -43,12 +43,12 @@ describe('scene wiring', async () => {
   it('keeps exact colours (trails, signal lamps, brake lamps) out of tone mapping', async () => {
     const taxi = readFileSync(new URL('../games/city/scene-taxi.js', import.meta.url), 'utf8');
     for (const name of ['trail', 'trailB', 'lamp']) expect(scene).toMatch(new RegExp(String.raw`mats\.${name} = new THREE\.\w+Material\(\{[^}]*toneMapped: false`));
-    expect(taxi.match(/MeshBasicMaterial\(\{[^}]*toneMapped: false/g)).toHaveLength(3); // head lamp, brake lamp, contact shadow
+    expect(taxi.match(/MeshBasicMaterial\(\{[^}]*toneMapped: false/g)).toHaveLength(2); // brake lamp, contact shadow
   });
   it('gives the taxi and pins the city environment intensity', () => {
     const taxi = readFileSync(new URL('../games/city/scene-taxi.js', import.meta.url), 'utf8');
     expect(scene).toMatch(/mats\.pin = [^;]*envMapIntensity: ENV_INTENSITY/);
-    expect(taxi).toMatch(/envMapIntensity: ENV_INTENSITY/);
+    expect(taxi).toMatch(/envMapIntensity = ENV_INTENSITY/);
   });
 });
 

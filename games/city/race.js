@@ -7,10 +7,10 @@ import { driveTrack, stateAt } from './drive.js';
 import { meterAt } from './meter.js';
 
 export const MAX_PICK = 2;
-// Car A is the yellow taxi, car B is tinted pink; the same colours drive the 3D cars, the meters and the minimap.
+// `body` multiplies the kit's yellow paint, so car B's tint is the one that turns that yellow into the red of `css`.
 export const TINTS = [
-  { body: '#F5B820', cab: '#FFD25A', route: '#5BC0EB', css: '#F5B820' },
-  { body: '#E8589C', cab: '#FF8DBB', route: '#FF7AB6', css: '#FF7AB6' },
+  { body: '#F5B820', route: '#5BC0EB', css: '#F5B820' },
+  { body: '#FF55FF', route: '#FF3D44', css: '#FF3D44' },
 ];
 
 // The picks after tapping a taxi's Race toggle: on, off, or (a third) in place of the oldest pick.
