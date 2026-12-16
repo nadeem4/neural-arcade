@@ -183,7 +183,7 @@ export function createTraffic(world, { seed = 1, count = 40, cellM = 12, taxi = 
   };
 
   const bakeTo = (t) => { while (snaps.length <= t) step(snaps.length - 1); };
-  const centre = (c) => [(c % cols + 0.5) * cellM, -(rows - 1 - Math.floor(c / cols) + 0.5) * cellM];
+  const cx = (c) => (c % cols + 0.5) * cellM, cz = (c) => -(rows - 1 - Math.floor(c / cols) + 0.5) * cellM;
 
   return {
     count: n, seed,
@@ -198,10 +198,10 @@ export function createTraffic(world, { seed = 1, count = 40, cellM = 12, taxi = 
       const a = snaps[k], b = snaps[k + 1], prev = k > 0 ? snaps[k - 1] : null;
       for (let i = 0; i < n; i++) {
         const mv = a.moved[i];
-        const [x0, z0] = centre(a.cell[i]);
+        const x0 = cx(a.cell[i]), z0 = cz(a.cell[i]);
         let x = x0, z = z0, h = heading(a.dir[i]);
         if (mv) {
-          const [x1, z1] = centre(b.cell[i]);
+          const x1 = cx(b.cell[i]), z1 = cz(b.cell[i]);
           const f = (prev && prev.moved[i] && b.moved[i]) ? u : smooth(u);
           x += (x1 - x0) * f; z += (z1 - z0) * f;
           h += turn(h, heading(b.dir[i])) * smooth(Math.min(1, u * 2)); // eased in and out, done by the half way mark

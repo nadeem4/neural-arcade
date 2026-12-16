@@ -35,7 +35,7 @@ export function createHighlights(scene, cellM) {
   const pool = {}, mats = [];
   for (const type of Object.keys(geos)) {
     pool[type] = Array.from({ length: PER_TYPE }, () => {
-      const mat = new THREE.MeshBasicMaterial({ color: COLOURS[type], transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false, fog: false });
+      const mat = new THREE.MeshBasicMaterial({ color: COLOURS[type], transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false, fog: false });
       const m = new THREE.Mesh(geos[type], mat);
       m.visible = false; m.renderOrder = 4; m.frustumCulled = false;
       if (type === 'wrong') m.scale.setScalar(ARROW_SCALE);

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { tierFor } from '../games/city/quality.js';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { tierFor, narrowScreen } from '../games/city/quality.js';
 
 describe('tierFor', () => {
   const desk = tierFor({ phone: false, reducedMotion: false });
@@ -49,5 +49,29 @@ describe('scene wiring', async () => {
     const taxi = readFileSync(new URL('../games/city/scene-taxi.js', import.meta.url), 'utf8');
     expect(scene).toMatch(/mats\.pin = [^;]*envMapIntensity: ENV_INTENSITY/);
     expect(taxi).toMatch(/envMapIntensity: ENV_INTENSITY/);
+  });
+});
+
+describe('narrowScreen', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('asks matchMedia once and still follows the screen width', () => {
+    const mq = { matches: false }, ask = vi.fn(() => mq);
+    vi.stubGlobal('matchMedia', ask);
+    expect(narrowScreen()).toBe(false);
+    mq.matches = true;
+    expect(narrowScreen()).toBe(true);
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('transparent double-sided materials', async () => {
+  const { readFileSync } = await import('node:fs');
+  it('are single pass: three would otherwise draw them twice and rebuild their program every frame', () => {
+    for (const f of ['scene.js', 'scene-highlights.js']) {
+      const src = readFileSync(new URL('../games/city/' + f, import.meta.url), 'utf8');
+      const mats = src.match(/new THREE\.\w+Material\(\{[^}]*transparent: true[^}]*\}\)/g).filter((m) => m.includes('DoubleSide'));
+      expect(mats.length).toBeGreaterThan(0);
+      for (const m of mats) expect(m).toContain('forceSinglePass: true');
+    }
   });
 });

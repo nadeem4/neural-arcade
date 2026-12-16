@@ -104,8 +104,9 @@ export function createTrafficLayer({ tier }) {
         heads.instanceMatrix.array.set(ma.subarray(0, n * 16)); tails.instanceMatrix.array.set(ma.subarray(0, n * 16));
         const ha = halos.instanceMatrix.array, bc = bodies.instanceColor.array;
         const hc = heads.instanceColor.array, tc = tails.instanceColor.array;
+        const still = !motionAllowed();
         for (let i = 0; i < n; i++) {
-          const look = honkLook(poses.alarm[i], tf, !motionAllowed()); // a honking car flashes its lamps, a halo and its whole body
+          const look = honkLook(poses.alarm[i], tf, still); // a honking car flashes its lamps, a halo and its whole body
           hc[i * 3] = look.head; hc[i * 3 + 1] = look.head * 0.93; hc[i * 3 + 2] = look.head * 0.7;
           const tail = poses.braking[i] ? TAIL_BRAKE : TAIL_DIM;
           tc[i * 3] = tail; tc[i * 3 + 1] = tail * 0.06; tc[i * 3 + 2] = tail * 0.06;

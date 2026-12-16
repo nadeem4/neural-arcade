@@ -185,7 +185,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
   heatGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
   heatGeo.setAttribute('color', new THREE.BufferAttribute(hCol, 3));
   heatGeo.setIndex(new THREE.BufferAttribute(hIdx, 1));
-  mats.heat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); // not tone mapped, so the heat stays as readable as its colours
+  mats.heat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false }); // forceSinglePass: a transparent double-sided material is otherwise drawn twice and recompiled every frame; not tone mapped, so the heat stays as readable as its colours
   const heatMesh = new THREE.Mesh(heatGeo, mats.heat);
   heatMesh.frustumCulled = false; heatMesh.renderOrder = 1;
   scene.add(heatMesh);
@@ -219,15 +219,21 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     return { span, v: new THREE.Vector3(l.x, 45, -l.y) };
   });
   const tmp = new THREE.Vector3(), corner = new THREE.Vector3(), taxiBox = new THREE.Box3();
+  // The canvas's box in the label layer's pixels. Both move together on a scroll, so it is read once and again only when the stage changes size or position.
+  let box = null;
+  const labelBox = () => {
+    if (!box) { const cr = canvas.getBoundingClientRect(), br = labelEl.getBoundingClientRect(); box = { x: cr.left - br.left, y: cr.top - br.top, w: cr.width, h: cr.height }; }
+    return box;
+  };
   const placeLabels = () => {
     if (!labelEl || !labels.length) return;
-    const cr = canvas.getBoundingClientRect(), br = labelEl.getBoundingClientRect();
+    const b = labelBox();
     for (const { span, v } of labels) {
       tmp.copy(v).project(camera);
       const hide = tmp.z > 1 || Math.abs(tmp.x) > 1 || Math.abs(tmp.y) > 1;
       span.style.display = hide ? 'none' : '';
       if (hide) continue;
-      const x = cr.left - br.left + (tmp.x * 0.5 + 0.5) * cr.width, y = cr.top - br.top + (0.5 - tmp.y * 0.5) * cr.height;
+      const x = b.x + (tmp.x * 0.5 + 0.5) * b.w, y = b.y + (0.5 - tmp.y * 0.5) * b.h;
       span.style.transform = `translate(${x}px, ${y}px) translate(-50%, -120%)`;
     }
   };
@@ -264,6 +270,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     const look = mapView || cut ? 'map' : phase; // the Map view toggle looks like the map: its fog and heat, not the chase's
     Object.assign(scene.fog, fogFor(1 - heatOpacity(look, play ? play.t : 0), radius, phone)); // the same 0..1 curve as the heat fade
     mats.heat.opacity = play ? heatOpacity(look, play.t) : 1; // the heat is for the map; it fades out in the chase
+    heatMesh.visible = mats.heat.opacity > 0;
     if (play && taxi) focusShadow(1 - heatOpacity(phase, play.t), taxi.position.x, taxi.position.z); // the same 0..1 curve as the fog and the heat, so the city's shadows stay through the swoop
     else focusShadow(0);
     if (camera.fov !== shot.fov || camera.near !== near) { camera.fov = shot.fov; camera.near = near; camera.updateProjectionMatrix(); }
@@ -291,7 +298,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
-    clipCache.clear();
+    clipCache.clear(); box = null;
     applyInset();
     draw();
   };
@@ -420,11 +427,10 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     placeCar(taxi, trail, trailPts, taxiMaker, a.track.frames, rs.cars[0].state);
     placeCar(taxiB, trailB, trailPtsB, taxiMakerB, b.track.frames, rs.cars[1].state);
     raceTags.forEach((span, i) => { // each name tag sits above its car, in its car's colour
-      const t = i ? taxiB : taxi;
+      const t = i ? taxiB : taxi, b = labelBox();
       tmp.set(t.position.x, 14, t.position.z).project(camera);
-      const cr = canvas.getBoundingClientRect(), br = labelEl.getBoundingClientRect();
       span.style.display = tmp.z > 1 ? 'none' : '';
-      span.style.transform = `translate(${cr.left - br.left + (tmp.x * 0.5 + 0.5) * cr.width}px, ${cr.top - br.top + (0.5 - tmp.y * 0.5) * cr.height}px) translate(-50%, -100%)`;
+      span.style.transform = `translate(${b.x + (tmp.x * 0.5 + 0.5) * b.w}px, ${b.y + (0.5 - tmp.y * 0.5) * b.h}px) translate(-50%, -100%)`;
     });
     play.state = rs;
     setLights(rs.tick);
@@ -434,15 +440,15 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     if (!labelEl || !taxi) return null;
     tmp.set(taxi.position.x, 6, taxi.position.z).project(camera);
     if (tmp.z > 1) return null;
-    const cr = canvas.getBoundingClientRect(), br = labelEl.getBoundingClientRect();
-    const sy = (v) => cr.top - br.top + (0.5 - v.y * 0.5) * cr.height;
+    const b = labelBox();
+    const sy = (v) => b.y + (0.5 - v.y * 0.5) * b.h;
     let top = Infinity, bottom = -Infinity; // the drawn taxi's box on screen (its bounding box's corners), so a phone tag can stay off its roof; only a phone-width layout uses it
     if (narrowScreen()) {
       taxiBox.makeEmpty(); for (const part of taxi.children) if (!part.userData.flat) taxiBox.expandByObject(part); // not the flat contact shadow
       const b = taxiBox;
       for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const p = corner.set(x, y, z).project(camera); if (p.z <= 1) { top = Math.min(top, sy(p)); bottom = Math.max(bottom, sy(p)); } }
     }
-    return { x: cr.left - br.left + (tmp.x * 0.5 + 0.5) * cr.width, y: sy(tmp), ...(top < bottom ? { top, bottom } : {}) };
+    return { x: b.x + (tmp.x * 0.5 + 0.5) * b.w, y: sy(tmp), ...(top < bottom ? { top, bottom } : {}) };
   };
   // One frame at time `now`. Every time-dependent value here (elapsed, taxi, camera, lights tick, head bob) derives from `now`, so a manual clock gives pure frames.
   const frame = (now) => {
@@ -501,7 +507,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     // track: drive.js driveTrack; events: events.js tripEvents (the page reads those; the stage only needs the track).
     playTrip({ track, events, people, offences, driveMs, onFrame, onDone, onHonk } = {}) { // driveMs: footage maxms, cut the drive here (the pullback still plays)
       stopRoute();
-      clipCache.clear();
+      clipCache.clear(); box = null;
       const frames = track.frames;
       taxi = taxiMaker.make();
       taxi.traverse((o) => { o.castShadow = !o.userData.flat; });
@@ -531,7 +537,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     // race: race.js raceTracks. Two taxis from the same pickup on one clock; onFrame gets the raceStateAt result.
     playRace({ race, onFrame, onDone } = {}) {
       stopRoute();
-      clipCache.clear();
+      clipCache.clear(); box = null;
       const make = (maker, mat, frames) => {
         const tx = maker.make(), pts = new Float32Array((frames.length + 1) * 3);
         tx.traverse((o) => { o.castShadow = !o.userData.flat; });
@@ -573,7 +579,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     // The Map view toggle: the high map camera while the taxi drives, instead of the chase.
     setMapView(on) { mapView = !!on; if (!play) draw(); },
     setCuts(list) { cuts = list ?? []; }, // footage cam=auto: overheadCuts result
-    setInset(px, topPx = 0) { inset = Math.max(0, px || 0); insetTop = inset > 0 ? Math.max(0, topPx || 0) : 0; applyInset(); draw(); },
+    setInset(px, topPx = 0) { box = null; inset = Math.max(0, px || 0); insetTop = inset > 0 ? Math.max(0, topPx || 0) : 0; applyInset(); draw(); },
     clearRoute() { stopRoute(); draw(); },
     setChase(on) { chase = !!on && motionAllowed(); }, // on: a trip starts in the chase view, with no swoop in or out
     setShot(name) { chase = name === 'chase' && motionAllowed(); },
