@@ -506,11 +506,11 @@ function setupChase() {
   });
 }
 
-// Record mode: ?record=1&card=<id>&fps=<n>. The stage is frame-stepped through window.__rc.seek(ms).
+// Record mode: ?record=1&card=<id>&fps=<n>&tile=<n>. The stage is frame-stepped through window.__rc.seek(ms).
 async function startRecord(cfg) {
   const rc = window.__rc;
   if (!stage.ready) return;
-  rewards = cardRewards(cfg.card); showRates();
+  rewards = cardRewards(cfg.card, cfg.tile); showRates();
   await train({ ...rewards });
   if (!trip) { rc.failure = 'training failed'; return; }
   rc.summary = runSummary({ card: cfg.card, rewards: trip.rewards, analysis: trip.analysis, scared: trip.people.scares.length, offences: trip.offences, goalSeconds: GOAL_SECONDS });
