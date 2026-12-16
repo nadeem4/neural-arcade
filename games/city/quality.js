@@ -1,5 +1,5 @@
 // Every quality number for the 3D stage, in one pure place. Phones get a lighter tier; scene.js and scene-look.js only read it.
-// reducedMotion is accepted so later slices (bloom, traffic counts) can key off it; nothing here animates, so today it changes no number.
+// reducedMotion is accepted but changes no number here: nothing in this file animates.
 // peopleDrawn is how many of the baked people (people.js POPULATION, the same on every device) are drawn; the city score never depends on it. peopleTypes is how many of the four kit characters are used: each type and pose is one draw call.
 // bloom adds a soft additive glow over lit lamps (glow.js) and the post pass of bloom, grade and vignette (scene.js); high tier only, the same in record mode. laneDashes and arrows (dashed lane lines, one-way arrows on the street) are left out on phones. roofBoxes (rooftop boxes on big flat roofs) is building detail. anisotropy is the most the ground textures are sharpened at a slant (the GPU may allow less).
 const DESKTOP = { shadowSize: 2048, pixelRatio: 2, anisotropy: 8, roofBoxes: true, softShadows: true, laneDashes: true, arrows: true, peopleDrawn: 60, peopleTypes: 4, bloom: true };

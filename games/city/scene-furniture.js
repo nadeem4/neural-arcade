@@ -1,7 +1,7 @@
-// Street furniture for the 3D stage: OSM street lamps, OSM trees and the L, all as InstancedMeshes (three.js glue only).
+// Street furniture for the 3D stage: OSM street lamps, OSM trees, the L, its two trains and the kit props, all as InstancedMeshes (three.js glue only).
 // Layout maths is pure and lives in street-furniture.js; the tier numbers come from quality.js furnitureTier.
 // In the chase the camera sits about deck height, so trees, lamps and the raised parts of the L near it or on its line to the taxi are scaled to nothing (hiders below).
-// Draw calls added: lamps 2 (poles, heads) + trees 2 (trunks, crowns) + the L 1 (deck, girders, rails, columns and ground track beds as one box mesh).
+// Draw calls added: lamps 2 (poles, heads) + trees 2 (trunks, crowns) + the L 1 (deck, girders, rails, columns and ground track beds as one box mesh) + trains 1 + props 3 (one per kind).
 // Instances (Chicago Loop export): 410 lamps, 4,128 trees (2,064 on phones), about 1,700 L boxes.
 import * as THREE from '../../assets/vendor/three/three.module.min.js';
 import { treesToHide, diffSorted } from './scene-math.js';
