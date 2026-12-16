@@ -43,15 +43,16 @@ function geoOf({ positions, normals, indices }) {
   return g;
 }
 
+// opts.kit: the loaded car models (car-kit.js loadCarKit); the stage is only made once they are here, so a trip never starts without them.
 export function createScene(el, city, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: !opts.phone, powerPreference: 'high-performance' });
-  try { return build(el, city, renderer, !!opts.phone, opts.labels ?? null, opts.onChaseOff, !!opts.manualClock); } catch (e) {
+  try { return build(el, city, renderer, !!opts.phone, opts.labels ?? null, opts.onChaseOff, !!opts.manualClock, opts.kit); } catch (e) {
     renderer.dispose(); renderer.domElement.remove();
     throw e;
   }
 }
 
-function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
+function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit) {
   const tier = tierFor({ phone, reducedMotion: !motionAllowed() });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, tier.pixelRatio));
   renderer.shadowMap.enabled = true; // both tiers have shadows; phones a smaller map with the cheaper filter
@@ -134,7 +135,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
   // Traffic signals: a real head (pole, arm, housing, three lamps on both faces) at each mapped signal. A head's lamps show the sim's own light for the road it
   // stands beside (headState), so a car that runs a red runs a red you can see. All the lamps are one mesh whose vertex colours are repainted when the lights change.
   const world = loadWorld(city);
-  const trafficLayer = createTrafficLayer({ tier: trafficTier({ phone }) }); // other cars: scenery that reacts to the taxi, shown only while a trip plays
+  const trafficLayer = createTrafficLayer({ tier: trafficTier({ phone }), kit }); // other cars: scenery that reacts to the taxi, shown only while a trip plays
   scene.add(trafficLayer.group);
   world.height = cellHeights(city); // real building heights, for the camera clip
   const sig = buildSignalHeads(city.signalHeads ?? [], city.roads ?? []);
@@ -191,10 +192,10 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
   scene.add(heatMesh);
 
   // Taxi and trail materials (their geometry is made per route and disposed in clearRoute).
-  const taxiMaker = createTaxiMaker(null, { glow: tier.bloom });
+  const taxiMaker = createTaxiMaker(kit, null, { glow: tier.bloom });
   mats.trail = new THREE.LineBasicMaterial({ color: TINTS[0].route, toneMapped: false });
   mats.trailB = new THREE.LineBasicMaterial({ color: TINTS[1].route, toneMapped: false });
-  const taxiMakerB = createTaxiMaker(TINTS[1], { glow: tier.bloom }); // the second car of a race, tinted pink
+  const taxiMakerB = createTaxiMaker(kit, TINTS[1], { glow: tier.bloom }); // the second car of a race, its yellow paint tinted by the pink
 
   const camera = new THREE.PerspectiveCamera(38, 1.6, radius * 0.05, cameraFar(radius));
   const view = { yaw: 0.6, pitch: 0.95, dist: radius * 1.25 };
@@ -478,10 +479,10 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     if (loopId) cancelAnimationFrame(loopId);
     loopId = 0;
     finish();
-    if (taxi) { scene.remove(taxi); taxi.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); taxi = null; }
+    if (taxi) { scene.remove(taxi); taxi = null; }
     trafficLayer.stop();
     if (trail) { scene.remove(trail); trail.geometry.dispose(); trail = null; }
-    if (taxiB) { scene.remove(taxiB); taxiB.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); taxiB = null; }
+    if (taxiB) { scene.remove(taxiB); taxiB = null; }
     if (trailB) { scene.remove(trailB); trailB.geometry.dispose(); trailB = null; }
     if (peopleLayer) { peopleLayer.dispose(); peopleLayer = null; }
   };

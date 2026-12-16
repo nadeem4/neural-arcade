@@ -6,7 +6,7 @@
 import { lampSpecs, pairRails, railColumns, columnLegs } from './street-furniture.js';
 import { headPlacement } from './signal-heads.js';
 
-const HALF_W = 0.95 * 1.5, HALF_L = 2.1 * 1.5; // the taxi model's half width and length times TAXI_SCALE (scene-taxi.js)
+const HALF_W = 0.95 * 1.5, HALF_L = 2.1 * 1.5; // half width and length in metres times TAXI_SCALE (scene-taxi.js): the width is the kit taxi body (0.75 times KIT_FIT), the length a little over the drawn car
 const GAP = 0.1; // metres left between the car and the wall
 const NEAR = 12; // only outlines within this many metres of the route can ever touch the car (a half-cell shift plus its half length)
 

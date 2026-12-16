@@ -4,7 +4,7 @@ import { loadWorld, lightRed, analyzeRoute, rewardsOf } from '../games/city/sim.
 import { HYPER } from '../games/city/presets.js';
 import { createAgent, trainEpisodes } from '../games/city/train.js';
 import { tripEvents } from '../games/city/events.js';
-import { createTraffic, taxiOf, trafficTier, nearMissCount, newPoses, LANE_M } from '../games/city/traffic.js';
+import { createTraffic, taxiOf, trafficTier, nearMissCount, newPoses, carType, LANE_M } from '../games/city/traffic.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL('../games/city/' + f, import.meta.url), 'utf8'));
 const CITY = read('chicago.json');
@@ -207,5 +207,17 @@ describe('poses and tiers', () => {
     expect(p.count).toBeLessThan(d.count);
     expect(d.lamps).toBe(true); expect(p.lamps).toBe(false);
     expect(d.count).toBe(90); expect(p.count).toBe(16);
+  });
+  it('phones draw one car type, desktops four', () => {
+    expect([trafficTier({ phone: true }).types, trafficTier({ phone: false }).types]).toEqual([1, 4]);
+  });
+});
+
+describe('carType', () => {
+  it('is the same for the same seed and car, and every type turns up across a trip\'s cars', () => {
+    const types = Array.from({ length: 90 }, (_, i) => carType(3, i, 4));
+    expect(types).toEqual(Array.from({ length: 90 }, (_, i) => carType(3, i, 4)));
+    expect([...new Set(types)].sort()).toEqual([0, 1, 2, 3]);
+    expect(Array.from({ length: 16 }, (_, i) => carType(3, i, 1))).toEqual(Array(16).fill(0));
   });
 });

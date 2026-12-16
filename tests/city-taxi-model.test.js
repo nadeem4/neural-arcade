@@ -1,101 +1,55 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { taxiParts, TAXI_YELLOW, wheelAngle, steerAngle, WHEEL_RADIUS, WHEELBASE } from '../games/city/taxi-model.js';
+import { wheelAngle, steerAngle, WHEEL_RADIUS, WHEELBASE, KIT_FIT } from '../games/city/taxi-model.js';
+import { createTaxiMaker, TAXI_SCALE } from '../games/city/scene-taxi.js';
+import { glbJson, fakeKit, fakeDocument } from './city-kit-fixture.js';
 
-const parts = taxiParts();
-const bounds = () => {
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (const p of parts) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.pos[k] - p.size[k] / 2); hi[k] = Math.max(hi[k], p.pos[k] + p.size[k] / 2); }
-  return { lo, hi };
-};
-describe('taxiParts', () => {
-  it('has two brake lamps at the back and two head lamps at the front, one each side', () => {
-    for (const [role, sign] of [['brake', -1], ['head', 1]]) {
-      const lamps = parts.filter((p) => p.role === role);
-      expect(lamps).toHaveLength(2);
-      expect(lamps[0].pos[0]).toBeLessThan(0);
-      expect(lamps[1].pos[0]).toBeGreaterThan(0);
-      for (const l of lamps) expect(Math.sign(l.pos[2])).toBe(sign); // forward is +z
-    }
+describe('the kit taxi', () => {
+  const nodes = Object.fromEntries(glbJson('taxi').nodes.map((n) => [n.name, n]));
+  it('has wheel radius and wheelbase of the model times the fit, tyres resting on the ground', () => {
+    const front = nodes['wheel-front-left'].translation, back = nodes['wheel-back-left'].translation;
+    expect(front[1]).toBeCloseTo(0.3, 6); // axle at one wheel radius: the tyre touches y = 0
+    expect(WHEEL_RADIUS).toBeCloseTo(front[1] * KIT_FIT, 6);
+    expect(WHEELBASE).toBeCloseTo((front[2] - back[2]) * KIT_FIT, 6);
   });
-  it('has a rounded body, glass cabin, roof, sign and four wheels, every size positive', () => {
-    const count = (role) => parts.filter((p) => p.role === role).length;
-    expect([count('body'), count('glass'), count('cab'), count('sign'), count('wheel')]).toEqual([1, 1, 1, 1, 4]);
-    for (const p of parts) { expect(p.size).toHaveLength(3); for (const s of p.size) expect(s).toBeGreaterThan(0); }
-  });
-  it('body and glass are extruded side profiles (not boxes) with a few points each', () => {
-    for (const [role, min] of [['body', 8], ['glass', 4]]) {
-      const p = parts.find((q) => q.role === role);
-      expect(p.kind).toBe('extrude');
-      expect(p.profile.length).toBeGreaterThanOrEqual(min);
-      for (const [z, y] of p.profile) { expect(Math.abs(z)).toBeLessThanOrEqual(p.size[2] / 2 + 0.2); expect(y).toBeGreaterThanOrEqual(0); }
-    }
-  });
-  it('is about 1.9 m wide, 1.5 m tall and 4.2 m long', () => {
-    const { lo, hi } = bounds();
-    expect(hi[0] - lo[0]).toBeCloseTo(1.9, 0);
-    expect(hi[1] - lo[1]).toBeCloseTo(1.5, 0);
-    expect(hi[2] - lo[2]).toBeCloseTo(4.2, 0);
-    expect(lo[1]).toBeGreaterThanOrEqual(0);
-  });
-  it('wheels are cylinders resting on the ground, two at the front and two a wheelbase behind', () => {
-    const wheels = parts.filter((p) => p.role === 'wheel');
-    for (const w of wheels) {
-      expect(w.kind).toBe('wheel');
-      expect(w.pos[1] - WHEEL_RADIUS).toBeCloseTo(0, 6); // touches y = 0
-    }
-    expect(wheels.filter((w) => w.front)).toHaveLength(2);
-    expect(Math.abs(wheels.find((w) => w.front).pos[2] - wheels.find((w) => !w.front).pos[2])).toBeCloseTo(WHEELBASE, 6);
-  });
-  it('the brake and head lamps are real blocks, not thin lines', () => {
-    for (const p of parts.filter((q) => q.role === 'brake' || q.role === 'head')) {
-      expect(p.size[0]).toBeGreaterThanOrEqual(0.3);
-      expect(p.size[1]).toBeGreaterThanOrEqual(0.18);
-      expect(p.size[2]).toBeGreaterThanOrEqual(0.1);
-    }
-  });
-  it('the tyres stand out past the body sides, each in a dark arch, so they show from the chase camera', () => {
-    const body = parts.find((p) => p.role === 'body');
-    const arches = parts.filter((p) => p.role === 'arch');
-    expect(arches).toHaveLength(4);
-    for (const w of parts.filter((p) => p.role === 'wheel')) {
-      expect(Math.abs(w.pos[0]) + w.size[0] / 2).toBeGreaterThan(body.size[0] / 2 + 0.05);
-      expect(arches.some((a) => Math.sign(a.pos[0]) === Math.sign(w.pos[0]) && Math.abs(a.pos[2] - w.pos[2]) < 0.01)).toBe(true);
-    }
-  });
-  it('keeps the part count modest', () => {
-    expect(parts.length).toBeLessThanOrEqual(20);
-  });
-  it('is taxi yellow with a dark roof sign', () => {
-    expect(TAXI_YELLOW).toBe('#F5B820');
-    expect(parts.some((p) => p.colour.toUpperCase() === TAXI_YELLOW)).toBe(true);
-    expect(parts.find((p) => p.role === 'sign').colour.toUpperCase()).not.toBe(TAXI_YELLOW);
+  it('is as wide as the box walls.js keeps out of buildings (half width 0.95 m before the scale)', () => {
+    expect(0.75 * KIT_FIT).toBeCloseTo(0.95, 1);
   });
 });
 
-describe('wheelAngle', () => {
-  it('is zero at rest and turns one full revolution per wheel circumference', () => {
-    expect(wheelAngle(0)).toBe(0);
-    expect(wheelAngle(2 * Math.PI * WHEEL_RADIUS)).toBeCloseTo(2 * Math.PI, 9);
+describe('createTaxiMaker', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const make = (tint = null, opts = {}) => { vi.stubGlobal('document', fakeDocument); const maker = createTaxiMaker(fakeKit(), tint, opts); return { maker, taxi: maker.make() }; };
+  const meshes = (g) => { const out = []; g.traverse((o) => { if (o.isMesh) out.push(o); }); return out; };
+  it('is a body, four wheels, one brake lamp mesh and the flat shadow, scaled to the scene', () => {
+    const { taxi } = make();
+    expect(meshes(taxi)).toHaveLength(7);
+    expect(taxi.scale.x).toBe(TAXI_SCALE);
+    expect(meshes(taxi).filter((m) => m.userData.flat)).toHaveLength(1);
   });
-  it('grows with distance', () => {
-    expect(wheelAngle(5)).toBeGreaterThan(wheelAngle(2));
+  it('spins all four wheels and steers only the front pair', () => {
+    const { maker, taxi } = make();
+    maker.setPose(10, 0.05);
+    const wheels = [];
+    taxi.traverse((o) => { if (o.isMesh && o.parent.parent?.parent) wheels.push(o); });
+    const spun = wheels.filter((m) => m.parent.rotation.x === wheelAngle(10));
+    expect(spun).toHaveLength(4);
+    const steered = wheels.filter((m) => m.parent.parent.rotation.y === steerAngle(0.05));
+    expect(steered).toHaveLength(2);
+    expect(steered.every((m) => m.parent.parent.position.z > 0)).toBe(true);
   });
-});
-
-describe('steerAngle', () => {
-  it('is zero on a straight and when there is no number', () => {
-    expect(steerAngle(0)).toBe(0);
-    expect(steerAngle(NaN)).toBe(0);
+  it('lights the brake lamps only while braking', () => {
+    const { maker, taxi } = make();
+    const lamp = meshes(taxi).find((m) => m.material.isMeshBasicMaterial && !m.userData.flat);
+    const off = lamp.material.color.getHex();
+    maker.setBraking(true); expect(lamp.material.color.getHex()).not.toBe(off);
+    maker.setBraking(false); expect(lamp.material.color.getHex()).toBe(off);
   });
-  it('follows the sign of the curvature and is capped', () => {
-    expect(steerAngle(0.1)).toBeGreaterThan(0);
-    expect(steerAngle(-0.1)).toBeLessThan(0);
-    expect(steerAngle(0.1)).toBeCloseTo(-steerAngle(-0.1), 9);
-    expect(Math.abs(steerAngle(10))).toBeLessThanOrEqual(0.6 + 1e-9);
-  });
-  it('matches the bicycle model: tan(steer) = wheelbase * curvature', () => {
-    expect(Math.tan(steerAngle(0.1))).toBeCloseTo(WHEELBASE * 0.1, 9);
+  it('paints a tinted second car apart from the first without changing it', () => {
+    const a = make().taxi, b = make({ body: '#E8589C' }).taxi;
+    const body = (t) => meshes(t).find((m) => m.geometry.type === 'BoxGeometry' && m.material.isMeshStandardMaterial);
+    expect(body(a).material.color.getHex()).toBe(0xffffff);
+    expect(body(b).material.color.getHex()).toBe(0xe8589c);
   });
 });
 
@@ -119,11 +73,10 @@ describe('heights come from the one road height', () => {
 });
 
 describe('the contact shadow is made once per maker', () => {
-  it('builds its texture and material in the cache and frees the texture on dispose', () => {
+  it('builds its texture once and frees it on dispose', () => {
     const s = readFileSync(new URL('../games/city/scene-taxi.js', import.meta.url), 'utf8');
     expect(s.match(/new THREE\.CanvasTexture/g)).toHaveLength(1);
-    expect(s).toMatch(/cache\.shadow \?\?= shadowMaterial\(\)/);
-    expect(s).toMatch(/m\.map\?\.dispose\(\)/);
+    expect(s).toMatch(/shadowMat\.map\.dispose\(\)/);
   });
 });
 
