@@ -24,8 +24,9 @@ function convert(src) {
     return { a, bytes: bin.subarray(at, at + n) };
   };
 
-  const meshNodes = j.nodes.flatMap((n, i) => (n.mesh !== undefined ? [i] : []));
-  const keep = j.nodes.map((_, i) => i).filter((i) => !meshNodes.includes(i)), remap = new Map(keep.map((o, i) => [o, i]));
+  const BODY = /_(Body|Feet|Head|Legs)$/; // the men's Suit also has a held Pistol mesh
+  const meshNodes = j.nodes.flatMap((n, i) => (n.mesh !== undefined && BODY.test(n.name) ? [i] : []));
+  const keep = j.nodes.map((_, i) => i).filter((i) => j.nodes[i].mesh === undefined), remap = new Map(keep.map((o, i) => [o, i]));
   const parent = j.nodes.findIndex((n) => n.children?.includes(meshNodes[0]));
   const nodes = keep.map((o) => {
     const { mesh, skin, ...n } = j.nodes[o];
@@ -101,7 +102,7 @@ function convert(src) {
     asset: { version: '2.0', generator: 'scripts/city/people-glb.mjs' },
     scene: 0, scenes: [{ nodes: j.scenes[j.scene ?? 0].nodes.map((n) => remap.get(n)) }],
     nodes, skins: [outSkin], animations,
-    meshes: [{ primitives: [{ attributes, indices, material: 0 }] }],
+    meshes: [{ primitives: [{ attributes, indices, material: 0 }], extras: { parts: meshNodes.map((i) => j.nodes[i].name.split('_').pop()) } }],
     materials: [{ pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 0.9 } }],
     accessors, bufferViews: views.map(({ data, ...v }) => v), buffers: [{ byteLength: total }],
   };

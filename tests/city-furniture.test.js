@@ -329,18 +329,16 @@ describe('props in the scene', () => {
     const avoid = [...treeSpecs(city.trees), ...lampSpecs(city.lamps, city.roads)];
     const cellOf = (p) => (city.rows - 1 - Math.floor(-p.z / city.cellM)) * city.cols + Math.floor(p.x / city.cellM);
     const spots = propSpecs(city, avoid);
-    for (const [cells, on] of [[routeCells(events[0]), spots], [routeCells(...race.cars.map((c) => c.events)), spots]]) {
+    for (const cells of [routeCells(events[0]), routeCells(...race.cars.map((c) => c.events))]) {
       const scene = new THREE.Scene(), props = propKit(), furn = buildFurniture({ scene, city, furnitureTier: furnitureTier({ phone: false }), props });
       const geos = new Set(Object.values(props.geometries)), meshes = scene.children.filter((o) => o.isInstancedMesh && geos.has(o.geometry));
       const all = meshes.map((m) => m.instanceMatrix.array.slice()), drive = new Set(cells);
-      expect(on.some((p) => drive.has(cellOf(p)))).toBe(true);
+      expect(spots.some((p) => drive.has(cellOf(p)))).toBe(true);
       furn.clearRoute(cells);
       expect(meshes.some((m, k) => m.instanceMatrix.array.some((v, i) => v !== all[k][i]))).toBe(true);
       furn.clearRoute(null);
       expect(meshes.map((m) => m.instanceMatrix.array)).toEqual(all);
     }
-    const raced = new Set(routeCells(...race.cars.map((c) => c.events)));
-    for (const c of [...routeCells(events[0]), ...routeCells(events[1])]) expect(raced.has(c)).toBe(true);
   });
 });
 

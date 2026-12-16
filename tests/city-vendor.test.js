@@ -50,6 +50,7 @@ describe('the people and props art', () => {
       expect(j.meshes[0].primitives, n).toHaveLength(1);
       expect(Object.keys(j.meshes[0].primitives[0].attributes), n).toContain('COLOR_0');
       expect(j.animations.map((a) => a.name).sort(), n).toEqual(['Idle', 'Run_Back', 'Walk']);
+      expect(j.meshes[0].extras.parts, n).toEqual(['Body', 'Feet', 'Head', 'Legs']);
       expect(statSync(art('people/' + n + '.glb')).size, n).toBeLessThan(500 * 1024);
     }
   });
