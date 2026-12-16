@@ -1,4 +1,4 @@
-// The people as Kenney Mini Characters, drawn as instanced meshes: one InstancedMesh per character type and pose (walk frames, standing, jumping aside).
+// The people as Quaternius modular characters, drawn as instanced meshes: one InstancedMesh per character type and pose (walk frames, standing, jumping aside).
 // The poses are baked static geometry from street-kit.js; each frame every drawn person goes into the mesh of its type and current pose, and a pose nobody is in is hidden and costs no draw.
 // Draw calls: a type shows at most 3 meshes at once (its walk frame, standing, jumping); the same again in the shadow pass on desktop.
 // Instances: the first `drawn` of the baked people (quality.js peopleDrawn). The rest are baked, just not drawn.

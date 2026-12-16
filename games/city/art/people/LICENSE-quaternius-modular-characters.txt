@@ -1,0 +1,9 @@
+Ultimate Modular Men and Ultimate Modular Women by Quaternius
+https://quaternius.com/packs/ultimatemodularcharacters.html
+https://quaternius.com/packs/ultimatemodularwomen.html
+
+License: CC0 1.0 Universal (CC0 1.0), Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The .glb files here are made from the originals by scripts/city/people-glb.mjs, which keeps the meshes (merged,
+with their flat colours as vertex colours), the skeleton and a few animation clips, and drops the rest.

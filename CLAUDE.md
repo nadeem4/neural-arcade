@@ -7,7 +7,7 @@ Small browser games where tiny neural networks learn in front of you; each game 
 - Browser only: no backend, no accounts, state in localStorage
 - One game teaches one ML idea; brief, (i) buttons, How it works, no tours or quizzes
 - Phone first: playable at 390 px wide; 3D keeps frame rate on a mid phone
-- Art, models, music and sound CC0 only, sound files fetched only once sound is on; vendored code keeps its licence beside it (three.js MIT, MuJoCo 4.1.0 Apache-2.0; Reward City's cars, people and street props are the Kenney Car Kit, Mini Characters and City Kit (Roads), its sky is a Poly Haven photo and its ground textures are from ambientCG, all CC0, in games/city/art/)
+- Art, models, music and sound CC0 only, sound files fetched only once sound is on; vendored code keeps its licence beside it (three.js MIT, MuJoCo 4.1.0 Apache-2.0; Reward City's cars, people and street props are the Kenney Car Kit and City Kit (Roads) and the Quaternius Ultimate Modular Men and Women, its sky is a Poly Haven photo and its ground textures are from ambientCG, all CC0, in games/city/art/)
 - Generated files (track/lesson pages, story.json, cavern-runs.js, concepts/ppo/runs.js, concepts/model-based/runs.js, concepts/search/runs.js, concepts/reward-for-a-body/runs.js, concepts/observations/runs.js, concepts/parallel-training/runs.js, concepts/reality-gap/runs.js, concepts/domain-randomization/runs.js, concepts/system-identification/runs.js, concepts/teacher-student/runs.js, concepts/camera-to-action/runs.js, concepts/vision-language-action/runs.js, chicago.json) never hand-edited
 - Tests: Vitest only; full suite stays under ~3 minutes
 
@@ -39,6 +39,7 @@ Release targets:
 - Record Physical AI lesson 28's five models: `node concepts/vision-language-action/record.js` rewrites concepts/vision-language-action/runs.js (about 1 s; a test fails if it drifts)
 - README cards: `node scripts/readme-cards.mjs` redraws assets/readme/ (hero, one card per game and per track) with headless Chrome, from assets/games.js and the track configs; run it when a game or track is added or renamed, or a shot.jpg changes
 - Record the temple intro: open `/reinforcement-learning/?record=1` in a 1920 by 1080 window (header, rows and buttons hidden, sound off), then drive `window.__tm.frames(fps)` and `window.__tm.seek(ms)`; see docs/internals.md
+- Rebuild Reward City's people from the Quaternius originals: `node scripts/city/people-glb.mjs <women folder> <men folder>` rewrites games/city/art/people/*.glb (see docs/internals.md; the originals are not in the repo)
 - Record Reward City footage: open `/games/city/?record=1&card=<preset id>&fps=<n>&cam=<default|map|auto>&endcard=1&maxms=<n>&tile=<pay per tile>` (frame-stepped through `window.__rc`; see docs/internals.md)
 
 ## Layout
@@ -52,7 +53,7 @@ Release targets:
 - `neural-networks/`: generated track page
 - `reinforcement-learning/`: generated track page
 - `physical-ai/`: generated track page
-- `games/`: one game per folder (index.html, sim.js, ai.js, main.js, words.js, story-data.js, how-it-works/); city/ is Reward City, a 3D taxi on an OSM Chicago grid (start at sim.js, presets.js, main.js; city/art/ holds the Kenney glb files (cars, people/, props/) and the sky and ground jpgs, CC0)
+- `games/`: one game per folder (index.html, sim.js, ai.js, main.js, words.js, story-data.js, how-it-works/); city/ is Reward City, a 3D taxi on an OSM Chicago grid (start at sim.js, presets.js, main.js; city/art/ holds the glb files (Kenney cars and props/, Quaternius people/) and the sky and ground jpgs, CC0)
 - `engine/`: shared learning code (tinynet, evolve, reinforce, qlearn, train, clone, brain-panel, curve)
 - `scripts/`: build-pages.mjs writes the generated pages; city/ makes chicago.json; check_pr.py, with .githooks/pre-push and .github/workflows/check.yml, is the PR check
 - `tests/`: Vitest tests, flat, named `<game>-*.test.js`
