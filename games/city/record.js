@@ -1,10 +1,10 @@
 // Pure helpers for ?record=1 frame-stepped capture.
-import { PRESETS } from './presets.js';
+import { PRESETS, RANGES } from './presets.js';
 import { SWOOP_MS, PULLBACK_MS } from './director.js';
 import { endCardModel } from './endcard.js';
 import { TAG_LIFE_MS } from './events.js';
 
-// Parse the query string. Returns null when not recording, else { card, fps, cam, endcard, maxms } (cam: default, map or auto; endcard: hold the end card; maxms: cut the drive to its first n ms, or null).
+// Parse the query string. Returns null when not recording, else { card, fps, cam, endcard, maxms, tile } (cam: default, map or auto; endcard: hold the end card; maxms: cut the drive to its first n ms, or null; tile: a pay per tile from the slider that replaces the card's, or null).
 export function parseRecord(search) {
   const q = new URLSearchParams(search);
   if (q.get('record') !== '1') return null;
@@ -19,11 +19,14 @@ export function parseRecord(search) {
   if (q.has('endcard') && !endcard) throw new Error(`bad endcard: ${q.get('endcard')} (use endcard=1)`);
   const maxms = q.has('maxms') ? Number(q.get('maxms')) : null;
   if (q.has('maxms') && !(maxms > 0 && Number.isFinite(maxms))) throw new Error(`bad maxms: ${q.get('maxms')}`);
-  return { card, fps, cam, endcard, maxms };
+  const tile = q.has('tile') ? Number(q.get('tile')) : null;
+  const { min, max, step } = RANGES.perTile;
+  if (q.has('tile') && !(q.get('tile') !== '' && tile >= min && tile <= max && Number.isInteger(tile / step))) throw new Error(`bad tile: ${q.get('tile')}`);
+  return { card, fps, cam, endcard, maxms, tile };
 }
 
-// The rewards of a preset card, as a fresh object.
-export const cardRewards = (id) => ({ ...PRESETS.find(p => p.id === id).rewards });
+// The rewards of a preset card, as a fresh object; tile replaces its pay per tile.
+export const cardRewards = (id, tile = null) => ({ ...PRESETS.find(p => p.id === id).rewards, ...(tile === null ? {} : { perTile: tile }) });
 
 // How long the end card is held after the pullback (endcard=1).
 export const ENDCARD_MS = 4000;
