@@ -4,7 +4,7 @@ import { SWOOP_MS, PULLBACK_MS } from './director.js';
 // One time of day for map and chase, whatever the page theme: late afternoon. Colours are named here so they are easy to tune.
 const SUN_AZIMUTH = 0.0, SUN_ELEVATION = 0.38; // radians: elevation about 22 degrees, a low warm sun
 export function skyColours() {
-  return { top: '#3E78C2', mid: '#8DB9EA', bottom: '#C9D8E8', haze: '#C9D8E8', sun: '#FFE9CF', sunGlow: '#FFE6C4', hemiSky: '#D9DEE4', hemiGround: '#8A8A88' };
+  return { haze: '#979BAB', sun: '#FFE9CF', sunGlow: '#FFE6C4', hemiSky: '#D9DEE4', hemiGround: '#8A8A88' };
 }
 
 // The direction towards the sun, a unit vector [x, y, z].
@@ -42,27 +42,9 @@ export function fogFor(k, radius, phone) {
   return { near, far };
 }
 
-// A small seeded random generator (mulberry32) from a string key.
-function rng(key) {
-  let h = 1779033703;
-  for (const ch of String(key)) { h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); h = (h << 13) | (h >>> 19); }
-  let a = h >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// A few cloud sprites: unit directions above the horizon and a size each, from a fixed seed so every run is the same.
-export function cloudLayout(count) {
-  const rand = rng('reward-city-clouds');
-  return Array.from({ length: count }, () => {
-    const az = rand() * 2 * Math.PI, el = 0.2 + rand() * 0.5, c = Math.cos(el);
-    return { dir: [Math.cos(az) * c, Math.sin(el), Math.sin(az) * c], size: 0.18 + rand() * 0.14 };
-  });
-}
+// The photo sky's sun, as a share of the texture's width (measured on art/sky.jpg), and how far in turns the photo slides to put it on the game's sun.
+export const PHOTO_SUN_U = 0.595;
+export const photoShift = (photoU, gameU) => gameU - photoU;
 
 // The heat overlay: full on the map, fading out through the swoop, gone in the chase, back through the pullback.
 export function heatOpacity(phase, t) {

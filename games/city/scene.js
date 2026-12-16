@@ -15,6 +15,11 @@ import { buildSignalHeads, paintLamps, hideHeads } from './signal-heads.js';
 import { createGlow, lampCentres, signalGlow } from './glow.js';
 import { skyColours, fogFor, heatOpacity, sunPlacement } from './sky.js';
 import { createSky, lightRig, EXPOSURE, ENV_INTENSITY, ENV_GROUND, WINDOW_GLOW } from './scene-look.js';
+import { groundTexture, paintGround, shadeMap } from './ground-tex.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { tierFor, furnitureTier, narrowScreen } from './quality.js';
 import { buildFurniture } from './scene-furniture.js';
 import { applyFacade, buildingGeometry } from './facade.js';
@@ -43,16 +48,16 @@ function geoOf({ positions, normals, indices }) {
   return g;
 }
 
-// opts.kit: the loaded car models (car-kit.js loadCarKit); the stage is only made once they are here, so a trip never starts without them.
+// opts.kit: the loaded car models (car-kit.js loadCarKit); opts.art: the loaded sky and ground photos (scene-look.js loadLookArt); the stage is only made once they are here, so a trip never starts without them.
 export function createScene(el, city, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: !opts.phone, powerPreference: 'high-performance' });
-  try { return build(el, city, renderer, !!opts.phone, opts.labels ?? null, opts.onChaseOff, !!opts.manualClock, opts.kit); } catch (e) {
+  try { return build(el, city, renderer, !!opts.phone, opts.labels ?? null, opts.onChaseOff, !!opts.manualClock, opts.kit, opts.art); } catch (e) {
     renderer.dispose(); renderer.domElement.remove();
     throw e;
   }
 }
 
-function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit) {
+function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit, art) {
   const tier = tierFor({ phone, reducedMotion: !motionAllowed() });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, tier.pixelRatio));
   renderer.shadowMap.enabled = true; // both tiers have shadows; phones a smaller map with the cheaper filter
@@ -68,13 +73,20 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit)
   for (const key of ['road', 'walk', 'park', 'water', 'building', 'ground', 'farGround']) {
     mats[key] = new THREE.MeshStandardMaterial({ color: colors[key], roughness: 0.85, side: THREE.DoubleSide, envMapIntensity: ['road', 'walk', 'park', 'ground', 'farGround'].includes(key) ? ENV_GROUND : ENV_INTENSITY });
   }
+  const aniso = Math.min(tier.anisotropy, renderer.capabilities.getMaxAnisotropy());
+  const ground = { asphalt: groundTexture(art.asphalt, aniso), paving: groundTexture(art.paving, aniso), grass: groundTexture(art.grass, aniso) };
+  const shade = shadeMap(city);
+  mats.road.color.set('#7d8086'); mats.walk.color.set('#bdbcb6'); mats.park.color.set('#6fae55'); mats.ground.color.set('#aeafaa'); mats.farGround.color.set('#7c8a68');
+  paintGround(mats.road, ground.asphalt, 14, shade); paintGround(mats.walk, ground.paving, 6.5, shade); paintGround(mats.ground, ground.paving, 6.5, shade);
+  paintGround(mats.park, ground.grass, 16, shade); paintGround(mats.farGround, ground.grass, 60, shade);
+  mats.road.roughness = 0.62; for (const k of ['road', 'walk', 'ground', 'park']) mats[k].envMapIntensity = 0.55;
   mats.building.side = THREE.FrontSide; // so the chase cam sees through a wall it passes
   mats.mark = new THREE.MeshBasicMaterial({ color: colors.mark, side: THREE.DoubleSide });
   mats.centre = new THREE.MeshBasicMaterial({ color: colors.centre, side: THREE.DoubleSide });
   mats.pin = new THREE.MeshStandardMaterial({ color: colors.pin, emissive: colors.pin, emissiveIntensity: 0.5, envMapIntensity: ENV_INTENSITY });
   mats.pad = new THREE.MeshBasicMaterial({ color: colors.accent });
 
-  const sky = createSky({ radius, cx, cz, cloudCount: tier.cloudCount });
+  const sky = createSky({ radius, cx, cz, photo: art.sky });
   const scene = new THREE.Scene();
   scene.add(sky.group);
   const envTarget = sky.environment(renderer);
@@ -109,7 +121,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit)
   scene.add(meshOf(geoOf(white), mats.mark));
   scene.add(meshOf(geoOf(marks.yellow), mats.centre));
   scene.add(meshOf(buildingGeometry(buildBuildings(city.buildings ?? [], { roofBoxes: tier.roofBoxes })), mats.building, { cast: true, receive: true }));
-  applyFacade(mats.building, { detail: tier.facadeDetail, glow: WINDOW_GLOW });
+  applyFacade(mats.building, { glow: WINDOW_GLOW });
 
   // Street lamps, OSM trees and the L (scene-furniture.js); in the chase it also clears trees off the camera's view.
   const furniture = buildFurniture({ scene, city, furnitureTier: furnitureTier({ phone }), glow: tier.bloom, leaf: colors.leaf, envIntensity: ENV_INTENSITY });
@@ -199,6 +211,32 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit)
 
   const camera = new THREE.PerspectiveCamera(38, 1.6, radius * 0.05, cameraFar(radius));
   const view = { yaw: 0.6, pitch: 0.95, dist: radius * 1.25 };
+  let post = null;
+  if (tier.bloom) {
+    // The scene is drawn into a float target that is flagged like an XR target, so every material keeps its own tone mapping exactly as on screen;
+    // bloom then only catches what is brighter than white (lamps, lit windows, the sun's glow), and the last pass grades and converts to sRGB.
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    post = new EffectComposer(renderer, rt);
+    // shortcut: relies on three r160 treating an XR-flagged target like the screen for tone mapping, upgrade when three is bumped
+    for (const t of [post.renderTarget1, post.renderTarget2]) { t.isXRRenderTarget = true; t.texture.colorSpace = THREE.LinearSRGBColorSpace; }
+    post.addPass(new RenderPass(scene, camera));
+    post.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.7, 0.92));
+    post.addPass(new ShaderPass({
+      uniforms: { tDiffuse: { value: null } },
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+void main() {
+  vec3 c = min(texture2D(tDiffuse, vUv).rgb, vec3(1.0));
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(l), c, 1.12);                                             // a little more colour
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.28);                             // gentle contrast
+  c *= mix(vec3(0.96, 0.99, 1.06), vec3(1.05, 1.0, 0.93), smoothstep(0.0, 0.7, l)); // cool shadows, warm lights
+  vec2 p = vUv - 0.5; c *= 1.0 - 0.38 * dot(p, p) * 1.6;                 // soft dark corners
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+}`,
+    }));
+  }
   let queued = 0, dead = false;
   const headScratch = []; // the signal heads hidden this frame, reused
   const clipCache = new Map(); // the chase camera's wall clip on a 50 ms grid of the trip, kept for one trip and one aspect
@@ -289,7 +327,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit)
     if (taxi && !play?.race) taxi.scale.setScalar(TAXI_SCALE * (cut ? CUT_TAXI_SCALE : 1)); // the taxi is drawn bigger in an overhead cut so it reads from that height
     camera.position.set(...shot.pos);
     camera.lookAt(...shot.target);
-    renderer.render(scene, camera);
+    if (post) post.render(); else renderer.render(scene, camera);
     placeLabels();
   };
   const render = () => { queued = 0; renderNow(); };
@@ -298,6 +336,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit)
   const resize = () => {
     const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
     renderer.setSize(w, h, false);
+    if (post) { post.setPixelRatio(renderer.getPixelRatio()); post.setSize(w, h); }
     camera.aspect = w / h; camera.updateProjectionMatrix();
     clipCache.clear(); box = null;
     applyInset();
@@ -586,7 +625,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit)
     setShot(name) { chase = name === 'chase' && motionAllowed(); },
     destroy() {
       dead = true; if (queued) cancelAnimationFrame(queued);
-      stopRoute(); highlights.dispose(); trafficLayer.dispose(); taxiMaker.dispose(); taxiMakerB.dispose(); sky.dispose(); envTarget.dispose(); clearInterval(clock); motionMq.removeEventListener('change', onMotion); if (heatTimer) clearTimeout(heatTimer);
+      stopRoute(); highlights.dispose(); trafficLayer.dispose(); taxiMaker.dispose(); taxiMakerB.dispose(); sky.dispose(); envTarget.dispose(); post?.dispose(); shade.dispose(); for (const t of Object.values(ground)) t.dispose(); clearInterval(clock); motionMq.removeEventListener('change', onMotion); if (heatTimer) clearTimeout(heatTimer);
       for (const { span } of labels) span.remove();
       ro.disconnect(); mo.disconnect(); scheme.removeEventListener('change', onScheme);
       window.removeEventListener('blur', disengage);

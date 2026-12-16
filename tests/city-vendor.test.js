@@ -30,6 +30,14 @@ describe('the Kenney Car Kit art', () => {
   });
 });
 
+describe('the sky and ground photos', () => {
+  it('sit in art/ with the licence of each source beside them', () => {
+    for (const f of ['sky.jpg', 'asphalt.jpg', 'paving.jpg', 'grass.jpg']) expect(existsSync(new URL('../games/city/art/' + f, import.meta.url))).toBe(true);
+    expect(read('../games/city/art/LICENSE-polyhaven.txt')).toMatch(/CC0/);
+    expect(read('../games/city/art/LICENSE-ambientcg.txt')).toMatch(/CC0|Creative Commons/);
+  });
+});
+
 describe('camera clamps', () => {
   it('keeps pitch between a low look and straight down', () => {
     expect(clampPitch(-1)).toBeGreaterThan(0.1);

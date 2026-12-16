@@ -1,0 +1,4 @@
+asphalt.jpg, paving.jpg and grass.jpg are the 1K colour maps of Asphalt031, PavingStones070 and Grass005 from ambientCG (https://ambientcg.com), re-saved as JPEG.
+
+License: Creative Commons Zero, CC0
+http://creativecommons.org/publicdomain/zero/1.0/

@@ -1,4 +1,4 @@
-import { buildingSpec, drawnBuildings, roofBoxes, linearRgb } from './buildings-model.js';
+import { buildingSpec, drawnBuildings, roofBoxes, linearRgb, KINDS } from './buildings-model.js';
 
 // Pure geometry for the 3D city: map metres in (x east, y north), typed arrays out (y up, north is -z).
 // Layer heights, bottom to top, so nothing fights: ground -0.5, water 0.2, parks 0.4, footpaths 0.6, road 0.8, road marks and stop lines 1.0,
@@ -84,7 +84,7 @@ const isConvex = (r) => {
 };
 
 // Every building as one merged mesh. Per vertex: position, normal, wallUv (metres along the wall, metres up from the base of the part),
-// colors (linear rgb), facA (bay width, floor height, window fill, seed) and facB (shopfront height, window top in metres, glass tint, 0);
+// colors (linear rgb), facA (bay width, floor height, window fill, seed) and facB (shopfront height, window top in metres, glass tint, kind index in KINDS);
 // facade.js reads them to paint windows. Outlines that have parts are skipped (the parts are drawn). Flat roofs of 200 m2 or more get a
 // parapet; big flat roofs also get a few rooftop boxes unless `roofBoxes` is false (phones). Pitched roofs peak over the middle of a convex
 // footprint and fall back to flat otherwise.
@@ -110,7 +110,7 @@ export function buildBuildings(buildings, { roofBoxes: withBoxes = true } = {}) 
     const area = Math.abs(signedArea(r));
     const pitched = (b.roof === 'gabled' || b.roof === 'hipped' || b.roof === 'pyramidal') && isConvex(r);
     const parapet = !pitched && area >= PARAPET_AREA ? PARAPET : 0;
-    const B = [spec.shopH, span, spec.kind === 'glass' ? 1 : 0, 0];
+    const B = [spec.shopH, span, spec.kind === 'glass' ? 1 : 0, KINDS.indexOf(spec.kind)];
     const s = signedArea(r) > 0 ? 1 : -1; // counter-clockwise in the map plane or not
     // Roof: flat at h, or a fan to an apex over the middle.
     if (pitched) {
