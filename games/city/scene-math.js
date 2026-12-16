@@ -103,15 +103,17 @@ export function clipCamera(camPos, target, world, cellM, margin = 2, minY = 1) {
 }
 
 // clipCamera with the pull-in eased over time, so the chase camera slides in before a wall and out after it instead of popping.
-// Samples the trip every 50 ms over ms - span .. ms + span; a clip at a sample counts less the further that sample is
-// from ms (linearly, to nothing at span), and the camera takes the strongest pull. at(ms) -> { pos, target }. Pure in ms.
-export function clipEased(at, ms, world, cellM, { margin = 2, minY = 1, span = 500 } = {}) {
+// The trip is sampled on a fixed 50 ms grid over ms - span .. ms + span; a clip at a grid point counts less the further that point
+// is from ms (linearly, to nothing at span), and the camera takes the strongest pull, so the result is continuous in ms. at(ms) -> { pos, target }.
+// Pure in ms. `cache` (a Map the caller keeps for one trip and one `at`) holds each grid point's clip, so a frame takes only the new points.
+export function clipEased(at, ms, world, cellM, { margin = 2, minY = 1, span = 500, cache = new Map() } = {}) {
   const now = at(ms), step = 50;
   let k = 1;
-  for (let o = -span; o <= span; o += step) {
-    const c = at(Math.max(0, ms + o));
-    const out = clipCamera(c.pos, c.target, world, cellM, margin, minY);
-    if (out.clipped) k = Math.min(k, 1 - (1 - out.k) * (1 - Math.abs(o) / span));
+  for (let i = Math.ceil((ms - span) / step); i * step < ms + span; i++) {
+    const j = Math.max(0, i);
+    let out = cache.get(j);
+    if (!out) { const c = at(j * step); out = clipCamera(c.pos, c.target, world, cellM, margin, minY); cache.set(j, out); }
+    if (out.clipped) k = Math.min(k, 1 - (1 - out.k) * (1 - Math.abs(i * step - ms) / span));
   }
   const t = now.target;
   return { pos: [t[0] + (now.pos[0] - t[0]) * k, Math.max(minY, t[1] + (now.pos[1] - t[1]) * k), t[2] + (now.pos[2] - t[2]) * k], clipped: k < 1 };
@@ -154,15 +156,28 @@ export function readColors(style) {
   return { ...FIXED, sky: get('--stage', '#0F1319'), accent: get('--signal', '#FF5A1F') };
 }
 
+// Calls onChange(i, appeared) for each index in only one of two ascending index lists (appeared: in `now`, not in `was`). True if any.
+export function diffSorted(was, now, onChange) {
+  let a = 0, b = 0, changed = false;
+  while (a < was.length || b < now.length) {
+    const w = was[a] ?? Infinity, n = now[b] ?? Infinity;
+    if (w === n) { a++; b++; continue; }
+    if (w < n) { onChange(w, false); a++; } else { onChange(n, true); b++; }
+    changed = true;
+  }
+  return changed;
+}
+
 // Which trees (flat xyz triples) to hide in the chase view: any within `near` m of the camera, or within `lineR` m of the
-// sight line from the camera to the taxi. Points are [x, z]. Returns tree indices.
-export function treesToHide(pos, cam, taxi, near = 15, lineR = 6) {
-  const out = [];
-  const dx = taxi[0] - cam[0], dz = taxi[1] - cam[1], len2 = dx * dx + dz * dz || 1;
-  for (let i = 0; i < pos.length / 3; i++) {
+// sight line from the camera to the taxi. Points are [x, z]. Returns tree indices in ascending order, in `out` (cleared first) when one is given.
+export function treesToHide(pos, cam, taxi, near = 15, lineR = 6, out = []) {
+  out.length = 0;
+  const dx = taxi[0] - cam[0], dz = taxi[1] - cam[1], len2 = dx * dx + dz * dz || 1, near2 = near * near, line2 = lineR * lineR;
+  for (let i = 0, n = pos.length / 3; i < n; i++) {
     const px = pos[i * 3] - cam[0], pz = pos[i * 3 + 2] - cam[1];
     const t = Math.max(0, Math.min(1, (px * dx + pz * dz) / len2)); // 0..1 along camera to taxi, clamped to the segment
-    if (Math.hypot(px, pz) < near || Math.hypot(px - dx * t, pz - dz * t) < lineR) out.push(i);
+    const qx = px - dx * t, qz = pz - dz * t;
+    if (px * px + pz * pz < near2 || qx * qx + qz * qz < line2) out.push(i);
   }
   return out;
 }

@@ -7,7 +7,8 @@ const PHONE = { shadowSize: 1024, pixelRatio: 1.5, cloudCount: 3, facadeDetail: 
 
 // The one phone width: the same 720 px the CSS phone block uses. main.js (labels, sheets) and scene.js (the taxi box) both ask it.
 export const PHONE_WIDTH = '(max-width: 720px)';
-export const narrowScreen = () => !!(globalThis.matchMedia && matchMedia(PHONE_WIDTH).matches);
+let narrow; // the query is made once (its `matches` stays live): matchMedia is slow and the scene asks every frame
+export const narrowScreen = () => !!(narrow ??= globalThis.matchMedia?.(PHONE_WIDTH))?.matches;
 
 export function tierFor({ phone = false } = {}) {
   return { ...(phone ? PHONE : DESKTOP) };

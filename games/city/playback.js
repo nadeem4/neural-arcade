@@ -2,8 +2,9 @@
 import { cellCentre } from './geometry.js';
 import { STEP_CAP } from './presets.js';
 
-// False when the visitor asked for reduced motion; true when matchMedia is missing.
-export function motionAllowed(mq = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')) {
+// False when the visitor asked for reduced motion; true when matchMedia is missing. The query is made once (its `matches` stays live): matchMedia is slow and this runs every frame.
+let reduced;
+export function motionAllowed(mq = (reduced ??= globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'))) {
   return !mq?.matches;
 }
 

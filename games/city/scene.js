@@ -80,19 +80,17 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
   scene.environment = envTarget.texture;
   scene.fog = new THREE.Fog(skyColours().haze);
   const sun = lightRig(scene, tier);
-  // One directional light: the same direction on the map and in the chase; its shadow box covers the city on the map and a patch around the taxi in the chase.
-  let shadowFocus = null;
-  const focusShadow = (chaseOn, x = cx, z = cz) => {
-    const p = sunPlacement({ chase: chaseOn, radius, cx, cz, x, z }), cam = sun.shadow.camera;
+  // One directional light: the same direction on the map and in the chase; its shadow box covers the city on the map and a patch around the taxi in the chase (k: 0 map, 1 chase, eased between).
+  const focusShadow = (k, x = cx, z = cz) => {
+    const p = sunPlacement({ chase: k, radius, cx, cz, x, z, mapSize: sun.shadow.mapSize.x }), cam = sun.shadow.camera;
     sun.target.position.set(...p.target);
     sun.position.set(...p.position);
-    if (shadowFocus !== chaseOn) {
+    if (cam.right !== p.half || cam.far !== p.far) {
       Object.assign(cam, { left: -p.half, right: p.half, top: p.half, bottom: -p.half, near: 1, far: p.far });
       cam.updateProjectionMatrix();
-      shadowFocus = chaseOn;
     }
   };
-  focusShadow(false);
+  focusShadow(0);
 
   scene.add(meshOf(new THREE.PlaneGeometry(radius * 12, radius * 12).rotateX(-Math.PI / 2).translate(cx, -3, cz), mats.farGround, { receive: true }));
   // The city's own footing (the grid's extent) is pale concrete; the land beyond it is darker, so the city has an edge and a horizon.
@@ -143,6 +141,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
   mats.post = new THREE.MeshStandardMaterial({ color: '#7D838C', roughness: 0.7, metalness: 0.2, envMapIntensity: ENV_INTENSITY });
   mats.lamp = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
   let lampGeo = null, bodyGeo = null;
+  const touchHead = (part, from, to) => (part === 'body' ? bodyGeo : lampGeo).index.addUpdateRange(from, to - from);
   const sigFlat = new Float32Array(sig.heads.length * 3);
   sig.heads.forEach((h, i) => { sigFlat[i * 3] = h.x; sigFlat[i * 3 + 2] = h.z; });
   if (sig.lamps.list.length) {
@@ -186,7 +185,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
   heatGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
   heatGeo.setAttribute('color', new THREE.BufferAttribute(hCol, 3));
   heatGeo.setIndex(new THREE.BufferAttribute(hIdx, 1));
-  mats.heat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); // not tone mapped, so the heat stays as readable as its colours
+  mats.heat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false }); // forceSinglePass: a transparent double-sided material is otherwise drawn twice and recompiled every frame; not tone mapped, so the heat stays as readable as its colours
   const heatMesh = new THREE.Mesh(heatGeo, mats.heat);
   heatMesh.frustumCulled = false; heatMesh.renderOrder = 1;
   scene.add(heatMesh);
@@ -200,6 +199,9 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
   const camera = new THREE.PerspectiveCamera(38, 1.6, radius * 0.05, cameraFar(radius));
   const view = { yaw: 0.6, pitch: 0.95, dist: radius * 1.25 };
   let queued = 0, dead = false;
+  const headScratch = []; // the signal heads hidden this frame, reused
+  const clipCache = new Map(); // the chase camera's wall clip on a 50 ms grid of the trip, kept for one trip and one aspect
+  const CLIP = { margin: 2, minY: ROAD_Y + 2.7, cache: clipCache };
   let cuts = []; // footage cam=auto: the overhead cuts (cuts.js), on the seek clock
   let chase = false, taxi = null, trail = null, trailPts = null, play = null, mapView = false;
   let taxiB = null, trailB = null, trailPtsB = null; // the second car of a race
@@ -217,15 +219,21 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     return { span, v: new THREE.Vector3(l.x, 45, -l.y) };
   });
   const tmp = new THREE.Vector3(), corner = new THREE.Vector3(), taxiBox = new THREE.Box3();
+  // The canvas's box in the label layer's pixels. Both move together on a scroll, so it is read once and again only when the stage changes size or position.
+  let box = null;
+  const labelBox = () => {
+    if (!box) { const cr = canvas.getBoundingClientRect(), br = labelEl.getBoundingClientRect(); box = { x: cr.left - br.left, y: cr.top - br.top, w: cr.width, h: cr.height }; }
+    return box;
+  };
   const placeLabels = () => {
     if (!labelEl || !labels.length) return;
-    const cr = canvas.getBoundingClientRect(), br = labelEl.getBoundingClientRect();
+    const b = labelBox();
     for (const { span, v } of labels) {
       tmp.copy(v).project(camera);
       const hide = tmp.z > 1 || Math.abs(tmp.x) > 1 || Math.abs(tmp.y) > 1;
       span.style.display = hide ? 'none' : '';
       if (hide) continue;
-      const x = cr.left - br.left + (tmp.x * 0.5 + 0.5) * cr.width, y = cr.top - br.top + (0.5 - tmp.y * 0.5) * cr.height;
+      const x = b.x + (tmp.x * 0.5 + 0.5) * b.w, y = b.y + (0.5 - tmp.y * 0.5) * b.h;
       span.style.transform = `translate(${x}px, ${y}px) translate(-50%, -120%)`;
     }
   };
@@ -251,11 +259,10 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
       shot = overheadShot([play.state.x, play.state.z], { aspect: camera.aspect, spread: cut.spread }); // one height for the whole cut
     }
     if (play && phase !== 'map' && !mapView && !cut) { // keep the camera out of buildings and above the road
-      const clip = { margin: 2, minY: ROAD_Y + 2.7 };
       const line = (t) => { const s = chaseAt(t); return { pos: s.pos, target: [s.target[0], ROAD_Y, s.target[2]] }; }; // the chase camera and the taxi it looks at
-      if (phase === 'chase') shot = { ...shot, pos: clipEased(line, play.t, world, city.cellM, clip).pos }; // the pull-in eased over +-0.5 s of the trip (a pure function of the trip time)
+      if (phase === 'chase') shot = { ...shot, pos: clipEased(line, play.t, world, city.cellM, CLIP).pos }; // the pull-in eased over +-0.5 s of the trip (a pure function of the trip time)
       else { // the swoop and pullback: the director's crane between the clipped chase pose at the chase boundary and the map shot, held over the roofs (never pulled toward the taxi)
-        const bt = phase === 'swoop' ? 0 : play.driveMs, from = { ...chaseAt(bt), pos: clipEased(line, bt, world, city.cellM, clip).pos };
+        const bt = phase === 'swoop' ? 0 : play.driveMs, from = { ...chaseAt(bt), pos: clipEased(line, bt, world, city.cellM, CLIP).pos };
         shot = shotAt(phase, play.t, mapShot, from, { reduced: !motionAllowed(), roof: (x, z) => roofAt(world, city.cellM, x, z), ...(phase === 'pullback' && play.driveMs < play.track.total ? { push: (x, z, y) => wallPush(world, city.cellM, x, z, y) } : {}) }); // the sideways drift is only for a pull-back from a drive cut short (maxms)
       }
     }
@@ -263,8 +270,9 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     const look = mapView || cut ? 'map' : phase; // the Map view toggle looks like the map: its fog and heat, not the chase's
     Object.assign(scene.fog, fogFor(1 - heatOpacity(look, play ? play.t : 0), radius, phone)); // the same 0..1 curve as the heat fade
     mats.heat.opacity = play ? heatOpacity(look, play.t) : 1; // the heat is for the map; it fades out in the chase
-    if (play && taxi) focusShadow(phase !== 'map', taxi.position.x, taxi.position.z);
-    else focusShadow(false);
+    heatMesh.visible = mats.heat.opacity > 0;
+    if (play && taxi) focusShadow(1 - heatOpacity(phase, play.t), taxi.position.x, taxi.position.z); // the same 0..1 curve as the fog and the heat, so the city's shadows stay through the swoop
+    else focusShadow(0);
     if (camera.fov !== shot.fov || camera.near !== near) { camera.fov = shot.fov; camera.near = near; camera.updateProjectionMatrix(); }
     for (const p of pins) { // street-sized in the chase, and faded out when the camera is right beside the pin so it never fills the lens
       const base = phase === 'chase' ? 0.15 : phase === 'map' ? 1 : phase === 'swoop' ? 1 - 0.85 * Math.min(1, play.t / SWOOP_MS) : 0.15 + 0.85 * Math.min(1, play.t / PULLBACK_MS);
@@ -273,8 +281,8 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     }
     const chaseCam = play && phase !== 'map' ? [shot.pos[0], shot.pos[2]] : null, taxiXZ = play && taxi ? [taxi.position.x, taxi.position.z] : null;
     clearTrees(chaseCam, taxiXZ);
-    const hiddenHeads = chaseCam && taxiXZ ? treesToHide(sigFlat, chaseCam, taxiXZ, 12, 4) : [];
-  if (bodyGeo && hideHeads(sig, hiddenHeads)) { bodyGeo.index.needsUpdate = true; lampGeo.index.needsUpdate = true; hiddenLamps = new Set(hiddenHeads.flatMap((i) => { const [a, b] = sig.heads[i].lamps; return Array.from({ length: (b - a) / 6 }, (_, k) => a / 6 + k); })); paintGlow(); } // signal poles between the camera and the taxi
+    const hiddenHeads = chaseCam && taxiXZ ? treesToHide(sigFlat, chaseCam, taxiXZ, 12, 4, headScratch) : (headScratch.length = 0, headScratch);
+    if (bodyGeo && hideHeads(sig, hiddenHeads, touchHead)) { bodyGeo.index.needsUpdate = true; lampGeo.index.needsUpdate = true; hiddenLamps = new Set(hiddenHeads.flatMap((i) => { const [a, b] = sig.heads[i].lamps; return Array.from({ length: (b - a) / 6 }, (_, k) => a / 6 + k); })); paintGlow(); } // signal poles between the camera and the taxi
     furniture.setOverhead(!!cut); // from straight above the L deck, its trains and the tree crowns would hide the taxi
     if (play) play.overhead = cut ? { clear: 2.1 * TAXI_SCALE * CUT_TAXI_SCALE * (canvas.clientHeight / (2 * shot.pos[1] * Math.tan((shot.fov * Math.PI) / 360))) + 6 } : null; // the drawn taxi's half length in pixels: tags stay clear of it
     if (taxi && !play?.race) taxi.scale.setScalar(TAXI_SCALE * (cut ? CUT_TAXI_SCALE : 1)); // the taxi is drawn bigger in an overhead cut so it reads from that height
@@ -290,6 +298,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
+    clipCache.clear(); box = null;
     applyInset();
     draw();
   };
@@ -418,11 +427,10 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     placeCar(taxi, trail, trailPts, taxiMaker, a.track.frames, rs.cars[0].state);
     placeCar(taxiB, trailB, trailPtsB, taxiMakerB, b.track.frames, rs.cars[1].state);
     raceTags.forEach((span, i) => { // each name tag sits above its car, in its car's colour
-      const t = i ? taxiB : taxi;
+      const t = i ? taxiB : taxi, b = labelBox();
       tmp.set(t.position.x, 14, t.position.z).project(camera);
-      const cr = canvas.getBoundingClientRect(), br = labelEl.getBoundingClientRect();
       span.style.display = tmp.z > 1 ? 'none' : '';
-      span.style.transform = `translate(${cr.left - br.left + (tmp.x * 0.5 + 0.5) * cr.width}px, ${cr.top - br.top + (0.5 - tmp.y * 0.5) * cr.height}px) translate(-50%, -100%)`;
+      span.style.transform = `translate(${b.x + (tmp.x * 0.5 + 0.5) * b.w}px, ${b.y + (0.5 - tmp.y * 0.5) * b.h}px) translate(-50%, -100%)`;
     });
     play.state = rs;
     setLights(rs.tick);
@@ -432,15 +440,15 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     if (!labelEl || !taxi) return null;
     tmp.set(taxi.position.x, 6, taxi.position.z).project(camera);
     if (tmp.z > 1) return null;
-    const cr = canvas.getBoundingClientRect(), br = labelEl.getBoundingClientRect();
-    const sy = (v) => cr.top - br.top + (0.5 - v.y * 0.5) * cr.height;
+    const b = labelBox();
+    const sy = (v) => b.y + (0.5 - v.y * 0.5) * b.h;
     let top = Infinity, bottom = -Infinity; // the drawn taxi's box on screen (its bounding box's corners), so a phone tag can stay off its roof; only a phone-width layout uses it
     if (narrowScreen()) {
       taxiBox.makeEmpty(); for (const part of taxi.children) if (!part.userData.flat) taxiBox.expandByObject(part); // not the flat contact shadow
       const b = taxiBox;
       for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const p = corner.set(x, y, z).project(camera); if (p.z <= 1) { top = Math.min(top, sy(p)); bottom = Math.max(bottom, sy(p)); } }
     }
-    return { x: cr.left - br.left + (tmp.x * 0.5 + 0.5) * cr.width, y: sy(tmp), ...(top < bottom ? { top, bottom } : {}) };
+    return { x: b.x + (tmp.x * 0.5 + 0.5) * b.w, y: sy(tmp), ...(top < bottom ? { top, bottom } : {}) };
   };
   // One frame at time `now`. Every time-dependent value here (elapsed, taxi, camera, lights tick, head bob) derives from `now`, so a manual clock gives pure frames.
   const frame = (now) => {
@@ -499,6 +507,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     // track: drive.js driveTrack; events: events.js tripEvents (the page reads those; the stage only needs the track).
     playTrip({ track, events, people, offences, driveMs, onFrame, onDone, onHonk } = {}) { // driveMs: footage maxms, cut the drive here (the pullback still plays)
       stopRoute();
+      clipCache.clear(); box = null;
       const frames = track.frames;
       taxi = taxiMaker.make();
       taxi.traverse((o) => { o.castShadow = !o.userData.flat; });
@@ -528,6 +537,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     // race: race.js raceTracks. Two taxis from the same pickup on one clock; onFrame gets the raceStateAt result.
     playRace({ race, onFrame, onDone } = {}) {
       stopRoute();
+      clipCache.clear(); box = null;
       const make = (maker, mat, frames) => {
         const tx = maker.make(), pts = new Float32Array((frames.length + 1) * 3);
         tx.traverse((o) => { o.castShadow = !o.userData.flat; });
@@ -569,7 +579,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock) {
     // The Map view toggle: the high map camera while the taxi drives, instead of the chase.
     setMapView(on) { mapView = !!on; if (!play) draw(); },
     setCuts(list) { cuts = list ?? []; }, // footage cam=auto: overheadCuts result
-    setInset(px, topPx = 0) { inset = Math.max(0, px || 0); insetTop = inset > 0 ? Math.max(0, topPx || 0) : 0; applyInset(); draw(); },
+    setInset(px, topPx = 0) { box = null; inset = Math.max(0, px || 0); insetTop = inset > 0 ? Math.max(0, topPx || 0) : 0; applyInset(); draw(); },
     clearRoute() { stopRoute(); draw(); },
     setChase(on) { chase = !!on && motionAllowed(); }, // on: a trip starts in the chase view, with no swoop in or out
     setShot(name) { chase = name === 'chase' && motionAllowed(); },

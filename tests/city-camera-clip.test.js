@@ -106,6 +106,16 @@ describe('clipEased', () => {
   it('is pure in ms', () => {
     expect(clipEased(walk, 1234, world, cellM)).toEqual(clipEased(walk, 1234, world, cellM));
   });
+  it('with a cache, a frame reads samples already taken: stepping 10 ms asks the camera for at most 2 new poses, and gives the same answer as with no cache', () => {
+    let calls = 0;
+    const counted = (ms) => { calls++; return walk(ms); };
+    const cache = new Map();
+    clipEased(counted, 1000, world, cellM, { cache });
+    calls = 0;
+    const out = clipEased(counted, 1010, world, cellM, { cache });
+    expect(calls).toBeLessThanOrEqual(2);
+    expect(out).toEqual(clipEased(walk, 1010, world, cellM));
+  });
 });
 
 describe('cellHeights', () => {

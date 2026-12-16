@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { motionAllowed, routeFrames, lightPhase, chaseCamera, heatColour, frameAt, TICK_MS, tickMsFor } from '../games/city/playback.js';
 import { loadWorld, lightRed, analyzeRoute, rewardsOf } from '../games/city/sim.js';
 import { cellCentre } from '../games/city/geometry.js';
@@ -97,7 +97,18 @@ describe('motionAllowed', () => {
     expect(motionAllowed(undefined)).toBe(true);
     expect(motionAllowed()).toBe(true);
   });
+  it('asks matchMedia once and still follows a changed preference', async () => {
+    const mq = { matches: false }, ask = vi.fn(() => mq);
+    vi.stubGlobal('matchMedia', ask);
+    vi.resetModules();
+    const fresh = (await import('../games/city/playback.js')).motionAllowed;
+    expect(fresh()).toBe(true);
+    mq.matches = true;
+    expect(fresh()).toBe(false);
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe('heatColour', () => {
   it('is monotonic in count and safe when max is 0', () => {

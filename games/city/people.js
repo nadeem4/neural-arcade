@@ -145,18 +145,21 @@ export function bakePeople(world, city, events, { seed = 1, count = POPULATION }
   const centre = (c) => cellCentre(c % world.cols, Math.floor(c / world.cols), city);
   const scares = [], scared = new Map();
 
-  // Position of person id at time t, without any jump.
-  const base = (id, t) => {
+  const cx = (c) => ((c % world.cols) + 0.5) * city.cellM, cz = (c) => -(city.rows - 1 - Math.floor(c / world.cols) + 0.5) * city.cellM;
+  const pose = {}; // fillPoses reads each person into this one object
+  // Position of person id at time t, without any jump, written into o.
+  const base = (id, t, o = {}) => {
     const { ts, cs, ox, oz } = folk[id];
     let lo = 0, hi = ts.length - 1;
     const park = (c) => (world.kind[c] === PARK ? SURF_PARK : SURF_WALK);
-    if (t >= ts[hi]) { const [x, z] = centre(cs[hi]); return { x: x + ox, z: z + oz, walking: false, surface: park(cs[hi]) }; }
-    if (t <= 0) { const [x, z] = centre(cs[0]); return { x: x + ox, z: z + oz, walking: false, surface: park(cs[0]) }; }
+    if (t >= ts[hi]) { o.x = cx(cs[hi]) + ox; o.z = cz(cs[hi]) + oz; o.walking = false; o.surface = park(cs[hi]); return o; }
+    if (t <= 0) { o.x = cx(cs[0]) + ox; o.z = cz(cs[0]) + oz; o.walking = false; o.surface = park(cs[0]); return o; }
     while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ts[mid] <= t) lo = mid; else hi = mid; }
-    const [ax, az] = centre(cs[lo]), [bx, bz] = centre(cs[lo + 1]);
     const u = (t - ts[lo]) / (ts[lo + 1] - ts[lo]);
     const hop = folk[id].isHop[lo + 1] && u > 0 && u < 1;
-    return { x: ax + (bx - ax) * u + ox, z: az + (bz - az) * u + oz, walking: cs[lo] !== cs[lo + 1], surface: hop ? SURF_CROSS : park(u < 0.5 ? cs[lo] : cs[lo + 1]) };
+    o.x = cx(cs[lo]) + (cx(cs[lo + 1]) - cx(cs[lo])) * u + ox; o.z = cz(cs[lo]) + (cz(cs[lo + 1]) - cz(cs[lo])) * u + oz;
+    o.walking = cs[lo] !== cs[lo + 1]; o.surface = hop ? SURF_CROSS : park(u < 0.5 ? cs[lo] : cs[lo + 1]);
+    return o;
   };
 
   // Scares: on a footpath or park step, anyone not yet scared within SCARE_M of the step's path.
@@ -191,7 +194,7 @@ export function bakePeople(world, city, events, { seed = 1, count = POPULATION }
     // Fills out.x, z, y (hop height), walking and scared for every person at trip time t. opts.noJump leaves the jump off.
     fillPoses(t, out, { noJump = false } = {}) {
       for (let id = 0; id < n; id++) {
-        const p = base(id, t);
+        const p = base(id, t, pose);
         const sc = noJump ? null : scared.get(id);
         const u = sc ? Math.max(0, Math.min(1, (t - sc.tick) / JUMP_TICKS)) : 0;
         out.x[id] = p.x + (sc ? sc.dx * JUMP_M * u : 0);

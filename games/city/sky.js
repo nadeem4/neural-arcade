@@ -19,12 +19,19 @@ export function sunUv([x, y, z]) {
   return { u: ((phi / (2 * Math.PI)) % 1 + 1) % 1, v: Math.acos(Math.max(-1, Math.min(1, y))) / Math.PI };
 }
 
-// The sun's placement for the shadow camera: the same direction on the map and in the chase; the shadow box covers the whole city
-// on the map and a patch around the taxi (x, z) in the chase.
-export function sunPlacement({ chase, radius, cx, cz, x = cx, z = cz }) {
-  const d = sunDirection(), dist = chase ? 300 : radius * 1.8;
-  const half = chase ? 160 : radius;
-  return { position: [x + d[0] * dist, d[1] * dist, z + d[2] * dist], target: [x, 0, z], half, far: chase ? 700 : radius * 4 };
+// The sun's placement for the shadow camera: the same direction on the map and in the chase. `chase` is 0 (map) to 1 (chase), or a boolean: the shadow box
+// covers the whole city at 0 and a patch around the taxi (x, z) at 1, and eases between, with the same curve as the fog. The light's target moves in whole
+// shadow texels (mapSize across the box) along the light's own right and up axes, so shadow edges do not crawl as the taxi moves.
+export function sunPlacement({ chase, radius, cx, cz, x = cx, z = cz, mapSize = 2048 }) {
+  const k = +chase, mix = (a, b) => a + (b - a) * k, d = sunDirection();
+  const dist = mix(radius * 1.8, 300), half = mix(radius, 160), far = mix(radius * 4, 700);
+  const tx = mix(cx, x), tz = mix(cz, z), texel = (2 * half) / mapSize;
+  const rl = Math.hypot(d[0], d[2]), right = [d[2] / rl, 0, -d[0] / rl]; // (0, 1, 0) x d, the light camera's x axis
+  const up = [d[1] * right[2] - d[2] * right[1], d[2] * right[0] - d[0] * right[2], d[0] * right[1] - d[1] * right[0]]; // d x right
+  const r = tx * right[0] + tz * right[2], u = tx * up[0] + tz * up[2];
+  const dr = Math.round(r / texel) * texel - r, du = Math.round(u / texel) * texel - u;
+  const target = [tx + right[0] * dr + up[0] * du, up[1] * du, tz + right[2] * dr + up[2] * du];
+  return { position: [target[0] + d[0] * dist, target[1] + d[1] * dist, target[2] + d[2] * dist], target, half, far };
 }
 
 // Distance fog, as multiples of the city radius: wide on the map (k = 0), close in the chase (k = 1, closer on a phone),

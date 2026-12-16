@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import * as THREE from '../assets/vendor/three/three.module.min.js';
+import { buildFurniture } from '../games/city/scene-furniture.js';
 import { furnitureTier } from '../games/city/quality.js';
 import { Y_ROAD, Y_WALK } from '../games/city/street-model.js';
 import { headPlacement } from '../games/city/signal-heads.js';
@@ -239,6 +241,29 @@ describe('furnitureTier', () => {
   });
 });
 
+describe('hiding trees near the chase camera', () => {
+  it('hides what blocks the view, restores it when the camera moves or goes, and sends only the matrices that changed', () => {
+    const scene = new THREE.Scene();
+    // trees at world (0, 0), (100, -50) and (100, 0): [x, y] with z = -y
+    const furn = buildFurniture({ scene, city: { trees: [[0, 0], [100, 50], [100, 0]], roads: [] }, furnitureTier: furnitureTier({ phone: false }) });
+    const trunks = scene.children.find((o) => o.isInstancedMesh), att = trunks.instanceMatrix, start = att.array.slice();
+    const sent = () => { const s = att.updateRanges.map((r) => r.start / 16).sort(); att.clearUpdateRanges(); return s; };
+    const zero = (i) => att.array[i * 16] === 0 && att.array[i * 16 + 5] === 0; // scaled to nothing
+    furn.clearTrees([0, 0], [200, 0]); // the tree at the camera and the one on the line to the taxi
+    expect([zero(0), zero(1), zero(2)]).toEqual([true, false, true]);
+    expect(sent()).toEqual([0, 2]);
+    furn.clearTrees([100, -50], [200, -50]);
+    expect([zero(0), zero(1), zero(2)]).toEqual([false, true, false]);
+    expect(sent()).toEqual([0, 1, 2]);
+    furn.clearTrees([100, -50], [200, -50]);
+    expect(sent()).toEqual([]);
+    furn.clearTrees(null, null);
+    expect(sent()).toEqual([1]);
+    expect(att.array).toEqual(start);
+    furn.dispose();
+  });
+});
+
 describe('scene wiring', () => {
   const scene = readFileSync(new URL('../games/city/scene.js', import.meta.url), 'utf8');
   const furn = readFileSync(new URL('../games/city/scene-furniture.js', import.meta.url), 'utf8');
@@ -249,9 +274,7 @@ describe('scene wiring', () => {
   });
   it('draws the paired L, hides lamps, trees and L parts near the chase camera, and disposes every instanced mesh', () => {
     expect(furn).toContain('pairRails(');
-    expect(furn).toContain('treesToHide(');
     expect(furn).toContain('for (const m of meshes) m.dispose()');
-    expect(furn.split('= hider(').length - 1).toBe(3); // lamps, trees and the L
     expect(scene).not.toContain("'leaf']");
   });
   it('the lamp heads glow untoned on desktop; nothing random or timed', () => {

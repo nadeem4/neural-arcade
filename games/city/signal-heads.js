@@ -3,6 +3,7 @@
 import { linearRgb } from './buildings-model.js';
 import { Y_ROAD, roadWidth } from './street-model.js';
 import { headAxis } from './signals.js';
+import { diffSorted } from './scene-math.js';
 
 const POLE_H = 9, POLE_W = 0.5, ARM_W = 0.3, ARM_MAX = 7, KERB_GAP = 0.6, BOX_ALONG = 1.1, BOX_ACROSS = 1.3, BOX_H = 3.4, LAMP = 0.8, LAMP_OUT = 0.04;
 const COLOURS = {
@@ -87,18 +88,19 @@ export function buildSignalHeads(heads, roads) {
   };
 }
 
-// Hides the heads whose indices are in `hidden` (collapses their triangles to nothing) and restores the rest, in place on the two index arrays.
-// Returns false when the hidden set is what it already was. The caller marks the geometry's index as needing an update after a true.
-export function hideHeads(sig, hidden) {
-  const key = hidden.join(',');
-  if (key === (sig.hiddenKey ?? '')) return false;
+// Hides the heads whose indices are in `hidden` (ascending; collapses their triangles to nothing) and restores the rest, in place on the two index arrays.
+// Returns false when the hidden set is what it already was. touch(part, start, end) is called for each index range that changed, so the caller can send only those to the GPU.
+export function hideHeads(sig, hidden, touch = () => {}) {
   sig.keep ??= { body: sig.body.indices.slice(), lamps: sig.lamps.indices.slice() };
-  for (const part of ['body', 'lamps']) {
-    sig[part].indices.set(sig.keep[part]);
-    for (const i of hidden) sig[part].indices.fill(0, sig.heads[i][part][0], sig.heads[i][part][1]);
-  }
-  sig.hiddenKey = key;
-  return true;
+  const changed = diffSorted(sig.hidden ?? [], hidden, (i, gone) => {
+    for (const part of ['body', 'lamps']) {
+      const [from, to] = sig.heads[i][part];
+      if (gone) sig[part].indices.fill(0, from, to); else sig[part].indices.set(sig.keep[part].subarray(from, to), from);
+      touch(part, from, to);
+    }
+  });
+  if (changed) sig.hidden = hidden.slice();
+  return changed;
 }
 
 // Colour every lamp for the states { 0: 'stop' | 'go', 1: ... } by axis: red lit on stop, green lit on go, amber always dim.
