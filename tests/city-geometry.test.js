@@ -117,6 +117,15 @@ describe('buildBuildings: real heights, UVs, roofs, details', () => {
     for (const k of ['positions', 'normals', 'wallUv', 'colors', 'facA', 'facB']) for (const v of g[k]) expect(Number.isFinite(v)).toBe(true);
     for (const i of g.indices) expect(i).toBeLessThan(n);
   });
+  it('writes the facade kind index into the fourth facB number, one value per kind', () => {
+    const kinds = [['glass', 0], ['metal', 1], ['concrete', 2], ['stone', 3], ['brick', 4]];
+    for (const [material, want] of kinds) {
+      const g = buildBuildings([full(0, 0, 20, 20, { h: 30, material })]);
+      const wall = new Set(); // roofs carry no facade numbers (all zero), so read only the wall vertices: window top above 1 m
+      for (let i = 0; i < g.facB.length; i += 4) if (g.facB[i + 1] > 1) wall.add(g.facB[i + 3]);
+      expect([...wall]).toEqual([want]);
+    }
+  });
   it('colours vary across a real set of buildings (not one tan)', () => {
     const g = buildBuildings([0, 1, 2, 3, 4, 5, 6, 7].map((i) => full(i * 30, 0, 20, 20, { h: i < 4 ? 120 : 10 })));
     const seen = new Set();

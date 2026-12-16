@@ -72,4 +72,4 @@ The site is plain HTML, CSS and JavaScript ES modules with no build step. Every 
 
 ## Credits
 
-Pixel and dungeon art by [Kenney](https://kenney.nl) (CC0). Reward City cars from the [Kenney](https://kenney.nl) Car Kit (CC0). Outpost models from the [KayKit](https://kaylousberg.com) Space Base Bits (CC0). Robot physics by [MuJoCo](https://mujoco.org) 4.1.0 (Apache-2.0). Reward City map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License. 3D by [three.js](https://threejs.org) r160 (MIT).
+Pixel and dungeon art by [Kenney](https://kenney.nl) (CC0). Reward City cars from the [Kenney](https://kenney.nl) Car Kit, its sky from [Poly Haven](https://polyhaven.com) and its ground textures from [ambientCG](https://ambientcg.com) (all CC0). Outpost models from the [KayKit](https://kaylousberg.com) Space Base Bits (CC0). Robot physics by [MuJoCo](https://mujoco.org) 4.1.0 (Apache-2.0). Reward City map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License. 3D by [three.js](https://threejs.org) r160 (MIT).

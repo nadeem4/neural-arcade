@@ -1,13 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { skyColours, sunDirection, sunUv, cloudLayout, fogFor, heatOpacity } from '../games/city/sky.js';
+import { skyColours, sunDirection, sunUv, fogFor, heatOpacity } from '../games/city/sky.js';
 
 describe('skyColours', () => {
   it('is one fixed late-afternoon palette, whatever the page theme', () => {
     expect(skyColours()).toEqual(skyColours());
-    for (const k of ['top', 'bottom', 'sun', 'sunGlow']) expect(skyColours()[k]).toMatch(/^#[0-9A-Fa-f]{6}$/);
-  });
-  it('the bottom of the sky is the haze colour, so the horizon meets the fog with no peach band', () => {
-    expect(skyColours().bottom).toBe(skyColours().haze);
+    for (const k of ['haze', 'sun', 'sunGlow']) expect(skyColours()[k]).toMatch(/^#[0-9A-Fa-f]{6}$/);
   });
 });
 
@@ -19,17 +16,10 @@ describe('neutral daylight (no orange cast)', () => {
     expect(g).toBeGreaterThanOrEqual(0xDC);
     expect(r - b).toBeLessThanOrEqual(0x30);
   });
-  it('the sky is a clear blue overhead and a lighter blue between, fading to the haze at the horizon', () => {
-    const { top, mid, bottom } = skyColours();
-    const [tr, , tb] = rgb(top), [mr, , mb] = rgb(mid), [br, , bb] = rgb(bottom);
-    expect(tb - tr).toBeGreaterThan(60);
-    expect(mb - mr).toBeGreaterThan(20);
-    expect(bb).toBeGreaterThanOrEqual(br); // light blue at the horizon, not warm
-  });
-  it('the haze (fog and lower dome) is a light blue and the sky fill from above is near neutral, so shade is not blue', () => {
+  it('the haze (fog and lower dome) is a light grey-blue and the sky fill from above is near neutral, so shade is not blue', () => {
     const [r, , b] = rgb(skyColours().haze);
     expect(b - r).toBeGreaterThan(10);
-    expect(Math.min(r, b)).toBeGreaterThan(0xB0);
+    expect(Math.min(r, b)).toBeGreaterThan(0x80);
     const [hr, , hb] = rgb(skyColours().hemiSky);
     expect(hb - hr).toBeLessThanOrEqual(0x14);
   });
@@ -59,17 +49,6 @@ describe('sunUv', () => {
     const { u, v } = sunUv(sunDirection());
     expect(u).toBeGreaterThanOrEqual(0); expect(u).toBeLessThan(1);
     expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(0.5);
-  });
-});
-
-describe('cloudLayout', () => {
-  it('is deterministic and has the requested count', () => {
-    expect(cloudLayout(6)).toEqual(cloudLayout(6));
-    expect(cloudLayout(6)).toHaveLength(6);
-    expect(cloudLayout(0)).toEqual([]);
-  });
-  it('keeps clouds above the horizon with a positive size', () => {
-    for (const c of cloudLayout(6)) { expect(c.dir[1]).toBeGreaterThan(0.1); expect(Math.hypot(...c.dir)).toBeCloseTo(1, 6); expect(c.size).toBeGreaterThan(0); }
   });
 });
 

@@ -7,8 +7,6 @@ describe('tierFor', () => {
   it('phone tier is lighter on every field', () => {
     expect(phone.shadowSize).toBeLessThan(desk.shadowSize);
     expect(phone.pixelRatio).toBeLessThan(desk.pixelRatio);
-    expect(phone.cloudCount).toBeLessThan(desk.cloudCount);
-    expect(phone.facadeDetail).toBeLessThan(desk.facadeDetail);
     expect(desk.roofBoxes).toBe(true);
     expect(phone.roofBoxes).toBe(false);
     expect(desk.laneDashes && desk.arrows).toBe(true);
@@ -20,8 +18,8 @@ describe('tierFor', () => {
     expect(phone.softShadows).toBe(false);
   });
   it('holds the plan values', () => {
-    expect(desk).toEqual({ shadowSize: 2048, pixelRatio: 2, cloudCount: 6, facadeDetail: 2, roofBoxes: true, softShadows: true, laneDashes: true, arrows: true, peopleDrawn: 60, bloom: true });
-    expect(phone).toEqual({ shadowSize: 1024, pixelRatio: 1.5, cloudCount: 3, facadeDetail: 1, roofBoxes: false, softShadows: false, laneDashes: false, arrows: false, peopleDrawn: 24, bloom: false });
+    expect(desk).toEqual({ shadowSize: 2048, pixelRatio: 2, anisotropy: 8, roofBoxes: true, softShadows: true, laneDashes: true, arrows: true, peopleDrawn: 60, bloom: true });
+    expect(phone).toEqual({ shadowSize: 1024, pixelRatio: 1.5, anisotropy: 2, roofBoxes: false, softShadows: false, laneDashes: false, arrows: false, peopleDrawn: 24, bloom: false });
   });
   it('reduced motion never makes a tier heavier', () => {
     expect(tierFor({ phone: false, reducedMotion: true }).shadowSize).toBeLessThanOrEqual(desk.shadowSize);
