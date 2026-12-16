@@ -8,7 +8,7 @@ import { treesToHide, diffSorted } from './scene-math.js';
 import { headPlacement } from './signal-heads.js';
 import { createGlow, LAMP_GLOW } from './glow.js';
 import { pickLine, trainPath, trainsAt, TRAIN } from './trains.js';
-import { treeSpecs, crownBlobs, lampSpecs, propSpecs, pairRails, railParts, RAIL_COLOURS, SURFACE } from './street-furniture.js';
+import { treeSpecs, crownBlobs, lampSpecs, propSpecs, propsClearOfRoute, pairRails, railParts, RAIL_COLOURS, SURFACE } from './street-furniture.js';
 import { Y_WALK } from './street-model.js';
 
 const LAMP_H = 9, POLE_H = SURFACE.lampBase + LAMP_H - SURFACE.grass, TRUNK_Y = SURFACE.grass, GLOW = '#ffb866';
@@ -102,16 +102,26 @@ export function buildFurniture({ scene, city, furnitureTier: tier, props = null,
     clearTrees = (cam, taxiAt) => { if (run(cam, taxiAt)) { trunks.instanceMatrix.needsUpdate = true; crowns.instanceMatrix.needsUpdate = true; } };
   }
 
+  let clearRoute = () => {};
   // Props: a dumpster, a cone or a barrier here and there on the pavement, one InstancedMesh per kind (street-kit.js has the models, propSpecs decides where).
   if (props) {
-    const spots = propSpecs(city, [...specs, ...lamps, ...poles]);
+    const spots = propSpecs(city, [...treeSpecs(city.trees ?? []), ...lamps, ...poles]);
+    const kinds = [];
     Object.values(props.geometries).forEach((geo, kind) => {
       const mine = spots.filter((s) => s.kind === kind);
       if (!mine.length) return;
       const prop = mesh(new THREE.InstancedMesh(geo, props.material, mine.length));
       mine.forEach((s, i) => place(prop, i, s.x, Y_WALK, s.z, s.rot, 1, 1, 1));
       scene.add(prop);
+      kinds.push({ prop, mine });
     });
+    clearRoute = (cells) => {
+      for (const { prop, mine } of kinds) {
+        const kept = cells ? new Set(propsClearOfRoute(mine, cells, city)) : null;
+        mine.forEach((s, i) => { if (kept && !kept.has(s)) nothing(prop, i); else place(prop, i, s.x, Y_WALK, s.z, s.rot, 1, 1, 1); });
+        prop.instanceMatrix.needsUpdate = true;
+      }
+    };
   }
 
   // The L: every box of every rail entry (two-track lines paired into one) in one InstancedMesh, coloured per instance.
@@ -156,6 +166,8 @@ export function buildFurniture({ scene, city, furnitureTier: tier, props = null,
 
   return {
     setTrains,
+    // A trip hides the props on the cells it drives (cells: grid indices); null brings them back.
+    clearRoute(cells) { clearRoute(cells); },
     // The overhead shot looks straight down, so the L, its trains and the tree crowns would sit on top of the taxi: hide them while it is on.
     setOverhead(on) { for (const m of [railMesh, trains, trunks, crowns]) if (m) m.visible = !on; },
     // In the chase (cam is the camera's [x, z], taxiAt the taxi's), hide what would block the view; null cam brings everything back.

@@ -77,7 +77,7 @@ function nudgeOut(p, roads) {
 // ---- Props ----
 // A dumpster, cone or barrier on about one footpath cell in thirty-three, at a seeded spot in the cell. A spot is dropped within PROP_ROAD_GAP of a lane,
 // within PROP_GAP of a tree, lamp or signal pole (`avoid`, a list of {x, z}) or within PROP_CROSSING_GAP of a crossing, so none stands in a road or on something else.
-export const PROP_KINDS = 3, PROP_CHANCE = 0.03, PROP_ROAD_GAP = 1.5, PROP_GAP = 3, PROP_CROSSING_GAP = 8;
+const PROP_KINDS = 3, PROP_CHANCE = 0.03, PROP_ROAD_GAP = 1.5, PROP_GAP = 3, PROP_CROSSING_GAP = 8;
 export function propSpecs(city, avoid = []) {
   const out = [], { cols, rows, cellM } = city, roads = city.roads ?? [], crossings = (city.crossings ?? []).map((c) => ({ x: c.x, z: -c.y }));
   for (let r = 0; r < rows; r++) {
@@ -93,6 +93,12 @@ export function propSpecs(city, avoid = []) {
   }
   return out;
 }
+
+// The props that do not stand on a cell the taxi drives (cells: grid indices), so a trip never drives through one.
+export const propsClearOfRoute = (spots, cells, city) => {
+  const on = new Set(cells);
+  return spots.filter((s) => !on.has((city.rows - 1 - Math.floor(-s.z / city.cellM)) * city.cols + Math.floor(s.x / city.cellM)));
+};
 
 // ---- The L ----
 const DECK_W = 4.8, DECK_T = 0.6, GIRDER_W = 0.4, GIRDER_H = 1.2, GAUGE = 0.75, RAIL_W = 0.18, RAIL_H = 0.25;

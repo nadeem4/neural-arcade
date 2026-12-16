@@ -22,16 +22,16 @@ const STRAIGHT = 0.6;           // chance to keep walking straight when a person
 export const POPULATION = 60;
 
 // The walk frame (0 to frames - 1) a character type shows at trip time t. Everyone of one type shares the frame, so each frame of a type is one instanced mesh; types are offset so two of them are not in step.
-export const WALK_CYCLES_PER_TICK = 1.5;
+const WALK_CYCLES_PER_TICK = 1.5;
 export const walkFrame = (t, type, frames) => Math.floor(((((t * WALK_CYCLES_PER_TICK + type * 0.37) % 1) + 1) % 1) * frames);
 
-// Writes into yaw (radians about y, 0 faces +z) the way each person faces: along the last move seen at t or up to 16 ticks before it.
+// Writes into yaw (radians about y, 0 faces +z) the way each person faces: along the move at t, else the last move up to 16 ticks before it, else the first one up to 16 ticks after it (the map shot at t = 0).
 // Reading the poses, not remembering the last heading, keeps a frame a pure function of t. a and b are scratch newPoses.
-const HEAD_DT = 0.05, STILL_M = 0.01, LOOKBACK = [0, 1, 2, 4, 8, 16];
+const HEAD_DT = 0.05, STILL_M = 0.01, LOOKS = [0, -1, -2, -4, -8, -16, 1, 2, 4, 8, 16];
 export function fillHeadings(baked, t, yaw, a, b) {
   yaw.fill(NaN);
-  for (const back of LOOKBACK) {
-    baked.fillPoses(t - back, a); baked.fillPoses(t - back - HEAD_DT, b);
+  for (const look of LOOKS) {
+    baked.fillPoses(t + look, a); baked.fillPoses(t + look - HEAD_DT, b);
     let open = 0;
     for (let i = 0; i < baked.count; i++) {
       if (!Number.isNaN(yaw[i])) continue;

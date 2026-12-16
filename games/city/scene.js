@@ -523,6 +523,7 @@ void main() {
     if (taxiB) { scene.remove(taxiB); taxiB = null; }
     if (trailB) { scene.remove(trailB); trailB.geometry.dispose(); trailB = null; }
     if (peopleLayer) { peopleLayer.dispose(); peopleLayer = null; }
+    furniture.clearRoute(null);
   };
 
   // Idle: the lights follow a slow clock (not under reduced motion).
@@ -556,6 +557,7 @@ void main() {
       tg.setAttribute('position', new THREE.BufferAttribute(trailPts, 3));
       trail = new THREE.Line(tg, mats.trail); trail.frustumCulled = false;
       scene.add(taxi, trail);
+      if (events) furniture.clearRoute(events.steps.flatMap((s) => [s.from, s.cell]));
       if (people) peopleLayer = createPeopleLayer(scene, people, { kit: street.people, drawn: tier.peopleDrawn, types: tier.peopleTypes, shadows: !phone });
       const cutMs = Math.min(driveMs ?? track.total, track.total);
       play = { track, driveMs: cutMs, offences: offences && offencesWithin(offences, cutMs), onFrame, onDone, onHonk, state: stateAt(track, 0), phase: 'map', t: 0, swoop: !chase };

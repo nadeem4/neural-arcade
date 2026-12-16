@@ -75,6 +75,9 @@ describe('bakePeople: determinism', () => {
       b.fillPoses(t - 0.05, c);
       for (let i = 0; i < n; i++) if (d.walking[i] && Math.hypot(d.x[i] - c.x[i], d.z[i] - c.z[i]) > 0.05) { expect(yaw[i]).toBeCloseTo(Math.atan2(d.x[i] - c.x[i], d.z[i] - c.z[i]), 4); moving++; }
     }
+    fillHeadings(b, 0, yaw, d, e); // nobody has moved yet at the start, so they face their first move
+    const first = Array.from({ length: n }, (_, i) => i).filter((i) => yaw[i] !== 0);
+    expect(first.length).toBeGreaterThan(n / 2);
     expect(moving).toBeGreaterThan(20);
     expect(stopped).toBeGreaterThan(0);
   });

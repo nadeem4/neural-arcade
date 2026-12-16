@@ -6,7 +6,7 @@ import { furnitureTier } from '../games/city/quality.js';
 import { Y_ROAD, Y_WALK } from '../games/city/street-model.js';
 import { headPlacement } from '../games/city/signal-heads.js';
 import {
-  hash01, treeSpecs, crownBlobs, lampSpecs, propSpecs, railSegments, pairRails, railColumns, columnLegs, railParts, clearanceFromRoads, SURFACE,
+  hash01, treeSpecs, crownBlobs, lampSpecs, propSpecs, propsClearOfRoute, railSegments, pairRails, railColumns, columnLegs, railParts, clearanceFromRoads, SURFACE,
 } from '../games/city/street-furniture.js';
 
 const city = JSON.parse(readFileSync(new URL('../games/city/chicago.json', import.meta.url), 'utf8'));
@@ -303,5 +303,45 @@ describe('propSpecs', () => {
       expect(Math.min(...avoid.map((a) => Math.hypot(a.x - p.x, a.z - p.z)))).toBeGreaterThanOrEqual(3);
       expect(Math.min(...city.crossings.map((x) => Math.hypot(x.x - p.x, -x.y - p.z)))).toBeGreaterThanOrEqual(8);
     }
+  });
+});
+
+describe('props in the scene', () => {
+  const propKit = () => ({ geometries: { a: new THREE.BoxGeometry(1, 1, 1), b: new THREE.BoxGeometry(1, 1, 1), c: new THREE.BoxGeometry(1, 1, 1) }, material: new THREE.MeshBasicMaterial() });
+  const propCount = (phone) => {
+    const scene = new THREE.Scene(), props = propKit();
+    buildFurniture({ scene, city, furnitureTier: furnitureTier({ phone }), props });
+    const geos = new Set(Object.values(props.geometries));
+    return scene.children.filter((o) => o.isInstancedMesh && geos.has(o.geometry)).reduce((n, o) => n + o.count, 0);
+  };
+  it('both tiers place the same props, whatever trees the tier keeps', () => {
+    expect(propCount(true)).toBe(propCount(false));
+    expect(propCount(false)).toBeGreaterThan(10);
+  });
+  it('a trip hides the props on its route and the end brings them back', () => {
+    const scene = new THREE.Scene(), props = propKit(), furn = buildFurniture({ scene, city, furnitureTier: furnitureTier({ phone: false }), props });
+    const geos = new Set(Object.values(props.geometries)), meshes = scene.children.filter((o) => o.isInstancedMesh && geos.has(o.geometry));
+    const all = meshes.map((m) => m.instanceMatrix.array.slice());
+    const spot = propSpecs(city, [...treeSpecs(city.trees), ...lampSpecs(city.lamps, city.roads)])[0];
+    furn.clearRoute([(city.rows - 1 - Math.floor(-spot.z / city.cellM)) * city.cols + Math.floor(spot.x / city.cellM)]);
+    expect(meshes.some((m, k) => m.instanceMatrix.array.some((v, i) => v !== all[k][i]))).toBe(true);
+    furn.clearRoute(null);
+    expect(meshes.map((m) => m.instanceMatrix.array)).toEqual(all);
+  });
+});
+
+describe('propsClearOfRoute', () => {
+  const story = JSON.parse(readFileSync(new URL('../games/city/story.json', import.meta.url), 'utf8'));
+  const spots = propSpecs(city, [...treeSpecs(city.trees), ...lampSpecs(city.lamps, city.roads)]);
+  const cellOf = (p) => (city.rows - 1 - Math.floor(-p.z / city.cellM)) * city.cols + Math.floor(p.x / city.cellM);
+  it('leaves no prop on any cell a story route drives, and keeps the rest', () => {
+    let dropped = 0;
+    for (const card of story.cards) {
+      const cells = new Set(card.route.cells), kept = propsClearOfRoute(spots, card.route.cells, city);
+      expect(kept.some((p) => cells.has(cellOf(p)))).toBe(false);
+      expect(kept.length).toBeGreaterThan(spots.length - 10);
+      dropped += spots.length - kept.length;
+    }
+    expect(dropped).toBeGreaterThan(0);
   });
 });
