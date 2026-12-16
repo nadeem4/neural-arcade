@@ -29,6 +29,7 @@ import { trafficTier } from './traffic.js';
 import { createPeopleLayer } from './scene-people.js';
 import { createHighlights } from './scene-highlights.js';
 import { highlightsAt } from './highlights.js';
+import { routeCells } from './street-furniture.js';
 
 export const isPhone = () => !!(globalThis.matchMedia && matchMedia('(pointer: coarse)').matches);
 
@@ -557,7 +558,7 @@ void main() {
       tg.setAttribute('position', new THREE.BufferAttribute(trailPts, 3));
       trail = new THREE.Line(tg, mats.trail); trail.frustumCulled = false;
       scene.add(taxi, trail);
-      if (events) furniture.clearRoute(events.steps.flatMap((s) => [s.from, s.cell]));
+      if (events) furniture.clearRoute(routeCells(events));
       if (people) peopleLayer = createPeopleLayer(scene, people, { kit: street.people, drawn: tier.peopleDrawn, types: tier.peopleTypes, shadows: !phone });
       const cutMs = Math.min(driveMs ?? track.total, track.total);
       play = { track, driveMs: cutMs, offences: offences && offencesWithin(offences, cutMs), onFrame, onDone, onHonk, state: stateAt(track, 0), phase: 'map', t: 0, swoop: !chase };
@@ -591,6 +592,7 @@ void main() {
       };
       [taxi, trail, trailPts] = make(taxiMaker, mats.trail, race.cars[0].track.frames);
       [taxiB, trailB, trailPtsB] = make(taxiMakerB, mats.trailB, race.cars[1].track.frames);
+      furniture.clearRoute(routeCells(...race.cars.map((c) => c.events)));
       taxi.scale.setScalar(TAXI_SCALE * RACE_SCALE); taxiB.scale.setScalar(TAXI_SCALE * RACE_SCALE);
       raceTags = labelEl ? race.cars.map((c, i) => {
         const span = document.createElement('span');

@@ -95,6 +95,7 @@ export function propSpecs(city, avoid = []) {
 }
 
 // The props that do not stand on a cell the taxi drives (cells: grid indices), so a trip never drives through one.
+export const routeCells = (...eventLists) => eventLists.flatMap((e) => e.steps.flatMap((s) => [s.from, s.cell]));
 export const propsClearOfRoute = (spots, cells, city) => {
   const on = new Set(cells);
   return spots.filter((s) => !on.has((city.rows - 1 - Math.floor(-s.z / city.cellM)) * city.cols + Math.floor(s.x / city.cellM)));
