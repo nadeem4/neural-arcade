@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { skyColours, sunDirection, sunUv, photoShift, fogFor, heatOpacity } from '../games/city/sky.js';
+import { skyColours, sunDirection, sunUv, fogFor, heatOpacity } from '../games/city/sky.js';
 
 describe('skyColours', () => {
   it('is one fixed late-afternoon palette, whatever the page theme', () => {
@@ -49,14 +49,6 @@ describe('sunUv', () => {
     const { u, v } = sunUv(sunDirection());
     expect(u).toBeGreaterThanOrEqual(0); expect(u).toBeLessThan(1);
     expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(0.5);
-  });
-});
-
-describe('photoShift', () => {
-  it('is how far, in turns of the texture, the photo slides to put its sun on the game sun', () => {
-    expect(photoShift(0.25, 0.25)).toBeCloseTo(0, 9);
-    expect(photoShift(0.637, 0.137)).toBeCloseTo(-0.5, 9);
-    expect(photoShift(0.1, 0.9)).toBeCloseTo(0.8, 9);
   });
 });
 

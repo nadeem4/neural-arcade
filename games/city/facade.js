@@ -90,7 +90,7 @@ float fWin = 0.0, fLit = 0.0, fGlass = 0.0;
     float jx = 1.0 - smoothstep(0.0, 0.012, abs(f.x - 0.02)), jy = 1.0 - smoothstep(0.0, 0.03, f.y);
     base *= 1.0 - 0.2 * max(jx, jy) * sharp * on;
   } else {                                                                     // glass and steel: pale fins between bays
-    float fin = 1.0 - smoothstep(0.0, 0.03, abs(f.x - 0.5 + 0.5 * sign(0.5 - f.x)) );
+    float fin = 1.0 - smoothstep(0.0, 0.03, min(f.x, 1.0 - f.x));
     base = mix(base, base * 1.5 + 0.03, fin * sharp * on * (1.0 - inWin));
     base *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 0.08, f.y)) * sharp * on;
   }
@@ -117,15 +117,15 @@ float fWin = 0.0, fLit = 0.0, fGlass = 0.0;
   fGlass = inWin * (1.0 - blind) * (1.0 - bars);
 
   if (shop) {                                                                  // a sign board over each shop, in the shop's own colour
-    float sign = smoothstep(0.72, 0.73, f.y) * (1.0 - smoothstep(0.95, 0.96, f.y)) * step(0.03, f.x) * step(f.x, 0.97);
+    float board = smoothstep(0.72, 0.73, f.y) * (1.0 - smoothstep(0.95, 0.96, f.y)) * step(0.03, f.x) * step(f.x, 0.97);
     vec3 sc = signColour(hash21(vec2(id.x, seed * 71.0)));
     float lettering = step(0.25, f.x) * step(f.x, 0.75) * step(0.8, f.y) * step(f.y, 0.88) * step(0.35, fract(f.x * 9.0 + seed));
     sc = mix(sc, vec3(0.75, 0.72, 0.62), lettering * near);
-    diffuseColor.rgb = mix(diffuseColor.rgb, sc, sign * sharp * on);
-    fGlass *= 1.0 - sign; fWin *= 1.0 - sign;
+    diffuseColor.rgb = mix(diffuseColor.rgb, sc, board * sharp * on);
+    fGlass *= 1.0 - board; fWin *= 1.0 - board;
   }
   float litFrac = shop ? 0.6 : 0.12;
-  fLit = mix(litFrac, step(hash21(id + seed * 57.0), litFrac), sharp) * fGlass * (shop ? 0.55 + 0.45 * smoothstep(0.3, -0.2, q.y) : 1.0);
+  fLit = mix(litFrac, step(hash21(id + seed * 57.0), litFrac), sharp) * fGlass * (shop ? 0.55 + 0.45 * (1.0 - smoothstep(-0.2, 0.3, q.y)) : 1.0);
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.07, fGlass);`)

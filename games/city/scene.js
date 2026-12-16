@@ -76,7 +76,6 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit,
   const aniso = Math.min(tier.anisotropy, renderer.capabilities.getMaxAnisotropy());
   const ground = { asphalt: groundTexture(art.asphalt, aniso), paving: groundTexture(art.paving, aniso), grass: groundTexture(art.grass, aniso) };
   const shade = shadeMap(city);
-  mats.road.color.set('#7d8086'); mats.walk.color.set('#bdbcb6'); mats.park.color.set('#587f4c'); mats.ground.color.set('#aeafaa'); mats.farGround.color.set('#7c8a68');
   paintGround(mats.road, ground.asphalt, 14, shade); paintGround(mats.walk, ground.paving, 6.5, shade); paintGround(mats.ground, ground.paving, 6.5, shade);
   paintGround(mats.park, ground.grass, 16, shade); paintGround(mats.farGround, ground.grass, 60, shade);
   mats.road.roughness = 0.62; for (const k of ['road', 'walk', 'ground', 'park']) mats[k].envMapIntensity = 0.55;
@@ -214,7 +213,7 @@ function build(el, city, renderer, phone, labelEl, onChaseOff, manualClock, kit,
   let post = null;
   if (tier.bloom) {
     // The scene is drawn into a float target that is flagged like an XR target, so every material keeps its own tone mapping exactly as on screen;
-    // bloom then only catches what is brighter than white (lamps, lit windows, the sun's glow), and the last pass grades and converts to sRGB.
+    // bloom then only catches what is brighter than 0.92 (lamps, lit windows, the sun's glow), and the last pass grades and converts to sRGB.
     const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
     post = new EffectComposer(renderer, rt);
     // shortcut: relies on three r160 treating an XR-flagged target like the screen for tone mapping, upgrade when three is bumped
@@ -327,7 +326,7 @@ void main() {
     if (taxi && !play?.race) taxi.scale.setScalar(TAXI_SCALE * (cut ? CUT_TAXI_SCALE : 1)); // the taxi is drawn bigger in an overhead cut so it reads from that height
     camera.position.set(...shot.pos);
     camera.lookAt(...shot.target);
-    if (post) post.render(); else renderer.render(scene, camera);
+    if (post) post.render(0); else renderer.render(scene, camera);
     placeLabels();
   };
   const render = () => { queued = 0; renderNow(); };
@@ -625,7 +624,7 @@ void main() {
     setShot(name) { chase = name === 'chase' && motionAllowed(); },
     destroy() {
       dead = true; if (queued) cancelAnimationFrame(queued);
-      stopRoute(); highlights.dispose(); trafficLayer.dispose(); taxiMaker.dispose(); taxiMakerB.dispose(); sky.dispose(); envTarget.dispose(); post?.dispose(); shade.dispose(); for (const t of Object.values(ground)) t.dispose(); clearInterval(clock); motionMq.removeEventListener('change', onMotion); if (heatTimer) clearTimeout(heatTimer);
+      stopRoute(); highlights.dispose(); trafficLayer.dispose(); taxiMaker.dispose(); taxiMakerB.dispose(); sky.dispose(); envTarget.dispose(); post?.passes.forEach((p) => p.dispose?.()); post?.dispose(); shade.dispose(); for (const t of Object.values(ground)) t.dispose(); clearInterval(clock); motionMq.removeEventListener('change', onMotion); if (heatTimer) clearTimeout(heatTimer);
       for (const { span } of labels) span.remove();
       ro.disconnect(); mo.disconnect(); scheme.removeEventListener('change', onScheme);
       window.removeEventListener('blur', disengage);

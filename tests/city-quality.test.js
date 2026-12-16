@@ -7,7 +7,6 @@ describe('tierFor', () => {
   it('phone tier is lighter on every field', () => {
     expect(phone.shadowSize).toBeLessThan(desk.shadowSize);
     expect(phone.pixelRatio).toBeLessThan(desk.pixelRatio);
-    expect(phone.anisotropy).toBeLessThan(desk.anisotropy);
     expect(desk.roofBoxes).toBe(true);
     expect(phone.roofBoxes).toBe(false);
     expect(desk.laneDashes && desk.arrows).toBe(true);

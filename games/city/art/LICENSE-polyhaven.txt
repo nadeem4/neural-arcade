@@ -1,4 +1,4 @@
-sky.jpg is the tone-mapped JPG of the HDRI "Kloofendal 48d Partly Cloudy (Pure Sky)" by Greg Zaal and Jarod Guest from Poly Haven (https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), resized to 4096 by 2048.
+sky.jpg is the tone-mapped JPG of the HDRI "Kloofendal 48d Partly Cloudy (Pure Sky)" by Greg Zaal and Jarod Guest from Poly Haven (https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), resized to 4096 by 2048 and cropped to the top half.
 
 License: Creative Commons Zero, CC0
 http://creativecommons.org/publicdomain/zero/1.0/

@@ -56,9 +56,11 @@ describe('readColors', () => {
     const style = { getPropertyValue: (k) => ({ '--stage': ' #101010 ' })[k] ?? '' };
     const c = readColors(style);
     expect(c.sky).toBe('#101010');
-    expect(c.road).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(c.road.toLowerCase()).toBe('#3a3d42'); // neutral dark asphalt
-    expect(c.walk.toLowerCase()).toBe('#a9a9a4'); // lighter grey sidewalks
+    expect(c.road.toLowerCase()).toBe('#7d8086'); // the tint the asphalt photo is drawn with
+    expect(c.walk.toLowerCase()).toBe('#bdbcb6');
+    expect(c.park.toLowerCase()).toBe('#587f4c');
+    expect(c.ground.toLowerCase()).toBe('#aeafaa');
+    expect(c.farGround.toLowerCase()).toBe('#7c8a68');
     const grey = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
     const lum = (h) => [1, 3, 5].reduce((s, i) => s + parseInt(h.slice(i, i + 2), 16), 0) / 3;
     // the land beyond the city is clearly darker than the pale city footing, so the city has an edge
@@ -67,8 +69,9 @@ describe('readColors', () => {
   });
 });
 
-describe('the windows hook', () => {
-  it('vendored three.js still has the emissivemap_fragment include scene-look.js patches', () => {
-    expect(readFileSync(new URL('../assets/vendor/three/three.module.min.js', import.meta.url), 'utf8')).toContain('#include <emissivemap_fragment>');
+describe('the shader patches', () => {
+  it('every three.js chunk that facade.js and ground-tex.js replace is still in the vendored three.js, since a renamed chunk makes the replace do nothing', () => {
+    const three = read(VENDOR);
+    for (const chunk of ['common', 'begin_vertex', 'color_fragment', 'roughnessmap_fragment', 'metalnessmap_fragment', 'emissivemap_fragment', 'map_fragment']) expect(three, chunk).toContain(`#include <${chunk}>`);
   });
 });

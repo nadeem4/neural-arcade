@@ -147,8 +147,8 @@ export function heatQuad(x, z, half, y = 1.2) {
 }
 
 const FIXED = {
-  road: '#3A3D42', walk: '#A9A9A4', park: '#5E9A4C', water: '#4F8EC0', mark: '#EDEDE8', centre: '#E6B422',
-  ground: '#9B9C98', farGround: '#68705F', building: '#FFFFFF', leaf: '#4E9A48', pin: '#FACC15',
+  road: '#7D8086', walk: '#BDBCB6', park: '#587F4C', water: '#4F8EC0', mark: '#EDEDE8', centre: '#E6B422',
+  ground: '#AEAFAA', farGround: '#7C8A68', building: '#FFFFFF', leaf: '#4E9A48', pin: '#FACC15',
 };
 // Sky and accent follow the studio.css tokens; the map colours are the mockup's.
 export function readColors(style) {

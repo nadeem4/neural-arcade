@@ -42,9 +42,8 @@ export function fogFor(k, radius, phone) {
   return { near, far };
 }
 
-// The photo sky's sun, as a share of the texture's width (measured on art/sky.jpg), and how far in turns the photo slides to put it on the game's sun.
+// The photo sky's sun, as a share of the texture's width (measured on art/sky.jpg).
 export const PHOTO_SUN_U = 0.595;
-export const photoShift = (photoU, gameU) => gameU - photoU;
 
 // The heat overlay: full on the map, fading out through the swoop, gone in the chase, back through the pullback.
 export function heatOpacity(phase, t) {

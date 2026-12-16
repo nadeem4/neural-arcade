@@ -1,7 +1,7 @@
 // three.js glue for the street's look: the photo sky with the sun's glow, environment light, and the light rig. The building windows are in facade.js, the ground in ground-tex.js.
 import * as THREE from '../../assets/vendor/three/three.module.min.js';
 import { domeRadius } from './scene-math.js';
-import { skyColours, sunDirection, sunUv, photoShift, PHOTO_SUN_U } from './sky.js';
+import { skyColours, sunDirection, sunUv, PHOTO_SUN_U } from './sky.js';
 
 // Late-afternoon tuning, all in one place.
 export const EXPOSURE = 1.0, ENV_INTENSITY = 0.8, ENV_GROUND = 0.3, HEMI_INTENSITY = 1.0, SUN_INTENSITY = 4.4, WINDOW_GLOW = 0.4;
@@ -24,7 +24,7 @@ export function createSky({ radius, cx, cz, photo }) {
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height, { u, v } = sunUv(sunDirection());
   ctx.fillStyle = haze; ctx.fillRect(0, 0, W, H);
-  for (const dx of [-W, 0, W]) ctx.drawImage(photo, 0, 0, photo.width, photo.height / 2, dx + photoShift(PHOTO_SUN_U, u) * W, 0, W, H / 2); // drawn three times so the shifted photo wraps across the seam
+  for (const dx of [-W, 0, W]) ctx.drawImage(photo, dx + (u - PHOTO_SUN_U) * W, 0, W, H / 2); // drawn three times so the shifted photo wraps across the seam
   for (const dx of [-W, 0, W]) {
     const gx = u * W + dx, gy = v * H;
     const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, W * 0.14);
