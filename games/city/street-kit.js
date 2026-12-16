@@ -8,7 +8,7 @@ import { ENV_INTENSITY } from './scene-look.js';
 
 export const PERSON_FILES = ['character-male-a', 'character-female-a', 'character-male-b', 'character-female-b'];
 export const PROP_FILES = ['dumpster', 'construction-cone', 'construction-barrier'];
-export const PERSON_M = 1.7, WALK_FRAMES = 6;
+export const PERSON_M = 1.3, WALK_FRAMES = 6;
 export const PROP_M = { dumpster: 2, 'construction-cone': 0.7, 'construction-barrier': 1.4 }; // the longest side of each, in metres
 
 const url = (dir, n) => new URL(`./art/${dir}/${n}.glb`, import.meta.url).href;
