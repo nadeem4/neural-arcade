@@ -4,7 +4,7 @@
 // Draw calls added: lamps 2 (poles, heads) + trees 2 (trunks, crowns) + the L 1 (deck, girders, rails, columns and ground track beds as one box mesh).
 // Instances (Chicago Loop export): 410 lamps, 4,128 trees (2,064 on phones), about 1,700 L boxes.
 import * as THREE from '../../assets/vendor/three/three.module.min.js';
-import { treesToHide } from './scene-math.js';
+import { treesToHide, diffSorted } from './scene-math.js';
 import { headPlacement } from './signal-heads.js';
 import { createGlow, LAMP_GLOW } from './glow.js';
 import { pickLine, trainPath, trainsAt, TRAIN } from './trains.js';
@@ -40,17 +40,12 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
   const nothing = (obj, i) => place(obj, i, 0, 0, 0, 0, 0, 0, 0);
   // Hides (scales to nothing) the items near the camera or on its line to the taxi; restores them when it moves. flat holds x, 0, z per item.
   // Only the items whose state changed are shown or hidden and passed to touch(i), so only their matrices are sent to the GPU. Returns true if any changed.
-  const hider = (flat, show, hide, near, lineR) => {
+  const hider = (flat, show, hide, near, lineR, touch) => {
     let hidden = [], next = [];
-    return (cam, taxiAt, touch) => {
+    const change = (i, appeared) => { if (appeared) hide(i); else show(i); touch(i); };
+    return (cam, taxiAt) => {
       if (cam) treesToHide(flat, cam, taxiAt, near, lineR, next); else next.length = 0;
-      let a = 0, b = 0, changed = false;
-      while (a < hidden.length || b < next.length) {
-        const was = hidden[a] ?? Infinity, now = next[b] ?? Infinity;
-        if (was === now) { a++; b++; continue; }
-        if (was < now) { show(was); touch(was); a++; } else { hide(now); touch(now); b++; }
-        changed = true;
-      }
+      const changed = diffSorted(hidden, next, change);
       [hidden, next] = [next, hidden];
       return changed;
     };
@@ -79,9 +74,8 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
     scene.add(poles, heads);
     const flatLamps = new Float32Array(lamps.length * 3);
     lamps.forEach((l, i) => { flatLamps[i * 3] = l.x; flatLamps[i * 3 + 2] = l.z; });
-    const run = hider(flatLamps, lampAt, (i) => { nothing(poles, i); nothing(heads, i); lampGlow?.setColour(i, 0, 0, 0); }, LAMP_HIDE.near, LAMP_HIDE.lineR);
-    const touch = touchRange(poles.instanceMatrix, heads.instanceMatrix);
-    clearLamps = (cam, taxiAt) => { if (run(cam, taxiAt, touch)) { poles.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true; } };
+    const run = hider(flatLamps, lampAt, (i) => { nothing(poles, i); nothing(heads, i); lampGlow?.setColour(i, 0, 0, 0); }, LAMP_HIDE.near, LAMP_HIDE.lineR, touchRange(poles.instanceMatrix, heads.instanceMatrix));
+    clearLamps = (cam, taxiAt) => { if (run(cam, taxiAt)) { poles.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true; } };
   }
 
   // Trees: a trunk and a crown of blobs, sized, turned and tinted by a seeded hash of the tree's index.
@@ -103,9 +97,8 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
       crowns.setColorAt(i, c.copy(base).offsetHSL(s.dh, 0, s.dl));
     });
     scene.add(trunks, crowns);
-    const run = hider(flat, (i) => { trunkAt(i); crownAt(i); }, (i) => { nothing(trunks, i); nothing(crowns, i); }, 15, 6);
-    const touch = touchRange(trunks.instanceMatrix, crowns.instanceMatrix);
-    clearTrees = (cam, taxiAt) => { if (run(cam, taxiAt, touch)) { trunks.instanceMatrix.needsUpdate = true; crowns.instanceMatrix.needsUpdate = true; } };
+    const run = hider(flat, (i) => { trunkAt(i); crownAt(i); }, (i) => { nothing(trunks, i); nothing(crowns, i); }, 15, 6, touchRange(trunks.instanceMatrix, crowns.instanceMatrix));
+    clearTrees = (cam, taxiAt) => { if (run(cam, taxiAt)) { trunks.instanceMatrix.needsUpdate = true; crowns.instanceMatrix.needsUpdate = true; } };
   }
 
   // The L: every box of every rail entry (two-track lines paired into one) in one InstancedMesh, coloured per instance.
@@ -123,9 +116,9 @@ export function buildFurniture({ scene, city, furnitureTier: tier, glow = false,
     const high = parts.map((p, i) => i).filter((i) => parts[i].y > 1);
     const flatHigh = new Float32Array(high.length * 3);
     high.forEach((i, k) => { flatHigh[k * 3] = parts[i].x; flatHigh[k * 3 + 2] = parts[i].z; });
-    const run = hider(flatHigh, (k) => partAt(high[k]), (k) => nothing(rail, high[k]), 12, 4);
-    const touchPart = touchRange(rail.instanceMatrix), touch = (k) => touchPart(high[k]);
-    clearRail = (cam, taxiAt) => { if (run(cam, taxiAt, touch)) { rail.instanceMatrix.needsUpdate = true; } };
+    const touchPart = touchRange(rail.instanceMatrix);
+    const run = hider(flatHigh, (k) => partAt(high[k]), (k) => nothing(rail, high[k]), 12, 4, (k) => touchPart(high[k]));
+    clearRail = (cam, taxiAt) => { if (run(cam, taxiAt)) { rail.instanceMatrix.needsUpdate = true; } };
   }
 
   // Trains: two boxes shuttling on one two-track line (trains.js); where they are is a function of the trip's ms. After a trip they stay where it ended.

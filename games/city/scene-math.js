@@ -156,6 +156,18 @@ export function readColors(style) {
   return { ...FIXED, sky: get('--stage', '#0F1319'), accent: get('--signal', '#FF5A1F') };
 }
 
+// Calls onChange(i, appeared) for each index in only one of two ascending index lists (appeared: in `now`, not in `was`). True if any.
+export function diffSorted(was, now, onChange) {
+  let a = 0, b = 0, changed = false;
+  while (a < was.length || b < now.length) {
+    const w = was[a] ?? Infinity, n = now[b] ?? Infinity;
+    if (w === n) { a++; b++; continue; }
+    if (w < n) { onChange(w, false); a++; } else { onChange(n, true); b++; }
+    changed = true;
+  }
+  return changed;
+}
+
 // Which trees (flat xyz triples) to hide in the chase view: any within `near` m of the camera, or within `lineR` m of the
 // sight line from the camera to the taxi. Points are [x, z]. Returns tree indices in ascending order, in `out` (cleared first) when one is given.
 export function treesToHide(pos, cam, taxi, near = 15, lineR = 6, out = []) {

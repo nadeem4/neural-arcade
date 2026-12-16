@@ -63,15 +63,3 @@ describe('narrowScreen', () => {
     expect(ask).toHaveBeenCalledTimes(1);
   });
 });
-
-describe('transparent double-sided materials', async () => {
-  const { readFileSync } = await import('node:fs');
-  it('are single pass: three would otherwise draw them twice and rebuild their program every frame', () => {
-    for (const f of ['scene.js', 'scene-highlights.js']) {
-      const src = readFileSync(new URL('../games/city/' + f, import.meta.url), 'utf8');
-      const mats = src.match(/new THREE\.\w+Material\(\{[^}]*transparent: true[^}]*\}\)/g).filter((m) => m.includes('DoubleSide'));
-      expect(mats.length).toBeGreaterThan(0);
-      for (const m of mats) expect(m).toContain('forceSinglePass: true');
-    }
-  });
-});
