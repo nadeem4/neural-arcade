@@ -5,7 +5,7 @@ import { endCardModel } from './endcard.js';
 import { TAG_LIFE_MS } from './events.js';
 
 // The query options that replace one line of the card's rate card, each a value on that line's slider.
-const RATE = { tile: 'perTile', fare: 'fare', time: 'time' };
+const RATE = { tile: 'perTile', fare: 'fare', time: 'time', red: 'red' };
 
 // Parse the query string. Returns null when not recording, else { card, fps, cam, endcard, maxms, tile, fare, time } (cam: default, map or auto; endcard: hold the end card; maxms: cut the drive to its first n ms, or null; tile, fare, time: a pay per tile, fare or cost per second from the slider that replaces the card's, or null).
 export function parseRecord(search) {
