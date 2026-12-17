@@ -12,7 +12,7 @@ describe('parseRecord', () => {
     expect(parseRecord('?card=speed')).toBeNull();
   });
   it('reads card and fps, defaulting fps to 30', () => {
-    expect(parseRecord('?record=1&card=walk')).toEqual({ card: 'walk', fps: 30, cam: 'default', endcard: false, maxms: null, tile: null, fare: null, time: null });
+    expect(parseRecord('?record=1&card=walk')).toEqual({ card: 'walk', fps: 30, cam: 'default', endcard: false, maxms: null, tile: null, fare: null, time: null, red: null });
     expect(parseRecord('?record=1&card=walk&fps=60').fps).toBe(60);
   });
   it('reads cam: default, map or auto', () => {
@@ -43,6 +43,12 @@ describe('parseRecord', () => {
       expect(() => parseRecord(`?record=1&card=legal&${bad}`), bad).toThrow(/bad (fare|time)/);
     }
   });
+  it('reads red, a value on the red light slider, and rejects one off it', () => {
+    expect(parseRecord('?record=1&card=legal&red=5')).toMatchObject({ red: 5 });
+    for (const bad of ['red=7', 'red=45', 'red=']) {
+      expect(() => parseRecord(`?record=1&card=legal&${bad}`), bad).toThrow(/bad red/);
+    }
+  });
   it('rejects bad input', () => {
     expect(() => parseRecord('?record=1&card=nope')).toThrow(/unknown card/);
     expect(() => parseRecord('?record=1')).toThrow(/card/);
@@ -57,6 +63,9 @@ describe('cardRewards', () => {
   });
   it('replaces the fare and the cost per second when they are given', () => {
     expect(cardRewards('legal', { fare: 0, time: 0, tile: null })).toEqual({ ...cardRewards('legal'), fare: 0, time: 0 });
+  });
+  it('replaces the red light fine when it is given', () => {
+    expect(cardRewards('legal', { red: 5 })).toEqual({ ...cardRewards('legal'), red: 5 });
   });
   it('copies the preset rewards', () => {
     expect(cardRewards('walk')).toMatchObject({ fare: 100, off: 20 });
