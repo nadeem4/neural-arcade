@@ -12,7 +12,7 @@ describe('parseRecord', () => {
     expect(parseRecord('?card=speed')).toBeNull();
   });
   it('reads card and fps, defaulting fps to 30', () => {
-    expect(parseRecord('?record=1&card=walk')).toEqual({ card: 'walk', fps: 30, cam: 'default', endcard: false, maxms: null, tile: null });
+    expect(parseRecord('?record=1&card=walk')).toEqual({ card: 'walk', fps: 30, cam: 'default', endcard: false, maxms: null, tile: null, fare: null, time: null });
     expect(parseRecord('?record=1&card=walk&fps=60').fps).toBe(60);
   });
   it('reads cam: default, map or auto', () => {
@@ -37,6 +37,12 @@ describe('parseRecord', () => {
       expect(() => parseRecord(`?record=1&card=legal&${bad}`), bad).toThrow(/bad tile/);
     }
   });
+  it('reads fare and time, values on their sliders, and rejects ones off them', () => {
+    expect(parseRecord('?record=1&card=legal&fare=0&time=0.5')).toMatchObject({ fare: 0, time: 0.5 });
+    for (const bad of ['fare=15', 'fare=210', 'fare=', 'time=0.2', 'time=4', 'time=abc']) {
+      expect(() => parseRecord(`?record=1&card=legal&${bad}`), bad).toThrow(/bad (fare|time)/);
+    }
+  });
   it('rejects bad input', () => {
     expect(() => parseRecord('?record=1&card=nope')).toThrow(/unknown card/);
     expect(() => parseRecord('?record=1')).toThrow(/card/);
@@ -46,8 +52,11 @@ describe('parseRecord', () => {
 
 describe('cardRewards', () => {
   it('replaces the pay per tile when tile is given', () => {
-    expect(cardRewards('legal', 0.5)).toEqual({ ...cardRewards('legal'), perTile: 0.5 });
-    expect(cardRewards('mile', null).perTile).toBe(3);
+    expect(cardRewards('legal', { tile: 0.5 })).toEqual({ ...cardRewards('legal'), perTile: 0.5 });
+    expect(cardRewards('mile', { tile: null }).perTile).toBe(3);
+  });
+  it('replaces the fare and the cost per second when they are given', () => {
+    expect(cardRewards('legal', { fare: 0, time: 0, tile: null })).toEqual({ ...cardRewards('legal'), fare: 0, time: 0 });
   });
   it('copies the preset rewards', () => {
     expect(cardRewards('walk')).toMatchObject({ fare: 100, off: 20 });

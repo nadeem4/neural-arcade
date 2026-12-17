@@ -40,7 +40,7 @@ Release targets:
 - README cards: `node scripts/readme-cards.mjs` redraws assets/readme/ (hero, one card per game and per track) with headless Chrome, from assets/games.js and the track configs; run it when a game or track is added or renamed, or a shot.jpg changes
 - Record the temple intro: open `/reinforcement-learning/?record=1` in a 1920 by 1080 window (header, rows and buttons hidden, sound off), then drive `window.__tm.frames(fps)` and `window.__tm.seek(ms)`; see docs/internals.md
 - Rebuild Reward City's people from the Quaternius originals: `node scripts/city/people-glb.mjs <women folder> <men folder>` rewrites games/city/art/people/*.glb (see docs/internals.md; the originals are not in the repo)
-- Record Reward City footage: open `/games/city/?record=1&card=<preset id>&fps=<n>&cam=<default|map|auto>&endcard=1&maxms=<n>&tile=<pay per tile>` (frame-stepped through `window.__rc`; see docs/internals.md)
+- Record Reward City footage: open `/games/city/?record=1&card=<preset id>&fps=<n>&cam=<default|map|auto>&endcard=1&maxms=<n>&tile=<pay per tile>&fare=<fare>&time=<cost per second>` (frame-stepped through `window.__rc`; see docs/internals.md)
 
 ## Layout
 - `docs/`: layout.md is the file-by-file map; keep it current when a file is added, moved or removed (two tests check it); internals.md is how each game works inside, deploying and adding a game; README.md is the public front page only (games, tracks, run locally)
