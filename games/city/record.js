@@ -4,7 +4,10 @@ import { SWOOP_MS, PULLBACK_MS } from './director.js';
 import { endCardModel } from './endcard.js';
 import { TAG_LIFE_MS } from './events.js';
 
-// Parse the query string. Returns null when not recording, else { card, fps, cam, endcard, maxms, tile } (cam: default, map or auto; endcard: hold the end card; maxms: cut the drive to its first n ms, or null; tile: a pay per tile from the slider that replaces the card's, or null).
+// The query options that replace one line of the card's rate card, each a value on that line's slider.
+const RATE = { tile: 'perTile', fare: 'fare', time: 'time' };
+
+// Parse the query string. Returns null when not recording, else { card, fps, cam, endcard, maxms, tile, fare, time } (cam: default, map or auto; endcard: hold the end card; maxms: cut the drive to its first n ms, or null; tile, fare, time: a pay per tile, fare or cost per second from the slider that replaces the card's, or null).
 export function parseRecord(search) {
   const q = new URLSearchParams(search);
   if (q.get('record') !== '1') return null;
@@ -19,14 +22,22 @@ export function parseRecord(search) {
   if (q.has('endcard') && !endcard) throw new Error(`bad endcard: ${q.get('endcard')} (use endcard=1)`);
   const maxms = q.has('maxms') ? Number(q.get('maxms')) : null;
   if (q.has('maxms') && !(maxms > 0 && Number.isFinite(maxms))) throw new Error(`bad maxms: ${q.get('maxms')}`);
-  const tile = q.has('tile') ? Number(q.get('tile')) : null;
-  const { min, max, step } = RANGES.perTile;
-  if (q.has('tile') && !(q.get('tile') !== '' && tile >= min && tile <= max && Number.isInteger(tile / step))) throw new Error(`bad tile: ${q.get('tile')}`);
-  return { card, fps, cam, endcard, maxms, tile };
+  const rates = {};
+  for (const [name, line] of Object.entries(RATE)) {
+    const v = q.has(name) ? Number(q.get(name)) : null;
+    const { min, max, step } = RANGES[line];
+    if (q.has(name) && !(q.get(name) !== '' && v >= min && v <= max && Number.isInteger(v / step))) throw new Error(`bad ${name}: ${q.get(name)}`);
+    rates[name] = v;
+  }
+  return { card, fps, cam, endcard, maxms, ...rates };
 }
 
-// The rewards of a preset card, as a fresh object; tile replaces its pay per tile.
-export const cardRewards = (id, tile = null) => ({ ...PRESETS.find(p => p.id === id).rewards, ...(tile === null ? {} : { perTile: tile }) });
+// The rewards of a preset card, as a fresh object; a tile, fare or time in `over` replaces that line.
+export function cardRewards(id, over = {}) {
+  const rewards = { ...PRESETS.find(p => p.id === id).rewards };
+  for (const [name, line] of Object.entries(RATE)) if (over[name] != null) rewards[line] = over[name];
+  return rewards;
+}
 
 // How long the end card is held after the pullback (endcard=1).
 export const ENDCARD_MS = 4000;
