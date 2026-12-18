@@ -167,6 +167,7 @@ describe('mountStage', () => {
     expect(shows({ controls: one })).toBe(false);
     expect(shows({ controls: one + '<button data-act="stop">Stop</button>' })).toBe(true);
     expect(shows({ controls: one, live: '<button data-act="c1">Chest</button>' })).toBe(true);
+    expect(shows({ controls: one, live: '<button data-act="c1" disabled>Chest</button>' })).toBe(false);
     expect(shows({ controls: one, tap() {} })).toBe(true);
     expect(shows({ controls: one, keys: { ArrowUp: 'm0' } })).toBe(true);
     expect(shows({ controls: one }, { auto: { 1: async () => {} } })).toBe(true);
@@ -184,6 +185,12 @@ describe('mountStage', () => {
       expect(t.els.ctl.innerHTML).toBe('');
       expect(t.els.nav.innerHTML).not.toContain('Watch instead');
       expect(pressed).toEqual([]);
+    });
+
+    it('a button in the sheet that cannot be pressed is not a choice: the one action stays the main button', () => {
+      const t = setup(() => [lone('Watch 25 keys', 'w', { ok: false }, { live: '<button data-act="0" disabled>Chest</button>' })]);
+      t.start();
+      expect(t.els.nav.innerHTML).toMatch(/class="st-b st-go"[^>]*data-act="w"/);
     });
 
     it('a scene that asks for a choice keeps its controls and has no main button', () => {

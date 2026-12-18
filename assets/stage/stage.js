@@ -87,12 +87,14 @@ export function mountStage(root, build, { makeView, loaded = () => Promise.resol
   });
 
   // A scene whose only control is one button gets no Watch instead: watching would press that same button.
-  const asks = () => !!(L.auto?.[ph] || S().tap || S().keys || (ctl.innerHTML + $('res').innerHTML).split('data-act=').length > 2);
+  // A button in the sheet that cannot be pressed, such as a chest card on show, is not a choice.
+  const alive = html => html.replace(/<button[^>]*\bdisabled\b[^>]*>/g, '');
+  const asks = () => !!(L.auto?.[ph] || S().tap || S().keys || (ctl.innerHTML + alive($('res').innerHTML)).split('data-act=').length > 2);
   const read = html => {
     const m = html.split('data-act=').length === 2 && !html.includes('<input') && /<button([^>]*?)data-act="([^"]*)"([^>]*)>([\s\S]*?)<\/button>/.exec(html);
     return m ? { act: m[2], off: /\bdisabled\b/.test(m[1] + m[3]), label: m[4] } : null;
   };
-  const lone = i => { const s = L.STEPS[i - 1]; return !s || s.tap || s.keys || s.play || L.auto?.[i] ? null : read(val(s.controls) + val(s.live)); };
+  const lone = i => { const s = L.STEPS[i - 1]; return !s || s.tap || s.keys || s.play || L.auto?.[i] ? null : read(val(s.controls) + alive(val(s.live))); };
   const text = html => html.replace(/<[^>]*>/g, '').trim();
   const sq = (attr, label, icon, off) => `<button class="st-b st-sq" type="button" ${attr} aria-label="${label}" data-tip="${label}"${off}>${icon}</button>`;
   const navHtml = ok => {
