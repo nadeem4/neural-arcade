@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Static site: plain HTML, CSS and vanilla JavaScript ES modules, no framework, no build step, no ML library. Vitest is the only dev dependency (engine tests). Hosted as its own Vercel project at arcade.codewithnk.com and linked from codewithnk.com's Live Projects.
+Static site: plain HTML, CSS and vanilla JavaScript ES modules, no framework, no build step, no ML library. three.js r160 and MuJoCo 4.1.0 are vendored for the 3D scenes and the robot's physics. Vitest is the only dev dependency. Hosted as its own Vercel project at arcade.codewithnk.com and linked from codewithnk.com's Live Projects.
 
 ## Users
 
@@ -16,18 +16,20 @@ Anyone curious about how neural networks learn: people who have never seen train
 
 ## Product Purpose
 
-Small browser games where tiny neural networks learn in front of you, and the player is part of the training loop instead of a spectator. Each game teaches exactly one ML concept, so the arcade doubles as a curriculum. Success: a player changes a lever, sees the consequence in the learning, and can say why.
+Small browser games where tiny neural networks learn in front of you, and the player is part of the training loop instead of a spectator. Each game teaches one ML idea, and three tracks of short lessons put the ideas in order, so the arcade doubles as a curriculum. Success: a player changes a lever, sees the consequence in the learning, and can say why.
 
 ## Positioning
 
-"AI learns to drive" videos can only be watched. Here the player sets the fitness, mutation rate, track or data, and every neuron and weight is drawn live, because networks stay tiny (under 200 weights).
+"AI learns to drive" videos can only be watched. Here the player sets the fitness, mutation rate, track, data or reward, and every neuron and weight is drawn live, because networks stay tiny (under 200 weights).
 
 ## Capabilities and Constraints
 
-- One concept per game; the network is always visible; the player always has a lever that changes training; each game has a way to break learning on purpose.
+- In every game the network is always visible, the player always has a lever that changes training, and there is a way to break learning on purpose.
 - Runs on a phone browser; under 1M multiply-adds per frame at the fastest speed.
-- First game: Neural Racer (neuroevolution: 50 cars, 5 distance sensors + speed, 6→8→2 tanh net, 74 weights; elitism, crossover, mutation; New track tests overfitting).
-- Built: Neural Racer, Teach by Driving, Coin Runner (an original Mario-style platformer learned from reward; teaches reward hacking), Balance (a cart-pole balanced by you, PID dials, evolution-tuned PID dials and an evolving net; teaches feedback control, PID, evolution and disturbances; the first **Physical AI** game), Treasure Maze (an explorer learns a room by Q-learning; teaches reward, value, the discount and exploring), Reward City (a taxi learns from the reward you write; teaches reward design and reward hacking). The home page shows the newest game with a video and a demo as a recorded run, then each category (**How AI learns**: evolution, copying examples; **Physical AI**: how robots learn to move, sense and act; **Reinforcement learning**: Coin Runner, Treasure Maze and Reward City) with its newest game and a few more; every game is on the browse page. Every game page and their How it works write-ups share one look and one layout, so adding a video is one id in assets/games.js (a game that should be the home hero also gets a `demo` block there and a demo.js). The page lists no unbuilt games. Earlier ideas (Hover, Flappy Flock, Snake Gym, Loss Golf, Boundary Builder, Predators and Prey, Feature Detector, Lunar Lander) are not shown. Direction: childhood games rebuilt with AI inside, always with original art and names (never a real game's name, characters or assets).
+- Six games: Neural Racer (cars learn a track by breeding), Teach by Driving (a network copies your lap), Coin Runner (an original platformer learned from points alone), Balance (a cart-pole balanced by you, a PID controller, evolution and a small network), Treasure Maze (an explorer learns a room by Q-learning) and Reward City (a taxi learns from the reward you write).
+- Three tracks, every lesson live: Neural networks (2 lessons), Reinforcement learning (26 lessons, played in one temple that grows room by room) and Physical AI (29 lessons, one robot from its first wobble to a skill that survives the yard).
+- The site shows only what is built: no counts of games, no "Coming soon" tiles.
+- Direction: childhood games rebuilt with AI inside, always with original art and names (never a real game's name, characters or assets).
 - Undecided: leaderboards (deferred, needs shared state), share-a-brain links, Breeder mode.
 
 ## Brand Commitments
@@ -36,7 +38,7 @@ Name: Neural Arcade. Part of Nadeem's codewithnk.com body of work.
 
 ## Evidence on Hand
 
-Neural Racer v1 (working prototype). No user metrics, testimonials or play counts exist; do not invent any.
+The six games and 57 lessons are live. No user metrics, testimonials or play counts exist; do not invent any.
 
 ## Product Principles
 
