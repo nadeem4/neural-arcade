@@ -237,12 +237,6 @@ export function leaderOf(r) {
   return best;
 }
 
-export function finishedCount(r) {
-  let n = 0;
-  for (const c of r.cars) if (c.finished) n++;
-  return n;
-}
-
 export function aliveCount(r) {
   let n = 0;
   for (const c of r.cars) if (c.alive) n++;
