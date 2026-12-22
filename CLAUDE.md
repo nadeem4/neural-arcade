@@ -19,6 +19,8 @@ Check [games/city/*, scripts/city/*]: npx vitest run city-
 Release targets:
 - site: vercel, from main, auto-release: yes
 
+Merging: squash-merge a finished PR (review findings fixed, CI `check` passed) without asking, then say so. This is the owner's standing yes for this project; it replaces the flow skill's ask before merging.
+
 ## Commands
 - Setup: npm install
 - Run: npm run dev (serves http://localhost:4173)
@@ -36,7 +38,7 @@ Release targets:
 - `about/`: the About page; `index.html` is home and `games/index.html` browses all games
 - `category/`: a redirect stub, as is `concepts/index.html`
 - `concepts/`: one folder per live lesson (`index.html` generated from its track config entry, `writeup.html` and `page.js`)
-- `assets/`: shared code and styles: `games.js` lists the games; `tracks/` holds the three track configs (lessons live only there), the page builder (`build.js`) and progress; `stage/` is the stage shell (`mountStage`, `stage.css`) with nothing about one series in it; `world-map/` is the track page's map, lessons drawer and room card, shared by every world; `vendor/three/` is the one pinned three.js r160 with its `addons/`, unchanged, imported by path in Reward City and through an import map on the reinforcement-learning page and every temple and outpost lesson page; `vendor/mujoco/` is the pinned MuJoCo 4.1.0 (single-thread wasm and its loader, unchanged)
+- `assets/`: shared code and styles: `games.js` lists the games; `tracks/` holds the three track configs (lessons live only there), the page builder (`build.js`) and progress; `stage/` is the stage shell (`mountStage`, `stage.css`) with nothing about one series in it; `world-map/` is the track page's map, lessons drawer and room card, shared by every world; `vendor/three/` is the one pinned three.js r160 with its `addons/`, unchanged, imported through an import map (`three` and `three/addons/`) on the reinforcement-learning, Physical AI and record pages and every temple and outpost lesson page; Reward City imports the core by path in most files and `three/addons/` through its own map; `vendor/mujoco/` is the pinned MuJoCo 4.1.0 (single-thread wasm and its loader, unchanged)
 - `worlds/`: one folder per series that plays on the stage: `temple/` (reinforcement learning) and `outpost/` (Physical AI); each holds `index.js`, its map of places, its views, `art/` and `map/`, the 3D screen on its track page
 - `record/`: the record page for lesson video shots on the real temple stage (`window.__rec`; not linked, not generated; see docs/internals.md)
 - `neural-networks/`: generated track page
