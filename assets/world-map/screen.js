@@ -3,7 +3,6 @@ import { sides } from './sides.js';
 import { pinsHtml, stripNameHtml, cardHtml, countHtml } from './card.js';
 import { drawerHtml, openDrawer } from './drawer.js';
 import { loadProgress } from '../tracks/progress.js';
-import { openVideo } from '../video.js';
 import { makeLoader, counter } from '../stage/loader.js';
 
 // Wires the screen the page already wrote into `el` (the loader, the title and the pins), brings it up to date with progress and loads the world's 3D scene behind it; the loader goes and the menu fades in once the scene and the hero have loaded, or failed to.
@@ -74,10 +73,9 @@ export function mountMap(el, track, { storage, calm, module, hooks }) {
 
   el.addEventListener('click', e => {
     if (hooks.click?.(e)) return;
-    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-drawer],[data-video]');
+    const b = e.target.closest('[data-go],[data-room],[data-step],[data-open],[data-drawer]');
     if (!b) return;
     if ('drawer' in b.dataset) { e.preventDefault(); select(-1); openDrawer(el, drawerHtml(s, done, base), b); }
-    else if (b.dataset.video) openVideo(b.dataset.video, b.dataset.title, Number(b.dataset.start));
     else if (b.dataset.go) setMode(b.dataset.go);
     else if (b.dataset.room) select(+b.dataset.room);
     else if (b.dataset.step) { const n = s.world.stops.length; cur = (cur + +b.dataset.step + n) % n; showStrip(); }

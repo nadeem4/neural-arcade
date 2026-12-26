@@ -67,13 +67,11 @@ html.gl2 { overflow-y: scroll; }
 #world .tm-gain b { color: var(--tm-fg); }
 #world .tm-job { font-size: 14px; line-height: 1.5; color: var(--tm-dim); }
 #world .tm-nav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
-#world .tm-mapb, #world .tm-vid { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--tm-line); background: transparent; color: var(--tm-fg); font: 600 14px var(--sans); cursor: pointer; }
-#world .tm-mapb:hover, #world .tm-vid:hover { background: var(--tm-panel-2); border-color: var(--tm-line-2); }
+#world .tm-mapb { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--tm-line); background: transparent; color: var(--tm-fg); font: 600 14px var(--sans); cursor: pointer; }
+#world .tm-mapb:hover { background: var(--tm-panel-2); border-color: var(--tm-line-2); }
 #world .tm-panel .tm-ls { margin: 0; padding: 0; border-top: 1px solid var(--tm-line); }
 #world .tm-panel .tm-ls > li { padding-bottom: 12px; border-bottom: 1px solid var(--tm-line); }
 #world .tm-panel .tm-ls > li > :not(.tm-lr) { margin-left: 56px; }
-#world .tm-vid { display: inline-flex; margin-top: 8px; padding-left: 12px; }
-#world .tm-vid svg { width: 16px; height: 16px; flex: none; }
 
 #world .tm-fps { position: absolute; right: 12px; top: 64px; padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, .7); font: 500 12px var(--mono); color: var(--tm-gold); }
 #world .tm-fps[hidden] { display: none; }

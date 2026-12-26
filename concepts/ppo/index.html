@@ -80,10 +80,6 @@
 
 <section class="idea"><h2>The idea</h2><p>PPO learns from the same walks several times. A band stops those walks from pushing any arrow far from where it was when they were made.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>In <a href="../policy-gradient/">lessons 20</a> and <a href="../actor-critic/">21</a> the explorer learned from a walk once and then forgot it. <a href="../dqn/">Lesson 19</a>'s journal kept old steps and used them again, but it was scoring moves. Arrows are harder to reuse, because a walk only describes the arrows that made it. PPO, short for proximal policy optimisation, reuses the walks anyway and stops them from pushing the arrows far from the old ones.</p>
@@ -107,6 +103,7 @@
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">The same walks can teach more than once if a band limits how far they push each arrow. PPO gives up some gold when the step was already careful, and it breaks far less often when the step was too big.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/actor-critic/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/actor-critic/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/model-based/"><span class="n-s">Next room</span><span class="n-l">Next room: The map room, lesson 23</span></a></div>
 </main>

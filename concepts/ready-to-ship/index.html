@@ -77,10 +77,6 @@
 
 <section class="idea"><h2>The idea</h2><p>Judge a policy by its success rate on conditions it never trained on, and keep hard limits underneath anything learned.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>The robot from <a href="../reality-gap/">lesson 22</a> stayed up in 10 of 10 easy tests, so it looked ready. Ten easy tests only show that it can do what it practised. A hundred mixed tests, each with its own motor delay, weight, slope and push, showed more: it stayed up in 84 of 100. Every one of the 16 that did not had a motor that answered 20 ms or more late, the one thing the robot never practised, so one success rate over many varied tests found the weak spot that ten easy ones hid.</p>
@@ -96,6 +92,7 @@ passed = <span class="tf">sum</span>(<span class="tf">stays_up</span>(act, floor
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">The robot passed 10 of 10 easy tests but only 84 of 100 mixed ones, and every one it missed had a motor that answered late, which it had never practised. A guard that handed control to the old controller at a small lean kept it up in 100 of 100 mixed tests while the learned controller still did most of the driving. On floors worse than any it had seen, the guard had to step in earlier to reach 93 of 100, and the learned controller did less of the work. Ready means the robot passed hard tests, has a guard for what it cannot handle, and you know how much the learned part really does.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/teacher-student/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/teacher-student/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/camera-to-action/"><span class="n-s">Next station</span><span class="n-l">Next station: The lookout, lesson 27</span></a></div>
 </main>

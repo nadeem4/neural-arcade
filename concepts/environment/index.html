@@ -77,10 +77,6 @@
 
 <section class="idea"><h2>The idea</h2><p>An environment is a simulator wrapped in five things: a start, what the robot sees, what it can do, what it is paid, and when a try ends.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>A learner never touches the simulator itself. It asks the environment to reset, reads an observation, sends an action and gets a reward and a flag that says whether the try is over. Every learner in the rest of this course works through those five calls.</p>
@@ -96,6 +92,7 @@ score = <span class="tn">0</span>
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">An environment is the simulator plus five calls: reset, observation, action, reward and done. Take one away and the learner has no start, no eyes, no hands, no score or no end to a try; give a real controller all five and it beats a random one.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/contact/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/contact/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/continuous-actions/"><span class="n-s">Next station</span><span class="n-l">Next station: The training floor, lesson 18</span></a></div>
 </main>

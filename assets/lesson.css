@@ -1,26 +1,15 @@
-/* Lesson page: head and way line, the stage and its finish block, the idea, video, write-up, The lesson, Same idea in other games, then the foot.
-   A phone is one column in flex order; 861px and wider is a main column plus a 360px side column with the stage, head and foot across both. */
+/* Lesson page: head and way line, the stage and its finish block, the idea, write-up, The lesson, Same idea in other games, then the foot.
+   A phone is one column; at 861px and wider a lesson with Same idea puts it in a 360px side column, with the stage, head and foot across both. */
 .lesson-page { display: flex; flex-direction: column; gap: 40px; }
 .lesson-page > section.lhead { gap: 12px; }
 .lesson-page > section.play { grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .lesson-page > * { min-width: 0; }
-.side { display: contents; }
-@media (max-width: 860px) {
-  .lesson-page > .play { order: 1; }
-  .lesson-page > .own { order: 2; }
-  .lesson-page > .idea { order: 3; }
-  .side > #watch { order: 4; }
-  .lesson-page > #read { order: 5; }
-  .lesson-page > .take { order: 6; }
-  .side > .wild { order: 7; }
-  .lesson-page > .prev-up { order: 8; }
-  .lesson-page > .foot { order: 9; }
-}
 @media (min-width: 861px) {
-  .lesson-page { display: grid; grid-auto-flow: row dense; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; row-gap: 40px; align-items: start; }
+  .lesson-page { display: grid; grid-auto-flow: row dense; grid-template-columns: minmax(0, 1fr); column-gap: 40px; row-gap: 40px; align-items: start; }
   .lesson-page > * { grid-column: 1; }
   .lesson-page > .lhead, .lesson-page > .play, .lesson-page > .own, .lesson-page > .foot { grid-column: 1 / -1; }
-  .lesson-page > .side { display: grid; gap: 32px; grid-column: 2; grid-row: span 3; }
+  .lesson-page:has(> .wild) { grid-template-columns: minmax(0, 1fr) 360px; }
+  .lesson-page > .wild { grid-column: 2; grid-row: span 3; }
 }
 
 .lesson-page .play p { max-width: none; }
@@ -68,16 +57,11 @@
   .fnext { flex: none; }
 }
 
-/* the video: a white play disc on the thumbnail; playing opens a dialog at every width */
-.side > section { display: grid; gap: 14px; min-width: 0; }
-#watch button::before { background: var(--signal-ink); box-shadow: 0 12px 30px -8px rgba(13, 16, 21, .5); }
-#watch button::after { background: var(--stage); }
 .ltop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 .ltop .btn { white-space: nowrap; gap: 6px; padding: 0 12px; }
 .ltop .icon { width: 46px; padding: 0; justify-content: center; }
 .ltop .back { padding-left: 10px; }
 #shareSaid { font-size: 14px; color: var(--ink-2); }
-.video-soon { margin: 0; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--surface); border: 1px dashed var(--line); color: var(--ink-2); font-weight: 600; }
 .wild-lead { margin: 0; color: var(--ink-2); }
 .wild-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .wild-list li { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }

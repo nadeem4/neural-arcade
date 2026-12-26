@@ -23,10 +23,6 @@ describe('video facade', () => {
   it('builds the privacy-friendly embed url with autoplay', () => {
     expect(embedUrl('K1I7QxfrgIk')).toBe('https://www.youtube-nocookie.com/embed/K1I7QxfrgIk?autoplay=1&rel=0');
   });
-  it('starts at a chapter time only when start is above 0', () => {
-    expect(embedUrl('K1I7QxfrgIk', 95)).toBe('https://www.youtube-nocookie.com/embed/K1I7QxfrgIk?autoplay=1&rel=0&start=95');
-    expect(embedUrl('K1I7QxfrgIk', 0)).not.toContain('start');
-  });
   it('rejects ids that are not plain YouTube ids', () => {
     expect(() => embedUrl('a/b?x=1')).toThrow();
     expect(() => embedUrl('')).toThrow();
@@ -48,12 +44,5 @@ describe('video facade', () => {
     expect(dlg.find('iframe').attrs.src).toBe(embedUrl('K1I7QxfrgIk'));
     dlg.close();
     expect(body.children).toHaveLength(0);
-  });
-
-  it('openVideo starts the player at the given second', () => {
-    const body = fakeEl('body');
-    vi.stubGlobal('document', { body, createElement: fakeEl, activeElement: null });
-    openVideo('K1I7QxfrgIk', 't', 95);
-    expect(body.children[0].find('iframe').attrs.src).toMatch(/&start=95$/);
   });
 });

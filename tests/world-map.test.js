@@ -137,25 +137,11 @@ describe('temple map drawer', () => {
 describe('temple map room card', () => {
   const done = upTo(5);
   const s = mapState(done, rl);
-  const withVideo = { ...rl, parts: rl.parts.map(p => ({ ...p, lessons: p.lessons.map(l => (l.id === ids[4] ? { ...l, video: 'abcdefghijk' } : l)) })) };
   const card = (track, i, d = done) => cardHtml(mapState(d, track), i, d, '../', enterLesson(i, d, track));
 
   it('gives each lesson its learn line under the title', () => {
     const html = card(rl, 2);
     for (const id of ids.slice(4, 8)) expect(html).toContain(`<p class="tm-learn">${esc(lessonById(id).learn)}</p>`);
-  });
-
-  it('shows Play video only on a lesson that has a video, outside the row link', () => {
-    expect(card(rl, 2)).not.toContain('data-video');
-    const html = card(withVideo, 2);
-    expect(html.match(/data-video=/g)).toHaveLength(1);
-    expect(html).toMatch(new RegExp(`<button class="tm-vid" type="button" data-video="abcdefghijk" data-title="Lesson 5: ${esc(lessonById(ids[4]).title)}" aria-label="Play the video for lesson 5"><svg[^]*?</svg>Play video</button>`));
-    expect(html).not.toMatch(/<a [^>]*>(?:(?!<\/a>).)*data-video/);
-  });
-
-  it('carries the chapter start on Play video when the lesson video has one', () => {
-    const started = { ...rl, parts: rl.parts.map(p => ({ ...p, lessons: p.lessons.map(l => (l.id === ids[4] ? { ...l, video: { id: 'abcdefghijk', start: 95 } } : l)) })) };
-    expect(card(started, 2)).toContain('data-video="abcdefghijk" data-start="95"');
   });
 
   it('names the rooms either side on its arrows, and disables them at room 1 and room 10', () => {

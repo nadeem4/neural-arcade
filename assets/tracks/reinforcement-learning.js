@@ -13,12 +13,12 @@ export default {
     {
       title: 'What is reinforcement learning?',
       lessons: [
-        { id: 'learning-by-reward', title: 'Learning by reward', game: 'maze', video: null, status: 'live',
+        { id: 'learning-by-reward', title: 'Learning by reward', game: 'maze', status: 'live',
           question: 'How can the explorer learn a corridor nobody explained to it?',
           learn: "You'll learn what reinforcement learning is: learning from points, with nobody giving the answers.",
           takeaway: 'Reinforcement learning is learning from rewards. Nobody gives the learner the answers, so it tries things and keeps doing more of what earned points.',
           says: 'Nobody shows the explorer the right move. It tries moves, gets points for them, and slowly does more of whatever earned points.' },
-        { id: 'loop', title: 'The loop', game: 'maze', video: null, status: 'live',
+        { id: 'loop', title: 'The loop', game: 'maze', status: 'live',
           question: 'Who decides, and who answers?',
           learn: "You'll learn the loop that every reinforcement learning problem runs: the agent acts, and the environment answers with a reward and a new situation.",
           takeaway: 'Everything in reinforcement learning is this one loop: the agent acts, the environment answers, and the next turn begins.',
@@ -32,7 +32,7 @@ export default {
     {
       title: 'One decision',
       lessons: [
-        { id: 'bandit', title: 'What is a chest worth?', game: 'maze', video: null, status: 'live',
+        { id: 'bandit', title: 'What is a chest worth?', game: 'maze', status: 'live',
           question: 'One chest paid nothing. Is it a bad chest?',
           learn: "You'll learn what the value of an action is, and why one payout is not enough to judge it.",
           takeaway: 'The value of an action is what it pays on average over many tries. You never see that number, so you estimate it from the payouts so far, and more tries usually make the estimate better.',
@@ -40,7 +40,7 @@ export default {
           wild: [
             w('maze', 'Opening a chest is the action, and the gold it pays is the reward.'),
           ] },
-        { id: 'exploration', title: 'Explore or exploit', game: 'maze', video: null, status: 'live',
+        { id: 'exploration', title: 'Explore or exploit', game: 'maze', status: 'live',
           question: 'You have 20 keys. How do you get the most gold?',
           learn: "You'll learn why a learner must sometimes try an action that looks worse, and what that costs.",
           takeaway: 'Using what you know is exploiting, and trying something else to learn more is exploring. Explore too little and early luck traps you. Explore too much and you waste tries on actions you already know are poor.',
@@ -53,7 +53,7 @@ export default {
     {
       title: 'A chain of decisions',
       lessons: [
-        { id: 'state', title: 'State', game: 'maze', video: null, status: 'live',
+        { id: 'state', title: 'State', game: 'maze', status: 'live',
           question: 'Why is Right not always the best move?',
           learn: "You'll learn what a state is, and why the best action depends on it.",
           takeaway: 'The state is what the explorer needs to know to choose a move. Here it is the tile. The best action belongs to the state, not to the walk.',
@@ -63,7 +63,7 @@ export default {
             w('runner', 'The hero sees the level around it, picks one of four moves, and is paid points for coins and the flag.'),
             w('city', 'Each map tile and light colour is a state, each move or wait is an action, and your rate card hands back the reward.'),
           ] },
-        { id: 'return', title: 'Return', game: 'maze', video: null, status: 'live',
+        { id: 'return', title: 'Return', game: 'maze', status: 'live',
           question: 'Would you take a small chest 2 steps away, or a big one 6 steps away?',
           learn: "You'll learn what the return is, why gold that comes later counts for less, and how the discount changes what the explorer chooses.",
           takeaway: 'The return of a walk adds up its rewards, and the discount says how much later rewards count. Later gold counts for less because it is less sure, and what is best depends on how much the explorer cares about it.',
@@ -72,7 +72,7 @@ export default {
             w('maze', 'The return of a walk is the sum of the rewards on its steps.'),
             w('city', 'The fare comes only at the drop-off, so the taxi weighs the whole trip, clock and fines included, not just the next block.'),
           ] },
-        { id: 'policy', title: 'Policy', game: 'maze', video: null, status: 'live',
+        { id: 'policy', title: 'Policy', game: 'maze', status: 'live',
           question: 'Which set of arrows is the better one?',
           learn: "You'll learn what a policy is, and how to tell a better one from a worse one.",
           takeaway: 'A policy is one action for every state. It is better when it earns more return, and it has an answer even for tiles a walk never visits.',
@@ -82,7 +82,7 @@ export default {
             w('runner', 'Its brain is the policy: it turns what the hero sees into a choice among the four moves, and the points reshape it.'),
             w('city', 'The route it drives is its policy: the move it has found best for each tile and light, which changes whenever you rewrite the rate card.'),
           ] },
-        { id: 'value', title: 'Value', game: 'maze', video: null, status: 'live',
+        { id: 'value', title: 'Value', game: 'maze', status: 'live',
           question: 'How good is it to stand on this tile?',
           learn: "You'll learn what the value of a state is, and how it spreads back from the chests.",
           takeaway: 'The value of a state is the return the explorer expects from it. Each tile needs only the number on its neighbour, and following the biggest numbers gives the best walk.',
@@ -91,7 +91,7 @@ export default {
             w('maze', 'The value of a tile is the return that waits for the explorer there.'),
             w('city', 'Behind each choice is a value: how much pay the taxi expects from a tile and light onward, learned from the trips it has tried.'),
           ] },
-        { id: 'mdp', title: 'The four rules of a task: the MDP', game: 'maze', video: null, status: 'live',
+        { id: 'mdp', title: 'The four rules of a task: the MDP', game: 'maze', status: 'live',
           question: 'What must you know about a room before you can plan a path through it?',
           learn: "You'll learn the four rules that describe a task: its states, its actions, its rewards and its odds. Together they are a Markov decision process.",
           takeaway: 'A Markov decision process is the states, the actions, the rewards and the odds of a task. The odds depend only on the state and the action, and the four rules together decide which path is best.',
@@ -104,7 +104,7 @@ export default {
     {
       title: 'Planning with the rulebook',
       lessons: [
-        { id: 'bellman-equation', title: 'One step ahead: the Bellman equation', game: 'maze', video: null, status: 'live',
+        { id: 'bellman-equation', title: 'One step ahead: the Bellman equation', game: 'maze', status: 'live',
           question: 'Can you score a tile without walking to the end?',
           learn: "You'll learn the Bellman equation: how one step and the value of the next tile give the value of this tile.",
           takeaway: 'You do not need to walk to the end to score a state. Its value is the reward for one step plus the discount times the value of the next state.',
@@ -112,7 +112,7 @@ export default {
           wild: [
             w('maze', 'The value of a tile is one step of oil plus 0.9 times the value of the tile the move lands on.'),
           ] },
-        { id: 'value-iteration', title: 'Value iteration', game: 'maze', video: null, status: 'live',
+        { id: 'value-iteration', title: 'Value iteration', game: 'maze', status: 'live',
           question: 'If every value leans on a neighbour, where does the first one come from?',
           learn: "You'll learn value iteration: how one small rule, repeated on every tile, gives every tile its value.",
           takeaway: 'Repeat one small rule on every tile and every tile gets its value. The values come first, and the best arrows are read from them.',
@@ -120,7 +120,7 @@ export default {
           wild: [
             w('maze', 'One sweep runs the Bellman equation once on every tile of the hall.'),
           ] },
-        { id: 'policy-iteration', title: 'Policy iteration', game: 'maze', video: null, status: 'live',
+        { id: 'policy-iteration', title: 'Policy iteration', game: 'maze', status: 'live',
           question: 'The arrows stopped changing long ago. Why are we still polishing numbers?',
           learn: "You'll learn policy iteration: score a policy, turn its arrows to the better moves, and repeat until no arrow turns.",
           takeaway: 'Score the policy, fix the policy, and repeat. When no arrow turns, the policy is the best one.',
@@ -133,7 +133,7 @@ export default {
     {
       title: 'Learning without the rulebook',
       lessons: [
-        { id: 'monte-carlo', title: 'Monte Carlo', game: 'maze', video: null, status: 'live',
+        { id: 'monte-carlo', title: 'Monte Carlo', game: 'maze', status: 'live',
           question: 'What if nobody gives you the rulebook?',
           learn: "You'll learn the Monte Carlo method: how the explorer scores a tile by walking the path many times and averaging what it got.",
           takeaway: 'Experience can stand in for the rulebook. Enough walks give values close to the ones the odds would give, and more walks bring them closer.',
@@ -141,7 +141,7 @@ export default {
           wild: [
             w('maze', 'The explorer walks the wet hall and averages the returns it really got.'),
           ] },
-        { id: 'td-learning', title: 'Temporal difference learning', game: 'maze', video: null, status: 'live',
+        { id: 'td-learning', title: 'Temporal difference learning', game: 'maze', status: 'live',
           question: 'Why wait for the end of the walk to learn?',
           learn: "You'll learn temporal difference learning: how the explorer corrects one tile's value after every single step.",
           takeaway: 'The explorer does not wait for the end of the walk. After every step it corrects one guess with the next guess.',
@@ -149,7 +149,7 @@ export default {
           wild: [
             w('maze', 'The explorer corrects the tile it just left, after every step.'),
           ] },
-        { id: 'action-values', title: 'The value of a move', game: 'maze', video: null, status: 'live',
+        { id: 'action-values', title: 'The value of a move', game: 'maze', status: 'live',
           question: 'Tile 26 is worth 4.03. Which way should the explorer go?',
           learn: "You'll learn the value of a move: one number for every move on every tile, so the explorer can pick a move without the rulebook.",
           takeaway: 'A tile value says where it is good to be. A Q-value says what to do there.',
@@ -157,7 +157,7 @@ export default {
           wild: [
             w('maze', 'The explorer tries each move on one tile 1,000 times and keeps the average.'),
           ] },
-        { id: 'q-learning', title: 'Q-learning', game: 'maze', video: null, status: 'live',
+        { id: 'q-learning', title: 'Q-learning', game: 'maze', status: 'live',
           question: 'Can the explorer learn the best path while it still moves at random?',
           learn: "You'll learn Q-learning: how the explorer finds the best move on every tile by itself, with no arrows to follow.",
           takeaway: 'Act curious, learn greedy. Q-learning finds the best path even while the explorer keeps trying random moves.',
@@ -165,7 +165,7 @@ export default {
           wild: [
             w('maze', 'The explorer starts with every Q-value at 0 and learns them by walking.'),
           ] },
-        { id: 'sarsa', title: 'SARSA: the safe path', game: 'maze', video: null, status: 'live',
+        { id: 'sarsa', title: 'SARSA: the safe path', game: 'maze', status: 'live',
           question: 'Is the best path the safest path?',
           learn: "You'll learn SARSA: how the explorer learns the path that is best for an explorer that still makes random moves.",
           takeaway: 'Q-learning learns the best plan. SARSA learns the best plan for an explorer that still explores.',
@@ -178,7 +178,7 @@ export default {
     {
       title: 'Too big for a table',
       lessons: [
-        { id: 'function-approximation', title: 'Function approximation: learning from clues', game: 'maze', video: null, status: 'live',
+        { id: 'function-approximation', title: 'Function approximation: learning from clues', game: 'maze', status: 'live',
           question: 'How do you score a tile you have never stood on?',
           learn: "You'll learn function approximation: how the explorer scores every move from a few clues, so that it needs no table.",
           takeaway: 'A few weights learned on some tiles give a value to every tile, even one the explorer has never seen.',
@@ -186,7 +186,7 @@ export default {
           wild: [
             w('maze', 'three weights do the work of 536 Q-values.'),
           ] },
-        { id: 'dqn', title: 'DQN: a network that finds its own clues', game: 'maze', video: null, status: 'live',
+        { id: 'dqn', title: 'DQN: a network that finds its own clues', game: 'maze', status: 'live',
           question: 'What if the clues you chose are the wrong ones?',
           learn: "You'll learn DQN: how a network learns Q-values from what the explorer senses, and the two habits DQN adds to keep it steady.",
           takeaway: 'A network finds its own clues. A journal of old steps keeps it from forgetting, and an older copy keeps its targets still.',
@@ -199,7 +199,7 @@ export default {
     {
       title: 'Learning the policy directly',
       lessons: [
-        { id: 'policy-gradient', title: 'Policy gradient', game: 'maze', video: null, status: 'live',
+        { id: 'policy-gradient', title: 'Policy gradient', game: 'maze', status: 'live',
           question: 'What if the explorer never gave a move a number, and changed its habits instead?',
           learn: "You'll learn policy gradient: how the explorer gets better by making the moves that paid more likely, with no table of numbers.",
           takeaway: 'Skip the table and turn the odds. Policy gradient makes every move on a walk more likely in proportion to the gold that followed it, and luck decides more than it should.',
@@ -207,12 +207,12 @@ export default {
           wild: [
             w('runner', 'Its brain is a policy the points reshape.', true),
           ] },
-        { id: 'actor-critic', title: 'Actor-critic', game: 'maze', video: null, status: 'live',
+        { id: 'actor-critic', title: 'Actor-critic', game: 'maze', status: 'live',
           question: 'What if the explorer judged every step, and did not wait for the end of the walk?',
           learn: "You'll learn actor-critic: how a number on every tile lets the explorer learn from each step, so luck decides less.",
           takeaway: "Judge every step against what its tile expected. The surprise corrects the tile's number and the arrow together, and it carries far less luck than the gold at the end of a walk.",
           says: "A critic learns what to expect from each tile. The actor's arrows change only when a step turns out better or worse than expected." },
-        { id: 'ppo', title: 'PPO', game: 'maze', video: null, status: 'live',
+        { id: 'ppo', title: 'PPO', game: 'maze', status: 'live',
           question: 'What if the explorer could learn from the same walks more than once?',
           learn: "You'll learn PPO: how a band lets the explorer use the same walks several times without pushing its arrows too far.",
           takeaway: 'The same walks can teach more than once if a band limits how far they push each arrow. PPO gives up some gold when the step was already careful, and it breaks far less often when the step was too big.',
@@ -222,12 +222,12 @@ export default {
     {
       title: 'Planning meets learning',
       lessons: [
-        { id: 'model-based', title: 'Learn the rulebook', game: 'maze', video: null, status: 'live',
+        { id: 'model-based', title: 'Learn the rulebook', game: 'maze', status: 'live',
           question: 'What if the explorer wrote the rulebook itself?',
           learn: "You'll learn model-based learning: how an explorer writes its own rulebook from real steps and then practises on it.",
           takeaway: 'A rulebook written from real steps lets one real step teach many times. Practice gets the explorer ahead early, and in the end it earns about what it would have earned without it.',
           says: 'The explorer writes down where each move landed and the gold it got. Then one real step can be practised many times on those notes.' },
-        { id: 'search', title: 'Think before you move', game: 'maze', video: null, status: 'live',
+        { id: 'search', title: 'Think before you move', game: 'maze', status: 'live',
           question: 'Can the explorer play better just by thinking longer?',
           learn: "You'll learn search: how an explorer sends ghosts ahead on its own rulebook and finishes a short look with a number it has already learned.",
           takeaway: 'A short look, finished with the learned number, does as well as a long look alone and far better than the number alone.',
@@ -237,7 +237,7 @@ export default {
     {
       title: 'In the real world',
       lessons: [
-        { id: 'reward-design', title: 'Reward design', game: 'city', video: null, status: 'live',
+        { id: 'reward-design', title: 'Reward design', game: 'city', status: 'live',
           question: 'What if the explorer does exactly what you paid for?',
           shareAlt: 'Reward design: an explorer that cuts across the painted floor',
           learn: "You'll learn why an explorer does what the gold says, not what you meant, by placing the gold in one room yourself.",
@@ -247,7 +247,7 @@ export default {
             w('runner', 'Pay more for coins than for the flag and the hero farms the coin block above the start for about 50 coins and never finishes: the best plan its points allow.'),
             w('city', 'In Reward City you write the pay of a taxi: every fine you add closes one loophole and the taxi finds the next.'),
           ] },
-        { id: 'map-of-rl', title: 'The map of reinforcement learning', game: 'maze', video: null, status: 'live',
+        { id: 'map-of-rl', title: 'The map of reinforcement learning', game: 'maze', status: 'live',
           question: 'Five problems. Which method would you reach for?',
           learn: "You'll learn to sort every method of this track with three questions, and to place five problems you have not seen.",
           takeaway: 'You can now place any reinforcement learning method on the map, and name what lies past its edges.',

@@ -4,30 +4,30 @@ import { lessonById, flatLessons } from '../assets/tracks/model.js';
 import { esc } from '../assets/tracks/shell.js';
 import { expandBlocks } from '../assets/tracks/blocks.js';
 import { GAMES } from '../assets/games.js';
-import { crumbHtml, wayHtml, finishHtml, footHtml, videoSlotHtml, wildListHtml, ownLineHtml, markDoneHtml, lessonBodyHtml, bannerStageHtml, readHtml } from '../assets/tracks/lesson-view.js';
+import { crumbHtml, wayHtml, finishHtml, footHtml, wildListHtml, ownLineHtml, markDoneHtml, lessonBodyHtml, bannerStageHtml, readHtml } from '../assets/tracks/lesson-view.js';
 
 const B = '../../';
 const w = (game, says) => ({ game, says, show: false });
 const l = {
-  ...lessonById('value'), question: undefined, game: 'city', video: null,
+  ...lessonById('value'), question: undefined, game: 'city',
   wild: [w('maze', 'The lightness of each tile is its value.'), w('runner', 'The hero expects pay from each block onward.'), w('city', 'The value is the number on each tile.')],
 };
 const args = { games: GAMES, base: B, writeupHtml: '<section id="writeup">W</section>' };
 
 describe('lesson view builders', () => {
-  it('body has the number in the h1 and the three anchors the track rows link to', () => {
+  it('body has the number in the h1 and the anchors the track rows link to, and no video', () => {
     const html = lessonBodyHtml(l, args);
     expect(html).toContain('<h1>Lesson 8: Value</h1>');
-    for (const id of ['play', 'watch', 'read']) expect(html).toContain(`id="${id}"`);
+    for (const id of ['play', 'read']) expect(html).toContain(`id="${id}"`);
+    expect(html).not.toMatch(/id="watch"|video/i);
     expect(html).toContain('<section id="writeup">W</section>');
     expect(html).toContain(l.says);
   });
-  it('page order: lead, way line, stage, video, write-up, The lesson, other games, foot', () => {
+  it('page order: lead, way line, stage, write-up, The lesson, other games, foot', () => {
     const html = lessonBodyHtml(l, args);
-    const at = ['class="lead"', 'class="way"', 'id="play"', 'id="watch"', 'id="writeup"', 'class="take"', 'id="markDone"'].map(s => html.indexOf(s));
+    const at = ['class="lead"', 'class="way"', 'id="play"', 'id="writeup"', 'class="take"', 'class="wild"', 'id="markDone"'].map(s => html.indexOf(s));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
-    expect(html.slice(html.indexOf('class="side"'), html.indexOf('id="read"'))).toContain('class="wild"');
     expect(html).not.toContain('done-row');
     expect(html).not.toContain('neighbours');
   });
@@ -98,18 +98,6 @@ describe('lesson view builders', () => {
     expect(last).toContain('Back to the temple');
     expect(last).toContain('href="../../reinforcement-learning/"');
   });
-  it('video slot: own video, else coming soon, never the game video', () => {
-    const onMaze = { ...l, game: 'maze' };
-    expect(GAMES.find(g => g.id === 'maze').youtube).toBeTruthy();
-    expect(videoSlotHtml(onMaze, GAMES, B)).toContain('Video coming soon.');
-    expect(videoSlotHtml(onMaze, GAMES, B)).not.toContain('data-youtube=');
-    expect(videoSlotHtml({ ...l, video: 'drtqgVse4jo' }, GAMES, B)).toContain('data-youtube="drtqgVse4jo"');
-  });
-  it('video slot carries the chapter start only when above 0', () => {
-    expect(videoSlotHtml({ ...l, video: { id: 'drtqgVse4jo', start: 95 } }, GAMES, B)).toContain('data-youtube="drtqgVse4jo" data-start="95"');
-    expect(videoSlotHtml({ ...l, video: { id: 'drtqgVse4jo', start: 0 } }, GAMES, B)).not.toContain('data-start');
-    expect(videoSlotHtml({ ...l, video: 'drtqgVse4jo' }, GAMES, B)).not.toContain('data-start');
-  });
   it('wild list leaves out the own game and is empty without other entries', () => {
     const w = wildListHtml(l, GAMES, B);
     expect(w).toContain('<h2>Same idea in other games</h2><p class="wild-lead">');
@@ -135,8 +123,8 @@ describe('lesson view builders', () => {
 describe('a lesson with a question', () => {
   const q = { ...l, question: 'Who decides, and who answers?' };
   const html = lessonBodyHtml(q, args);
-  it('leads with the question, then the room, the idea (says), the video and the write-up', () => {
-    const at = ['class="question"', 'class="way"', 'id="play"', '<h2>The idea</h2>', 'id="watch"', 'id="writeup"'].map(s => html.indexOf(s));
+  it('leads with the question, then the room, the idea (says) and the write-up', () => {
+    const at = ['class="question"', 'class="way"', 'id="play"', '<h2>The idea</h2>', 'id="writeup"'].map(s => html.indexOf(s));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(html).not.toContain('class="lead"');
@@ -176,7 +164,6 @@ describe('whole-game lessons', () => {
     const html = lessonBodyHtml(racer, args);
     expect(html).toContain('href="../../games/racer/"');
     expect(html).not.toContain('id="levelRoot"');
-    expect(html).toContain('Video coming soon');
     expect(html).toContain('<section id="writeup">W</section>');
     expect(bannerStageHtml(racer, GAMES, B)).toContain('src="../../games/racer/share.png"');
     expect(bannerStageHtml(racer, GAMES, B)).toContain('class="banner-play"');
@@ -188,10 +175,9 @@ describe('whole-game lessons', () => {
     expect(teach).not.toContain('id="writeup"');
     expect(readHtml(basics, GAMES, B, '')).toContain('Read how ');
   });
-  it('reward design: Reward City banner, no video yet, wild list and own line', () => {
+  it('reward design: Reward City banner, wild list and own line', () => {
     const rd = lessonById('reward-design');
     const html = lessonBodyHtml(rd, args);
-    expect(html).toContain('Video coming soon');
     expect(html).toContain('href="../../games/city/"');
     expect(wildListHtml(rd, GAMES, B)).toContain('Coin Runner');
     expect(ownLineHtml(rd)).toContain('In Reward City you write the pay of a taxi');

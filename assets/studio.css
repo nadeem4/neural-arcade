@@ -206,7 +206,7 @@ footer .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
   .sort { margin-left: 0; }
 }
 
-/* click-to-play video facade (assets/video.js), shared by game pages and the Concepts page */
+/* click-to-play video facade (assets/video.js), on the game pages */
 .video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: var(--stage); }
 .video-play { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .video-play img { display: block; width: 100%; height: 100%; object-fit: cover; }

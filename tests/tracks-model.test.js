@@ -15,7 +15,7 @@ describe('lesson model', () => {
     const ret = lessonById('return');
     expect(ret).toMatchObject({ trackId: 'reinforcement-learning', partTitle: 'A chain of decisions', partIndex: 2, n: 6, total: 26, game: 'maze' });
     expect(lessonById('reward-design')).toMatchObject({ n: 25, game: 'city' });
-    expect(lessonById('pid')).toMatchObject({ partTitle: 'Feedback', partIndex: 1, n: 4, total: 29, game: 'balance', video: null });
+    expect(lessonById('pid')).toMatchObject({ partTitle: 'Feedback', partIndex: 1, n: 4, total: 29, game: 'balance' });
     expect(lessonById('nope')).toBeUndefined();
   });
   it('formats labels and links', () => {
@@ -102,17 +102,6 @@ describe('validateTracks', () => {
   it('rejects needs pointing nowhere', () => {
     expect(bad(t => { t[1].needs[0].track = 'ghost'; }).join()).toMatch(/needs.*track ghost/);
     expect(bad(t => { t[1].needs[0].before = 'ghost'; }).join()).toMatch(/needs.*lesson ghost/);
-  });
-  it('rejects a video that is not null or an 11-character id', () => {
-    expect(bad(t => { rl(t)[0].video = 'short'; }).join()).toMatch(/video/);
-    expect(bad(t => { rl(t)[0].video = 'abcdefghijk'; })).toEqual([]);
-  });
-  it('accepts a video with a whole-second start and refuses any other start', () => {
-    expect(bad(t => { rl(t)[0].video = { id: 'abcdefghijk', start: 95 }; })).toEqual([]);
-    expect(bad(t => { rl(t)[0].video = { id: 'abcdefghijk', start: 0 }; })).toEqual([]);
-    expect(bad(t => { rl(t)[0].video = { id: 'abcdefghijk', start: 1.5 }; }).join()).toMatch(/video/);
-    expect(bad(t => { rl(t)[0].video = { id: 'abcdefghijk', start: -1 }; }).join()).toMatch(/video/);
-    expect(bad(t => { rl(t)[0].video = { id: 'short', start: 5 }; }).join()).toMatch(/video/);
   });
 });
 

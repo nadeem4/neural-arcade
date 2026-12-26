@@ -77,10 +77,6 @@
 
 <section class="idea"><h2>The idea</h2><p>A body finds loopholes in a reward as an agent does. Each reward term puts a price on something you care about.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>In the grid world the reward was a chest. A body needs a reward built from small terms, and every term sets a price. Pay only for standing up and the policy stands up, but nothing told it that wasting force or shaking is bad, so it may do both. Charge for the energy the motor uses and for jerky changes in force, and the same policy learns a gentle way to stand. Take the payment for standing away and a robot that is only charged finds that falling ends the try and stops the charges, so lying down is the cheapest way to score. Each of the eight settings of the three switches was trained for 25 rounds of 16 tries in the lab, and then run for 5 seconds in the yard with a push at 2 seconds, which is where the table's numbers come from. A real robot's reward is built the same way, one term at a time, and each term is checked by watching what the policy really does.</p>
@@ -90,6 +86,7 @@
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">Pay only for standing and the policy stands, but shakes and wastes force. Charge for the energy the motor uses and for jerky changes and it stands calmly. Take the payment for standing away and falling is the cheapest way to score. Each term is a price, so price what you care about and keep the goal paid.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/continuous-actions/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/continuous-actions/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/observations/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 20: What the robot may know</span></a></div>
 </main>

@@ -355,7 +355,7 @@ describe('game styles', () => {
       expect(game, sel).toContain(sel + ' ');
     }
   });
-  it('studio.css holds the video facade, shared with the Concepts page', () => {
+  it('studio.css holds the video facade, shared by the game pages', () => {
     expect(read('assets/studio.css')).toContain('.video-play ');
     expect(game).not.toContain('.video-play ');
   });

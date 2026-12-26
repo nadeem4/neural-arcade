@@ -80,10 +80,6 @@
 
 <section class="idea"><h2>The idea</h2><p>A critic learns what to expect from each tile. The actor's arrows change only when a step turns out better or worse than expected.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p><a href="../policy-gradient/">Lesson 20</a> judged a whole walk by the gold at its end, so one lucky walk could set a habit. <a href="../td-learning/">Lesson 14</a> already had the cure: correct a number after every step. Actor-critic joins the two. It keeps the arrows of <a href="../policy-gradient/">lesson 20</a> and the tile numbers of <a href="../td-learning/">lesson 14</a>, and lets one surprise correct both.</p>
@@ -107,6 +103,7 @@ value = <span class="tf">defaultdict</span>(float)
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">Judge every step against what its tile expected. The surprise corrects the tile's number and the arrow together, and it carries far less luck than the gold at the end of a walk.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/policy-gradient/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/policy-gradient/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/ppo/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 22: PPO</span></a></div>
 </main>
