@@ -148,7 +148,7 @@ footer .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .trow .what p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
 .trow .prog { display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
 .flow { padding-block: 32px 64px; }
-.flow ul { list-style: none; margin: 0; padding: 0; display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 40px; }
+.flow ul { list-style: none; margin: 0; padding: 0; display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 40px; }
 .flow li { display: grid; gap: 4px; font-size: 15px; color: var(--ink-2); }
 .flow b { color: var(--ink); font-size: 17px; }
 .about { padding-block: 40px 96px; display: grid; gap: 20px; max-width: 680px; }

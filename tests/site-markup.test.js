@@ -98,9 +98,8 @@ describe('home page', () => {
   it('about page names the three tracks and what a lesson is', () => {
     const about = read('about/index.html');
     expect(about).toMatch(/Neural networks[\s\S]*Reinforcement learning[\s\S]*Physical AI/);
-    expect(about).toMatch(/lesson[\s\S]*write-up[\s\S]*video/i);
     expect(about).not.toContain('each game teaches exactly one');
-    expect(about).toContain('a lesson mixes something to play and an illustrated write-up, with a video where there is one.');
+    expect(about).toContain('a lesson mixes something to play and an illustrated write-up.');
   });
 });
 

@@ -43,5 +43,4 @@ export function trackRowHtml(track, done, base = '') {
 
 export const flowHtml = () =>
   '<li><b>Play</b><span>A level built to show one idea. Try it, then watch the AI try.</span></li>' +
-  '<li><b>Read</b><span>A short illustrated page with a playground for the same idea.</span></li>' +
-  '<li><b>Watch</b><span>A narrated video of the idea, a few minutes long.</span></li>';
+  '<li><b>Read</b><span>A short illustrated page with a playground for the same idea.</span></li>';

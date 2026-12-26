@@ -66,17 +66,13 @@ describe('Reward City keeps its own hit areas', () => {
 
 describe('home share text', () => {
   const html = read('index.html');
-  it('hero line admits not every lesson has a video', () => {
-    const hero = html.match(/<p>Three tracks, from[^<]*<\/p>/)[0];
-    expect(hero).toContain('where there is one');
-    expect(hero).not.toContain('a video you watch');
-  });
   const get = re => html.match(re)[1];
-  it('describes tracks, levels, a short page and a video, in all three tags', () => {
+  it('describes tracks, levels and a short page, in all three tags', () => {
     const d = get(/<meta name="description" content="([^"]*)"/);
     expect(d).toMatch(/three tracks/i);
     expect(d).toMatch(/level/i);
-    expect(d).toMatch(/video/i);
+    expect(d).toMatch(/short page/i);
+    expect(d).not.toMatch(/video/i);
     expect(d).not.toMatch(/shelf|one machine learning idea per game/i);
     expect(get(/property="og:description" content="([^"]*)"/)).toBe(d);
     expect(get(/name="twitter:description" content="([^"]*)"/)).toBe(d);
