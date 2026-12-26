@@ -22,7 +22,6 @@ export function flatLessons(tracks = TRACKS) {
 
 export const lessonById = (id, tracks = TRACKS) => flatLessons(tracks).find(l => l.id === id);
 
-export const lessonVideo = l => (typeof l.video === 'string' ? { id: l.video, start: 0 } : l.video ?? null);
 export const lessonLabel = (l, sep = ': ') => `Lesson ${l.n}${sep}${l.title}`;
 export const lessonHref = (l, base) => `${base}concepts/${l.id}/`;
 export const trackHref = (id, base) => `${base}${id}/`;
@@ -90,8 +89,6 @@ export function validateTracks(tracks, games) {
       if (lesson.level != null && lesson.level !== lesson.id) errs.push(`${at}: level ${lesson.level} must be its own id`);
       if (lesson.status === 'live') for (const k of ['learn', 'takeaway']) if (typeof lesson[k] !== 'string' || !lesson[k].trim()) errs.push(`${at}: a live lesson needs ${k}`);
       if (lesson.question !== undefined && !(typeof lesson.question === 'string' && lesson.question.endsWith('?'))) errs.push(`${at}: question must end in "?"`);
-      const v = lessonVideo(lesson);
-      if (lesson.video !== null && !(v && /^[\w-]{11}$/.test(v.id) && Number.isInteger(v.start) && v.start >= 0)) errs.push(`${at}: video must be null, an 11-character id, or { id, start } with start a whole number of seconds from 0`);
       for (const w of lesson.wild ?? []) {
         checkGame(w.game, `${at} wild`);
         if (typeof w.says !== 'string' || !w.says.trim()) errs.push(`${at} wild ${w.game}: says must be a non-empty string`);

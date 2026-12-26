@@ -1,6 +1,4 @@
 // Lesson page runtime. The generator bakes in everything from config; this runs Share, Done, the way line and the finish block.
-// Importing video.js wires the click-to-play facade already on the page.
-import './video.js';
 import { mountSite } from './site.js';
 import { lessonById } from './tracks/model.js';
 import { trackById } from './tracks/index.js';

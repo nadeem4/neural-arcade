@@ -1,8 +1,7 @@
 // Lesson page HTML builders. Pure strings; the generator uses them and the page runtime fills in progress, Done and the finish block.
 // `lesson` is a flat lesson from model.js (flatLessons / lessonById).
 import { GAMES } from '../games.js';
-import { videoHtml } from '../concept-page.js';
-import { flatLessons, lessonLabel, lessonVideo, lessonHref, neighbours, trackHref } from './model.js';
+import { flatLessons, lessonLabel, lessonHref, neighbours, trackHref } from './model.js';
 import { esc } from './shell.js';
 import { trackById } from './index.js';
 import { worldOf } from '../world-map/worlds.js';
@@ -15,13 +14,6 @@ export function wayHtml(lesson) {
   const part = flatLessons().filter(x => x.trackId === lesson.trackId && x.partIndex === lesson.partIndex && x.status === 'live');
   const at = part.findIndex(x => x.id === lesson.id) + 1;
   return `<p class="way"><span>${at} of ${part.length} in this part</span><span class="segs" aria-hidden="true">${part.map(x => `<i data-id="${x.id}"${x.id === lesson.id ? ' class="cur"' : ''}></i>`).join('')}</span></p>`;
-}
-
-export function videoSlotHtml(lesson) {
-  const v = lessonVideo(lesson);
-  return v
-    ? videoHtml({ youtube: v.id, start: v.start, title: lessonLabel(lesson) })
-    : '<p class="video-soon">Video coming soon.</p>';
 }
 
 // "Same idea in other games": what other games show of this lesson. The lesson's own game is the caption under the stage instead.
@@ -123,13 +115,10 @@ export function lessonBodyHtml(lesson, { games = GAMES, base, writeupHtml, stage
 ${stage}
 ${ownLineHtml(lesson, stageHtml)}
 ${idea}
-<div class="side">
-  <section id="watch" aria-label="Watch">${videoSlotHtml(lesson)}</section>
-  ${wild ? `<section class="wild">${wild}</section>` : ''}
-</div>
 ${readHtml(lesson, games, base, writeupHtml)}
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">${esc(lesson.takeaway)}</p></section>
+${wild ? `<section class="wild">${wild}</section>` : ''}
 
 ${footHtml(lesson, base)}`;
 }

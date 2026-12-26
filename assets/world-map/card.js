@@ -1,4 +1,3 @@
-import { lessonLabel, lessonVideo } from '../tracks/model.js';
 import { esc } from '../tracks/shell.js';
 import { cap } from './shell.js';
 import { ICON, goHtml, lessonsOf, rowHtml } from './drawer.js';
@@ -7,7 +6,6 @@ const range = (s, i) => { const ns = lessonsOf(s.track, i).map(l => l.n); return
 export const partLine = (track, i) => [...new Map(lessonsOf(track, i).map(l => [l.partIndex, `Part ${l.partIndex + 1}: ${l.partTitle}`])).values()].join('; ');
 export const full = (s, i) => s.done[i] === s.totals[i];
 
-const PLAY = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
 const MAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>';
 
 export const countHtml = s => `<b>${s.count} / ${s.total}</b><span class="tm-w">lessons </span>done`;
@@ -26,15 +24,10 @@ const arrow = (dir, i, name, icon, unit) => {
     : `<button class="tm-ib" type="button" aria-label="${word}" disabled>${icon}</button>`;
 };
 
-const vidButton = l => {
-  const v = lessonVideo(l);
-  return v ? `<button class="tm-vid" type="button" data-video="${esc(v.id)}"${v.start > 0 ? ` data-start="${v.start}"` : ''} data-title="${esc(lessonLabel(l))}" aria-label="Play the video for lesson ${l.n}">${PLAY}Play video</button>` : '';
-};
-
 export function cardHtml(s, i, done, base, enter) {
   const { world } = s, { stops, words } = world;
   const ls = lessonsOf(s.track, i);
-  const row = l => `<li>${rowHtml(l, done, s.next, base)}${l.learn ? `<p class="tm-learn">${esc(l.learn)}</p>` : ''}${vidButton(l)}</li>`;
+  const row = l => `<li>${rowHtml(l, done, s.next, base)}${l.learn ? `<p class="tm-learn">${esc(l.learn)}</p>` : ''}</li>`;
   return `<p class="tm-part">${esc(partLine(s.track, i))}</p><h2>${esc(stops[i])}</h2><p class="tm-sub">${i === s.here ? `${words.here} ` : ''}<span class="tm-dim">You have done ${s.done[i]} of ${s.totals[i]} lessons.</span></p><p class="tm-beat">${esc(s.world.beat(i))}</p>${world.gain ? `<p class="tm-gain">${words.gains} <b>${esc(world.gain(i))}</b></p><p class="tm-job">${esc(world.job(i))}</p>` : ''}
 ${enter ? goHtml(full(s, i) && words.replay ? words.replay : 'Enter', enter, base) : ''}
 <div class="tm-nav">${arrow(-1, i, stops[i - 1], ICON.left, words.unit)}<button class="tm-mapb" type="button" data-room="-1">${MAP}Back to the map</button>${arrow(1, i, stops[i + 1], ICON.right, words.unit)}</div>

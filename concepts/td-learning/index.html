@@ -80,10 +80,6 @@
 <p class="own">In this lesson: The explorer corrects the tile it just left, after every step.</p>
 <section class="idea"><h2>The idea</h2><p>After every step, nudge this tile's value toward the reward plus 0.9 times the next tile's value. The explorer learns during the walk, not after it.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>Monte Carlo needs a walk to end before it can score a single tile. A long walk teaches nothing until its last step. Temporal difference learning does not wait. After each step it looks at the reward it just got and the value of the tile it landed on, and corrects the tile it left.</p>
@@ -100,6 +96,7 @@
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">The explorer does not wait for the end of the walk. After every step it corrects one guess with the next guess.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/monte-carlo/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/monte-carlo/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/action-values/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 15: The value of a move</span></a></div>
 </main>

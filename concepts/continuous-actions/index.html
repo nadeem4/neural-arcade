@@ -77,10 +77,6 @@
 
 <section class="idea"><h2>The idea</h2><p>The policy gives a preferred force and a spread around it, and it learns both. Try, score, and shift toward the forces that scored well.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>A motor does not have four buttons. It takes any force between two limits, so the policy cannot just pick the best of a short list. It keeps a preferred force and a spread, tries forces near the preferred one, and moves the preferred force toward the tries that scored well. As it grows sure, the spread shrinks. The same trick works on four weights at once, so the force depends on what the robot sees. A real robot arm meets this idea at every joint, where the policy must choose a torque and not a button.</p>
@@ -94,6 +90,7 @@ mean += <span class="tn">0.6</span> * (<span class="tf">sum</span>(best) / <span
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">A motor takes any force, so the policy keeps a preferred force and a spread. Try forces near the preferred one, keep the best tries, move toward them, and the spread shrinks as the policy grows sure; four weights learn the same way, if the starting spread is neither too small nor too wide.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/environment/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/environment/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/reward-for-a-body/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 19: Reward for a body</span></a></div>
 </main>

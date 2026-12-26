@@ -77,10 +77,6 @@
 
 <section class="idea"><h2>The idea</h2><p>Predict where you should be, then correct with the reading. Weigh each by how sure you are of it.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <h2 id="w-words">The words for what you just did</h2><table class="dict"><thead><tr><th scope="col">At this station</th><th scope="col">In Physical AI</th></tr></thead><tbody><tr><td>The three buttons: predict, measure and blend.</td><th scope="row"><b>Kalman filter</b><span>A way to blend a prediction with a reading, by how sure you are of each.</span></th></tr><tr><td>The share of the way the guess took toward the sensor.</td><th scope="row"><b>Gain</b><span>How far one reading moves the guess, from none of the way to all of it.</span></th></tr><tr><td>The slider's centimetres of range sensor noise.</td><th scope="row"><b>Noise</b><span>The random error in each reading.</span></th></tr></tbody></table>
@@ -93,6 +89,7 @@ doubt = (<span class="tn">1</span> - gain) * doubt</code></pre><p>That is the wh
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">Predict where you should be, then correct with the reading. The gain is how sure you are of the guess against how sure you are of the sensor, so a quiet sensor moves the guess a lot and a noisy one moves it a little.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/sensor-fusion/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/sensor-fusion/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/localization/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 8: Where am I?</span></a></div>
 </main>

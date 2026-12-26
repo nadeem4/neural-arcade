@@ -53,7 +53,10 @@ describe('track rows', () => {
 });
 
 describe('flow line', () => {
-  it('names Play, Read, Watch in order', () => expect(flowHtml()).toMatch(/Play[\s\S]*Read[\s\S]*Watch/));
+  it('names Play then Read and promises no video', () => {
+    expect(flowHtml()).toMatch(/Play[\s\S]*Read/);
+    expect(flowHtml()).not.toMatch(/<b>Watch<\/b>|video/i);
+  });
 });
 
 describe('home page', () => {

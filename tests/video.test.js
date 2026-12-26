@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { embedUrl, iframeAttrs, openVideo } from '../assets/video.js';
+import { embedUrl, iframeAttrs, openVideo, initVideos } from '../assets/video.js';
 
 function fakeEl(tag) {
   const on = {};
@@ -23,10 +23,6 @@ describe('video facade', () => {
   it('builds the privacy-friendly embed url with autoplay', () => {
     expect(embedUrl('K1I7QxfrgIk')).toBe('https://www.youtube-nocookie.com/embed/K1I7QxfrgIk?autoplay=1&rel=0');
   });
-  it('starts at a chapter time only when start is above 0', () => {
-    expect(embedUrl('K1I7QxfrgIk', 95)).toBe('https://www.youtube-nocookie.com/embed/K1I7QxfrgIk?autoplay=1&rel=0&start=95');
-    expect(embedUrl('K1I7QxfrgIk', 0)).not.toContain('start');
-  });
   it('rejects ids that are not plain YouTube ids', () => {
     expect(() => embedUrl('a/b?x=1')).toThrow();
     expect(() => embedUrl('')).toThrow();
@@ -49,11 +45,14 @@ describe('video facade', () => {
     dlg.close();
     expect(body.children).toHaveLength(0);
   });
-
-  it('openVideo starts the player at the given second', () => {
+  it('initVideos opens the dialog for a box when its play button is clicked', () => {
     const body = fakeEl('body');
     vi.stubGlobal('document', { body, createElement: fakeEl, activeElement: null });
-    openVideo('K1I7QxfrgIk', 't', 95);
-    expect(body.children[0].find('iframe').attrs.src).toMatch(/&start=95$/);
+    let click;
+    const play = { addEventListener: (type, fn) => { if (type === 'click') click = fn; } };
+    const box = { dataset: { youtube: 'K1I7QxfrgIk', title: 'Coin Runner' }, querySelector: () => play };
+    initVideos({ querySelectorAll: () => [box] });
+    click();
+    expect(body.children[0].find('iframe').attrs.src).toBe(embedUrl('K1I7QxfrgIk'));
   });
 });

@@ -80,10 +80,6 @@
 <p class="own">In this lesson: One sweep runs the Bellman equation once on every tile of the hall.</p>
 <section class="idea"><h2>The idea</h2><p>Apply the Bellman equation to every tile, and on each tile keep the best of the four moves. Repeat until the numbers stop moving.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>The Bellman equation needs the value of the next tile, and that tile needs the one after it. Value iteration breaks the circle. It starts every tile at zero and applies the equation to all of them, again and again. The gold of the chest moves back one tile with each sweep until the numbers settle.</p>
@@ -123,6 +119,7 @@ value = {tile: <span class="tn">0</span> <span class="tk">for</span> tile <span 
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">Repeat one small rule on every tile and every tile gets its value. The values come first, and the best arrows are read from them.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/bellman-equation/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/bellman-equation/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/policy-iteration/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 12: Policy iteration</span></a></div>
 </main>

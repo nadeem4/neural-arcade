@@ -77,10 +77,6 @@
 
 <section class="idea"><h2>The idea</h2><p>Give the policy only what real sensors give. A short history of readings stands in for what it cannot see.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>A policy can only act on what it is shown. With four readings it cannot tell a steady pull on the floor from a push, so the pull carries it off its mark. The lab can show it more, such as the true pull, and then it leans against the pull and does well. But the real robot has no sensor for the pull, so the same policy, told there is no pull, fails in the yard. A short memory is different. The robot keeps a running total of how far it has been from its mark, a steady pull makes that total grow, and the policy leans against it. That total is built from the robot's own readings, so it is there in the lab and in the yard. Each of the three policies was trained for 40 rounds of 32 tries in the lab, and then tried 30 times on floors that pull from 5 newtons one way to 5 newtons the other. A real robot's policy is built the same way: give it only what its sensors can give, and let a short history stand in for the rest.</p>
@@ -91,6 +87,7 @@ features = [lean, lean_speed, position, speed, <span class="tn">5</span> * total
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">With four readings the policy cannot tell a steady pull from a push and drifts off its mark. Told the true pull it does well in the lab, but the yard has no sensor for the pull, so it does far worse there. A short memory built from the robot's own readings works in both places. Give the policy only what real sensors give.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/reward-for-a-body/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/reward-for-a-body/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/parallel-training/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 21: A thousand robots at once</span></a></div>
 </main>

@@ -1,4 +1,4 @@
-// The arcade home: renders Continue, the three tracks and the Play / Read / Watch line from the track configs and saved progress,
+// The arcade home: renders Continue, the three tracks and the Play / Read line from the track configs and saved progress,
 // and plays the hero game's recorded run on the demo stage.
 import { GAMES, heroOf } from './games.js';
 import { TRACKS } from './tracks/index.js';

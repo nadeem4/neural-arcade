@@ -77,10 +77,6 @@
 
 <section class="idea"><h2>The idea</h2><p>Touching and friction are approximations in every simulator. This is where a simulator and the world differ most.</p></section>
 
-<div class="side">
-  <section id="watch" aria-label="Watch"><p class="video-soon">Video coming soon.</p></section>
-  
-</div>
 <div id="read">
   <section id="writeup">
     <p>Touching is the part of a simulator that has to be guessed. Every simulator picks a friction and a stiffness, and a robot trained on a wrong guess can slip or bounce when it meets a real floor.</p>
@@ -96,6 +92,7 @@ height += speed * dt</code></pre><p>When the wheel is below the floor line the f
 </div>
 
 <section class="take"><h2>The lesson</h2><p class="takeaway">Friction and stiffness are guesses. Match friction by running the same test in the world and the simulator, and keep the floor stiff enough to hold the wheel up but soft enough for the time step, or the wheel sinks or the numbers blow up.</p></section>
+
 
 <p class="prev-up"><a class="btn quiet fprev" href="../../concepts/physics-step/">Previous<span class="sr"> lesson</span></a></p><div class="foot" id="foot"><a class="btn quiet fprev" href="../../concepts/physics-step/">Previous<span class="sr"> lesson</span></a><button class="btn" id="markDone" type="button" aria-pressed="false">Mark as done</button><a class="btn primary fnext" href="../../concepts/environment/"><span class="n-s">Next lesson</span><span class="n-l">Next: Lesson 17: The environment</span></a></div>
 </main>

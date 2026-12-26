@@ -98,9 +98,8 @@ describe('home page', () => {
   it('about page names the three tracks and what a lesson is', () => {
     const about = read('about/index.html');
     expect(about).toMatch(/Neural networks[\s\S]*Reinforcement learning[\s\S]*Physical AI/);
-    expect(about).toMatch(/lesson[\s\S]*write-up[\s\S]*video/i);
     expect(about).not.toContain('each game teaches exactly one');
-    expect(about).toContain('a lesson mixes something to play and an illustrated write-up, with a video where there is one.');
+    expect(about).toContain('a lesson mixes something to play and an illustrated write-up.');
   });
 });
 
@@ -355,7 +354,7 @@ describe('game styles', () => {
       expect(game, sel).toContain(sel + ' ');
     }
   });
-  it('studio.css holds the video facade, shared with the Concepts page', () => {
+  it('studio.css holds the video facade, shared by the game pages', () => {
     expect(read('assets/studio.css')).toContain('.video-play ');
     expect(game).not.toContain('.video-play ');
   });
