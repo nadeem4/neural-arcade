@@ -21,6 +21,9 @@ Release targets:
 
 Merging: squash-merge a finished PR (review findings fixed, CI `check` passed) without asking, then say so. This is the owner's standing yes for this project; it replaces the flow skill's ask before merging.
 
+## New machine setup
+If `.plan/` is missing, this is a fresh clone without the private working files. Clone the private repo `nadeem4/neural-arcade-private` beside this one, read its `RESTORE.md` and follow it. When its steps have passed, do its Cleanup section, which ends by removing this section in a PR.
+
 ## Commands
 - Setup: npm install
 - Run: npm run dev (serves http://localhost:4173)
